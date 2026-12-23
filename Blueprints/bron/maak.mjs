@@ -20,14 +20,14 @@ const rooms = {
     '07 Bath house': { name: 'BathHouse', way: 'north', at: 0 },
     '08 Chair room': { name: 'Chair room', way: 'west', at: 0 },
     '09 Bent corridor': { name: 'Bent corridor', way: 'north', at: 4.25 },
-    '10 Clock room': { name: 'Clock room', way: 'north', at: 0, boven: 4.8 },
+    '10 Clock room': { name: 'Clock room', way: 'north', at: 0, boven: 3 },
     '11 Portrait gallery': { name: 'Portrait gallery', way: 'west', at: 0 },
     '12 Dining hall': { name: 'Dining hall', way: 'west', at: 0 },
 };
 const names = Object.keys(rooms), files = ['00 Overzicht', ...names], today = new Date().toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' }), warnings = [];
 
 // Half of the files write 1.55 m and half 1,55 m: in Dutch it is a comma.
-const lees = file => JSON.parse(fs.readFileSync(file, 'utf8'), (_, v) => typeof v === 'string' ? v.replace(/(?<![\d.])(\d+)\.(\d+)(?![\d.]*\d)/g, '$1,$2') : v);
+const lees = file => JSON.parse(fs.readFileSync(file, 'utf8'), (_, v) => typeof v === 'string' ? v.replace(/(?<![\d.])(\d+)\.(\d+)(?![\d.]*\d)/g, '$1,$2').replace(/(\d) (s|m|cm|kg|m\/s)(?![\wà-ü])/g, '$1\u00a0$2') : v);
 
 // ---- Pieces of a sheet
 const svg = d => `<svg class="tekening" style="width:${d.w}mm;height:${d.h}mm" viewBox="0 0 ${d.w} ${d.h}">${d.svg}</svg>`;
@@ -62,8 +62,8 @@ function kamerBladen(j, file) {
     const set = rooms[file], r = room(set.name), points = j.punten ?? [], wijd = 283, d = plan(r, { points, line: j.looplijn, fit: [170, 172] });
     for (const w of through(r, j)) warnings.push(w);
     const legenda = points.length ? kop('Punten op de plattegrond') + points.map(p => stuk(`<em>${p.nr}</em><div><b>${esc(p.titel)}</b><p>${esc(p.uitleg)}</p></div>`, 'stap punten')).join('') : '';
-    const maten = kop('Maten') + para(`Buitenmaat ${maat(r.size.x1 - r.size.x0)} bij ${maat(r.size.z1 - r.size.z0)} m, hoogte ${maat(r.size.y1)} m. ${r.lamps.length} lampen. Nulpunt (x 0, z 0): ${r.name === 'Hall' ? 'bij de voordeur' : 'het midden van de kamer'}. Doorgesneden op 1,70 m hoogte.`);
-    const bladen = [page(`Plattegrond 1:${d.scale}`, naast(svg(d), d.w, tekens + stroom(kop('In het kort') + para(j.inHetKort) + legenda + maten + plekken('Deuren, midden van het gat (m)', 'deur', r.ports), wijd - d.w > 141 ? 2 : 1)))];
+    const maten = kop('Maten') + para(`Buitenmaat ${maat(r.size.x1 - r.size.x0)} bij ${maat(r.size.z1 - r.size.z0)} m, hoogte ${maat(r.size.y1)} m. ${r.lamps.length} lampen. Nulpunt (x 0, z 0): ${r.name === 'Hall' ? 'bij de voordeur' : 'het midden van de buitenmaat'}. Doorgesneden op 1,70 m hoogte.`);
+    const bladen = [page(`Plattegrond 1:${d.scale}`, naast(svg(d), d.w, tekens + stroom(kop('In het kort') + para(j.inHetKort) + legenda + maten + kop('Deuren, midden van het gat') + para(r.ports.map(p => `${p.name}: x\u00a0${maat(p.at[0])}, z\u00a0${maat(p.at[2])}${p.at[1] > 0.1 ? `, op ${maat(p.at[1])}\u00a0m hoogte` : ''}`).join('. ') + '.'), wijd - d.w > 141 ? 2 : 1)))];
     if (set.boven) {
         const b = plan(r, { points, cut: set.boven + 1.7, floor: set.boven, scale: d.scale });
         bladen.push(page(`Plattegrond boven 1:${b.scale}`, naast(svg(b), b.w, tekens + stroom(kop('De verdieping') + para(`Dezelfde kamer, doorgesneden op ${maat(set.boven + 1.7)} m. De vloer boven ligt op ongeveer ${maat(set.boven)} m. Door het open midden is de begane grond te zien. De nummers zijn die van de plattegrond beneden.`) + (r.spots.length ? plekken('Plekken met een naam in de code (m)', 'plek', r.spots) : plekken('Lampen in de code (m)', 'lamp', r.lamps)), r.spots.length ? 1 : 2))));
@@ -81,7 +81,7 @@ function tekstBladen(j) {
     return [
         page('Flow en stappen', naast(svg(f), 164, stroom(stappen('Stappen', j.stappen), 1))),
         ...Object.keys(j).filter(k => !known.includes(k)).map(k => page(naam(k), j[k].kamers
-            ? naast(`${svg(ring(j[k].kamers))}<p class="onder">De ring om zes uur. Elk uur schuiven de kamers een plaats door, de eetzaal niet.</p>`, 120, stroom(anders(k, j[k]), 1)) : stroom(anders(k, j[k]), 2))),
+            ? naast(`${svg(ring(j[k].kamers))}<p class="onder">De ring om zes uur. Elk uur schuiven de kamers een plaats door, de eetzaal niet.</p>`, 128, stroom(anders(k, j[k]), 1)) : stroom(anders(k, j[k]), 2))),
         page('Regels en nakijken', stroom(regels('Regels met hun waarde in de code', j.regels) + lijst('Als het misgaat', j.fout) + kop('Klaar') + para(j.klaar) + lijst('Vragen bij het nakijken', j.vragen), 2)),
         page('SPOILER: de oplossing', `<div class="spoiler"><h1>SPOILER</h1><p class="let">Lees dit pas na het zelf spelen.</p>${stroom([j.oplossing].flat().flatMap(t => t.split(/(?<=[a-z)\d]{2}\.) (?=[A-Z])/)).map(para).join(''), 1)}</div>`),
     ];
@@ -89,17 +89,17 @@ function tekstBladen(j) {
 
 // The rooms around the hall as they lie at six: a room stands at its number plus the hour, as on a clock.
 function ring(list) {
-    const c = [60, 60], at = (n, r) => [c[0] + Math.sin(n * Math.PI / 6) * r, c[1] - Math.cos(n * Math.PI / 6) * r], f = n => n.toFixed(2);
+    const c = [64, 62], at = (n, r) => [c[0] + Math.sin(n * Math.PI / 6) * r, c[1] - Math.cos(n * Math.PI / 6) * r], f = n => n.toFixed(2);
     const text = (x, y, t, size, k = '') => `<text class="${k}" x="${f(x)}" y="${f(y)}" font-size="${size}" text-anchor="middle">${esc(t)}</text>`;
-    let s = `<circle class="maat" cx="60" cy="60" r="46"/><circle class="blok" cx="60" cy="60" r="15"/>${text(60, 61, 'Grote hal', 3.6)}`;
-    for (const [name, n] of [['links', 9], ['linksboven', 11], ['rechtsboven', 12], ['rechts', 3]]) { const a = at(n, 15), b = at(n, 39), m = at(n, 24); s += `<path class="lijn" d="M${a.map(f).join(' ')}L${b.map(f).join(' ')}"/><rect class="wit" x="${f(m[0] - 8.5)}" y="${f(m[1] - 2)}" width="17" height="4"/>${text(m[0], m[1] + 1, name, 2.8, 'bij')}`; }
+    let s = `<circle class="maat" cx="64" cy="62" r="52"/><circle class="blok" cx="64" cy="62" r="13"/>${text(64, 63, 'Grote hal', 3.6)}`;
+    for (const [name, n, far] of [['links', 9, 25], ['linksboven', 11, 34], ['rechtsboven', 12, 24], ['rechts', 3, 25]]) { const a = at(n, 13), b = at(n, n % 6 ? n === 11 ? 45 : 41 : 45), m = at(n, far); s += `<path class="lijn" d="M${a.map(f).join(' ')}L${b.map(f).join(' ')}"/><rect class="wit" x="${f(m[0] - 8.5)}" y="${f(m[1] - 2)}" width="17" height="4"/>${text(m[0], m[1] + 1, name, 2.8, 'bij')}`; }
     for (const k of list) {
         const isDining = k.nummer === 12, spot = isDining ? 3 : (k.nummer + 6) % 12;
         // The dining hall never moves; whoever comes round there lies behind it.
-        const p = !isDining && spot === 3 ? at(3.75, 31) : at(spot, 47), words = [String(k.nummer), ...(k.naam === 'Bedroom of the friends' ? ['Bedroom of', 'the friends'] : k.naam.split(' '))];
-        s += `<rect class="blok ${isDining ? 'klaar' : k.spel ? 'start' : 'stap'}" x="${f(p[0] - 11)}" y="${f(p[1] - 6)}" width="22" height="12" rx="1"/>${words.map((t, i) => text(p[0], p[1] + 1 + (i - (words.length - 1) / 2) * 3.5, t, 3, isDining ? 'in klaar' : 'in')).join('')}`;
+        const p = !isDining && spot === 3 ? [86, 78] : at(spot, 52), words = [String(k.nummer), ...(k.naam === 'Bedroom of the friends' ? ['Bedroom of', 'the friends'] : k.naam.split(' '))];
+        s += `<rect class="blok ${isDining ? 'klaar' : k.spel ? 'start' : 'stap'}" x="${f(p[0] - 10.5)}" y="${f(p[1] - 6)}" width="21" height="12" rx="1"/>${words.map((t, i) => text(p[0], p[1] + 1 + (i - (words.length - 1) / 2) * 3.5, t, 3, isDining ? 'in klaar' : 'in')).join('')}`;
     }
-    return { svg: `${s}${text(60, 118, 'Dikke rand: kamer met een spel. Geel: de eetzaal.', 3)}`, w: 120, h: 120 };
+    return { svg: `${s}${text(64, 125, 'Dikke rand: kamer met een spel. Geel: de eetzaal.', 3)}`, w: 128, h: 127 };
 }
 
 // All of them next to each other, at the largest scale that fits on one sheet.
@@ -127,7 +127,7 @@ function samen() {
             for (const d of c.list) { const mid = x + (c.w + gap) / 2; s += `<text x="${mid.toFixed(2)}" y="${(y + 4).toFixed(2)}" font-size="3.2" text-anchor="middle">${esc(d.n)}</text><g transform="translate(${(mid - d.w / 2).toFixed(2)} ${(y + head).toFixed(2)})">${d.svg}</g>`; y += d.h + head + 2 + Math.min(12, (H - c.h) / c.list.length); }
             x += c.w + gap;
         }
-        return page(`Alle plattegronden 1:${scale}`, `${svg({ svg: s, w: W, h: H })}<p class="onder">Allemaal op dezelfde schaal en met z naar boven. 10 meter is op dit blad ${(1000 / scale).toFixed(1)} cm.</p>`);
+        return page(`Alle plattegronden 1:${scale}`, `${svg({ svg: s, w: W, h: H })}<p class="onder">Allemaal op dezelfde schaal en met z naar boven. 10 meter is op dit blad ${(1000 / scale).toFixed(1).replace('.', ',')} cm.</p>`);
     }
     throw new Error('De plattegronden passen niet samen op een blad.');
 }
@@ -145,6 +145,8 @@ async function vul() {
     const over = s => s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1;
     for (const s of document.querySelectorAll('.stroom')) {
         for (const size of [11, 10.5, 10, 9.5, 9, 8.6, 8.2]) { s.style.fontSize = `${size}pt`; if (!over(s)) break; }
+        // It takes a second sheet anyway: then in letters that read well.
+        if (over(s)) s.style.fontSize = '9.5pt';
         for (let now = s; over(now);) {
             const old = now.closest('section'), sheet = old.cloneNode(true), next = document.createElement('div'), title = sheet.querySelector('.wat');
             next.className = 'stroom';

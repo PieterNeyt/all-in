@@ -39,7 +39,7 @@ function lay(flow, W, H, wideCount) {
         spots.set(id, best[1]);
         taken.add(best[1].join());
     }
-    const used = [...new Set([...spots.values()].map(s => s[1]))].sort((a, b) => a - b), cell = [W / wideCount, Math.min(34, H / used.length)], bw = Math.min(46, cell[0] - 15), size = 3.3;
+    const used = [...new Set([...spots.values()].map(s => s[1]))].sort((a, b) => a - b), cell = [W / wideCount, Math.min(34, H / used.length)], bw = Math.min(46, Math.max(26, cell[0] - 20.5)), size = 3.3;
     const boxes = new Map([...spots].map(([id, [c, r]]) => {
         const k = nodes.get(id), text = wrap(k.tekst, size, bw - (k.soort === 'keuze' ? 11 : 5)), bh = Math.max(9.5, text.length * 4 + 4.5);
         return [id, { k, text, x: (c + 0.5) * cell[0], y: (used.indexOf(r) + 0.5) * cell[1], w: bw, h: bh }];
@@ -58,7 +58,7 @@ function route(flow, boxes, W, H) {
         for (const o of [0, -0.27, 0.27]) {
             const x = Math.round((b.x + o * b.w) / Step), y = Math.round((b.y + o * b.h) / Step), cost = o ? 2 : 0;
             list.push({ x, y: up, edge: [x * Step, b.y - b.h / 2], cost, dir: 0 }, { x, y: down, edge: [x * Step, b.y + b.h / 2], cost, dir: 2 });
-            const inset = b.k.soort === 'keuze' ? 4 * Math.min(1, Math.abs(y * Step - b.y) / (b.h / 2)) : 0;
+            const inset = b.k.soort === 'keuze' ? 2.5 * Math.min(1, Math.abs(y * Step - b.y) / (b.h / 2)) : 0;
             list.push({ x: left, y, edge: [b.x - b.w / 2 + inset, y * Step], cost, dir: 3 }, { x: right, y, edge: [b.x + b.w / 2 - inset, y * Step], cost, dir: 1 });
         }
         return list.filter(d => d.x >= 0 && d.y >= 0 && d.x < nx && d.y < ny && !blocked[d.y * nx + d.x] && !used.has(`${d.x},${d.y}`));
@@ -125,7 +125,7 @@ export function schema(flow, W, H) {
     }
     for (const b of boxes.values()) {
         const [x0, y0, x1, y1] = [b.x - b.w / 2, b.y - b.h / 2, b.x + b.w / 2, b.y + b.h / 2], s = b.k.soort;
-        blocks += s === 'keuze' ? `<path class="blok keuze" d="M${f(x0)} ${f(b.y)}L${f(x0 + 4)} ${f(y0)}L${f(x1 - 4)} ${f(y0)}L${f(x1)} ${f(b.y)}L${f(x1 - 4)} ${f(y1)}L${f(x0 + 4)} ${f(y1)}Z"/>`
+        blocks += s === 'keuze' ? `<path class="blok keuze" d="M${f(x0)} ${f(b.y)}L${f(x0 + 2.5)} ${f(y0)}L${f(x1 - 2.5)} ${f(y0)}L${f(x1)} ${f(b.y)}L${f(x1 - 2.5)} ${f(y1)}L${f(x0 + 2.5)} ${f(y1)}Z"/>`
             : `<rect class="blok ${s}" x="${f(x0)}" y="${f(y0)}" width="${f(b.w)}" height="${f(b.h)}" rx="${s === 'start' || s === 'klaar' ? f(b.h / 2) : 0.8}"/>`;
         blocks += b.text.map((t, i) => `<text class="in ${s}" x="${f(b.x)}" y="${f(b.y + 1.2 + (i - (b.text.length - 1) / 2) * 4)}" font-size="${size}" text-anchor="middle">${esc(t)}</text>`).join('');
     }

@@ -90,7 +90,7 @@ export function lines(items, view, [u0, v0, u1, v1], ppm) {
                 const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
                 if (Math.abs(area) < 1e-6) continue;
                 // Small backs stay, they close what is cut through; a large one, like the underside of a gallery, is not there from this side.
-                if (area < -6 * ppm * ppm) continue;
+                if (area < -ppm * ppm) continue;
                 const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), x1 = Math.min(w - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), y1 = Math.min(h - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
                 if (x0 > x1 || y0 > y1) continue;
                 const zu = ((bz - az) * (cy - ay) - (cz - az) * (by - ay)) / area * ppm, zv = ((cz - az) * (bx - ax) - (bz - az) * (cx - ax)) / area * ppm, l = Math.hypot(zu, zv, 1);
@@ -310,12 +310,12 @@ export function section(r, { way, cut, points = [], fit }) {
     for (const l of extra) if (levels.every(o => Math.abs(o[0] - l[0]) * k > 3.4)) levels.push(l);
     const right = X(b) + 3;
     for (const [y, name] of levels) s += `<path class="peil" d="M${f(X(b) + 1)} ${f(Y(y))}L${f(right + 6)} ${f(Y(y))}"/><path class="vol" d="M${f(right + 2)} ${f(Y(y))}l-1 -1.5h2Z"/>${words(right + 7, Y(y) + 0.95, `${y > 0.005 ? '+' : ''}${y.toFixed(2).replace('.', ',')} ${name}`, 2.8)}`;
-    s += measure([0, r.size.y1], 8, true, X, Y) + measure(isWest ? [r.size.z0, r.size.z1] : [r.size.x0, r.size.x1], Y(low) + 5, false, X, Y);
+    s += measure([0, r.size.y1], 8, true, X, Y) + measure(isWest ? [r.size.z0, r.size.z1] : [r.size.x0, r.size.x1], Y(low) + 13, false, X, Y);
     // The numbers of the plan, along the floor.
     const row = points.map(p => ({ nr: p.nr, u: X(isWest ? p.z : p.x) })).filter(p => p.u >= X(a) - 1 && p.u <= X(b) + 1).sort((p, q) => p.u - q.u);
     row.forEach((p, i) => { p.x = Math.max(p.u, i ? row[i - 1].x + 4.6 : 0); });
     for (let i = row.length - 1; i >= 0; i--) row[i].x = Math.min(row[i].x, i < row.length - 1 ? row[i + 1].x - 4.6 : X(b) + 3);
-    const floor = Y(low) + 7.5;
+    const floor = Y(low) + 1.5;
     for (const p of row) s += `<path class="naar" d="M${f(p.u)} ${f(Y(0) + 0.5)}L${f(p.u)} ${f(floor - 1)}L${f(p.x)} ${f(floor + 1.6)}"/><circle class="punt" cx="${f(p.x)}" cy="${f(floor + 3.6)}" r="2.1"/>${words(p.x, floor + 4.7, p.nr, 3, 'text-anchor="middle" class="puntnr"')}`;
     s += words(X(a - 1.4), Y(-0.02) + 3, `${metres(tall(nerd))} m`, 2.3, 'text-anchor="middle"');
     return { svg: s + bar(Math.max(X(a), 14), h - 1.8, scale), w, h: h + 1, scale, way, cut };
@@ -328,4 +328,6 @@ export function through(r, json) {
     const inside = (p, c) => c.every((a, i) => { const b = c[(i + 1) % c.length]; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0.02; });
     (json.looplijn ?? []).forEach((a, i, l) => { const b = l[i + 1]; if (!b) return; const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.05) || 1, hit = new Set(); for (let t = 0; t <= n; t++) for (const [name, c] of solid) if (inside([a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n], c)) hit.add(name); if (hit.size) found.push(`looplijn ${i + 1}-${i + 2} door ${[...hit].join(', ')}`); });
     const e = extent(r);
-    for (const p of json.punten ?? []) if (p.x < e.x0 - 0.5 || p.x > e.x1 + 0.5 || p.z < e.z0 - 0.5 || p.z > e.z1 + 0.5) found.push(`punt ${p.nr} ligt buit
+    for (const p of json.punten ?? []) if (p.x < e.x0 - 0.5 || p.x > e.x1 + 0.5 || p.z < e.z0 - 0.5 || p.z > e.z1 + 0.5) found.push(`punt ${p.nr} ligt buiten de kamer`);
+    return found;
+}
