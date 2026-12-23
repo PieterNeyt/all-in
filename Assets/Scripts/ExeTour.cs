@@ -60,6 +60,7 @@ public class ExeTour : MonoBehaviour
             if (scene == "Hall") Member(typeof(Intro), "isOver").SetValue(FindAnyObjectByType<Intro>(), true);
             else if (scene != Chapters.All[0].scene && Session.Decides) Session.Go(scene);
             yield return Visit(scene);
+            if (PerfTour.IsAsked) yield return PerfTour.Look(scene);
             if (scene == last) break;
         }
 

@@ -19,7 +19,7 @@ start() { # exe log arguments: runs behind, its pid is in $!
     pids+=($!)
 }
 
-go() { start "$tour" "Temp/Shots/exe_$1.log" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -tour "$1" "$last" "$stay" "$shots"; }
+go() { start "$tour" "Temp/Shots/exe_$1.log" -screen-fullscreen 0 -screen-width ${WIDE:-1280} -screen-height ${HIGH:-720} -tour "$1" "$last" "$stay" "$shots"; }
 
 # Seconds for all of it: a build that hangs says nothing by itself.
 await() { # pid seconds
