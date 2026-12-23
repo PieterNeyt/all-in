@@ -1,0 +1,216 @@
+diff -U1 -r a/Assets/Scripts/Companion.cs b/Assets/Scripts/Companion.cs
+--- a/Assets/Scripts/Companion.cs	2026-12-23 18:16:38.135976000 +0100
++++ b/Assets/Scripts/Companion.cs	2026-12-23 18:16:38.649890600 +0100
+@@ -7,3 +7,4 @@
+ {
+-    const float Skin = 0.03f, Upstairs = 5.4f, Gravity = 9.81f, Fastest = 4.6f, Personal = 1.1f;
++    const float Skin = 0.03f, Upstairs = 5.4f, Gravity = 9.81f;
++    static float Fastest = 4.6f, Personal = 1.1f;
+ 
+@@ -17,5 +18,5 @@
+ 
+-    static readonly Nature Nerd = new Nature { Near = 1.6f, Far = 2.1f, Leash = 2.8f, Angle = 150f, RestShort = 25f, RestLong = 50f, GlanceShort = 0.7f, GlanceLong = 2f };
+-    static readonly Nature Tourist = new Nature { Near = 1.8f, Far = 2.7f, Leash = 3.6f, Angle = 100f, RestShort = 7f, RestLong = 15f, GlanceShort = 2f, GlanceLong = 4.5f };
+-    static readonly Nature Bro = new Nature { Near = 2.1f, Far = 2.8f, Leash = 3.4f, Angle = 38f, RestShort = 18f, RestLong = 34f, GlanceShort = 2.4f, GlanceLong = 5f };
++    static Nature Nerd = new Nature { Near = 1.6f, Far = 2.1f, Leash = 2.8f, Angle = 150f, RestShort = 25f, RestLong = 50f, GlanceShort = 0.7f, GlanceLong = 2f };
++    static Nature Tourist = new Nature { Near = 1.8f, Far = 2.7f, Leash = 3.6f, Angle = 100f, RestShort = 7f, RestLong = 15f, GlanceShort = 2f, GlanceLong = 4.5f };
++    static Nature Bro = new Nature { Near = 2.1f, Far = 2.8f, Leash = 3.4f, Angle = 38f, RestShort = 18f, RestLong = 34f, GlanceShort = 2.4f, GlanceLong = 5f };
+ 
+@@ -44,3 +45,3 @@
+     System.Random chance;
+-    Nature nature;
++    ref Nature nature => ref Who == Speaker.Nerd ? ref Nerd : ref Who == Speaker.Tourist ? ref Tourist : ref Bro;
+     Doing doing;
+@@ -67,3 +68,2 @@
+         chance = new System.Random(Seed);
+-        nature = Who == Speaker.Nerd ? Nerd : Who == Speaker.Tourist ? Tourist : Bro;
+         // The player walks through a friend rather than being held up by one; stepping aside keeps it from showing.
+@@ -73,2 +73,3 @@
+         goal = next = transform.position;
++        AddTo();
+         // Nobody hurries to the player before the player has moved.
+@@ -76,2 +77,17 @@
+     }
++
++    void AddTo()
++    {
++        string name = $"Friends/{(Who == Speaker.Nerd ? "The IT nerd" : Who == Speaker.Tourist ? "The tiny tourist" : "The gym bro")}";
++        Tune.Slider("Friends/Fastest", () => Fastest, v => Fastest = v, 1f, 8f);
++        Tune.Slider("Friends/Room for themselves", () => Personal, v => Personal = v, 0.4f, 3f);
++        Tune.Slider($"{name}/Nearest", () => nature.Near, v => nature.Near = v, 0.6f, 5f, this);
++        Tune.Slider($"{name}/Furthest", () => nature.Far, v => nature.Far = v, 0.6f, 8f, this);
++        Tune.Slider($"{name}/Follows after (m)", () => nature.Leash, v => nature.Leash = v, 1f, 12f, this);
++        Tune.Slider($"{name}/Rests at least (s)", () => nature.RestShort, v => nature.RestShort = v, 1f, 90f, this);
++        Tune.Slider($"{name}/Rests at most (s)", () => nature.RestLong, v => nature.RestLong = v, 1f, 90f, this);
++        Tune.Slider($"{name}/Looks at least (s)", () => nature.GlanceShort, v => nature.GlanceShort = v, 0.2f, 15f, this);
++        Tune.Slider($"{name}/Looks at most (s)", () => nature.GlanceLong, v => nature.GlanceLong = v, 0.2f, 15f, this);
++        Tune.Above("Friends/Show what they do", Gait.Walker.Head, () => $"{doing}  {speed.magnitude:0.0} m/s\nlooks at {(watched != null ? watched.name : isPoint ? "nothing" : "the way")}");
++    }
+ 
+diff -U1 -r a/Assets/Scripts/Fixed.cs b/Assets/Scripts/Fixed.cs
+--- a/Assets/Scripts/Fixed.cs	2026-12-23 18:16:38.347184000 +0100
++++ b/Assets/Scripts/Fixed.cs	2026-12-23 18:16:38.650899000 +0100
+@@ -26,2 +26,3 @@
+     readonly Queue<Room> toLook = new Queue<Room>();
++    static bool showsAll;
+     Room[] rooms;
+@@ -63,2 +64,3 @@
+     {
++        Tune.Toggle("Rooms/Draw all rooms", () => showsAll, v => showsAll = v, this, false);
+         var all = new HashSet<Room> { First };
+@@ -96,6 +98,6 @@
+         }
+-        foreach (Room room in rooms) room.Show(seen.Contains(room));
++        foreach (Room room in rooms) room.Show(showsAll || seen.Contains(room));
+         foreach (Link link in Links)
+             if (link.Door != null)
+-                foreach (Renderer part in doors[link.Door]) part.forceRenderingOff = !seen.Contains(link.A) && !seen.Contains(link.B);
++                foreach (Renderer part in doors[link.Door]) part.forceRenderingOff = !showsAll && !seen.Contains(link.A) && !seen.Contains(link.B);
+     }
+diff -U1 -r a/Assets/Scripts/HostActor.cs b/Assets/Scripts/HostActor.cs
+--- a/Assets/Scripts/HostActor.cs	2026-12-23 18:16:38.455240800 +0100
++++ b/Assets/Scripts/HostActor.cs	2026-12-23 18:16:38.651900500 +0100
+@@ -7,3 +7,3 @@
+     // The neck goes no further than this.
+-    const float MostTurned = 62f, HeadSpeed = 80f, Tilt = 11f;
++    static float MostTurned = 62f, HeadSpeed = 80f, Tilt = 11f;
+ 
+@@ -18,2 +18,9 @@
+ 
++    void Start()
++    {
++        Tune.Slider("Host/Head/Tilt", () => Tilt, v => Tilt = v, -45f, 45f);
++        Tune.Slider("Host/Head/Speed", () => HeadSpeed, v => HeadSpeed = v, 5f, 720f);
++        Tune.Slider("Host/Head/Turns at most", () => MostTurned, v => MostTurned = v, 0f, 180f);
++    }
++
+     void Update()
+diff -U1 -r a/Assets/Scripts/Midnight.cs b/Assets/Scripts/Midnight.cs
+--- a/Assets/Scripts/Midnight.cs	2026-12-23 18:16:38.186646900 +0100
++++ b/Assets/Scripts/Midnight.cs	2026-12-23 18:16:38.649890600 +0100
+@@ -52,2 +52,5 @@
+         Show(at);
++        Tune.Button("Time/Midnight now", () => (at, IsRunning) = (-2f, true), this);
++        Tune.Button("Time/One minute to midnight", () => (at, IsRunning) = (-60f, true), this);
++        Tune.Text("Time/Until midnight", () => at < 0f ? $"{-at:0} s{(IsRunning ? "" : ", stands still")}" : "it has struck", this);
+     }
+diff -U1 -r a/Assets/Scripts/Physique.cs b/Assets/Scripts/Physique.cs
+--- a/Assets/Scripts/Physique.cs	2026-12-23 18:16:38.085285600 +0100
++++ b/Assets/Scripts/Physique.cs	2026-12-23 18:16:38.648362100 +0100
+@@ -7,3 +7,3 @@
+     // From the floor. Low is how much room you need above the floor when you crouch, High is the highest thing you can touch.
+-    public readonly float Eye, Tall, Low, High;
++    public float Eye, Tall, Low, High;
+     // Waist: from the middle of the body to where the chain is tied.
+@@ -22,2 +22,10 @@
+ 
++    public static void AddTo(string name, Physique body)
++    {
++        Tune.Slider($"Player/{name}/Eye height", () => body.Eye, v => body.Eye = v, 0.8f, 2.2f);
++        Tune.Slider($"Player/{name}/Tall", () => body.Tall, v => body.Tall = v, 1f, 2.4f);
++        Tune.Slider($"Player/{name}/Tall when crouched", () => body.Low, v => body.Low = v, 0.5f, 1.6f);
++        Tune.Slider($"Player/{name}/Reaches up to", () => body.High, v => body.High = v, 1f, 4f);
++    }
++
+     public static Physique Of(Speaker who) => who switch
+diff -U1 -r a/Assets/Scripts/Player.cs b/Assets/Scripts/Player.cs
+--- a/Assets/Scripts/Player.cs	2026-12-23 18:16:38.032558000 +0100
++++ b/Assets/Scripts/Player.cs	2026-12-23 18:16:38.648362100 +0100
+@@ -16,7 +16,8 @@
+ {
+-    public const float WalkSpeed = 2.3f, SprintSpeed = 4.3f, CrouchSpeed = 1.1f;
++    public static float WalkSpeed = 2.3f, SprintSpeed = 4.3f, CrouchSpeed = 1.1f;
+     const float Skin = 0.03f, StepHeight = 0.3f;
+-    const float Starting = 9f, Stopping = 7f, Gravity = 9.81f;
+-    const float JumpHeight = 0.62f, Forgiven = 0.12f;
+-    const float Sensitivity = 0.09f, SteepestLook = 85f, Reach = 2.2f;
++    static float Starting = 9f, Stopping = 7f, Bobbing = 1f;
++    const float Gravity = 9.81f;
++    static float JumpHeight = 0.62f, Sensitivity = 0.09f;
++    const float Forgiven = 0.12f, SteepestLook = 85f, Reach = 2.2f;
+     const float RingInside = 5.6f, RingOutside = 7f;
+@@ -59,2 +60,16 @@
+ 
++    void Start()
++    {
++        Tune.Slider("Player/Walk", () => WalkSpeed, v => WalkSpeed = v, 0f, 6f);
++        Tune.Slider("Player/Run", () => SprintSpeed, v => SprintSpeed = v, 0f, 10f);
++        Tune.Slider("Player/Crouch", () => CrouchSpeed, v => CrouchSpeed = v, 0f, 4f);
++        Tune.Slider("Player/Starting", () => Starting, v => Starting = v, 1f, 40f);
++        Tune.Slider("Player/Stopping", () => Stopping, v => Stopping = v, 1f, 40f);
++        Tune.Slider("Player/Jump height", () => JumpHeight, v => JumpHeight = v, 0f, 2f);
++        Tune.Slider("Player/Head bob", () => Bobbing, v => Bobbing = v, 0f, 3f);
++        Tune.Slider("Player/Mouse", () => Sensitivity, v => Sensitivity = v, 0.01f, 0.4f);
++        Physique.AddTo("The IT nerd", Physique.Thin);
++        Physique.AddTo("The big one", Physique.Big);
++    }
++
+     void Update()
+@@ -193,3 +208,3 @@
+         body.center = Vector3.up * (height / 2f);
+-        Eye.localPosition = new Vector3(Mathf.Sin(stride * Mathf.PI) * bob * 0.6f, EyeHeight - (Physique.Tall - height) + climb - dip - Mathf.Cos(stride * Mathf.PI * 2f) * bob, 0f);
++        Eye.localPosition = new Vector3(Mathf.Sin(stride * Mathf.PI) * bob * Bobbing * 0.6f, EyeHeight - (Physique.Tall - height) + climb - dip - Mathf.Cos(stride * Mathf.PI * 2f) * bob * Bobbing, 0f);
+         Eye.localRotation = Quaternion.Euler(-pitch, 0f, 0f);
+diff -U1 -r a/Assets/Scripts/Room.cs b/Assets/Scripts/Room.cs
+--- a/Assets/Scripts/Room.cs	2026-12-23 18:16:38.293274600 +0100
++++ b/Assets/Scripts/Room.cs	2026-12-23 18:16:38.650899000 +0100
+@@ -23,2 +23,13 @@
+ 
++    void Start()
++    {
++        Tune.Button($"Rooms/{Name}/Middle", () => DevTools.GoTo(transform.position, transform.eulerAngles.y), this);
++        foreach (Port port in Ports)
++        {
++            // A step inside, with the way out behind you.
++            Tune.Button($"Rooms/{Name}/{port.Name}", () => DevTools.GoTo(port.At.position - port.At.forward * 1.3f, port.At.eulerAngles.y + 180f), this);
++            Tune.Box("Rooms/Show ports", port.At, new Vector3(0f, 1.9f, 0f), new Vector3(3f, 3.8f, 0.05f));
++        }
++    }
++
+     public Transform At(string port)
+diff -U1 -r a/Assets/Scripts/Story.cs b/Assets/Scripts/Story.cs
+--- a/Assets/Scripts/Story.cs	2026-12-23 18:16:38.401067600 +0100
++++ b/Assets/Scripts/Story.cs	2026-12-23 18:16:38.650899000 +0100
+@@ -8,4 +8,4 @@
+ {
+-    const float HostSpeed = 1.45f, HostTurning = 150f, Closest = 1.4f, SmallestStep = 1.05f, FurthestCreep = 6f;
+-    const float LeftBehind = 7.5f, CaughtUp = 4.5f, DoorAhead = 3.5f, TugRest = 15f;
++    static float HostSpeed = 1.45f, HostTurning = 150f, Closest = 1.4f, FurthestCreep = 6f, LeftBehind = 7.5f, CaughtUp = 4.5f;
++    const float SmallestStep = 1.05f, DoorAhead = 3.5f, TugRest = 15f;
+     // A blink of the candles: how fast it is black, for how long, and when it is surely black on every machine.
+@@ -60,2 +60,11 @@
+     {
++        foreach (Chapter chapter in Enum.GetValues(typeof(Chapter))) Tune.Button($"Time/Chapters/{chapter}", () => Jump(chapter), this);
++        Tune.Text("Time/Chapter", () => State.Chapter.ToString(), this);
++        Tune.Slider("Host/Walk", () => HostSpeed, v => HostSpeed = v, 0.2f, 5f);
++        Tune.Slider("Host/Turning", () => HostTurning, v => HostTurning = v, 10f, 720f);
++        Tune.Slider("Host/Waits for you after (m)", () => LeftBehind, v => LeftBehind = v, 1f, 20f);
++        Tune.Slider("Host/Goes on within (m)", () => CaughtUp, v => CaughtUp = v, 1f, 20f);
++        Tune.Slider("Host/Creeps no closer than (m)", () => Closest, v => Closest = v, 0.5f, 6f);
++        Tune.Slider("Host/Creeps at most (m)", () => FurthestCreep, v => FurthestCreep = v, 0f, 20f);
++        Tune.Above("Host/Show what he does", HostBody, () => $"{(State.IsHostWalking ? "Walks" : isCreeping ? "Creeps" : "Stands")}  {State.Gesture}\n{(Sight.IsSeen(Players, State.HostAt) ? "seen" : "not seen")}");
+         if (From == Chapter.Arrival) Tell(From);
+diff -U1 -r a/Assets/Scripts/Unease.cs b/Assets/Scripts/Unease.cs
+--- a/Assets/Scripts/Unease.cs	2026-12-23 18:16:38.241189600 +0100
++++ b/Assets/Scripts/Unease.cs	2026-12-23 18:16:38.649890600 +0100
+@@ -9,4 +9,3 @@
+     const float EyeRange = 0.012f, EyeSpeed = 0.004f, StraightAt = 12f;
+-    const float FigureTime = 1.5f;
+-    const float TurnRest = 6f, MostTurned = 35f;
++    static float FigureTime = 1.5f, TurnRest = 6f, MostTurned = 35f, CreakShort = 40f, CreakLong = 90f;
+     const float ClockStands = 23f * 60f + 40f, ClockSpeed = 1f / 3f, ClockNear = 6f;
+@@ -67,3 +66,8 @@
+         (Unseen, Turned) = (new float[Chairs.Length], new float[Chairs.Length]);
+-        NextCreak = Between(40f, 90f);
++        Tune.Slider("Host/In the hall/Figure goes after (s)", () => FigureTime, v => FigureTime = v, 0f, 10f);
++        Tune.Slider("Host/In the hall/Chairs turn after (s)", () => TurnRest, v => TurnRest = v, 0.5f, 60f);
++        Tune.Slider("Host/In the hall/Chairs turn at most", () => MostTurned, v => MostTurned = v, 0f, 180f);
++        Tune.Slider("Host/In the hall/Creak behind you after (s)", () => CreakShort, v => CreakShort = v, 2f, 300f);
++        Tune.Slider("Host/In the hall/or at most after (s)", () => CreakLong, v => CreakLong = v, 2f, 300f);
++        NextCreak = Between(CreakShort, CreakLong);
+     }
+@@ -141,3 +145,3 @@
+         if (NextCreak > 0f) return;
+-        NextCreak = Between(40f, 90f);
++        NextCreak = Between(CreakShort, CreakLong);
+         Transform viewer = Viewers[Chance.Next(Viewers.Count)].transform;

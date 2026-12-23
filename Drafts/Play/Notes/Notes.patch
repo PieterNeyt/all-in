@@ -1,0 +1,6 @@
+--- a/Assets/Editor/HallScene.cs
++++ b/Assets/Editor/HallScene.cs
+@@ -290,2 +290,3 @@
+         black.transform.SetAsLastSibling();
++        NotesSetup.Add();
+         NetStage net = NetSetup.AddStage(partner, way.Doors, company.Select(f => (f.View.Gait, (Behaviour)f)).ToArray(), story);

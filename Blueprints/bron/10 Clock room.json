@@ -1,0 +1,107 @@
+{
+ "nr": "10",
+ "naam": "Clock room",
+ "model": "ClockRoom",
+ "inHetKort": "De spelers staan in een reusachtige klok, met een slinger die dwars door de kamer zwaait. Eerst zetten ze drie kleine klokken stil, dan trekken ze samen een zware hendel omlaag. Daarna lopen ze zeven keer samen onder de slinger door voor de tijd om is.",
+ "opbouw": [
+  "Een ronde schacht van 14 m doorsnee en 14 m hoog. De halldeur ligt onderaan het blad, Previous links, Next rechts. Bovenaan zit de grote wijzerplaat, van achteren gezien.",
+  "De slinger zwaait van links naar rechts door het midden en verdeelt de kamer in een helft bij de halldeur en een helft bij de wijzerplaat. In het midden hangt de schijf op ongeveer borsthoogte.",
+  "Langs de wand linksboven loopt een trap van 15 treden naar een smal platform op 3 m, onder de wijzerplaat. Daar zit de hendel.",
+  "Aan de wand hangen 38 kleine klokken. Alleen die op bereikbare hoogte doen mee: 14 stuks.",
+  "Het licht komt van bij de wijzerplaat. De tandwielen gooien daardoor bewegende schaduwen door de hele kamer."
+ ],
+ "waarom": [
+  "Kleine klokken: ieder ziet andere klokken lopen. Alleen de klok die voor allebei loopt is echt, dus de spelers moeten vergelijken: loopt deze bij jou?",
+  "De hendel hangt te hoog voor de sterke en is te stug voor de dunne. De dunne hangt eraan, de sterke trekt aan de ketting tussen hen in.",
+  "De slinger is een spel van timing: allebei naar dezelfde kant, in dezelfde zwaai. Aftellen helpt.",
+  "Eng: bij het derde uur houdt de gastheer zijn adem in. Alles staat 5 seconden stil en achter het glas verschijnt een schaduw.",
+  "Grappig: de slinger geeft een klap en je struikelt een eind weg."
+ ],
+ "stappen": [
+  {"titel": "Lopende klokken vergelijken", "wat": "De spelers zoeken een kleine klok waarvan de wijzer voor allebei draait.", "reactie": "Elke speler ziet de echte klok, plus in het begin 4 klokken die alleen voor die speler draaien."},
+  {"titel": "Drie klokken stilzetten", "wat": "Een van hen raakt de goede klok aan. Drie keer.", "reactie": "Goed: de klok valt stil en er begint een andere. Fout: gelach, en daarna lopen er minder valse klokken. Na de derde komt de hendel los."},
+  {"titel": "Aan de hendel hangen", "wat": "De dunne klimt de trap op en gaat aan de hendel hangen.", "reactie": "De hendel zakt een klein stukje, meer niet."},
+  {"titel": "Aan de ketting trekken", "wat": "De ander trekt aan de ketting.", "reactie": "De hendel klapt omlaag. De wijzers gaan naar 0 uur en er begint een tijd van 75 seconden te lopen."},
+  {"titel": "Samen onder de slinger door", "wat": "Allebei lopen ze naar dezelfde kant, binnen 3,45 seconden na elkaar.", "reactie": "De klok slaat een uur. Zeven uren zijn nodig. De hendel kruipt terug omhoog: zo zie je hoeveel tijd er nog is."},
+  {"titel": "De adem", "wat": "Bij het derde uur gebeurt dit een keer vanzelf.", "reactie": "Slinger en tijd staan 5 seconden stil en iemand kijkt door de wijzerplaat."},
+  {"titel": "Zeven uur", "wat": "De spelers halen het zevende uur.", "reactie": "De klok slaat, de hendel blijft beneden en de winmuziek speelt."}
+ ],
+ "regels": [
+  {"regel": "Kleine klokken die stil moeten", "waarde": "3", "bron": "ClockRules.cs:28"},
+  {"regel": "Valse klokken per speler", "waarde": "4 (Most), een minder per fout, minstens 1", "bron": "ClockRules.cs:31"},
+  {"regel": "Uren die nodig zijn", "waarde": "7", "bron": "ClockRules.cs:28"},
+  {"regel": "Slinger heen en terug", "waarde": "6,9 s", "bron": "ClockRules.cs:29"},
+  {"regel": "Samen betekent: allebei binnen", "waarde": "3,45 s (een halve zwaai)", "bron": "ClockRules.cs:105"},
+  {"regel": "Tijd met de hendel omlaag", "waarde": "75 s, plus 15 s per keer te laat", "bron": "ClockRules.cs:30"},
+  {"regel": "Uren kwijt als de tijd om is", "waarde": "3 (Lost)", "bron": "ClockRules.cs:31"},
+  {"regel": "Uren kwijt bij een klap van de slinger", "waarde": "1", "bron": "ClockRules.cs:117"},
+  {"regel": "Adem inhouden duurt", "waarde": "5 s", "bron": "ClockRules.cs:29"},
+  {"regel": "Adem inhouden gebeurt bij uur", "waarde": "3, een keer", "bron": "ClockRules.cs:31"},
+  {"regel": "Uitslag van de slinger naar elke kant", "waarde": "22 graden", "bron": "ClockGame.cs:19"},
+  {"regel": "Een kant telt vanaf deze afstand van het midden", "waarde": "0,6 m", "bron": "ClockGame.cs:19"},
+  {"regel": "Hendel boven het platform", "waarde": "2,1 m, alleen voor de dunne", "bron": "ClockRoom.cs:89"}
+ ],
+ "fout": [
+  "Verkeerde kleine klok: gelach en alle lopende klokken wisselen. De klokken die al stil staan blijven stil.",
+  "Geraakt door de slinger: je vliegt opzij, struikelt en er gaat een uur af.",
+  "Tijd om: de hendel gaat weer omhoog, er gaan drie uren af en de hendel moet opnieuw omlaag. De volgende keer is er 15 seconden meer.",
+  "Loopt maar een van de twee onder de slinger door, dan telt er niets, maar er gaat ook niets af.",
+  "Loopt de dunne de kamer uit, dan laat die de hendel los.",
+  "Alleen spelen: je ziet alleen de goede kleine klokken lopen. Speel je de dunne, dan trekt de computer de hendel omlaag. Speel je de sterke, dan gaat de computer hangen zodra je binnen 1,7 m van de hendelplek staat, en trek jij aan de ketting. Zijn de spelers niet geketend, dan zakt de hendel na 1,3 seconden vanzelf."
+ ],
+ "klaar": "Bij het zevende uur is de kamer opgelost. Het kasteel telt een opgeloste kamer: een kaars van de drie die nodig zijn voor de gedekte tafel.",
+ "oplossing": "Zoek drie keer de kleine klok die voor allebei loopt; welke dat is, is elke keer anders. Dunne hangt aan de hendel op het platform, sterke trekt aan de ketting. Loop daarna zeven keer samen naar dezelfde kant onder de slinger door, telkens net nadat hij voorbij is. Tijdens de adem bij uur 3 kan de slinger niemand raken.",
+ "punten": [
+  {"nr": 1, "x": 0, "z": 0, "titel": "De slinger", "uitleg": "Zwaait langs x. Het midden van de schijf hangt op zijn laagst op 1,4 m; de schijf is 1,8 m breed."},
+  {"nr": 2, "x": 0, "z": -1.4, "titel": "Voor de slinger", "uitleg": "Wachtplek aan de kant van de halldeur."},
+  {"nr": 3, "x": 0, "z": 1.4, "titel": "Achter de slinger", "uitleg": "Wachtplek aan de kant van de wijzerplaat."},
+  {"nr": 4, "x": -5.66, "z": 2.88, "titel": "Voet van de trap", "uitleg": "15 treden van 0,2 m langs de wand."},
+  {"nr": 5, "x": -0.44, "z": 6.33, "titel": "De hendel", "uitleg": "Plek van de dunne op het platform van 3 m. De greep zit op 5,1 m boven de vloer, buiten bereik van de sterke."},
+  {"nr": 6, "x": 0, "z": 7.2, "titel": "De wijzerplaat", "uitleg": "Midden op 7,95 m. Staat op twintig voor twaalf tot de hendel omlaag gaat. Hier verschijnt de schaduw."},
+  {"nr": 7, "x": 5.9, "z": -3.6, "titel": "Kleine klokken rechtsonder", "uitleg": "Zes van de veertien klokken die meedoen hangen in dit stuk wand."},
+  {"nr": 8, "x": -5.61, "z": -4.03, "titel": "Kleine klokken linksonder", "uitleg": "Nog vier klokken die meedoen. De laatste vier hangen rechtsboven."},
+  {"nr": 9, "x": 5.42, "z": 4.28, "titel": "De klok die gelijk staat", "uitleg": "Staat net als de grote op twintig voor twaalf en loopt nooit. Hoort niet bij de puzzel."},
+  {"nr": 10, "x": -1.79, "z": 6.69, "titel": "Luisteren aan de wand", "uitleg": "Onder het platform hoor je een hartslag. Hoort niet bij de puzzel."}
+ ],
+ "looplijn": [[0, -7.5], [0, -4.5], [4.8, -3.2], [4.9, 0.9], [4.2, 4], [0, 3], [-4.8, 1.6], [-5.66, 2.88], [-4.5, 4.5], [-2.68, 5.76], [-0.44, 6.33], [-2.68, 5.76], [-5.66, 2.88], [-3, 1.6], [0, 1.4], [0, -1.4]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Kamer binnen", "soort": "start"},
+   {"id": "b", "tekst": "Lopende klokken vergelijken", "soort": "stap"},
+   {"id": "c", "tekst": "Loopt die voor allebei?", "soort": "keuze"},
+   {"id": "d", "tekst": "Gelach, minder valse klokken", "soort": "fout"},
+   {"id": "e", "tekst": "Dunne hangt, sterke trekt ketting", "soort": "stap"},
+   {"id": "f", "tekst": "Samen onder de slinger door", "soort": "stap"},
+   {"id": "g", "tekst": "Allebei op tijd erdoor?", "soort": "keuze"},
+   {"id": "h", "tekst": "Klap: een uur kwijt", "soort": "fout"},
+   {"id": "i", "tekst": "Tijd om: drie uren kwijt", "soort": "fout"},
+   {"id": "j", "tekst": "Uur 3: alles staat stil", "soort": "stap"},
+   {"id": "k", "tekst": "Zeven uur, kaars aan", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""},
+   {"van": "b", "naar": "c", "tekst": ""},
+   {"van": "c", "naar": "d", "tekst": "nee"},
+   {"van": "d", "naar": "b", "tekst": "opnieuw"},
+   {"van": "c", "naar": "b", "tekst": "ja, nog geen 3"},
+   {"van": "c", "naar": "e", "tekst": "ja, 3 van 3"},
+   {"van": "e", "naar": "f", "tekst": "75 s"},
+   {"van": "f", "naar": "g", "tekst": ""},
+   {"van": "g", "naar": "f", "tekst": "ja, uur erbij"},
+   {"van": "g", "naar": "h", "tekst": "geraakt"},
+   {"van": "h", "naar": "f", "tekst": ""},
+   {"van": "f", "naar": "i", "tekst": "te traag"},
+   {"van": "i", "naar": "e", "tekst": "opnieuw, 15 s meer"},
+   {"van": "g", "naar": "j", "tekst": "uur 3, een keer"},
+   {"van": "j", "naar": "f", "tekst": "na 5 s"},
+   {"van": "g", "naar": "k", "tekst": "uur 7"}
+  ]
+ },
+ "vragen": [
+  "Belangrijk: een oversteek telt overal in de kamer, want er wordt alleen naar z gekeken en niet naar x (ClockGame.cs:125). Op papier komt de schijf niet verder dan ongeveer 5,5 m opzij, terwijl de kamer 7 m straal heeft. Vlak bij de zijdeuren kunnen de spelers dus heen en weer lopen zonder geraakt te worden. Best nakijken in het spel.",
+  "Tijdens de adem staan tijd en slinger stil, maar oversteken telt nog wel mee en de slinger kan niemand raken (ClockRules.cs:123 en ClockGame.cs:176). In die 5 seconden zijn dus een paar gratis uren te halen. Bedoeld als cadeau?",
+  "Ook als de hendel weer omhoog is kost een klap van de slinger nog een uur (ClockRules.cs:117), terwijl er dan geen uren te winnen zijn. Bedoeld?",
+  "Wie alleen speelt ziet enkel de goede klok lopen (ClockGame.cs:199). Het vergelijken valt dan helemaal weg en het wordt gewoon zoeken. Is dat genoeg?",
+  "De plaatsen van de kleine klokken zijn nagerekend met dezelfde toevalsreeks als de code, niet afgelezen uit de scene."
+ ]
+}

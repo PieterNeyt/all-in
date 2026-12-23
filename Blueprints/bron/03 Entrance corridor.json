@@ -1,0 +1,73 @@
+{
+ "nr": "03", "naam": "Entrance corridor", "model": "Corridors",
+ "inHetKort": "Een rood met gouden gang met een gewelf vol sterren, en een kapstok met vier verse naamkaartjes. In het verhaal loop je er met de Host doorheen, van de hal naar de Arched corridor. Er is geen puzzel.",
+ "opbouw": [
+  "De gang is 5 m breed, 11 m lang en 5,9 m hoog. Je loopt recht van de ene deur (z -6) naar de andere (z 6) over een rode loper.",
+  "Vier paar pilaren met bogen delen de gang in stukken. De vier vaandels en vier kaarsstandaards staan om en om links en rechts, zodat het midden vrij blijft.",
+  "In het midden hangt een lantaarn die het grootste deel van het licht geeft.",
+  "De kapstok hangt rechts bij het einde, met een eigen lampje. Je loopt er dus vanzelf langs vlak voor de volgende deur.",
+  "Links vooraan is een derde deur (z -3,275). In het verhaal is die op slot."
+ ],
+ "waarom": [
+  "De gang geeft rust en sfeer tussen de grote hal en de engere gangen, en tijd voor een gesprek met de Host.",
+  "Aan de kapstok hangen vier kaartjes zonder stof, getekend met een toetsenbord, een bord, een camera en een gewicht. Dat zijn jullie vier: de gasten werden verwacht.",
+  "De drie jassen die er nog hangen zijn van gasten die nooit terugkwamen. De Host zegt: They did not need them any more.",
+  "Schrikmoment voor een van de twee: sta je bij je eigen kaartje, dan kan je horen I ironed yours myself. De ander krijgt het niet te horen."
+ ],
+ "stappen": [
+  {"titel": "Vanuit de hal", "wat": "Ga achter de Host aan door de bovendeur rechts.", "reactie": "Hij opent de deur zelf. Ze valt later vanzelf weer dicht."},
+  {"titel": "Door de gang", "wat": "Loop mee over de loper.", "reactie": "Bro en Pip praten met de Host: Do you lift, sir? Guests, mostly."},
+  {"titel": "Langs de kapstok", "wat": "Bekijk de jassen en de kaartjes.", "reactie": "Pip merkt de vergeten jassen op. Bij je eigen kaartje kan je de Host horen fluisteren."},
+  {"titel": "Verder", "wat": "Ga door de deur aan het einde.", "reactie": "In het verhaal ligt daar de Arched corridor. De Host loopt gewoon door."},
+  {"titel": "De Host vlucht", "wat": "Dit zie je alleen vanuit de Bedroom, als alle deuren openvliegen.", "reactie": "Hij rent achterwaarts terug tot midden in deze gang en is dan weg."},
+  {"titel": "Later op de avond", "wat": "Kom terug vanuit de Bedroom (linkerdeur) of vanuit de Portrait gallery.", "reactie": "Je vindt een rustige doorloopkamer. Ze telt niet mee voor de kaarsen."}
+ ],
+ "regels": [
+  {"regel": "Halve breedte en halve lengte van de gang", "waarde": "2,5 m en 5,5 m", "bron": "Corridors.cs:922"},
+  {"regel": "Hoogte van het gewelf", "waarde": "5,9 m", "bron": "Corridors.cs:922"},
+  {"regel": "Deur uit de hal valt dicht als niemand in de buurt is, na", "waarde": "6 s", "bron": "StorySetup.cs:34"},
+  {"regel": "Deur naar de Arched corridor valt dicht na", "waarde": "6 s", "bron": "StorySetup.cs:35"},
+  {"regel": "Afstand tot je eigen kaartje voor het gefluister", "waarde": "2,4 m", "bron": "Scares.cs:268"},
+  {"regel": "De Host opent een deur vanaf deze afstand", "waarde": "3,5 m", "bron": "Teller.cs:12"},
+  {"regel": "Nummer van deze kamer in de ring", "waarde": "11 van 12", "bron": "CastleSetup.cs:19"}
+ ],
+ "fout": [
+  "Er kan niets fout gaan. Blijf je hangen, dan wacht de Host, waarschuwt na 4 s en word je na 7 s opgehaald.",
+  "De derde deur links: Locked.",
+  "In het verhaal kan de deur achter je met een klap dichtslaan als niemand kijkt. Dat is alleen om te schrikken.",
+  "Speel je alleen, dan loopt de computer mee."
+ ],
+ "klaar": "Je bent klaar zodra je door de volgende deur bent. De gang levert geen kaars op.",
+ "oplossing": "Er valt niets op te lossen. Geheim: gerekend vanaf de kant van de hal horen de verse kaartjes bij de Nerd (toetsenbord), de Driver (bord), Pip (camera) en Bro (gewicht).",
+ "punten": [
+  {"nr": 1, "x": 0, "z": -6, "titel": "Deur vanuit de hal", "uitleg": "In het verhaal de bovendeur rechts van de hal. Later op de avond ligt hier de Portrait gallery."},
+  {"nr": 2, "x": -3, "z": -3.275, "titel": "Derde deur", "uitleg": "In het verhaal op slot. In het kasteel leidt ze alleen om 10 uur en om middernacht naar de hal."},
+  {"nr": 3, "x": 0, "z": 0, "titel": "Midden van de gang", "uitleg": "Onder de lantaarn (op 3,75 m). Tot hier vlucht de Host."},
+  {"nr": 4, "x": 2.5, "z": 3.275, "titel": "Kapstok", "uitleg": "Twee rijen haken op 1,4 en 2 m hoogte. Drie oude jassen en vier verse naamkaartjes op 1,5 m."},
+  {"nr": 5, "x": 0.9, "z": -4.05, "titel": "Hoek van de loper", "uitleg": "Onder de loper liggen vier knopen. De hoek kan in het spel niet opgetild worden."},
+  {"nr": 6, "x": 2.12, "z": -1.95, "titel": "Kaarsstandaard", "uitleg": "Een van de vier. De andere staan op z -4,6 rechts en z 1,95 en 4,6 links."},
+  {"nr": 7, "x": 0, "z": 6, "titel": "Volgende deur", "uitleg": "In het verhaal naar de Arched corridor. In het kasteel naar de Bedroom."}
+ ],
+ "looplijn": [[0, -6], [0, 0], [0, 6]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Vanuit de grote hal", "soort": "start"},
+   {"id": "b", "tekst": "Loop mee met de Host", "soort": "stap"},
+   {"id": "c", "tekst": "Kijken bij de kapstok?", "soort": "keuze"},
+   {"id": "d", "tekst": "Kaartjes zien, soms gefluister", "soort": "stap"},
+   {"id": "e", "tekst": "Te ver achter?", "soort": "keuze"},
+   {"id": "f", "tekst": "Host wacht, haalt je op", "soort": "fout"},
+   {"id": "g", "tekst": "Naar de Arched corridor", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""}, {"van": "b", "naar": "c", "tekst": ""}, {"van": "c", "naar": "d", "tekst": "ja"}, {"van": "c", "naar": "e", "tekst": "nee"},
+   {"van": "d", "naar": "e", "tekst": ""}, {"van": "e", "naar": "f", "tekst": "ja"}, {"van": "f", "naar": "g", "tekst": "na 7 s"}, {"van": "e", "naar": "g", "tekst": "nee"}
+  ]
+ },
+ "vragen": [
+  "Volgens het commentaar is dit de toegangsgang van de eetzaal (Corridors.cs:920), maar in het kasteel slaat de ring de eetzaal over en komt de deur aan het einde uit in de Bedroom (CastleRules.cs:83 tot 87). Klopt de naam nog voor spelers?",
+  "In het gastenboek schrijft de Nerd over de kapstok Hooks in the wall. Too high for coats (BookThings.cs:28). Maar er hangen jassen aan, en de onderste rij zit op 1,4 m (Corridors.cs:953 en 1191). De zin past niet bij het beeld.",
+  "Onder de loper liggen vier knopen klaar (Corridors.cs:970), maar alleen de tapijten van de Bedroom, de Portrait gallery, de Bent corridor en het tapijt met het luik kunnen omhoog (CastleSetup.cs:303 tot 320). Niemand krijgt ze dus te zien.",
+  "Er staat een plek Waiting line klaar op z 4,2 (Corridors.cs:948) die nergens in de code gebruikt wordt. Moest hier nog iets komen?"
+ ]
+}

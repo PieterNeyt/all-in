@@ -1,0 +1,76 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// The body of a player, your own or somebody else's. From inside the head is only a shadow, and the neck stays behind the eye.
+[DefaultExecutionOrder(-10)]
+public class OwnBody : MonoBehaviour
+{
+    // The view may turn this far before the feet follow.
+    const float Loose = 50f, Furthest = 80f;
+    const float Behind = 0.16f, BehindLow = 0.3f, Inside = 0.4f;
+
+    public Player Player;
+    public Gait Gait;
+    public Camera View; // of whoever plays on this computer
+
+    Vector3 last, going;
+    float turn, turnSpeed;
+    bool isPlaced, isTurning, isInside;
+    Renderer[] head;
+
+    void Start()
+    {
+        head = Gait.Walker.Head.GetComponentsInChildren<Renderer>(true);
+        isInside = true;
+    }
+
+    void LateUpdate() => Follow(Time.deltaTime);
+
+    public void Follow(float delta)
+    {
+        if (delta <= 0f) return;
+        Vector3 place = Player.transform.position;
+        float view = Player.transform.eulerAngles.y, wanted = view, soft = 0.14f;
+        if (!isPlaced || (place - last).sqrMagnitude > 1f) (isPlaced, last, turn, going) = (true, place, view, Vector3.zero);
+        Vector3 moved = (place - last) / delta;
+        going = Vector3.Lerp(going, new Vector3(moved.x, 0f, moved.z), 1f - Mathf.Exp(-12f * delta));
+        last = place;
+
+        if (going.magnitude > 0.4f)
+        {
+            // Sideways the hips turn along, so that the legs do not cross.
+            float across = Mathf.DeltaAngle(view, Mathf.Atan2(going.x, going.z) * Mathf.Rad2Deg);
+            if (Mathf.Abs(across) > 100f) across -= Mathf.Sign(across) * 180f;
+            wanted += Mathf.Clamp(across, -Loose, Loose);
+            isTurning = false;
+        }
+        else
+        {
+            isTurning = Mathf.Abs(Mathf.DeltaAngle(turn, view)) > (isTurning ? 6f : Loose);
+            if (!isTurning) wanted = turn;
+            soft = 0.2f;
+        }
+        turn = Mathf.SmoothDampAngle(turn, wanted, ref turnSpeed, soft, 900f, delta);
+        turn = view - Mathf.Clamp(Mathf.DeltaAngle(turn, view), -Furthest, Furthest);
+        transform.SetPositionAndRotation(place - Player.transform.forward * Mathf.Lerp(Behind, BehindLow, Player.Crouched), Quaternion.Euler(0f, turn, 0f));
+        Gait.Crouch = Player.Crouched;
+        Gait.InAir = Player.InAir;
+
+        bool isIn = (View.transform.position - Player.Eye.position).magnitude < Inside;
+        if (isIn != isInside) ShowHead(!isIn);
+        isInside = isIn;
+        // Others see where you look.
+        Gait.HasLook = !isIn;
+        Gait.LookAt = Player.Eye.position + Player.Eye.forward * 5f;
+    }
+
+    void ShowHead(bool isSeen)
+    {
+        // What was too small for a shadow would only now get one.
+        foreach (Renderer part in head)
+        {
+            if (part.shadowCastingMode == ShadowCastingMode.Off) part.enabled = isSeen;
+            else part.shadowCastingMode = isSeen ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+        }
+    }
+}

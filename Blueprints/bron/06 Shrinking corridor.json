@@ -1,0 +1,85 @@
+{
+ "nr": "06", "naam": "Shrinking corridor", "model": "Corridors",
+ "inHetKort": "Een gang die naar het einde toe krimpt, van 4 bij 5 m naar een opening van 1,3 bij 1,5 m. Achter die opening staat een kist in de weg. Je duwt ze samen opzij.",
+ "opbouw": [
+  "Eerst een recht stuk van 3,5 m, daarna zes vakken over 10,7 m die elk een stuk kleiner zijn dan het vorige. Lambrisering, schilderijen, deuren en lampen krimpen mee.",
+  "Van ver lijkt de gang daardoor gewoon lang. Pas als je loopt, merk je dat jij te groot wordt.",
+  "Achter de smalle opening ligt een klein portaal met gewone maten: 4 m breed, 2,8 m diep, 4,4 m hoog, met een deur.",
+  "Rechts langs de smalle helft staat een rij schoenen. Ze wijst naar het einde.",
+  "De kist staat een halve meter achter de opening, precies in het midden.",
+  "Het licht wordt ook kleiner en zwakker naar het einde toe. In het portaal hangt weer een gewone lamp."
+ ],
+ "waarom": [
+  "De ruimte zelf is de grap: de gang is een optische truc die echt blijkt te zijn.",
+  "De twee lichamen maken het verschil. De Nerd is lang en moet bukken, maar past langs de kist. De Driver is klein, maar te breed om erlangs te kunnen.",
+  "Duwen kan van beide kanten en allebei tegelijk. Samen gaat het sneller: ongeveer 3,3 s in plaats van 4,5 s.",
+  "Eng extraatje: de laatste twee plaatsen in de rij schoenen zijn leeg en hebben jullie maten, 46 en 41. Probeer je ze allebei en kijk je weg, dan staan er schoenen. Still warm."
+ ],
+ "stappen": [
+  {"titel": "De gang in", "wat": "Loop vanuit de Library de brede kant in.", "reactie": "Alles wordt kleiner terwijl je loopt."},
+  {"titel": "Voorbij de helft", "wat": "Loop verder langs de schoenen.", "reactie": "Speel je alleen, dan zegt de computer iets: There are shoes. of Tell me there is food at the end."},
+  {"titel": "Je plaats in de rij", "wat": "Probeer allebei de lege plaats met jouw maat. Dit hoeft niet.", "reactie": "It fits exactly. Als niemand kijkt, staan er plots twee paar schoenen."},
+  {"titel": "Door de opening", "wat": "De Nerd bukt en glipt langs de kist. De Driver geraakt er niet voorbij.", "reactie": "De kist staat in de weg."},
+  {"titel": "Duwen", "wat": "Houd de toets ingedrukt op de kist.", "reactie": "De kist schuift met schokken naar links achter."},
+  {"titel": "Uit de weg", "wat": "Staat er iemand links van de kist, dan moet die opzij.", "reactie": "Zolang schuift de kist niet en lees je Push. Somebody stands in its way."},
+  {"titel": "Doorlopen", "wat": "Ga samen naar de deur in het portaal.", "reactie": "De kamer is opgelost en er brandt een kaars."}
+ ],
+ "regels": [
+  {"regel": "De Driver alleen duwt de kist weg in", "waarde": "4,5 s", "bron": "ShrinkingGame.cs:23"},
+  {"regel": "De Nerd alleen duwt de kist weg in", "waarde": "12 s", "bron": "ShrinkingGame.cs:23"},
+  {"regel": "Duwen telt tot deze afstand van de kist", "waarde": "2,9 m", "bron": "ShrinkingGame.cs:23"},
+  {"regel": "De kist schuift", "waarde": "1,25 m opzij en 0,3 m naar achter", "bron": "RoomPuzzleSetup.cs:444"},
+  {"regel": "Ruimte tussen opening en kist", "waarde": "0,5 m", "bron": "RoomPuzzleSetup.cs:440"},
+  {"regel": "Halve breedte van de gang, van breed naar smal", "waarde": "2 m naar 0,65 m", "bron": "Corridors.cs:390"},
+  {"regel": "Zichtbare hoogte van de gang, van hoog naar laag", "waarde": "5 m naar 1,5 m", "bron": "Corridors.cs:390"},
+  {"regel": "Lengte van de Nerd: rechtop en gebukt", "waarde": "1,95 m en 1,15 m", "bron": "Physique.cs:22"},
+  {"regel": "Lengte van de Driver: rechtop en gebukt", "waarde": "1,6 m en 0,8 m", "bron": "Physique.cs:23"},
+  {"regel": "Een hint verschijnt als er niets vooruitgaat na", "waarde": "35 s", "bron": "RoomGame.cs:84"}
+ ],
+ "fout": [
+  "Er is geen straf. Stop je met duwen, dan blijft de kist staan waar ze is.",
+  "Staat er iemand tussen de kist en de linkermuur, dan stopt ze tot die speler weg is.",
+  "Sta je aan de andere kant te duwen en komt de kist naar je toe, dan word je vanzelf achteruit gezet.",
+  "Kom je 35 s niet vooruit, dan krijgt elke speler een eigen hint.",
+  "Speel je alleen, dan duwt de Driver als computer vanzelf zolang die dicht bij de kist staat."
+ ],
+ "klaar": "Als de kist helemaal opzij is. De kamer telt dan als opgelost en geeft een van de drie nodige kaarsen. De weg naar het Bath house is vrij voor allebei.",
+ "oplossing": "Ga allebei bij de kist staan, niet links ervan, en houd de toets ingedrukt tot ze opzij is. De Driver kan het ook alleen in 4,5 s.",
+ "punten": [
+  {"nr": 1, "x": 0, "z": -9, "titel": "Brede deur", "uitleg": "In het kasteel vanuit de Library. Hier is de gang 4 m breed en 5 m hoog."},
+  {"nr": 2, "x": -2.5, "z": -6.75, "titel": "Derde deur", "uitleg": "Alleen om 7 en 8 uur en om middernacht naar de hal, anders naar steen."},
+  {"nr": 3, "x": 0, "z": -5, "titel": "Hier begint het krimpen", "uitleg": "Vanaf hier zes vakken tot z 5,7."},
+  {"nr": 4, "x": 0.69, "z": 3.55, "titel": "Rij schoenen", "uitleg": "Staat tegen de rechtermuur, van ongeveer z 2,3 tot 4,8."},
+  {"nr": 5, "x": 0.47, "z": 5.34, "titel": "Twee lege plaatsen", "uitleg": "Maat 46 voor de Nerd en 41 voor de Driver. Geen deel van de puzzel."},
+  {"nr": 6, "x": 0, "z": 5.7, "titel": "Smalle opening", "uitleg": "1,3 m breed. Je ziet 1,5 m hoogte."},
+  {"nr": 7, "x": 0, "z": 6.6, "titel": "Kist", "uitleg": "Een kubus van 0,8 m. Duwen kan van beide kanten."},
+  {"nr": 8, "x": -1.25, "z": 6.9, "titel": "Plek na het duwen", "uitleg": "Hier komt de kist tegen de linkermuur van het portaal."},
+  {"nr": 9, "x": 0, "z": 9, "titel": "Deur van het portaal", "uitleg": "In het kasteel naar het Bath house."}
+ ],
+ "looplijn": [[0, -9], [0, -5], [0, 5.7], [0, 6.6], [0, 9]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Brede kant van de gang", "soort": "start"},
+   {"id": "b", "tekst": "Alles krimpt mee", "soort": "stap"},
+   {"id": "c", "tekst": "Kist achter de opening", "soort": "stap"},
+   {"id": "d", "tekst": "Past iedereen erlangs?", "soort": "keuze"},
+   {"id": "e", "tekst": "Nerd glipt erlangs", "soort": "stap"},
+   {"id": "f", "tekst": "Duwen, liefst samen", "soort": "stap"},
+   {"id": "g", "tekst": "Staat iemand links ervan?", "soort": "keuze"},
+   {"id": "h", "tekst": "Kist zit vast", "soort": "fout"},
+   {"id": "i", "tekst": "Kist opzij, een kaars", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""}, {"van": "b", "naar": "c", "tekst": ""}, {"van": "c", "naar": "d", "tekst": ""}, {"van": "d", "naar": "e", "tekst": "Nerd"},
+   {"van": "d", "naar": "f", "tekst": "Driver niet"}, {"van": "e", "naar": "f", "tekst": "andere kant"}, {"van": "f", "naar": "g", "tekst": ""}, {"van": "g", "naar": "h", "tekst": "ja"},
+   {"van": "h", "naar": "f", "tekst": "ga opzij"}, {"van": "g", "naar": "i", "tekst": "nee"}
+  ]
+ },
+ "vragen": [
+  "Samenwerken is niet nodig: de Driver duwt de kist alleen weg in 4,5 s en de Nerd in 12 s (ShrinkingGame.cs:62). Moet deze kamer allebei nodig hebben?",
+  "Speel je alleen als Nerd, dan lost de kamer zichzelf op: de computer duwt vanzelf zodra die binnen 2,9 m van de kist staat, ook als jij niets doet (ShrinkingGame.cs:59). Bij alleen spelen als Driver helpt de Nerd niet mee.",
+  "De opening is 1,5 m hoog voor het oog, maar de botsing begint pas op 1,7 m (Corridors.cs:446). De Driver is 1,6 m en kan dus rechtop door de balk lopen, terwijl het commentaar op regel 442 zegt dat bukken nodig is.",
+  "Het schuine plafond houdt niemand tegen (Corridors.cs:442). De Nerd is 1,95 m en steekt vanaf ongeveer z 4,3 met het hoofd door het zichtbare plafond, tot bukken moet bij z 5,2. Is dat in het spel te zien?",
+  "Kom je van het Bath house, dan sta je al in het portaal en duw je de kist weg voor je de smalle gang hebt gezien. Is dat goed?"
+ ]
+}

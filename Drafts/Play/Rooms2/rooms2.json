@@ -1,0 +1,20 @@
+{
+  "lines": [
+    {"id":"rooms.library.name.1","speaker":"Nerd","scene":"rooms","trigger":"","text":"It spelled my name right.","variants":[]},
+    {"id":"rooms.library.left.1","speaker":"Nerd","scene":"rooms","trigger":"","text":"Left.","variants":["More left.","Left! No, my left."]},
+    {"id":"rooms.library.right.1","speaker":"Nerd","scene":"rooms","trigger":"","text":"Right.","variants":["More right.","Right! Keep pushing."]},
+    {"id":"rooms.library.here.1","speaker":"Nerd","scene":"rooms","trigger":"","text":"Stop! It is this one.","variants":["Here. It knocked back."]},
+    {"id":"rooms.bath.salt.1","speaker":"Driver","scene":"rooms","trigger":"","text":"That is not bath salt. That is just salt.","variants":[]},
+    {"id":"rooms.bath.behind.1","speaker":"Nerd","scene":"rooms","trigger":"","text":"There is something behind me. I am going to look.","variants":["Let go for a second. I heard feet."]},
+    {"id":"rooms.bath.host.1","speaker":"Host","scene":"rooms","trigger":"","text":"You will be rinsed later. Please do not trouble yourselves.","variants":[]},
+    {"id":"rooms.chairs.dont.1","speaker":"Nerd","scene":"rooms","trigger":"","text":"Do not sit down.","variants":[]},
+    {"id":"rooms.chairs.host.1","speaker":"Host","scene":"rooms","trigger":"","text":"Those are for people who said \"just five minutes\".","variants":[]},
+    {"id":"rooms.clock.host.1","speaker":"Host","scene":"rooms","trigger":"","text":"Thank you. Holding my breath helps with the waiting.","variants":[]},
+    {"id":"rooms.gallery.yellow.1","speaker":"Driver","scene":"rooms","trigger":"","text":"The yellow one used to blink.","variants":[]},
+    {"id":"rooms.gallery.host.1","speaker":"Host","scene":"rooms","trigger":"","text":"Everybody looks better framed.","variants":[]},
+    {"id":"rooms.arched.host.1","speaker":"Host","scene":"rooms","trigger":"","text":"It has just been cleaned. Quickly.","variants":[]},
+    {"id":"rooms.shrinking.food.1","speaker":"Driver","scene":"rooms","trigger":"","text":"Tell me there is food at the end.","variants":[]},
+    {"id":"rooms.shrinking.shoes.1","speaker":"Nerd","scene":"rooms","trigger":"","text":"There are shoes.","variants":[]},
+    {"id":"rooms.bent.host.1","speaker":"Host","scene":"rooms","trigger":"","text":"Do not stop on my account.","variants":[]}
+  ]
+}

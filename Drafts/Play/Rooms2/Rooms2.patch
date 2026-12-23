@@ -1,0 +1,15 @@
+--- a/Assets/Scripts/Mixer.cs
++++ b/Assets/Scripts/Mixer.cs
+@@ -133,6 +133,12 @@
+ 
+     // ---- For the rest of the game ----
+ 
++    // The clock room keeps the time itself. Only where that air is heard, and only when it is off.
++    public void FollowAir(string name, float time)
++    {
++        if (air.clip != null && air.clip.name == name && Mathf.Abs(air.time - time) > 0.12f) air.time = time;
++    }
++
+     // One sound at a place. Of "Chain clink 1" to "4" you ask for "Chain clink", and never get the same one twice in a row.
+     public AudioSource Play(string name, Vector3 place, float loudness = 1f) => Play(name, place, loudness, null, false);
+ 

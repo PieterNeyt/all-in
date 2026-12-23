@@ -1,0 +1,4 @@
+- More than 20 seconds from the first to the twelfth stroke, if people still come too late (Moving.LastStrokes). Left alone because the scare of midnight is being changed.
+- Steam from under the doors; an extra gong of its own (now the clock strikes and the doors swing open).
+- The dining side of the same door is still the ordinary leaf.
+- The hall of the opening film gets the doors too when its models are made again; the recorded film does not show them.

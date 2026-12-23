@@ -1,0 +1,735 @@
+{
+ "nr": "00",
+ "naam": "Overzicht",
+ "model": "",
+ "inHetKort": "All In is een spel voor twee geketende hotelgasten in een kasteel dat zich elk uur verplaatst. Een lange en een kleine sterke speler lossen samen kamers op tot het diner om middernacht. Dit overzicht volgt het spel van het menu tot TO BE CONTINUED na de eetzaal.",
+ "opbouw": [
+  "Het spel bestaat tot hier uit vijf scenes: Menu, Start (openingsfilm), Hall, Castle en Dinner. De volgende scene laadt terwijl er nog gespeeld wordt, er is geen laadscherm.",
+  "In Hall leidt de host de spelers rond langs een vaste weg. In Castle zijn ze vrij. In Dinner loopt het verhaal weer vast, met een grote puzzel in het midden.",
+  "De grote hal is het middelpunt van het kasteel. Elf kamers liggen er als een ring omheen, de eetzaal zit altijd achter de grote rode deuren rechts."
+ ],
+ "waarom": [
+  "De lange reikt en kijkt hoog, de kleine duwt en past onder lage dingen. Zo heeft elke kamer beide nodig.",
+  "De ketting van 1.55 m houdt de twee altijd in dezelfde kamer.",
+  "De klok loopt altijd door, zodat er druk is. Wie snel klaar is hoeft niet lang te wachten: bij de rode deuren loopt de klok zes keer sneller."
+ ],
+ "stappen": [
+  {
+   "titel": "Menu",
+   "wat": "Kies Play, Friend of Continue.",
+   "reactie": "Het hek gaat open en de camera vliegt naar de voordeur."
+  },
+  {
+   "titel": "Openingsfilm",
+   "wat": "Kijk, of houd 1 seconde ingedrukt om over te slaan.",
+   "reactie": "De film van ongeveer 68 seconden speelt terwijl de hal laadt."
+  },
+  {
+   "titel": "Aankomst in de hal",
+   "wat": "Rondkijken, op de bel drukken, naar boven gaan.",
+   "reactie": "De host verschijnt na 45 seconden, of vanaf 25 seconden als iemand belt of de trap op gaat."
+  },
+  {
+   "titel": "De rondleiding",
+   "wat": "Volg de host langs de klok, de gang en de kamer van de vrienden.",
+   "reactie": "De vrienden worden opgesloten. Wie ver achterblijft wordt na 7 seconden bijgehaald."
+  },
+  {
+   "titel": "De slaapkamer",
+   "wat": "Rondkijken terwijl de host uitlegt wat van hem is.",
+   "reactie": "De host maakt de twee met de ketting aan elkaar vast en rent achteruit weg."
+  },
+  {
+   "titel": "Het kasteel",
+   "wat": "Los kamers op van zes uur tot middernacht.",
+   "reactie": "Elke opgeloste kamer steekt een kaars aan boven de deuren. Elk uur verschuift het kasteel."
+  },
+  {
+   "titel": "Middernacht",
+   "wat": "Ga naar de rode deuren in de grote hal.",
+   "reactie": "Na de klokslagen is het diner begonnen. Wie er niet is wordt gehaald."
+  },
+  {
+   "titel": "Het diner",
+   "wat": "Eten, opgesloten worden, tafel dekken, sleutel vinden.",
+   "reactie": "De stap in de gang geeft TO BE CONTINUED."
+  }
+ ],
+ "regels": [
+  {
+   "regel": "Een uur in het kasteel",
+   "waarde": "150 s",
+   "bron": "CastleRules.cs:41"
+  },
+  {
+   "regel": "De avond",
+   "waarde": "van 6 uur tot middernacht, samen 15 minuten",
+   "bron": "Ring.cs:7"
+  },
+  {
+   "regel": "Kaarsen",
+   "waarde": "3 opgeloste kamers",
+   "bron": "CastleRules.cs:39"
+  },
+  {
+   "regel": "Ketting",
+   "waarde": "1.55 m",
+   "bron": "Chain.cs:12"
+  },
+  {
+   "regel": "Vrije tijd in de hal",
+   "waarde": "45 s, vanaf 25 s als iemand de host roept",
+   "bron": "Story.cs:14"
+  },
+  {
+   "regel": "Film overslaan",
+   "waarde": "1 s ingedrukt houden",
+   "bron": "Intro.cs:10"
+  }
+ ],
+ "fout": [
+  "Tot en met de eetzaal kan niemand verliezen of sterven. Te laat zijn betekent dat de host komt halen, daarna gaat het diner gewoon door.",
+  "Wie in de hal achterblijft hoort na 4 seconden een waarschuwing en staat na 7 seconden plots weer bij de anderen.",
+  "Alleen spelen kan: de computer loopt met het andere lichaam mee en met een toets wordt gewisseld.",
+  "Na stoppen in het kasteel gaat Continue verder in de kamer waar de avond bewaard is, met de opgeloste kamers. De andere delen beginnen opnieuw bij hun begin."
+ ],
+ "klaar": "Het deel is klaar als iemand met de sleutel van het diner de gang in stapt. Dan komt TO BE CONTINUED en het menu.",
+ "oplossing": "Los drie kamers met een spel op, volg daarna de vlammen die scheef staan naar de grote hal en wacht samen dicht bij de rode deuren. Zorg dat beide spelers voor het einde van de twaalfde slag in de eetzaal staan. De oplossing van elke kamer staat in de eigen blauwdruk.",
+ "punten": [],
+ "looplijn": [],
+ "flow": {
+  "knopen": [
+   {
+    "id": "a",
+    "tekst": "Menu",
+    "soort": "start"
+   },
+   {
+    "id": "b",
+    "tekst": "Openingsfilm",
+    "soort": "stap"
+   },
+   {
+    "id": "c",
+    "tekst": "Hal en rondleiding",
+    "soort": "stap"
+   },
+   {
+    "id": "d",
+    "tekst": "Slaapkamer, aan de ketting",
+    "soort": "stap"
+   },
+   {
+    "id": "e",
+    "tekst": "Kasteel: kamers oplossen",
+    "soort": "stap"
+   },
+   {
+    "id": "f",
+    "tekst": "Drie kaarsen aan?",
+    "soort": "keuze"
+   },
+   {
+    "id": "g",
+    "tekst": "Wachten bij de rode deuren",
+    "soort": "stap"
+   },
+   {
+    "id": "h",
+    "tekst": "Middernacht",
+    "soort": "stap"
+   },
+   {
+    "id": "i",
+    "tekst": "Beiden op tijd aan tafel?",
+    "soort": "keuze"
+   },
+   {
+    "id": "j",
+    "tekst": "Host komt hen halen",
+    "soort": "fout"
+   },
+   {
+    "id": "l",
+    "tekst": "Diner en puzzel",
+    "soort": "stap"
+   },
+   {
+    "id": "m",
+    "tekst": "TO BE CONTINUED",
+    "soort": "klaar"
+   }
+  ],
+  "pijlen": [
+   {
+    "van": "a",
+    "naar": "b",
+    "tekst": "hek open"
+   },
+   {
+    "van": "b",
+    "naar": "c",
+    "tekst": "film klaar of overgeslagen"
+   },
+   {
+    "van": "c",
+    "naar": "d",
+    "tekst": ""
+   },
+   {
+    "van": "d",
+    "naar": "e",
+    "tekst": "host rent weg"
+   },
+   {
+    "van": "e",
+    "naar": "f",
+    "tekst": ""
+   },
+   {
+    "van": "f",
+    "naar": "e",
+    "tekst": "nee"
+   },
+   {
+    "van": "f",
+    "naar": "g",
+    "tekst": "ja"
+   },
+   {
+    "van": "g",
+    "naar": "h",
+    "tekst": "klok 6x sneller"
+   },
+   {
+    "van": "e",
+    "naar": "h",
+    "tekst": "na 15 minuten"
+   },
+   {
+    "van": "h",
+    "naar": "i",
+    "tekst": ""
+   },
+   {
+    "van": "i",
+    "naar": "l",
+    "tekst": "ja"
+   },
+   {
+    "van": "i",
+    "naar": "j",
+    "tekst": "nee"
+   },
+   {
+    "van": "j",
+    "naar": "l",
+    "tekst": ""
+   },
+   {
+    "van": "l",
+    "naar": "m",
+    "tekst": "sleutel en de gang in"
+   }
+  ]
+ },
+ "verloop": [
+  {
+   "titel": "Menu",
+   "scene": "Menu",
+   "wat": "Een hek met borden en een kraai. Play begint vooraan of laat een bereikt deel kiezen, Friend opent een spel voor twee, Continue gaat verder met de laatste nacht.",
+   "volgende": "Het hek zwaait open, in 4.4 seconden (2.4 met rustige camera). Daarna start het gekozen deel.",
+   "bron": "Menu.cs:169"
+  },
+  {
+   "titel": "Openingsfilm",
+   "scene": "Start",
+   "wat": "De rit met het busje, het hotel in de verte, de host bij de deur.",
+   "volgende": "De film is klaar of 1 seconde overgeslagen. Met twee beslist de speler die het spel opende. De voordeur valt dicht.",
+   "bron": "Intro.cs:67"
+  },
+  {
+   "titel": "De hal",
+   "scene": "Hall",
+   "wat": "Vrije tijd. De vrienden proberen de sofa, bekijken koffers en doen squats.",
+   "volgende": "Na 45 seconden, of vanaf 25 seconden als iemand belt of de trap op gaat, wordt het stil en staat de host er.",
+   "bron": "Story.cs:119"
+  },
+  {
+   "titel": "Welkom en rondleiding",
+   "scene": "Hall",
+   "wat": "De host vertelt de regels en loopt naar de klok en de kamer van de vrienden.",
+   "volgende": "De vrienden zijn binnen en hun deur gaat op slot.",
+   "bron": "Story.cs:212"
+  },
+  {
+   "titel": "De slaapkamer",
+   "scene": "Hall",
+   "wat": "De host toont de kamer. Even donker, dan staat hij tussen de twee en de deur en bindt hen vast.",
+   "volgende": "De host rent achteruit weg, de deur slaat dicht en na 3.5 seconden begint het kasteel.",
+   "bron": "Story.cs:99"
+  },
+  {
+   "titel": "Het kasteel",
+   "scene": "Castle",
+   "wat": "Van zes uur tot middernacht vrij door de kamers. De host, de vrienden in de muren en het kasteel reageren.",
+   "volgende": "De klok bereikt middernacht. Dat gebeurt altijd, ook zonder opgeloste kamers.",
+   "bron": "CastleRules.cs:144"
+  },
+  {
+   "titel": "Middernacht",
+   "scene": "Castle",
+   "wat": "De klok slaat twaalf, met stilte voor de laatste slag. Elke deur naar de hal komt nu uit in de grote hal.",
+   "volgende": "Zijn beiden aan tafel, dan na 2.5 seconden het diner. Anders haalt de host hen op.",
+   "bron": "Evening.cs:203"
+  },
+  {
+   "titel": "Het diner",
+   "scene": "Dinner",
+   "wat": "Eten, toast, opgesloten, vier kaarten op vier stoelen, de vijfde plaats, de sleutel.",
+   "volgende": "Iemand stapt met de open deur de gang in.",
+   "bron": "Dinner.cs:135"
+  },
+  {
+   "titel": "TO BE CONTINUED",
+   "scene": "Dinner",
+   "wat": "Zwart beeld met de woorden.",
+   "volgende": "Na 8 seconden terug naar het menu.",
+   "bron": "DinnerScreen.cs:62"
+  }
+ ],
+ "kasteel": {
+  "uitleg": [
+   "De kamers hebben een nummer van 1 tot 12 en liggen in een ring om de grote hal. Kamer 10 is de kamer van de vrienden, die blijft op slot. Kamer 12 is de eetzaal, die beweegt nooit.",
+   "Elke kamer heeft drie deuren: Previous en Next naar de buren in de ring, en Hall naar de grote hal. De buren veranderen nooit. De ring slaat kamer 10 en 12 over, dus na 9 komt 11 en na 11 komt 1.",
+   "De grote hal heeft vier deuren: links, linksboven, rechtsboven en rechts. Rechts is altijd de eetzaal. De andere drie wijzen elk uur een andere kamer aan, zie deurenPerUur.",
+   "Een kamer die op dat uur niet voor een haldeur ligt, heeft achter de eigen haldeur alleen een muur. Vanaf middernacht komt elke haldeur uit in de grote hal, bij de linkerdeur.",
+   "Er is geen toeval bij: welke kamer waar zit volgt alleen uit het uur.",
+   "Het kasteel verschuift pas als alle deuren dicht zijn. Houdt iemand een deur open, dan wacht de verschuiving. Een kamer waar de spelers staan draait mee zonder dat ze het merken, ze horen steen schuiven en het beeld trilt 2.6 seconden.",
+   "In werkelijkheid bestaan er steeds hoogstens twee kamers naast elkaar: die van de spelers en die achter de open deur. Er kan maar een deur tegelijk open. De rest staat ver onder de vloer geparkeerd.",
+   "Een deur valt vanzelf dicht als niemand in de buurt is, maar nooit tussen de twee spelers in.",
+   "Achter een muurdeur zit de eerste keren iets anders: een gedekte tafel, een kale muur, pyjama's, kussens en een oog. Daarna een kale muur met een briefje. Zulke kijkdeuren gaan op een ketting, alleen op een kier.",
+   "Acht kamers hebben een spel. Drie ervan oplossen is genoeg, de andere vijf zijn reserve. Meer oplossen dan drie steekt geen kaars meer aan.",
+   "Boven elke deur staan drie kaarsen. Per opgeloste kamer brandt er een. Zijn er drie, dan buigen de vlammen boven de deur die de kortste weg naar de eetzaal is.",
+   "Met drie kaarsen gaat de eetzaal nog niet open. Alleen loopt de klok zes keer sneller zolang beide spelers dicht bij de rode deuren staan en alle deuren dicht zijn."
+  ],
+  "kamers": [
+   {
+    "nummer": 1,
+    "naam": "Bedroom",
+    "spel": false,
+    "vorige": "Entrance corridor",
+    "volgende": "Arched corridor"
+   },
+   {
+    "nummer": 2,
+    "naam": "Arched corridor",
+    "spel": true,
+    "vorige": "Bedroom",
+    "volgende": "Library"
+   },
+   {
+    "nummer": 3,
+    "naam": "Library",
+    "spel": true,
+    "vorige": "Arched corridor",
+    "volgende": "Shrinking corridor"
+   },
+   {
+    "nummer": 4,
+    "naam": "Shrinking corridor",
+    "spel": true,
+    "vorige": "Library",
+    "volgende": "Bath house"
+   },
+   {
+    "nummer": 5,
+    "naam": "Bath house",
+    "spel": true,
+    "vorige": "Shrinking corridor",
+    "volgende": "Chair room"
+   },
+   {
+    "nummer": 6,
+    "naam": "Chair room",
+    "spel": true,
+    "vorige": "Bath house",
+    "volgende": "Bent corridor"
+   },
+   {
+    "nummer": 7,
+    "naam": "Bent corridor",
+    "spel": true,
+    "vorige": "Chair room",
+    "volgende": "Clock room"
+   },
+   {
+    "nummer": 8,
+    "naam": "Clock room",
+    "spel": true,
+    "vorige": "Bent corridor",
+    "volgende": "Portrait gallery"
+   },
+   {
+    "nummer": 9,
+    "naam": "Portrait gallery",
+    "spel": true,
+    "vorige": "Clock room",
+    "volgende": "Entrance corridor"
+   },
+   {
+    "nummer": 10,
+    "naam": "Bedroom of the friends",
+    "spel": false,
+    "vorige": "",
+    "volgende": ""
+   },
+   {
+    "nummer": 11,
+    "naam": "Entrance corridor",
+    "spel": false,
+    "vorige": "Portrait gallery",
+    "volgende": "Bedroom"
+   },
+   {
+    "nummer": 12,
+    "naam": "Dining hall",
+    "spel": false,
+    "vorige": "",
+    "volgende": ""
+   }
+  ],
+  "deurenPerUur": [
+   {
+    "uur": 6,
+    "links": "Library",
+    "linksboven": "Bath house",
+    "rechtsboven": "Chair room",
+    "rechts": "Dining hall, op slot"
+   },
+   {
+    "uur": 7,
+    "links": "Arched corridor",
+    "linksboven": "Shrinking corridor",
+    "rechtsboven": "Bath house",
+    "rechts": "Dining hall, op slot"
+   },
+   {
+    "uur": 8,
+    "links": "Bedroom",
+    "linksboven": "Library",
+    "rechtsboven": "Shrinking corridor",
+    "rechts": "Dining hall, op slot"
+   },
+   {
+    "uur": 9,
+    "links": "Muur",
+    "linksboven": "Arched corridor",
+    "rechtsboven": "Library",
+    "rechts": "Dining hall, op slot"
+   },
+   {
+    "uur": 10,
+    "links": "Entrance corridor",
+    "linksboven": "Bedroom",
+    "rechtsboven": "Arched corridor",
+    "rechts": "Dining hall, op slot"
+   },
+   {
+    "uur": 11,
+    "links": "Kamer van de vrienden (op slot)",
+    "linksboven": "Muur",
+    "rechtsboven": "Bedroom",
+    "rechts": "Dining hall, op slot"
+   },
+   {
+    "uur": 12,
+    "links": "Portrait gallery",
+    "linksboven": "Entrance corridor",
+    "rechtsboven": "Muur",
+    "rechts": "Dining hall, open"
+   }
+  ],
+  "regels": [
+   {
+    "regel": "Kamers in de ring",
+    "waarde": "12",
+    "bron": "Ring.cs:7"
+   },
+   {
+    "regel": "Nummers en namen",
+    "waarde": "1 Bedroom tot 12 Dining hall",
+    "bron": "CastleSetup.cs:19"
+   },
+   {
+    "regel": "Plaatsen van de haldeuren op de ring",
+    "waarde": "links 9, rechts 3, linksboven 11, rechtsboven 12",
+    "bron": "Ring.cs:12"
+   },
+   {
+    "regel": "De ring slaat over",
+    "waarde": "de vrienden (10) en de eetzaal (12)",
+    "bron": "CastleRules.cs:86"
+   },
+   {
+    "regel": "Nodig",
+    "waarde": "3, of minder als er minder kamers met een spel zijn",
+    "bron": "Moving.cs:180"
+   },
+   {
+    "regel": "Deur valt dicht",
+    "waarde": "2 s nadat iedereen weg is",
+    "bron": "CastleRules.cs:41"
+   },
+   {
+    "regel": "In de buurt van een deur",
+    "waarde": "2.5 m",
+    "bron": "Moving.cs:52"
+   },
+   {
+    "regel": "Rust voor de volgende deur of verschuiving",
+    "waarde": "0.5 s",
+    "bron": "CastleRules.cs:41"
+   },
+   {
+    "regel": "Een aangeraakte deur wordt onthouden",
+    "waarde": "5 s",
+    "bron": "CastleRules.cs:41"
+   },
+   {
+    "regel": "Klok bij de rode deuren",
+    "waarde": "6 keer sneller, dus 25 s per uur",
+    "bron": "CastleRules.cs:41"
+   },
+   {
+    "regel": "Hoe dicht bij de rode deuren",
+    "waarde": "4.5 m, beide spelers",
+    "bron": "Moving.cs:57"
+   },
+   {
+    "regel": "Lampen doven bij stilstaan",
+    "waarde": "na 50 s, niet in een kamer met een open spel",
+    "bron": "Evening.cs:8"
+   }
+  ]
+ },
+ "middernacht": {
+  "uitleg": [
+   "De klok begint om zes uur en loopt altijd door, ook tijdens een puzzel. Een uur duurt 150 seconden, middernacht valt dus na 15 minuten. Wie eerder klaar is versnelt de klok door bij de rode deuren te wachten.",
+   "Elk uur slaat de klok, het kasteel verschuift en de host zegt iets.",
+   "Om middernacht slaat de klok twaalf keer. Voor de laatste slag blijft het 4 seconden stil. De spelers hebben vanaf de eerste slag samen ongeveer 20 seconden.",
+   "Vanaf de eerste slag is de eetzaal open, branden alle kaarsen en gaan de rode deuren vanzelf open voor wie in de grote hal komt.",
+   "Beiden in de eetzaal: op tijd. Is een van de twee er niet, dan zijn ze allebei te laat en komt de host.",
+   "De lampen in de kamer gaan een voor een uit. De host kiest eerst iemand die niet verstopt is.",
+   "In het open: hij staat 4 tot 14 meter verder buiten beeld, met een kaars, en kucht. Hij rent zodra iemand naar hem kijkt, of na 6 seconden. Niemand loopt sneller dan hij.",
+   "Is er geen plaats voor hem in de kamer, dan vliegt een verre deur open en staat hij daar.",
+   "Verstoppen telt als er iets vlak boven het hoofd is of als er bijna rondom muren dichtbij zijn. Dan zoekt hij hoogstens 9 seconden: voetstappen, neurien, geschuif. Daarna is het 1.6 seconden stil en dan hangt hij over de rand, of staat hij achter de speler tot die zich omdraait.",
+   "In het badhuis is er een eigen versie: in het laatste hokje valt de deur dicht, zijn schoenen komen ervoor staan en hij trekt de deur open.",
+   "Ontsnappen kan niet. Hij pakt de speler vast en draagt die door de deur weg, de ander sleept mee aan de ketting. Het diner begint dan met naar binnen gesleept worden.",
+   "Met minder schrikmomenten in de instellingen is hij trager, stiller en blijft zijn gezicht verder weg."
+  ],
+  "regels": [
+   {
+    "regel": "Een uur",
+    "waarde": "150 s",
+    "bron": "CastleRules.cs:41"
+   },
+   {
+    "regel": "Tussen twee slagen om middernacht",
+    "waarde": "1.6 s, stilte voor de laatste 4 s",
+    "bron": "Moving.cs:53"
+   },
+   {
+    "regel": "Tijd om aan tafel te komen",
+    "waarde": "20 s",
+    "bron": "Moving.cs:53"
+   },
+   {
+    "regel": "Daarna het diner, op tijd",
+    "waarde": "na 2.5 s",
+    "bron": "Evening.cs:203"
+   },
+   {
+    "regel": "Afstand waarop hij staat",
+    "waarde": "4 tot 14 m",
+    "bron": "LateCatch.cs:184"
+   },
+   {
+    "regel": "Rent uit zichzelf",
+    "waarde": "na 6 s",
+    "bron": "LateCatch.cs:37"
+   },
+   {
+    "regel": "Zoekt",
+    "waarde": "hoogstens 9 s, dan 1.6 s stil",
+    "bron": "LateCatch.cs:37"
+   },
+   {
+    "regel": "Rennen en dragen",
+    "waarde": "9 m/s en 5.5 m/s",
+    "bron": "LateCatch.cs:41"
+   },
+   {
+    "regel": "Lopen en rennen van een speler",
+    "waarde": "2.3 m/s en 4.3 m/s",
+    "bron": "Player.cs:23"
+   },
+   {
+    "regel": "Verstopt",
+    "waarde": "iets binnen 0.7 m boven de ogen, of in 9 van 12 richtingen een muur",
+    "bron": "LateCatch.cs:165"
+   },
+   {
+    "regel": "Vasthouden",
+    "waarde": "0.95 s",
+    "bron": "LateCatch.cs:37"
+   },
+   {
+    "regel": "Continue zet de klok terug",
+    "waarde": "tot hoogstens 0.6 uur voor middernacht",
+    "bron": "Moving.cs:55"
+   }
+  ]
+ },
+ "samen": {
+  "uitleg": [
+   "De lange speelt de IT nerd: 1.95 m, reikt hoog, is licht en heeft de koffer. De grote speelt de driver: 1.6 m, breed, zwaar en sterk.",
+   "De ketting trekt als een veer. De zwaarste sleept de lichtste makkelijker mee. Wie hard tegen het einde loopt struikelt even. Gebukt staan de voeten vaster.",
+   "Een ruk aan de ketting geeft de ander een halve stap. Wie alleen speelt krijgt na drie rukken een ruk terug van de computer.",
+   "Duwen: alleen de grote kan zware dingen verplaatsen en houdt daarvoor de toets ingedrukt. Kort drukken geeft een korte duw.",
+   "Dragen: iedereen heeft drie vakken, waarvan een in de hand. De koffer van de nerd houdt een extra ding vast. Dingen kunnen gegeven, gegooid en gevangen worden.",
+   "Op de schouders: alleen de nerd zit boven, op de grote. De een vraagt, de ander zegt ja. Te snel lopen, snel draaien of springen maakt het wankel, en dan vallen beiden.",
+   "Dragen en op de schouders zitten nu alleen in de hal van de rondleiding. In het kasteel en bij het diner ontbreken ze.",
+   "Zitten: aan tafel op elke vrije stoel, opstaan gaat vanzelf door weg te lopen.",
+   "Praten: de stem komt uit het hoofd van het andere lichaam. Tot 4 m helder, op 7 m ongeveer half zo luid, op 22 m stil. In het menu en de film is er geen afstand.",
+   "De microfoon staat open, werkt met een toets of staat uit, volgens de instelling."
+  ],
+  "regels": [
+   {
+    "regel": "De lange: ogen, lengte, gebukt, reikt tot",
+    "waarde": "1.76, 1.95, 1.15 en 2.6 m",
+    "bron": "Physique.cs:22"
+   },
+   {
+    "regel": "De grote: ogen, lengte, gebukt, reikt tot",
+    "waarde": "1.4, 1.6, 0.8 en 2.05 m",
+    "bron": "Physique.cs:23"
+   },
+   {
+    "regel": "Gewicht",
+    "waarde": "60 kg en 95 kg",
+    "bron": "Physique.cs:22"
+   },
+   {
+    "regel": "Ketting",
+    "waarde": "1.55 m, trekt vanaf 1.35 m",
+    "bron": "Chain.cs:12"
+   },
+   {
+    "regel": "Iets aanraken",
+    "waarde": "tot 2.2 m van de ogen",
+    "bron": "Player.cs:28"
+   },
+   {
+    "regel": "Springen",
+    "waarde": "0.62 m hoog",
+    "bron": "Player.cs:27"
+   },
+   {
+    "regel": "Vakken om iets te dragen",
+    "waarde": "3 per speler, plus 1 in de koffer",
+    "bron": "CarryRules.cs:59"
+   },
+   {
+    "regel": "Veilige snelheid op de schouders",
+    "waarde": "2.5 m/s",
+    "bron": "CarryRules.cs:220"
+   },
+   {
+    "regel": "Afstand om op de schouders te gaan",
+    "waarde": "1.5 m",
+    "bron": "Carrying.cs:25"
+   },
+   {
+    "regel": "Stem",
+    "waarde": "helder tot 4 m, weg op 22 m",
+    "bron": "TalkNet.cs:54"
+   }
+  ]
+ },
+ "host": {
+  "uitleg": [
+   "Hal: hij verschijnt onder aan de trap zodra niemand kijkt, of in een moment van donker. Hij leidt rond, wacht op wie achterblijft en haalt die na 7 seconden bij.",
+   "Slaapkamer: hij bindt de twee vast tijdens een moment van donker en rent daarna achteruit weg, met zijn gezicht naar de spelers.",
+   "Kasteel: elke 40 tot 75 seconden komt hij kijken. Hij staat dan bij een willekeurige deur van de kamer waar niemand keek, minstens 3.5 m weg.",
+   "Kijkt niemand, dan komt hij dichterbij. Heeft iemand hem gezien en kijkt weg, dan is hij weg. Ook na 30 seconden of als er een deur opengaat. Wie 12 seconden blijft staren krijgt even donker.",
+   "Voor middernacht doet hij in het kasteel niets: hij kijkt alleen. Elk uur en bij drie kaarsen klinkt zijn stem.",
+   "Middernacht: hij haalt wie niet aan tafel zit.",
+   "Diner: hij telt de gasten, zit aan het hoofd, sluit iedereen op en luistert achter de deur. Bij de vijfde plaats zit hij er plots weer. Na de sleutel verdwijnt hij.",
+   "In de hal zijn er losse schrikmomenten, zoals de host in de verte of een dichtslaande deur, met minstens 75 seconden tussen twee grote."
+  ],
+  "regels": [
+   {
+    "regel": "Bezoek in het kasteel",
+    "waarde": "elke 40 tot 75 s",
+    "bron": "Evening.cs:8"
+   },
+   {
+    "regel": "Afstand bij verschijnen",
+    "waarde": "minstens 3.5 m",
+    "bron": "Evening.cs:9"
+   },
+   {
+    "regel": "Weg na aanstaren",
+    "waarde": "12 s",
+    "bron": "Evening.cs:9"
+   },
+   {
+    "regel": "Een bezoek duurt hoogstens",
+    "waarde": "30 s",
+    "bron": "Evening.cs:9"
+   },
+   {
+    "regel": "Komt niet dichter dan",
+    "waarde": "1.4 m",
+    "bron": "Teller.cs:11"
+   },
+   {
+    "regel": "Wandelsnelheid",
+    "waarde": "1.3 m/s",
+    "bron": "Teller.cs:11"
+   },
+   {
+    "regel": "Waarschuwt en haalt bij",
+    "waarde": "na 4 s en na 7 s",
+    "bron": "Teller.cs:14"
+   },
+   {
+    "regel": "Wacht op wie achterblijft",
+    "waarde": "vanaf 7.5 m",
+    "bron": "Teller.cs:11"
+   },
+   {
+    "regel": "Rent weg",
+    "waarde": "9 m/s",
+    "bron": "Teller.cs:14"
+   },
+   {
+    "regel": "Tussen twee grote schrikmomenten in de hal",
+    "waarde": "minstens 75 s",
+    "bron": "ScareRules.cs:34"
+   }
+  ]
+ },
+ "vragen": [
+  "Het diner begint na 15 minuten ook als geen enkele kamer is opgelost. De drie kaarsen maken alleen de klok sneller, ze openen niets. Is dat genoeg reden om te puzzelen? (CastleRules.cs:60, CastleRules.cs:61)",
+  "Te laat zijn heeft geen nadeel en levert een extra scene op. Ontsnappen kan ook niet. Moet te laat zijn iets kosten? (LateCatch.cs:99, Dinner.cs:326)",
+  "Dragen, gooien en op de schouders zitten zijn alleen in de scene van de hal gebouwd, niet in het kasteel of bij het diner. Bedoeld? (CarrySetup wordt alleen geroepen in HallScene.cs:139)",
+  "De losse schrikmomenten zijn ook alleen in de scene van de hal gebouwd. In het kasteel blijven alleen de bezoekjes van de host over. (HallScene.cs:146)",
+  "Acht kamers hebben een spel en drie zijn genoeg. Vijf kamers kunnen dus ongezien blijven, en meer oplossen geeft geen beloning. (CastleRules.cs:58)",
+  "150 seconden per uur geeft gemiddeld 5 minuten per kamer voor drie kamers, met zoeken erbij. Is dat ruim genoeg voor wie het spel niet kent? (CastleRules.cs:41)",
+  "De grote klok kan draaien en lachen om middernacht, maar in het kasteel wordt hij altijd op een seconde voor twaalf gehouden. (Moving.cs:310)",
+  "De derde ruk aan de ketting (vanaf elf uur) wordt onthouden voor het diner, maar daar gebeurt niets mee. (Carried.cs:7)",
+  "Om elf uur komt de linkerdeur van de hal uit bij de kamer van de vrienden, die op slot is, en is linksboven een muur. Alleen rechtsboven werkt dan nog. Duidelijk voor de spelers? (Ring.cs:33, CastleRules.cs:93)"
+ ]
+}

@@ -1,0 +1,152 @@
+diff -ru a/Assets/Editor/HallScene.cs b/Assets/Editor/HallScene.cs
+--- a/Assets/Editor/HallScene.cs	2026-12-23 19:27:38.462329100 +0100
++++ b/Assets/Editor/HallScene.cs	2026-12-23 19:27:38.730259200 +0100
+@@ -483,7 +483,7 @@
+         new GameObject("Look").AddComponent<UnityEngine.Rendering.Volume>().sharedProfile = profile;
+     }
+ 
+-    static Player Me()
++    public static Player Me()
+     {
+         var player = new GameObject("Player").AddComponent<Player>();
+         Camera eye = Eye(player.transform);
+@@ -507,7 +507,7 @@
+         return eye;
+     }
+ 
+-    static GameObject Friend(Transform parent, string name, Vector3 place, float turn)
++    public static GameObject Friend(Transform parent, string name, Vector3 place, float turn)
+     {
+         var friend = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Model.Folder}/{name}.prefab"));
+         friend.transform.SetParent(parent, false);
+@@ -538,7 +538,7 @@
+         return canvas;
+     }
+ 
+-    static (Canvas, Image) Words(Player player, out Text keys)
++    public static (Canvas, Image) Words(Player player, out Text keys)
+     {
+         Canvas canvas = Paper("Screen");
+         var dot = new GameObject("Dot").AddComponent<Image>();
+diff -ru a/Assets/Editor/StorySetup.cs b/Assets/Editor/StorySetup.cs
+--- a/Assets/Editor/StorySetup.cs	2026-12-23 19:27:38.443605100 +0100
++++ b/Assets/Editor/StorySetup.cs	2026-12-23 19:27:38.683669000 +0100
+@@ -59,9 +59,9 @@
+         return way;
+     }
+ 
+-    static Fixed.Link Link(Room a, string portA, Room b, string portB, Door door) => new Fixed.Link { A = a, PortA = portA, B = b, PortB = portB, Door = door };
++    public static Fixed.Link Link(Room a, string portA, Room b, string portB, Door door) => new Fixed.Link { A = a, PortA = portA, B = b, PortB = portB, Door = door };
+ 
+-    static Room Load(string name)
++    public static Room Load(string name)
+     {
+         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Rooms/{name}.prefab");
+         if (prefab == null) throw new FileNotFoundException($"There is no room {name}.");
+@@ -71,9 +71,9 @@
+         return room.GetComponent<Room>();
+     }
+ 
+-    static Transform Leaf(Room room, string port) => room.At(port).GetComponentsInChildren<Transform>(true).First(t => t.name == "Leaf");
++    public static Transform Leaf(Room room, string port) => room.At(port).GetComponentsInChildren<Transform>(true).First(t => t.name == "Leaf");
+ 
+-    static Door NewDoor(string name, Vector2 opening, float shutsAfter)
++    public static Door NewDoor(string name, Vector2 opening, float shutsAfter)
+     {
+         var door = new GameObject(name).AddComponent<Door>();
+         (door.Opening, door.ShutsAfter, door.IsOneWay) = (opening, shutsAfter, true);
+@@ -83,7 +83,7 @@
+         return door;
+     }
+ 
+-    static void Hang(Door door, params Transform[] leaves)
++    public static void Hang(Door door, params Transform[] leaves)
+     {
+         foreach (Transform leaf in leaves)
+         {
+@@ -97,7 +97,7 @@
+         door.Leaves = leaves;
+     }
+ 
+-    static void Close(Room room, string port)
++    public static void Close(Room room, string port)
+     {
+         Transform at = room.At(port);
+         var box = new GameObject("Shut door").AddComponent<BoxCollider>();
+@@ -109,14 +109,14 @@
+         shut.Sound.clip = Clip("Door handle");
+     }
+ 
+-    static AudioClip Clip(string name)
++    public static AudioClip Clip(string name)
+     {
+         var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Sounds/{name}.wav");
+         if (clip == null) throw new FileNotFoundException($"There is no sound {name}.");
+         return clip;
+     }
+ 
+-    static AudioSource Sound(GameObject on, float near)
++    public static AudioSource Sound(GameObject on, float near)
+     {
+         var source = on.AddComponent<AudioSource>();
+         (source.playOnAwake, source.spatialBlend, source.dopplerLevel, source.minDistance, source.maxDistance) = (false, 1f, 0f, near, 25f);
+@@ -205,14 +205,14 @@
+         return story;
+     }
+ 
+-    static Image Dark(Transform canvas, string name)
++    public static Image Dark(Transform canvas, string name)
+     {
+         Image black = Arrival.Stretch(new GameObject(name).AddComponent<Image>(), canvas);
+         (black.color, black.enabled, black.raycastTarget) = (Color.black, false, false);
+         return black;
+     }
+ 
+-    static BoxCollider Inside(Room room)
++    public static BoxCollider Inside(Room room)
+     {
+         var box = new GameObject("Inside " + room.Name) { layer = IgnoreRaycast }.AddComponent<BoxCollider>();
+         box.transform.SetParent(room.transform, false);
+diff -ru a/Assets/Scripts/Player.cs b/Assets/Scripts/Player.cs
+--- a/Assets/Scripts/Player.cs	2026-12-23 19:27:38.416693900 +0100
++++ b/Assets/Scripts/Player.cs	2026-12-23 19:27:38.642333900 +0100
+@@ -32,6 +32,10 @@
+     [System.NonSerialized] public Hurt Hurt;
+     // Set where one of the two can sit on the other.
+     [System.NonSerialized] public Shoulders Shoulders;
++    // On a chair or on their back: how high the eyes are. The body walks nowhere, somebody else puts it where it belongs.
++    [System.NonSerialized] public float Seated;
++    // From 0 to 1: how heavy the legs are.
++    [System.NonSerialized] public float Heavy;
+ 
+     public Physique Physique => Physique.Of(Who);
+     public float EyeHeight => Physique.Eye;
+@@ -158,12 +162,18 @@
+             Sit(fits, delta);
+             return;
+         }
++        if (Seated > 0f)
++        {
++            (speed, went, wish, fall, bob, climb, sinceGround) = (Vector3.zero, Vector3.zero, transform.TransformDirection(steer.x, 0f, steer.y), 0f, 0f, 0f, 0f);
++            Pose();
++            return;
++        }
+         bool isLow = crouch || height < Physique.Tall && IsBelowSomething();
+         bool isSprinting = sprint && !isLow && steer.y > 0f;
+         height = Mathf.MoveTowards(height, isLow ? Physique.Low : Physique.Tall, 3.2f * delta);
+ 
+         steer = Vector2.ClampMagnitude(steer, 1f);
+-        wish = transform.TransformDirection(steer.x, 0f, steer.y) * (isLow ? CrouchSpeed : isSprinting ? SprintSpeed : WalkSpeed);
++        wish = transform.TransformDirection(steer.x, 0f, steer.y) * (isLow ? CrouchSpeed : isSprinting ? SprintSpeed : WalkSpeed) * (1f - 0.8f * Heavy);
+         stumbling -= delta;
+         Vector3 pull = Chain != null ? Chain.Pull(this, delta) : Vector3.zero;
+         float grip = pull != Vector3.zero || InAir && Chain != null ? Grip(wish, isLow, InAir) : steer == Vector2.zero ? Stopping : Starting;
+@@ -228,7 +238,7 @@
+         body.height = height - Skin * 2f;
+         body.center = Vector3.up * (height / 2f);
+         float moving = Settings.CalmCamera.IsOn ? 0f : 1f, sway = bob * Bobbing * moving;
+-        Eye.localPosition = new Vector3(Mathf.Sin(stride * Mathf.PI) * sway * 0.6f, EyeHeight - (Physique.Tall - height) + climb - dip * moving - Mathf.Cos(stride * Mathf.PI * 2f) * sway, 0f);
++        Eye.localPosition = new Vector3(Mathf.Sin(stride * Mathf.PI) * sway * 0.6f, (Seated > 0f ? Seated : EyeHeight - (Physique.Tall - height)) + climb - dip * moving - Mathf.Cos(stride * Mathf.PI * 2f) * sway, 0f);
+         Eye.localRotation = Quaternion.Euler(-pitch, 0f, 0f);
+     }
+ 

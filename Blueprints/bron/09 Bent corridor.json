@@ -1,0 +1,86 @@
+{
+ "nr": "09", "naam": "Bent corridor", "model": "Corridors",
+ "inHetKort": "Een gang met een scherpe hoek, waardoor je altijd maar de helft ziet. Er loopt iets met jullie mee dat steeds om de hoek blijft. Je vindt het door stil te staan, terug te trekken aan de ketting en samen beide kanten tegelijk te bekijken.",
+ "opbouw": [
+  "Twee gangen van 4 m breed en 5 m hoog staan haaks op elkaar. Je komt binnen aan de onderkant links en gaat buiten aan de rechterkant bovenaan.",
+  "Het nulpunt ligt aan de binnenkant van de bocht, buiten de gang. De scherpe binnenhoek ligt op x -2,25, z 2,25.",
+  "Vanuit de ene helft kan je de andere niet zien. Alleen vlak bij de binnenhoek kan je beide kanten in kijken, maar niet tegelijk.",
+  "In de afgeschuinde buitenhoek staat een stenen beeld dat luistert: een hand achter het oor, een vinger voor de mond. Het heeft het sterkste licht, zodat je er vanzelf naartoe loopt.",
+  "In het stof op de vloer lopen voetstappen langs de hoek die plots ophouden."
+ ],
+ "waarom": [
+  "De vorm van de gang is de puzzel. Iets dat altijd in de helft zit waar niemand kijkt, vind je alleen met twee paar ogen.",
+  "Eerst moeten jullie allebei stilstaan. Dan pas hoor je dat er een paar voeten te veel is: het neemt een stap meer.",
+  "De ruk aan de ketting is het schrikmoment. Je denkt dat het je vriend was, tot de hint zegt: That was not your friend.",
+  "Zolang de puzzel loopt, praten de vrienden en de computer niet. De stilte hoort bij het spel.",
+  "Het einde is droog en eng: er blijven alleen schoenen achter, met de neuzen naar de muur, en het beeld buigt het hoofd."
+ ],
+ "stappen": [
+  {"titel": "De gang in", "wat": "Loop samen door de gang.", "reactie": "Je hoort stappen van om de hoek. Stop je, dan stoppen ze net iets later."},
+  {"titel": "Het beeld", "wat": "Bekijk het beeld in de hoek. Je kan kiezen voor Listen with him.", "reactie": "Het beeld draait het hoofd naar je toe als niemand kijkt. Meeluisteren spaart wachttijd."},
+  {"titel": "Stilstaan", "wat": "Sta allebei 5 s stil.", "reactie": "De Host zegt: Do not stop on my account. Dan rukt er iets aan de ketting."},
+  {"titel": "Terugtrekken", "wat": "Een van jullie trekt aan de ketting.", "reactie": "Na 1,3 s trekt het terug."},
+  {"titel": "Op de hoek", "wat": "Ga samen bij de binnenhoek staan. De ene kijkt terug de gang in, de andere naar rechts.", "reactie": "Het kan nergens meer heen."},
+  {"titel": "Volhouden", "wat": "Blijf zo 3 s kijken.", "reactie": "Stappen in beide richtingen, een ademtocht, en dan stilte."},
+  {"titel": "Wat overblijft", "wat": "Kijk even weg en dan weer naar het beeld.", "reactie": "Er staan schoenen voor het beeld en het hoofd is gebogen. Er brandt een kaars."}
+ ],
+ "regels": [
+  {"regel": "Zo lang moeten jullie allebei stilstaan", "waarde": "5 s", "bron": "BentGame.cs:21"},
+  {"regel": "Luisteren bij het beeld telt meteen als", "waarde": "3 s stilstaan", "bron": "BentGame.cs:21"},
+  {"regel": "Eerst moet er in deze gang gelopen zijn", "waarde": "meer dan 3 m", "bron": "BentGame.cs:75"},
+  {"regel": "Stilstaan betekent trager dan", "waarde": "0,15 m/s", "bron": "BentGame.cs:73"},
+  {"regel": "Tijd tussen jouw ruk en het antwoord", "waarde": "1,3 s", "bron": "BentGame.cs:21"},
+  {"regel": "Afstand tot de binnenhoek om te tellen", "waarde": "2,2 m", "bron": "BentGame.cs:21"},
+  {"regel": "Zo ver mag je blik afwijken van de gang", "waarde": "50 graden", "bron": "BentGame.cs:21"},
+  {"regel": "Zo lang moeten jullie samen blijven kijken", "waarde": "3 s", "bron": "BentGame.cs:21"},
+  {"regel": "Extra stappen horen na het stoppen", "waarde": "0,75 s", "bron": "BentGame.cs:21"},
+  {"regel": "Een hint verschijnt als er niets vooruitgaat na", "waarde": "35 s", "bron": "RoomGame.cs:84"}
+ ],
+ "fout": [
+  "Er is geen straf en er is geen gevaar.",
+  "Beweegt een van jullie tijdens het luisteren, dan begint de telling opnieuw.",
+  "Kijkt een van jullie weg op de hoek, dan beginnen de 3 s opnieuw.",
+  "Kijken jullie allebei dezelfde kant op, dan gebeurt er niets.",
+  "Loopt een van jullie de gang uit, dan staat de puzzel stil tot jullie er weer allebei zijn.",
+  "Speel je alleen, dan neemt de computer altijd de helft waar jij niet kijkt."
+ ],
+ "klaar": "Na 3 s kijken in beide richtingen. De kamer telt dan als opgelost en geeft een van de drie nodige kaarsen. De deuren zijn nooit op slot door de puzzel.",
+ "oplossing": "Loop een paar meter en sta dan allebei 5 s stil. Voel je een ruk, trek dan zelf aan de ketting. Ga na het antwoord samen aan de binnenhoek staan. De ene kijkt terug naar waar je binnenkwam, de andere de tweede gang in. Houd dit 3 s vol.",
+ "punten": [
+  {"nr": 1, "x": -4.25, "z": -6.75, "titel": "Begin van de gang", "uitleg": "In het kasteel vanuit de Chair room."},
+  {"nr": 2, "x": -3.5, "z": -4.8, "titel": "Hoek van de loper", "uitleg": "Deze hoek kan je optillen. Eronder is iets in de vloer gekrast."},
+  {"nr": 3, "x": -6.75, "z": -2.4, "titel": "Derde deur", "uitleg": "Leidt pas om middernacht naar de hal. Voor die tijd altijd steen of een verrassing in een nis."},
+  {"nr": 4, "x": -4.25, "z": -2, "titel": "Stappen, eerste helft", "uitleg": "Hier komt het geluid vandaan als jij verder van deze plek bent dan van plek 7."},
+  {"nr": 5, "x": -5.65, "z": 5.65, "titel": "Beeld dat luistert", "uitleg": "In een nis in de buitenhoek, voetstuk op 0,5 m. Hier kies je Listen with him."},
+  {"nr": 6, "x": -2.25, "z": 2.25, "titel": "Binnenhoek", "uitleg": "Sta samen binnen 2,2 m van deze hoek en kijk elk een andere kant op."},
+  {"nr": 7, "x": -1.4, "z": 3, "titel": "Stappen, tweede helft", "uitleg": "De andere plek waar het geluid vandaan komt."},
+  {"nr": 8, "x": -4.95, "z": 4.95, "titel": "Schoenen", "uitleg": "Staan er pas na de oplossing, met de neuzen naar de hoek."},
+  {"nr": 9, "x": 6.75, "z": 4.25, "titel": "Einde van de gang", "uitleg": "In het kasteel naar de Clock room."}
+ ],
+ "looplijn": [[-4.25, -6.75], [-4.25, 4.25], [6.75, 4.25]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Samen de gang in", "soort": "start"},
+   {"id": "b", "tekst": "Stappen om de hoek", "soort": "stap"},
+   {"id": "c", "tekst": "Allebei 5 s stil?", "soort": "keuze"},
+   {"id": "d", "tekst": "Telling begint opnieuw", "soort": "fout"},
+   {"id": "e", "tekst": "Iets rukt aan de ketting", "soort": "stap"},
+   {"id": "f", "tekst": "Trek zelf terug", "soort": "stap"},
+   {"id": "g", "tekst": "Het trekt weer terug", "soort": "stap"},
+   {"id": "h", "tekst": "Elk een kant, 3 s?", "soort": "keuze"},
+   {"id": "i", "tekst": "Het ontsnapt, 3 s opnieuw", "soort": "fout"},
+   {"id": "j", "tekst": "Schoenen blijven, een kaars", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""}, {"van": "b", "naar": "c", "tekst": ""}, {"van": "c", "naar": "d", "tekst": "nee"}, {"van": "d", "naar": "c", "tekst": ""},
+   {"van": "c", "naar": "e", "tekst": "ja"}, {"van": "e", "naar": "f", "tekst": ""}, {"van": "f", "naar": "g", "tekst": "na 1,3 s"}, {"van": "g", "naar": "h", "tekst": ""},
+   {"van": "h", "naar": "i", "tekst": "nee"}, {"van": "i", "naar": "h", "tekst": ""}, {"van": "h", "naar": "j", "tekst": "ja"}
+  ]
+ },
+ "vragen": [
+  "Na de eerste ruk krijg je pas na 35 s een hint dat het niet je vriend was (BentGame.cs:106, RoomGame.cs:84). Begrijpen spelers uit zichzelf dat ze moeten terugtrekken, en dat ze daarna op de hoek moeten gaan staan?",
+  "Speel je alleen, dan telt de computer altijd als goed, waar die ook staat (BentGame.cs:99). Jij hoeft dus maar 3 s in een van de twee richtingen te kijken. De clou van twee paar ogen valt dan weg.",
+  "De derde deur leidt voor middernacht op geen enkel uur naar de hal (Ring.cs:12 en 33, voor kamer 7). Dat geldt niet voor de Arched corridor en de Shrinking corridor. Is dat bewust?",
+  "Meeluisteren met het beeld geeft zelf geen geluid of zin (BentGame.cs:65). Je merkt alleen dat de ruk sneller komt. Is dat duidelijk genoeg?"
+ ]
+}

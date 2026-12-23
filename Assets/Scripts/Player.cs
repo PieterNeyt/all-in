@@ -1,0 +1,413 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// Anything that can be touched. Needs a solid collider on itself or on a child.
+public interface IUsable
+{
+    // What can be done, without the key. Prompts.No and Prompts.Other say why it cannot be done.
+    string Prompt { get; }
+    // The key has to stay down.
+    bool IsHeld => false;
+    // With IsHeld it comes again and again, as long as the key is down.
+    void Use(Player player);
+    void LetGo(Player player) { }
+    // Something else happens when the key stays down: what, or "".
+    string More => "";
+    void UseMore(Player player) { }
+}
+
+// A body in first person. With HasControl it listens to this keyboard and mouse; without, whoever else drives it calls Look and Move.
+[RequireComponent(typeof(CharacterController))]
+public class Player : MonoBehaviour
+{
+    public static float WalkSpeed = 2.3f, SprintSpeed = 4.3f, CrouchSpeed = 1.1f;
+    const float Skin = 0.03f, StepHeight = 0.3f;
+    static float Starting = 9f, Stopping = 7f, Bobbing = 1f;
+    const float Gravity = 9.81f;
+    static float JumpHeight = 0.62f, Sensitivity = 0.09f;
+    const float Forgiven = 0.12f, SteepestLook = 85f, Reach = 2.2f, BlockedAfter = 0.3f, Ahead = 0.4f;
+
+    const float Tap = 0.35f, LeastPush = 0.5f, PushAgain = 0.4f, HandsReach = 2.9f, Thick = 0.3f, StaysWith = 8f;
+    static readonly RaycastHit[] around = new RaycastHit[32];
+
+    public Speaker Who = Speaker.Driver;
+    public Transform Eye;
+    // Only keeps the words. The Hud draws them, with the keys.
+    public Text Hint;
+    public bool HasControl;
+
+    // Set while tied to somebody.
+    [System.NonSerialized] public Chain Chain;
+    // Set where somebody can get hurt.
+    [System.NonSerialized] public Hurt Hurt;
+    // Set where one of the two can sit on the other.
+    [System.NonSerialized] public Shoulders Shoulders;
+    // On a chair or on their back: how high the eyes are. The body walks nowhere, somebody else puts it where it belongs.
+    [System.NonSerialized] public float Seated;
+    // From 0 to 1: how heavy the legs are.
+    [System.NonSerialized] public float Heavy;
+
+    public Physique Physique => Physique.Of(Who);
+    public float EyeHeight => Physique.Eye;
+    public Vector3 Speed => went;
+    public float Crouched => Mathf.InverseLerp(Physique.Tall, Physique.Low, height);
+    public bool InAir => sinceGround > Forgiven;
+    public BodyState State => new BodyState { Place = transform.position, Turn = transform.eulerAngles.y, Up = pitch, Crouched = Crouched, InAir = InAir, Speed = speed, Wish = wish };
+
+    CharacterController body;
+    Vector3 speed, went, wish;
+    bool isRunning, isCrouching;
+    float height, pitch, fall, stride, bob, climb, sinceGround, sinceJumpKey = 1f, dip, stumbling;
+    float blocked;
+    string told = "";
+    int toldAt = -1;
+
+    // Below the dot, with the keys as Prompts writes them, and what kind of thing it is about.
+    public string Line { get; private set; } = "";
+    public string About { get; private set; } = "";
+    // A hint, for this frame.
+    public string Told => toldAt == Time.frameCount ? told : "";
+
+    // What the hands are at, and where they hold it.
+    IUsable held, aimed;
+    Transform heldAt;
+    Vector3 grip;
+    float heldFor, untilAgain, leaning;
+    WayOut wayOut;
+
+    void Awake()
+    {
+        body = GetComponent<CharacterController>();
+        wayOut = new WayOut(body, Physique);
+        body.radius = Physique.Radius;
+        body.skinWidth = Skin;
+        body.stepOffset = StepHeight;
+        body.minMoveDistance = 0f;
+        height = Physique.Tall;
+        Pose();
+        Settings.Apply();
+    }
+
+    void Start()
+    {
+        Tune.Slider("Player/Walk", () => WalkSpeed, v => WalkSpeed = v, 0f, 6f);
+        Tune.Slider("Player/Run", () => SprintSpeed, v => SprintSpeed = v, 0f, 10f);
+        Tune.Slider("Player/Crouch", () => CrouchSpeed, v => CrouchSpeed = v, 0f, 4f);
+        Tune.Slider("Player/Starting", () => Starting, v => Starting = v, 1f, 40f);
+        Tune.Slider("Player/Stopping", () => Stopping, v => Stopping = v, 1f, 40f);
+        Tune.Slider("Player/Jump height", () => JumpHeight, v => JumpHeight = v, 0f, 2f);
+        Tune.Slider("Player/Head bob", () => Bobbing, v => Bobbing = v, 0f, 3f);
+        Tune.Slider("Player/Mouse", () => Sensitivity, v => Sensitivity = v, 0.01f, 0.4f);
+        Physique.AddTo("The IT nerd", Physique.Thin);
+        Physique.AddTo("The big one", Physique.Big);
+    }
+
+    void Update()
+    {
+        if (!HasControl)
+        {
+            LetGo();
+            Say("");
+            return;
+        }
+        Look(Keys.Turn(Sensitivity, Time.deltaTime));
+        Vector2 wish = Keys.Walk;
+        if (Keys.Down(Do.Jump))
+        {
+            Jump();
+            isCrouching = false;
+        }
+        isCrouching = Keys.Latch(isCrouching, Do.Crouch, Comforts.CrouchToggles.IsOn);
+        // Standing still ends it, also when it was pressed once.
+        isRunning = Keys.Latch(isRunning, Do.Run, Comforts.RunToggles.IsOn) && wish.y > 0f;
+        Move(wish, isRunning, isCrouching, Time.deltaTime);
+        if (Keys.Down(Do.Tug) && Chain != null) Chain.Tug(this);
+        Touch(Keys.Down(Do.Use));
+    }
+
+    // Puts the body somewhere at once. Turn and look up are in degrees.
+    public void Place(Vector3 place, float turn, float up)
+    {
+        bool isSolid = body.enabled;
+        body.enabled = false;
+        transform.SetPositionAndRotation(place, Quaternion.Euler(0f, turn, 0f));
+        body.enabled = isSolid;
+        // A body that was off forgets whom it may walk through.
+        if (isSolid && NetStage.Now != null)
+            foreach (Player other in NetStage.Now.Bodies)
+                if (other != this && other.body != null && other.body.enabled) Physics.IgnoreCollision(body, other.body);
+        isRunning = isCrouching = false;
+        wayOut?.Forget();
+        (speed, went, wish, fall, climb, bob, pitch) = (Vector3.zero, Vector3.zero, Vector3.zero, 0f, 0f, 0f, up);
+        Pose();
+    }
+
+    // A body that is moved on another computer.
+    public void Show(BodyState state, float delta)
+    {
+        Vector3 moved = state.Place - transform.position;
+        // Somebody who is put elsewhere did not run there.
+        went = moved.sqrMagnitude > 1f ? Vector3.zero : new Vector3(moved.x, 0f, moved.z) / delta;
+        transform.SetPositionAndRotation(state.Place, Quaternion.Euler(0f, state.Turn, 0f));
+        pitch = state.Up;
+        height = Mathf.Lerp(Physique.Tall, Physique.Low, state.Crouched);
+        sinceGround = state.InAir ? Forgiven + 1f : 0f;
+        Pose();
+    }
+
+    // In degrees: x to the right, y up.
+    public void Look(Vector2 turn)
+    {
+        transform.Rotate(0f, turn.x, 0f);
+        pitch = Mathf.Clamp(pitch + turn.y, -SteepestLook, SteepestLook);
+    }
+
+    // Remembered for a moment, so that a key pressed just before landing still counts.
+    public void Jump() => sinceJumpKey = 0f;
+
+    // A tug at the waist: half a step, and the knees give.
+    public void Nudge(Vector3 push)
+    {
+        speed += push;
+        dip = 0.07f;
+    }
+
+    // How hard the feet hold on, while something pulls. Crouching is bracing yourself.
+    public static float Grip(Vector3 wish, bool isLow, bool inAir) => inAir ? 1.5f : isLow ? 10f : wish == Vector3.zero ? 4.5f : 9f;
+
+    // The chain came tight with a blow: for a moment the feet find no hold.
+    public void Stumble()
+    {
+        if (stumbling > -1f) return;
+        (stumbling, dip) = (0.45f, 0.15f);
+    }
+
+    // One moment of walking. The steer is x to the right and y forward, each from -1 to 1.
+    public void Move(Vector2 steer, bool sprint, bool crouch, float delta)
+    {
+        if (delta <= 0f) return;
+        if (Hurt != null && !Hurt.CanStand)
+        {
+            (speed, went, sinceJumpKey) = (Vector3.zero, Vector3.zero, 1f);
+            Pose();
+            return;
+        }
+        if (Hurt != null) Hurt.Slow(ref steer, ref sprint);
+        if (Shoulders != null && Shoulders.Sits(this, ref steer, ref sprint, ref crouch, delta, out float fits))
+        {
+            Sit(fits, delta);
+            return;
+        }
+        if (Seated > 0f)
+        {
+            (speed, went, wish, fall, bob, climb, sinceGround, sinceJumpKey) = (Vector3.zero, Vector3.zero, transform.TransformDirection(steer.x, 0f, steer.y), 0f, 0f, 0f, 0f, 1f);
+            Pose();
+            return;
+        }
+        bool isLow = crouch || height < Physique.Tall && IsBelowSomething();
+        bool isSprinting = sprint && !isLow && steer.y > 0f;
+        height = Mathf.MoveTowards(height, isLow ? Physique.Low : Physique.Tall, 3.2f * delta);
+
+        steer = Vector2.ClampMagnitude(steer, 1f);
+        wish = transform.TransformDirection(steer.x, 0f, steer.y) * (isLow ? CrouchSpeed : isSprinting ? SprintSpeed : WalkSpeed) * (1f - 0.8f * Heavy);
+        stumbling -= delta;
+        Vector3 pull = Chain != null ? Chain.Pull(this, delta) : Vector3.zero;
+        float grip = pull != Vector3.zero || InAir && Chain != null ? Grip(wish, isLow, InAir) : steer == Vector2.zero ? Stopping : Starting;
+        speed = Vector3.MoveTowards(speed, wish, grip * (stumbling > 0f ? 0.3f : 1f) * delta) + pull;
+
+        bool wasGrounded = body.isGrounded && fall >= 0f;
+        sinceGround = wasGrounded ? 0f : sinceGround + delta;
+        sinceJumpKey += delta;
+        if (wasGrounded) fall = 0f;
+        else fall += Gravity * (fall > 0f ? 1.5f : 1.15f) * delta;
+        if (sinceJumpKey < Forgiven && sinceGround < Forgiven && fall >= 0f && !isLow)
+        {
+            fall = -Mathf.Sqrt(2f * Gravity * 1.15f * JumpHeight);
+            (sinceGround, sinceJumpKey, wasGrounded) = (Forgiven + delta, 1f, false);
+            Step(0.7f);
+        }
+        float landing = fall;
+        Vector3 before = transform.position;
+        // On the ground it is pushed down a whole step, so it does not float off every stair on the way down.
+        body.Move(speed * delta + Vector3.down * (wasGrounded ? StepHeight : fall * delta));
+        Vector3 moved = transform.position - before;
+        if ((body.collisionFlags & CollisionFlags.Above) != 0 && fall < 0f) fall = 0f;
+        // The knees give way for a moment after a fall.
+        if (!wasGrounded && body.isGrounded && landing > 1.5f)
+        {
+            dip = Mathf.Min(0.16f, landing * 0.035f);
+            Step(1f);
+        }
+        dip *= Mathf.Exp(-9f * delta);
+
+        // The eye glides over the stairs instead of jumping up every step.
+        if (wasGrounded) climb -= moved.y;
+        climb = Mathf.Clamp(climb * Mathf.Exp(-10f * delta), -0.35f, 0.35f);
+
+        moved.y = 0f;
+        went = moved / delta;
+        // Dragged against a wall it does not save up speed for later.
+        if (pull != Vector3.zero && (body.collisionFlags & CollisionFlags.Sides) != 0) speed = Vector3.ClampMagnitude(speed, went.magnitude);
+        bool isWalking = body.isGrounded && moved.magnitude > 0.2f * delta;
+        bob = Mathf.Lerp(bob, !isWalking ? 0f : isLow ? 0.012f : isSprinting ? 0.04f : 0.02f, 1f - Mathf.Exp(-8f * delta));
+        if (bob < 0.0005f) stride = 0.5f;
+        float next = stride + moved.magnitude / (isLow ? 0.6f : isSprinting ? 1.2f : 0.8f);
+        if (body.isGrounded && Mathf.Floor(next) > Mathf.Floor(stride)) Step(isLow ? 0.3f : isSprinting ? 1f : 0.6f);
+        stride = next % 2f;
+        if (wayOut.Look(steer != Vector2.zero, height, delta, out Vector3 spot, out bool mustDuck))
+        {
+            Place(spot, transform.eulerAngles.y, pitch);
+            height = mustDuck ? Physique.Low : Physique.Tall;
+        }
+        Pose();
+    }
+
+    // Somebody else walks. In the air, because the feet stand on nothing.
+    void Sit(float fits, float delta)
+    {
+        (speed, went, wish, fall, bob, climb, sinceGround, sinceJumpKey) = (Vector3.zero, Vector3.zero, Vector3.zero, 0f, 0f, 0f, Forgiven + delta, 1f);
+        height = Mathf.MoveTowards(height, fits, 3.2f * delta);
+        Pose();
+    }
+
+    bool IsBelowSomething() => Physics.SphereCast(transform.position + Vector3.up * (body.radius + Skin), body.radius * 0.9f, Vector3.up, out _, Physique.Tall - body.radius * 1.9f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+    // The head is at its lowest when a foot lands, and leans from one leg to the other.
+    void Pose()
+    {
+        // The skin around the body counts for what it fits under.
+        body.height = height - Skin * 2f;
+        body.center = Vector3.up * (height / 2f);
+        // With the whole weight against it.
+        leaning = Mathf.MoveTowards(leaning, held != null && held.IsHeld ? 1f : 0f, Time.deltaTime * 4f);
+        float moving = Settings.CalmCamera.IsOn ? 0f : 1f, sway = bob * Bobbing * moving;
+        Eye.localPosition = new Vector3(Mathf.Sin(stride * Mathf.PI) * sway * 0.6f, (Seated > 0f ? Seated : EyeHeight - (Physique.Tall - height)) + climb - dip * moving - Mathf.Cos(stride * Mathf.PI * 2f) * sway - 0.07f * leaning, 0.08f * leaning);
+        Eye.localRotation = Quaternion.Euler(-pitch, 0f, 0f);
+    }
+
+    void Step(float loudness) => Mixer.Here.Step(transform.position, loudness);
+
+    void Touch(bool isUsing)
+    {
+        bool isTooHigh = false;
+        RaycastHit hit = default;
+        IUsable usable = aimed = held ?? Aim(out hit, out isTooHigh);
+        string prompt = usable == null ? "" : isTooHigh ? Physique.IsStrong ? Prompts.Other("Only the tall one can reach it") : Prompts.No("Too high") : usable.Prompt;
+        blocked = wish != Vector3.zero && went.magnitude < 0.25f * wish.magnitude ? blocked + Time.deltaTime : 0f;
+        if (prompt == "" && blocked > BlockedAfter) Say("", WayOn(), "way");
+        else Say(Prompts.Words(prompt), Prompts.Line(prompt, usable != null && usable.IsHeld, NetStage.Now != null && NetStage.Now.Partner.enabled), prompt == "" || Prompts.IsRefusal(prompt) ? "" : (usable.IsHeld ? "hold " : "") + prompt.Split(' ')[0]);
+        if (held != null) Hold();
+        else if (isUsing && usable != null && !isTooHigh) Begin(usable, hit);
+    }
+
+    // What the middle of the view is on. Is there nothing to do, then the nearest thing around it that is in sight.
+    IUsable Aim(out RaycastHit best, out bool isTooHigh)
+    {
+        isTooHigh = false;
+        if (Physics.Raycast(Eye.position, Eye.forward, out best, Reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            IUsable exact = best.collider.GetComponentInParent<IUsable>();
+            isTooHigh = exact != null && IsTooHigh(best.collider);
+            if (exact != null && (isTooHigh || exact.Prompt != "")) return exact;
+        }
+        IUsable found = null;
+        float least = float.PositiveInfinity;
+        int count = Physics.SphereCastNonAlloc(Eye.position, Thick, Eye.forward, around, Reach - Thick, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit near = around[i];
+            // What it begins in has no place.
+            if (near.distance <= 0f || near.transform == transform) continue;
+            IUsable usable = near.collider.GetComponentInParent<IUsable>();
+            if (usable == null || IsTooHigh(near.collider)) continue;
+            string prompt = usable.Prompt;
+            if (prompt == "") continue;
+            Vector3 way = near.point - Eye.position;
+            if (Physics.Raycast(Eye.position, way, out RaycastHit first, way.magnitude - 0.02f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && first.collider.GetComponentInParent<IUsable>() != usable) continue;
+            // What can be done goes before what cannot, and the last one keeps a little ahead so that it does not flicker.
+            float off = Vector3.Angle(Eye.forward, way) + (Prompts.IsRefusal(prompt) ? 45f : 0f) - (usable == aimed ? StaysWith : 0f);
+            if (off < least) (least, found, best) = (off, usable, near);
+        }
+        return found;
+    }
+
+    bool IsTooHigh(Collider thing) => thing.bounds.min.y - transform.position.y > Physique.High;
+
+    void Begin(IUsable usable, RaycastHit hit)
+    {
+        if (!usable.IsHeld && usable.More == "")
+        {
+            usable.Use(this);
+            return;
+        }
+        (held, heldAt, grip, heldFor, untilAgain) = (usable, hit.collider.transform, hit.collider.transform.InverseTransformPoint(hit.point), 0f, 0f);
+        Hold();
+    }
+
+    void Hold()
+    {
+        bool isDown = Keys.Held(Do.Use);
+        heldFor += Time.deltaTime;
+        if (heldAt == null || !held.IsHeld && held.More == "")
+        {
+            held = null;
+            return;
+        }
+        if (!held.IsHeld)
+        {
+            if (isDown && heldFor < Tap) return;
+            IUsable what = held;
+            held = null;
+            if (isDown) what.UseMore(this);
+            else what.Use(this);
+            return;
+        }
+        // A short press gives a short push.
+        if (!isDown && heldFor > LeastPush || (heldAt.TransformPoint(grip) - Eye.position).magnitude > HandsReach)
+        {
+            LetGo();
+            return;
+        }
+        untilAgain -= Time.deltaTime;
+        if (untilAgain > 0f) return;
+        untilAgain = PushAgain;
+        held.Use(this);
+    }
+
+    void LetGo()
+    {
+        if (held == null) return;
+        IUsable what = held;
+        held = null;
+        if (heldAt != null && what.IsHeld) what.LetGo(this);
+    }
+
+    // Walks against something: the key that gets this body below it or onto it.
+    string WayOn()
+    {
+        if (Seated > 0f || InAir) return "";
+        if (Crouched < 0.1f && IsOpen(Skin, Physique.Low)) return $"{Prompts.Key(Do.Crouch)}{(Comforts.CrouchToggles.IsOn ? " " : " hold: ")}Crouch";
+        return IsOpen(JumpHeight, JumpHeight + Physique.Tall) ? $"{Prompts.Key(Do.Jump)} Jump" : "";
+    }
+
+    bool IsOpen(float from, float to)
+    {
+        float round = body.radius * 0.95f;
+        Vector3 feet = transform.position;
+        return !Physics.CapsuleCast(feet + Vector3.up * (from + round), feet + Vector3.up * (to - round), round, wish.normalized, Ahead, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+    }
+
+    public void Say(string words) => Say(words, words, "");
+
+    void Say(string words, string line, string about)
+    {
+        if (line == Line) return;
+        (Line, About, Hint.text, Hint.enabled) = (line, line == "" ? "" : about, words, false);
+    }
+
+    // The first one of a frame counts.
+    public void Tell(string words)
+    {
+        if (Told == "") (told, toldAt) = (words, Time.frameCount);
+    }
+}

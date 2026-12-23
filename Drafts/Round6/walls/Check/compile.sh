@@ -1,0 +1,17 @@
+#!/bin/bash
+# Compiles all scripts of the game and of the editor as Unity does, with the files of this folder instead of the ones in Assets.
+mine="$(cd "$(dirname "$0")/../Assets" && pwd)"
+cd "$(dirname "$0")/../../../.."
+sdk="C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/DotNetSdk"
+csc="$(ls -d "$sdk"/sdk/*/Roslyn/bincore/csc.dll | head -1)"
+from=Library/Bee/artifacts/1900b0aE.dag
+out="$(cygpath -m "${TEMP:-/tmp}")/wallscompile"; mkdir -p "$out"
+Sources(){ (cd Assets && find . -name '*.cs' -path "$1" | grep "$2" "/Editor/"; cd "$mine" && find . -name '*.cs' | grep "$2" "/Editor/") | sort -u | while read -r f; do
+    if [ -f "$mine/$f" ]; then cygpath -m "$mine/$f"; else echo "Assets/${f#./}"; fi; done | sed 's/.*/"&"/'; }
+Make(){ # name, grep flag, reference to replace
+    grep -vE '^-(out|refout):|^"?Assets/.*\.cs"?$' "$from/$1.rsp" | sed "s|\"$from/Assembly-CSharp.ref.dll\"|\"$out/Assembly-CSharp.dll\"|" > "$out/$1.rsp"
+    Sources '*' "$2" >> "$out/$1.rsp"
+    "$sdk/dotnet.exe" "$csc" -noconfig "@$out/$1.rsp" "-out:$out/$1.dll" | grep -E "error|Error" | sort -u > "$out/$1.txt"
+    echo "$1: $(grep -c '^"' "$out/$1.rsp") files, $(grep -c . "$out/$1.txt") errors"; head -20 "$out/$1.txt"; }
+Make Assembly-CSharp -v
+Make Assembly-CSharp-Editor -e

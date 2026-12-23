@@ -1,0 +1,781 @@
+--- a/Assets/Editor/NetSetup.cs
++++ b/Assets/Editor/NetSetup.cs
+@@ -13,7 +13,7 @@
+     {
+         if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets", "Net");
+         if (!AssetDatabase.IsValidFolder(Resources)) AssetDatabase.CreateFolder("Assets", "Resources");
+-        GameObject person = Save(new GameObject("Person", typeof(NetworkObject), typeof(NetPlayer)), Folder);
++        GameObject person = Save(new GameObject("Person", typeof(NetworkObject), typeof(NetPlayer), typeof(TalkNet)), Folder);
+         GameObject world = Save(new GameObject("World", typeof(NetworkObject), typeof(NetWorld)), Folder);
+ 
+         var net = new GameObject("Net", typeof(NetworkManager), typeof(UnityTransport), typeof(Session));
+--- a/Assets/Editor/NpcSetup.cs
++++ b/Assets/Editor/NpcSetup.cs
+@@ -32,8 +32,6 @@
+         mouth.transform.SetParent(gait.Walker.Head, false);
+         var voice = mouth.AddComponent<Voice>();
+         (voice.Who, voice.Face, voice.Source) = (who, gait.Face, Sound(mouth, 1.5f));
+-        voice.Door = mouth.AddComponent<AudioLowPassFilter>();
+-        (voice.Door.cutoffFrequency, voice.Door.enabled) = (700f, false);
+         return npc;
+     }
+ 
+--- a/Assets/Editor/StorySetup.cs
++++ b/Assets/Editor/StorySetup.cs
+@@ -143,8 +143,6 @@
+         mouth.transform.SetParent(gait.Walker.Head, false);
+         var voice = mouth.AddComponent<Voice>();
+         (voice.Who, voice.Face, voice.Source) = (who, gait.Face, Sound(mouth, 1.5f));
+-        voice.Door = mouth.AddComponent<AudioLowPassFilter>();
+-        (voice.Door.cutoffFrequency, voice.Door.enabled) = (700f, false);
+     }
+ 
+     public static Story AddStory(Way way, Partner partner, Gait host, Transform canvas, AudioSource[] room)
+--- a/Assets/Resources/lines.json
++++ b/Assets/Resources/lines.json
+@@ -118,6 +118,7 @@
+     {"id":"waiting.1","speaker":"Host","scene":"","trigger":"do.fallbehind","text":"Do keep up. The corridor will not wait.","variants":["One of you is missing. That is early.","No hurry. You are not going anywhere."]},
+     {"id":"together.1","speaker":"Host","scene":"","trigger":"do.apart","text":"Closer together, please. Like spoons.","variants":["A little closer. I only brought the one."]},
+     {"id":"stare.1","speaker":"Host","scene":"","trigger":"do.stare","text":"You may blink. I will do the watching.","variants":["There is nothing behind me. Please do not check.","You have kind eyes. Both of them."]},
++    {"id":"heard.1","speaker":"Host","scene":"","trigger":"do.heard","text":"You need not shout. I am never far.","variants":["That was loud. Now everybody knows where you are.","Softly, please. The walls are trying to sleep.","I heard that. I hear most things."]},
+     {"id":"rangbell.1","speaker":"Host","scene":"","trigger":"do.rangbell","text":"You rang. I was already standing here.","variants":["You rang the bell. Now it knows you."]},
+     {"id":"trieddoor.1","speaker":"Host","scene":"","trigger":"do.trieddoor","text":"You tried the door. It is only for coming in.","variants":["You tried the door. Gerald was fond of it too."]},
+     {"id":"crouched.1","speaker":"Host","scene":"","trigger":"do.crouched","text":"Crouching already? That is for later.","variants":["You made yourself smaller. You will be done sooner."]},
+--- a/Assets/Scripts/Door.cs
++++ b/Assets/Scripts/Door.cs
+@@ -45,6 +45,8 @@
+ 
+     // Also not a crack: nothing can be seen through it.
+     public bool IsShut => !Now.IsOpen && swung <= 0f;
++    // From 0 for shut to 1 for wide open.
++    public float Swung => swung;
+ 
+     public string Prompt => Time.time - tried < 2.5f ? "Locked." : Now.IsOpen ? "Close" : "Open";
+ 
+--- a/Assets/Scripts/HostActor.cs
++++ b/Assets/Scripts/HostActor.cs
+@@ -46,7 +46,7 @@
+         float soft = isElsewhere ? 1f : 1f - Mathf.Exp(-18f * Time.deltaTime);
+         body.SetPositionAndRotation(Vector3.Lerp(body.position, state.HostAt, soft), Quaternion.Slerp(body.rotation, turn, soft));
+ 
+-        Vector3 from = Gait.Walker.Head.position, to = Viewer.position - from;
++        Vector3 from = Gait.Walker.Head.position, to = (state.HasHeard ? state.HeardAt : Viewer.position) - from;
+         float across = Mathf.Clamp(Vector3.SignedAngle(body.forward, new Vector3(to.x, 0f, to.z), Vector3.up), -MostTurned, MostTurned);
+         Vector3 ahead = Quaternion.AngleAxis(across, Vector3.up) * body.forward * new Vector2(to.x, to.z).magnitude;
+         // Also while he walks: he does not look where he goes.
+--- a/Assets/Scripts/Mixer.cs
++++ b/Assets/Scripts/Mixer.cs
+@@ -5,16 +5,21 @@
+ using Random = UnityEngine.Random;
+ 
+ // Everything that is heard and does not belong to one thing: the music, the air of the room you are in, steps, and the castle far away.
++// It also tells the Ears of every sound in the castle where it comes from and what walls and doors leave of it.
+ // The volume of the player is already on the listener (Settings.Apply), so nothing here knows about it.
++// After everybody has moved, so that a voice is where the head is.
++[DefaultExecutionOrder(30)]
+ public class Mixer : MonoBehaviour
+ {
+     static readonly string[] LayerNames = { "Music calm", "Music curious", "Music afraid", "Music hunted" };
+     // Volume of every layer at danger 0, 0.25, 0.5, 0.75 and 1.
+     static readonly float[][] Curves = { new[] { 1f, 0.75f, 0.2f, 0f, 0f }, new[] { 0f, 0.9f, 0.55f, 0f, 0f }, new[] { 0f, 0.1f, 0.9f, 1f, 0.7f }, new[] { 0f, 0f, 0f, 0.55f, 1f } };
+-    static readonly (string word, string air, Floor floor)[] Rooms =
++    // Seconds, damp and wet are the echo: how long, how dull and how much. A corridor has the echo of its length.
++    static readonly (string word, string air, Floor floor, float seconds, float damp, float wet)[] Rooms =
+     {
+-        ("Dining", "Room dining hall", Floor.Stone), ("edroom", "Room bedroom", Floor.Wood), ("Library", "Room library", Floor.Wood), ("Bath", "Room bath house", Floor.Tiles), ("Chair", "Room chairs", Floor.Wood),
+-        ("Clock", "Room clock", Floor.Stone), ("gallery", "Room gallery", Floor.Wood), ("Cellar", "Room cellar", Floor.Stone), ("orridor", "Corridor draught", Floor.Stone), ("orture", "Room torture", Floor.Stone)
++        ("Dining", "Room dining hall", Floor.Stone, 2f, 0.4f, 0.3f), ("edroom", "Room bedroom", Floor.Wood, 0.5f, 0.75f, 0.15f), ("Library", "Room library", Floor.Wood, 0.45f, 1f, 0.1f),
++        ("Bath", "Room bath house", Floor.Tiles, 3.4f, 0.05f, 0.45f), ("Chair", "Room chairs", Floor.Wood, 0.9f, 0.5f, 0.2f), ("Clock", "Room clock", Floor.Stone, 1.6f, 0.3f, 0.3f),
++        ("gallery", "Room gallery", Floor.Wood, 1.3f, 0.5f, 0.25f), ("Cellar", "Room cellar", Floor.Stone, 1.4f, 0.8f, 0.35f), ("orridor", "Corridor draught", Floor.Stone, 0f, 0.4f, 0.3f), ("orture", "Room torture", Floor.Stone, 1.5f, 0.6f, 0.35f)
+     };
+     static readonly string[] FarNames = { "Far door", "Far steps", "Far laugh", "Far dragging", "Far pipes", "Muffled scream" };
+     // A laugh and a scream are only strange while they are rare.
+@@ -22,19 +27,31 @@
+     static readonly Speaker[] Speakers = (Speaker[])Enum.GetValues(typeof(Speaker));
+ 
+     const string HallAir = "Hall air";
+-    const float RingInside = 5.6f, RingOutside = 7f, WallTone = 750f, OpenTone = 22000f, FearedBreath = 0.55f;
++    const float HallSeconds = 2.8f, HallDamp = 0.35f, HallWet = 0.3f, FarWet = 0.12f;
++    const float RingInside = 5.6f, RingOutside = 7f, WallTone = 750f, OpenTone = 22000f, FearedBreath = 0.55f, Near = 0.5f;
++    // Rays a frame, and how many sounds get two ears.
++    const int Rays = 4, Located = 12;
+     static readonly Vector2 RingMiddle = new Vector2(0f, 9f);
+     static float MusicLoud = 0.6f, AirLoud = 1f, FarShortest = 18f, FarLongest = 50f, UnderVoices = 0.4f, WallLoud = 0.45f;
+ 
+     class Sound
+     {
+         public AudioSource Source;
+-        public AudioLowPassFilter Wall;
++        public Ears Ears;
++        // Made here, and used again for something else. The others belong to a thing in the castle.
++        public bool IsOwn;
+         public float Loudness;
+-        // 0 in the open, 1 behind a wall.
+-        public float Behind;
+         public bool IsFar;
+         public Transform On;
++        // What distance leaves of it.
++        public Func<float, float> Fade;
++        // How it gets here, and how that is heard now: Aside is where it seems to be, seen from where it is.
++        public Ways.Way Way;
++        public Vector3 Aside;
++        public float Behind, Longer, Distance;
++        public bool IsLocated;
++        // How much of it the room gives back, and how much is wanted.
++        public float Wet, WetWanted;
+     }
+ 
+     public AudioClip[] Clips;
+@@ -43,6 +60,8 @@
+ 
+     // 0 is a holiday, 1 is somebody right behind you. Set it as often as you like: the music takes its time, more to calm down than to get scared.
+     [NonSerialized] public float Danger;
++    // The clock, the wind: what belongs to the castle itself and dies away with the rest in Hold.
++    [NonSerialized] public AudioSource[] Airs = new AudioSource[0];
+ 
+     readonly Dictionary<string, AudioClip[]> groups = new Dictionary<string, AudioClip[]>();
+     readonly Dictionary<string, AudioClip> last = new Dictionary<string, AudioClip>();
+@@ -50,9 +69,14 @@
+     readonly Collider[] under = new Collider[16];
+     AudioSource[] layers;
+     AudioSource piece, sting, air, oldAir, breath;
++    readonly List<Sound> near = new List<Sound>();
+     Room[] rooms;
++    Fixed castle;
++    Ways.Gap[] gaps = new Ways.Gap[0];
+     AudioListener ears;
+-    float danger, music = 1f, still = 1f, stillUntil, stingUntil, talk = 1f, untilFar, untilLook;
++    Echoes echoes;
++    int here = -1, turn;
++    float danger, music = 1f, still = 1f, stillUntil, dying = 1f, stingUntil, talk = 1f, untilFar, untilLook;
+     string wantedPiece = "", frightClip;
+     Vector3 frightPlace;
+     bool isFrightPlaced;
+@@ -64,17 +88,29 @@
+     void Awake()
+     {
+         Here = this;
++        rooms = FindObjectsByType<Room>();
++        castle = FindAnyObjectByType<Fixed>();
++        if (castle != null) gaps = new Ways.Gap[castle.Links.Length];
+         foreach (var group in Clips.GroupBy(c => c.name.TrimEnd(' ', '1', '2', '3', '4'))) groups[group.Key] = group.ToArray();
+         layers = Array.ConvertAll(LayerNames, name => Flat(name));
+         (piece, sting, air, oldAir, breath) = (Flat(null), Flat(null), Flat(null), Flat(null), Flat("Breath scared"));
+         sting.loop = false;
+         breath.Play();
+         untilFar = FarLongest;
++        echoes = new GameObject("Echo", typeof(AudioSource)).AddComponent<Echoes>();
++        echoes.transform.SetParent(transform, false);
++        gameObject.AddComponent<Heard>();
+     }
+ 
+     void Start()
+     {
+-        rooms = FindObjectsByType<Room>();
++        foreach (AudioSource source in FindObjectsByType<AudioSource>())
++        {
++            // What is everywhere has no place, and what is new has its Ears already.
++            if (source.spatialBlend < 0.5f || source.GetComponent<Ears>() != null) continue;
++            float close = source.minDistance;
++            Add(source, source.gameObject.AddComponent<Ears>(), distance => close / Mathf.Max(close, distance));
++        }
+         // At exactly the same moment, otherwise the drums do not fit the strings.
+         double start = AudioSettings.dspTime + 0.3;
+         foreach (AudioSource layer in layers) layer.PlayScheduled(start);
+@@ -103,6 +139,16 @@
+     // Goes on until you call Stop on what you get, or until the thing it sits on is gone.
+     public AudioSource Loop(string name, Transform on, float loudness = 1f) => Play(name, on.position, loudness, on, true);
+ 
++    // A sound in the castle that somebody else plays and moves. Gone when its source is.
++    public void Add(AudioSource source, Ears on, Func<float, float> fade)
++    {
++        (source.spread, source.panStereo) = (0f, 0f);
++        var sound = new Sound { Source = source, Ears = on, Fade = fade };
++        sounds.Add(sound);
++        Look(sound);
++        Settle(sound);
++    }
++
+     // Another piece instead of the layers: "Music host" or "Music safe". Nothing or null gives the layers back.
+     public void Piece(string name = null) => wantedPiece = name ?? "";
+ 
+@@ -118,11 +164,16 @@
+     public void Frighten(string name, float silence = 1.4f, Vector3? place = null)
+     {
+         (frightClip, frightPlace, isFrightPlaced) = (name, place ?? Vector3.zero, place != null);
+-        stillUntil = Time.time + silence;
++        (stillUntil, dying) = (Time.time + silence, 4f);
+     }
+ 
+-    // Nothing but steps and voices, for as long as the host holds his breath.
+-    public void Hold(float seconds) => stillUntil = Mathf.Max(stillUntil, Time.time + seconds);
++    // Real silence: music, wind, clock and the air of the room are gone within a second, and only come back slowly after this time.
++    // What people do is still heard. Call it again to keep it longer, every frame if you like.
++    public void Hold(float seconds)
++    {
++        if (Time.time >= stillUntil) dying = 1f;
++        stillUntil = Mathf.Max(stillUntil, Time.time + seconds);
++    }
+ 
+     // The one place for steps: of the players and of the friends. Loudness as in Player.Step, from 0 to 1.
+     public void Step(Vector3 feet, float loudness)
+@@ -152,17 +203,17 @@
+ 
+     void LateUpdate()
+     {
+-        if (ears == null || !ears.isActiveAndEnabled) ears = FindAnyObjectByType<AudioListener>();
+-        if (ears == null) return;
++        if (!FindEars()) return;
+         float delta = Time.deltaTime;
+         bool isStill = Time.time < stillUntil;
+         if (!isStill && frightClip != null) Come();
+-        still = Mathf.MoveTowards(still, isStill ? 0f : 1f, delta * (isStill ? 4f : 0.25f));
++        still = Mathf.MoveTowards(still, isStill ? 0f : 1f, delta * (isStill ? dying : 0.15f));
+         talk = Mathf.MoveTowards(talk, IsTalking() ? UnderVoices : 1f, delta * 2f);
+         danger = Mathf.MoveTowards(danger, Mathf.Clamp01(Danger), delta * (Danger > danger ? 0.5f : 0.1f));
+ 
+         MixMusic(delta);
+         MixAir(delta);
++        MixEcho();
+         Muffle(delta);
+         ListenFar(delta);
+     }
+@@ -188,8 +239,7 @@
+ 
+     void MixAir(float delta)
+     {
+-        Room room = RoomAt(ears.transform.position);
+-        int kind = room == null ? -1 : KindOf(room);
++        int kind = here < 0 ? -1 : KindOf(rooms[here]);
+         string name = kind < 0 ? HallAir : Rooms[kind].air;
+         if (air.clip == null || air.clip.name != name && oldAir.volume < 0.01f)
+         {
+@@ -204,16 +254,50 @@
+         if (oldAir.volume == 0f && oldAir.isPlaying) oldAir.Stop();
+     }
+ 
+-    // What stands behind a wall is dull and soft. Looked at ten times a second, and it slides, so that a corner does not click.
++    void MixEcho()
++    {
++        (float seconds, float damp, _) = EchoOf(here < 0 ? null : rooms[here]);
++        echoes.Become(seconds, damp);
++    }
++
++    static (float seconds, float damp, float wet) EchoOf(Room room)
++    {
++        int kind = room == null ? -1 : KindOf(room);
++        if (kind < 0) return (HallSeconds, HallDamp, HallWet);
++        // Bent or narrow, the longest side is what you hear.
++        float seconds = Rooms[kind].seconds > 0f ? Rooms[kind].seconds : Mathf.Clamp(0.5f + 0.06f * Mathf.Max(room.Bounds.size.x, room.Bounds.size.z), 0.7f, 2.4f);
++        return (seconds, Rooms[kind].damp, Rooms[kind].wet);
++    }
++
++    bool FindEars()
++    {
++        if (ears == null || !ears.isActiveAndEnabled) ears = FindAnyObjectByType<AudioListener>();
++        return ears != null;
++    }
++
++    // What stands behind a wall is dull and soft, and through an open door it comes from the doorway. A few sounds are looked at
++    // every frame, in turn, and what is heard slides, so that a corner does not click.
+     void Muffle(float delta)
+     {
++        here = Array.IndexOf(rooms, RoomAt(ears.transform.position));
+         untilLook -= delta;
+-        bool isLooking = untilLook <= 0f;
+-        if (isLooking) untilLook = 0.1f;
++        if (untilLook <= 0f)
++        {
++            untilLook = 0.1f;
++            Tidy();
++        }
++        for (int i = 0, left = Rays; i < sounds.Count && left > 0; i++)
++        {
++            turn = (turn + 1) % sounds.Count;
++            if (sounds[turn].Source == null || !sounds[turn].Source.isPlaying) continue;
++            Look(sounds[turn]);
++            left--;
++        }
++        float soon = 1f - Mathf.Exp(-9f * delta);
+         foreach (Sound sound in sounds)
+         {
+-            if (!sound.Source.isPlaying) continue;
+-            if (sound.Source.loop)
++            if (sound.Source == null || !sound.Source.isPlaying) continue;
++            if (sound.IsOwn && sound.Source.loop)
+             {
+                 if (sound.On == null)
+                 {
+@@ -222,17 +306,83 @@
+                 }
+                 sound.Source.transform.position = sound.On.position;
+             }
+-            if (isLooking || sound.Behind < 0f)
+-            {
+-                float wanted = sound.IsFar || IsBehindWall(sound.Source.transform.position) ? 1f : 0f;
+-                sound.Behind = sound.Behind < 0f ? wanted : Mathf.MoveTowards(sound.Behind, wanted, 0.35f);
+-            }
+-            sound.Wall.cutoffFrequency = OpenTone * Mathf.Pow(WallTone / OpenTone, sound.Behind);
+-            // What is far has the walls in its sound already.
+-            sound.Source.volume = sound.Loudness * (sound.IsFar ? still : Mathf.Lerp(1f, WallLoud, sound.Behind));
++            sound.Behind = Mathf.MoveTowards(sound.Behind, sound.Way.Behind, delta * 3.5f);
++            sound.Longer = Mathf.Lerp(sound.Longer, Longer(sound), soon);
++            sound.Wet = Mathf.Lerp(sound.Wet, sound.WetWanted, soon);
++            sound.Aside = Vector3.Lerp(sound.Aside, sound.Way.From - sound.Source.transform.position, soon);
++            if (sound.IsOwn) sound.Source.volume = sound.Loudness * (sound.IsFar ? still : 1f);
++            Aim(sound);
+         }
+     }
+ 
++    // Everything that belongs to the moment, ten times a second: the doors, who is gone, and which sounds are near.
++    void Tidy()
++    {
++        for (int i = 0; i < gaps.Length; i++)
++        {
++            Fixed.Link link = castle.Links[i];
++            Transform port = link.A.At(link.PortA);
++            Vector2 opening = link.Door == null ? new Vector2(3f, 3.8f) : link.Door.Opening;
++            // A crack lets through a lot already.
++            float shut = link.Door == null ? 0f : Mathf.Pow(1f - link.Door.Swung, 3f);
++            gaps[i] = new Ways.Gap { A = Array.IndexOf(rooms, link.A), B = Array.IndexOf(rooms, link.B), Middle = port.position, Right = port.right, Wide = opening.x, High = opening.y, Shut = shut };
++        }
++        sounds.RemoveAll(s => s.Source == null);
++        near.Clear();
++        foreach (Sound sound in sounds)
++        {
++            sound.IsLocated = false;
++            if (!sound.Source.isPlaying) continue;
++            sound.Distance = (sound.Source.transform.position - ears.transform.position).sqrMagnitude;
++            near.Add(sound);
++        }
++        near.Sort((a, b) => a.Distance.CompareTo(b.Distance));
++        for (int i = 0; i < near.Count && i < Located; i++) near[i].IsLocated = true;
++    }
++
++    void Look(Sound sound)
++    {
++        if (!FindEars()) return;
++        Vector3 place = sound.Source.transform.position, ear = ears.transform.position;
++        // What is far has the walls in its sound already.
++        sound.Way = sound.IsFar ? new Ways.Way { From = place, Length = (place - ear).magnitude, Behind = 1f } : Way(ear, place);
++        // From far away you hear more of the room than of the thing.
++        sound.WetWanted = sound.IsFar ? FarWet : EchoOf(RoomAt(place)).wet * Mathf.Min(2.5f, 1f + sound.Way.Length / 8f);
++    }
++
++    // How a sound gets from a place to an ear, whoever that belongs to.
++    public Ways.Way Way(Vector3 ear, Vector3 place) => IsBehindWall(ear, place)
++        ? Ways.Find(ear, Array.IndexOf(rooms, RoomAt(ear)), place, Array.IndexOf(rooms, RoomAt(place)), gaps, rooms.Length, WallLoud)
++        : new Ways.Way { From = place, Length = (place - ear).magnitude };
++
++    // At once as it is, for a sound that begins.
++    void Settle(Sound sound)
++    {
++        if (ears == null) return;
++        (sound.Behind, sound.Longer, sound.Wet, sound.Aside, sound.IsLocated) = (sound.Way.Behind, Longer(sound), sound.WetWanted, sound.Way.From - sound.Source.transform.position, true);
++        Aim(sound);
++        sound.Ears.Forget();
++    }
++
++    // Unity counts the straight distance. What the way around takes off besides.
++    float Longer(Sound sound)
++    {
++        float straight = sound.Fade((sound.Source.transform.position - ears.transform.position).magnitude);
++        return straight <= 0f ? 0f : Mathf.Min(1f, sound.Fade(sound.Way.Length) / straight);
++    }
++
++    void Aim(Sound sound)
++    {
++        Vector3 way = ears.transform.InverseTransformDirection(sound.Source.transform.position + sound.Aside - ears.transform.position);
++        // Against your own body there is no left or right.
++        float apart = Mathf.Clamp01(way.magnitude / Near) * sound.Source.spatialBlend;
++        float tone = OpenTone * Mathf.Pow(WallTone / OpenTone, Mathf.Min(sound.Behind, 1.2f));
++        float loud = sound.IsFar ? 1f : Mathf.Pow(WallLoud, sound.Behind) * sound.Longer;
++        if (Array.IndexOf(Airs, sound.Source) >= 0) loud *= still;
++        sound.Ears.Echoes = echoes;
++        sound.Ears.Aim(way, apart, tone, loud, sound.Wet, sound.IsLocated && Settings.Headphones.IsOn);
++    }
++
+     void ListenFar(float delta)
+     {
+         untilFar -= delta;
+@@ -289,15 +439,15 @@
+     }
+ 
+     // The things themselves and people do not count, only what stands in between.
+-    bool IsBehindWall(Vector3 place)
++    static bool IsBehindWall(Vector3 from, Vector3 place)
+     {
+-        Vector3 from = ears.transform.position, way = place - from;
++        Vector3 way = place - from;
+         float length = way.magnitude - 0.5f;
+         if (length <= 0f) return false;
+         return Physics.Raycast(from, way, out RaycastHit hit, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController);
+     }
+ 
+-    Room RoomAt(Vector3 place)
++    public Room RoomAt(Vector3 place)
+     {
+         foreach (Room room in rooms)
+             if (room.Bounds.Contains(room.transform.InverseTransformPoint(place))) return room;
+@@ -318,21 +468,24 @@
+ 
+     AudioSource Play(string name, Vector3 place, float loudness, Transform on, bool isLoop, bool isFar = false)
+     {
+-        Sound sound = sounds.Find(s => !s.Source.isPlaying);
++        Sound sound = sounds.Find(s => s.IsOwn && !s.Source.isPlaying);
+         if (sound == null)
+         {
+-            sound = new Sound { Source = new GameObject("Sound").AddComponent<AudioSource>() };
++            sound = new Sound { Source = new GameObject("Sound").AddComponent<AudioSource>(), IsOwn = true };
+             sound.Source.transform.SetParent(transform, false);
+-            sound.Wall = sound.Source.gameObject.AddComponent<AudioLowPassFilter>();
++            sound.Ears = sound.Source.gameObject.AddComponent<Ears>();
++            AudioSource made = sound.Source;
++            sound.Fade = distance => made.minDistance / Mathf.Max(made.minDistance, distance);
+             (sound.Source.spatialBlend, sound.Source.dopplerLevel, sound.Source.playOnAwake) = (1f, 0f, false);
+             sounds.Add(sound);
+         }
+-        // Behind below 0: not looked at yet.
+-        (sound.Loudness, sound.Behind, sound.IsFar, sound.On) = (loudness, -1f, isFar, on);
++        (sound.Loudness, sound.IsFar, sound.On) = (loudness, isFar, on);
+         AudioSource source = sound.Source;
+         source.transform.position = place;
+         (source.clip, source.volume, source.pitch, source.loop) = (Pick(name), loudness, 1f, isLoop);
+         (source.minDistance, source.maxDistance) = isFar ? (9f, 60f) : (2f, 40f);
++        Look(sound);
++        Settle(sound);
+         source.Play();
+         return source;
+     }
+--- a/Assets/Scripts/Net/Lobby.cs
++++ b/Assets/Scripts/Net/Lobby.cs
+@@ -67,7 +67,7 @@
+     static string Look()
+     {
+         if (!IsInside) return (IsBusy ? "b" : "a") + (Session.Now == null ? "" : Session.Now.Problem);
+-        string look = "c" + Session.Now.Invitation;
++        string look = "c" + Session.Now.Invitation + (Talk.Now == null ? "" : Talk.Now.Problem);
+         foreach (NetPlayer player in NetPlayer.Everybody) look += $"/{player.OwnerClientId} {player.Who} {player.IsReady}";
+         return look;
+     }
+@@ -120,8 +120,7 @@
+         else if (friend.IsReady) Button("START", -75f, NetWorld.Now.StartRpc);
+         else Say("Waiting until your friend is ready.", 20, -75f, Paper.Ink);
+         if (mine.IsServer && friend == null) Say("Your friend can still come in later. Until then the computer plays the other one.", 17, -115f, Paper.Faded);
+-        // The place for the voice: microphone on or off, and who is talking.
+-        Say("You do not hear each other in the game yet. Call each other.", 17, -165f, Paper.Faded);
++        if (friend != null) Say(Talk.Now.Problem == "" ? Talk.Hint : Talk.Now.Problem, 17, -165f, Talk.Now.Problem == "" ? Paper.Faded : Paper.Red);
+         Button("LEAVE", -225f, Close);
+     }
+ 
+--- a/Assets/Scripts/Net/Session.cs
++++ b/Assets/Scripts/Net/Session.cs
+@@ -180,7 +180,6 @@
+     {
+         await SignIn();
+         online = await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = 2, IsPrivate = true }.WithRelayNetwork(), stop.Token);
+-        // Voice (Vivox) joins here and in JoinOnline, with online.Id as the name of the channel.
+         Invitation = online.Code;
+     }
+ 
+--- a/Assets/Scripts/Settings.cs
++++ b/Assets/Scripts/Settings.cs
+@@ -6,24 +6,28 @@
+ public class Setting
+ {
+     public readonly string Name;
+-    public readonly int Low, High, Step;
++    public readonly int Low, Step;
++    // Many choices are a bar, a few are walked through.
++    public readonly bool IsBar;
+ 
+-    readonly string key;
++    protected readonly string key;
+     readonly Func<int, string> words;
++    readonly int high;
+     int value;
+ 
+     public Setting(string name, int low, int high, int step, int standard, Func<int, string> words)
+     {
+-        (Name, Low, High, Step, this.words, key) = (name, low, high, step, words, "Setting " + name);
++        (Name, Low, this.high, Step, IsBar, this.words, key) = (name, low, high, step, high - low > 3, words, "Setting " + name);
+         value = Mathf.Clamp(PlayerPrefs.GetInt(key, standard), low, high);
+     }
+ 
+     public Setting(string name, bool standard) : this(name, 0, 1, 1, standard ? 1 : 0, v => v == 1 ? "On" : "Off") { }
+ 
+-    public string Words => words(value);
++    public virtual int High => high;
++    public string Words => words(Value);
+     public bool IsOn => value == 1;
+ 
+-    public int Value
++    public virtual int Value
+     {
+         get => value;
+         set
+@@ -37,6 +41,37 @@
+     }
+ }
+ 
++// Which microphone. Kept by its name, because the order changes with everything that is plugged in.
++public class MicrophoneSetting : Setting
++{
++    public MicrophoneSetting() : base("Microphone", 0, 1, 1, 0, Called) { }
++
++    static string Called(int value)
++    {
++        if (value == 0) return "Of Windows";
++        string name = UnityEngine.Microphone.devices[value - 1];
++        return name.Length > 18 ? name.Substring(0, 17).TrimEnd() + "." : name;
++    }
++
++    // Null is the one that Windows would choose, also when the chosen one is not there.
++    public string Device
++    {
++        get
++        {
++            string name = PlayerPrefs.GetString(key, "");
++            return name != "" && Array.IndexOf(UnityEngine.Microphone.devices, name) >= 0 ? name : null;
++        }
++    }
++
++    public override int High => UnityEngine.Microphone.devices.Length;
++
++    public override int Value
++    {
++        get => Array.IndexOf(UnityEngine.Microphone.devices, Device) + 1;
++        set => PlayerPrefs.SetString(key, value <= 0 ? "" : UnityEngine.Microphone.devices[Mathf.Min(value, High) - 1]);
++    }
++}
++
+ public static class Settings
+ {
+     public static readonly Setting
+@@ -54,6 +89,14 @@
+     // In the order of the page.
+     public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, JumpScares, Volume, Subtitles, SubtitleSize, Quality, FullScreen };
+ 
++    public static readonly Setting
++        Headphones = new Setting("Headphones", true),
++        VoiceChat = new Setting("Voice chat", 0, 2, 1, 1, v => new[] { "Off", "Push to talk (V)", "Open microphone" }[v]),
++        VoiceVolume = new Setting("Voice volume", 0, 20, 1, 10, v => v * 10 + "%"),
++        HostHears = new Setting("The host hears you", true);
++    public static readonly MicrophoneSetting Microphone = new MicrophoneSetting();
++    public static readonly Setting[] Voices = { Headphones, VoiceChat, VoiceVolume, Microphone, HostHears };
++
+     public static float Loudness => Volume.Value / (float)Volume.High;
+     // What a movement of the mouse is multiplied with.
+     public static Vector2 Mouse => new Vector2(1f, Invert.IsOn ? -1f : 1f) * (MouseSpeed.Value / 10f);
+--- a/Assets/Scripts/SettingsPage.cs
++++ b/Assets/Scripts/SettingsPage.cs
+@@ -1,4 +1,5 @@
+ using System;
++using System.Linq;
+ using UnityEngine;
+ using UnityEngine.EventSystems;
+ using UnityEngine.UI;
+@@ -6,7 +7,7 @@
+ // The house rules, for once written by the guest. The same sheet in the menu and in the pause.
+ public class SettingsPage : MonoBehaviour
+ {
+-    const float Wide = 660f, RowHigh = 46f;
++    const float Wide = 660f, RowHigh = 33f;
+ 
+     Action closed;
+ 
+@@ -15,14 +16,16 @@
+         Canvas canvas = Paper.Screen("Settings", 20);
+         var page = canvas.gameObject.AddComponent<SettingsPage>();
+         page.closed = closed;
+-        float high = Settings.All.Length * RowHigh + 180f, top = high / 2f - 112f;
++        Setting[] all = Settings.All.Concat(Settings.Voices).ToArray();
++        float high = (all.Length + 1) * RowHigh + 160f, top = high / 2f - 102f;
+         RectTransform card = Paper.Card(canvas.transform, new Vector2(Wide, high), "HOUSE RULES");
+-        for (int i = 0; i < Settings.All.Length; i++)
++        for (int i = 0; i < all.Length; i++)
+         {
+             SettingRow row = Paper.Line<SettingRow>(card, new Vector2(0f, top - i * RowHigh), new Vector2(Wide - 50f, RowHigh - 4f));
+-            row.Fill(Settings.All[i]);
++            row.Fill(all[i]);
+             if (i == 0) row.Select();
+         }
++        TalkMeter.Add(card, top - all.Length * RowHigh);
+         Paper.Button(card, "DONE", new Vector2(0f, -high / 2f + 42f), new Vector2(200f, 44f), page.Close);
+         return page;
+     }
+@@ -44,14 +47,13 @@
+     Text words;
+     RectTransform bar, fill;
+ 
+-    // A few choices are walked through, many are a bar.
+-    bool IsBar => setting.High - setting.Low > 3;
++    bool IsBar => setting.IsBar;
+ 
+     public void Fill(Setting what)
+     {
+         setting = what;
+         Paper.Write(transform, what.Name, 22, new Vector2(-135f, 0f), new Vector2(310f, 40f), TextAnchor.MiddleLeft, Paper.Ink);
+-        words = Paper.Write(transform, "", 22, new Vector2(IsBar ? 253f : 170f, 0f), new Vector2(IsBar ? 84f : 220f, 40f), IsBar ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter, Paper.Red);
++        words = Paper.Write(transform, "", 22, new Vector2(IsBar ? 253f : 150f, 0f), new Vector2(IsBar ? 84f : 290f, 40f), IsBar ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter, Paper.Red);
+         if (IsBar)
+         {
+             bar = Paper.Block("Bar", transform, new Vector2(108f, 0f), new Vector2(BarWide, 8f), Paper.Edge).rectTransform;
+--- a/Assets/Scripts/Stage.cs
++++ b/Assets/Scripts/Stage.cs
+@@ -17,12 +17,11 @@
+     const float Widest = 860f, Lowest = -346f, Around = 12f;
+ 
+     StoryState shown = new StoryState { Chapter = (Chapter)(-1) };
+-    float[] volumes;
+     Player held;
+     Line line;
+     float since;
+ 
+-    void Awake() => volumes = Array.ConvertAll(Room, r => r.volume);
++    void Start() => Mixer.Here.Airs = Room;
+ 
+     void OnEnable() => StoryLinks.Chatted += Read;
+ 
+@@ -32,7 +31,6 @@
+     {
+         StoryState now = Story.State;
+         if (now.Jumps != shown.Jumps) Put(Story.StartsAt);
+-        if (now.AreFriendsShutIn != shown.AreFriendsShutIn) foreach (INpc friend in StoryLinks.Friends) Voice.Of(friend.Who).Door.enabled = now.AreFriendsShutIn;
+         if (now.AreFriendsBanging && !shown.AreFriendsBanging) Bangs.Play();
+         if (!now.AreFriendsBanging && shown.AreFriendsBanging) Bangs.Stop();
+         if (now.Blinks != shown.Blinks) StartCoroutine(Blink());
+@@ -47,7 +45,6 @@
+         if (now.Chapter != shown.Chapter) StoryLinks.Begin(now.Chapter);
+         if (now.Chapter == Chapter.End && shown.Chapter != Chapter.End) StoryLinks.End();
+         if (now.Spoken != shown.Spoken) Say(now);
+-        for (int i = 0; i < Room.Length; i++) Room[i].volume = Mathf.MoveTowards(Room[i].volume, now.IsHushed ? 0f : volumes[i], volumes[i] * Time.deltaTime / 1.5f);
+         Mixer.Here.Danger = Story.Dread;
+         if (now.IsHushed) Mixer.Here.Hold(0.5f);
+         shown = now;
+--- a/Assets/Scripts/StoryLinks.cs
++++ b/Assets/Scripts/StoryLinks.cs
+@@ -20,10 +20,11 @@
+     public float MouthStops;
+     // These counts only go up; every machine shows what is new since last time.
+     public int Spoken, Blinks, Tugs, Jumps;
+-    public Vector3 HostAt, PointsAt;
++    // HeardAt counts while HasHeard: he turned his head to where somebody was loud.
++    public Vector3 HostAt, PointsAt, HeardAt;
+     public float HostTurn;
+     public Gesture Gesture;
+-    public bool IsHostHere, IsHostWalking, IsHushed, AreFriendsShutIn, AreFriendsBanging, IsHeld, IsTied;
++    public bool IsHostHere, IsHostWalking, HasHeard, IsHushed, AreFriendsShutIn, AreFriendsBanging, IsHeld, IsTied;
+ }
+ 
+ // What the story asks of a friend that is played by the computer. Only called on the machine that decides.
+--- a/Assets/Scripts/Teller.cs
++++ b/Assets/Scripts/Teller.cs
+@@ -8,7 +8,7 @@
+ public abstract class Teller : MonoBehaviour
+ {
+     protected static float HostSpeed = 1.45f, HostTurning = 150f, Closest = 1.4f, FurthestCreep = 6f, LeftBehind = 7.5f, CaughtUp = 4.5f;
+-    const float SmallestStep = 1.05f, DoorAhead = 3.5f, TugRest = 15f;
++    const float SmallestStep = 1.05f, DoorAhead = 3.5f, TugRest = 15f, ListensEvery = 0.2f, Startled = 2.5f, HeardRest = 40f, HeardLoud = 0.35f, Shouting = 0.75f;
+     // A blink of the candles: how fast it is black, for how long, and when it is surely black on every machine.
+     public const float BlinkShut = 0.12f, BlinkBlack = 1.1f, BlinkOpens = 0.5f;
+     protected const float SurelyBlack = 0.6f;
+@@ -33,7 +33,7 @@
+     readonly Queue<Act> noticed = new Queue<Act>();
+     readonly HashSet<Act> known = new HashSet<Act>();
+     protected float quietSince;
+-    float unseen, patience = 2f, feltAt = float.NegativeInfinity;
++    float unseen, patience = 2f, feltAt = float.NegativeInfinity, untilListen, listensUntil, scoldedAt = float.NegativeInfinity;
+     Vector3 creepsFrom;
+     protected bool isTelling;
+     bool isCreeping;
+@@ -63,6 +63,7 @@
+     {
+         if (!isTelling) return;
+         Speak();
++        Listen();
+         Watch();
+         if (isCreeping) ComeCloser();
+     }
+@@ -257,6 +258,21 @@
+         Say("tugged", 0f);
+     }
+ 
++    // While he tells something he only turns his head to who is loud, and now and then has a word for shouting.
++    // A part in which he hunts asks Heard itself.
++    void Listen()
++    {
++        if (Time.time > listensUntil || !State.IsHostHere || State.IsHeld) State.HasHeard = false;
++        untilListen -= Time.deltaTime;
++        if (untilListen > 0f || !State.IsHostHere || State.IsHeld) return;
++        untilListen = ListensEvery;
++        if (!Heard.Here.Listen(State.HostAt + Vector3.up * 1.7f, out Heard.Sound sound) || sound.Loud < HeardLoud || !State.HasHeard && sound.Made < 0.55f) return;
++        (State.HasHeard, State.HeardAt, listensUntil) = (true, sound.From, Time.time + Startled);
++        if (!sound.IsVoice || sound.Made < Shouting || !IsQuiet || State.IsHushed || Time.time - scoldedAt < HeardRest) return;
++        scoldedAt = Time.time;
++        Say("heard", 0.8f);
++    }
++
+     protected void Creep(bool isOn) => (isCreeping, creepsFrom, unseen) = (isOn, State.HostAt, 0f);
+ 
+     // Look away and he stands closer. Not every time: what always happens is not scary.
+--- a/Assets/Scripts/Voice.cs
++++ b/Assets/Scripts/Voice.cs
+@@ -1,7 +1,8 @@
++using System;
+ using System.Collections.Generic;
+ using UnityEngine;
+ 
+-// The voice and the mouth of one character. After Gait, which only lets a face breathe.
++// The voice and the mouth of one character. What stands between it and you is up to the Mixer. After Gait, which only lets a face breathe.
+ [DefaultExecutionOrder(20)]
+ public class Voice : MonoBehaviour
+ {
+@@ -10,10 +11,12 @@
+     public Speaker Who;
+     public Face Face;
+     public AudioSource Source;
+-    public AudioLowPassFilter Door; // on the same object, off unless somebody is behind a door
++
++    // How loud the person talks who plays this body, 0 to 1 (TalkVoice).
++    [NonSerialized] public float Talking;
+ 
+     List<Plan.Syllable> syllables;
+-    float since, stops, ends, volume;
++    float since, stops, ends, volume, open;
+ 
+     public static Voice Of(Speaker who) => Everybody.Find(v => v.Who == who);
+ 
+@@ -36,16 +39,30 @@
+ 
+     void LateUpdate()
+     {
+-        if (syllables == null) return;
++        if (syllables == null)
++        {
++            Chat();
++            return;
++        }
+         since += Time.deltaTime;
+         // Softer in the last moment, so that it does not click.
+         Source.volume = volume * Mathf.Clamp01((ends - since) / 0.05f);
+         bool isOver = since > ends;
+-        (float open, float round) = since > stops ? (0f, 0f) : Plan.MouthOf(syllables, since);
++        float round;
++        (open, round) = since > stops ? (0f, 0f) : Plan.MouthOf(syllables, since);
+         Face.Mouth.Show(open, round);
+         Face.Skin.Show(open, 0f);
+         if (!isOver) return;
+         Source.Stop();
+         syllables = null;
+     }
++
++    void Chat()
++    {
++        if (Talking <= 0f && open <= 0f) return;
++        // Opens faster than it shuts, so that it does not shiver.
++        open = Mathf.MoveTowards(open, Talking, Time.deltaTime * (Talking > open ? 14f : 7f));
++        Face.Mouth.Show(open, 0f);
++        Face.Skin.Show(open, 0f);
++    }
+ }

@@ -1,0 +1,4 @@
+Cause: class Handle lives in RoomGame.cs, so Castle.unity embeds a MonoScript (!u!115 &481749859) for it.
+209 Handles use it; the 6 written BEFORE the MonoScript in the scene are "missing script" at build time and get 32 bytes, the other 203 get 48.
+The player knows the script, reads Owner + Number (16 bytes) past the end: "Position out of bounds".
+parse.mjs unpacks data.unity3d, objects.mjs lists the objects of a level, handles.txt is the Handle dump of Temp/Try/Castle level0.

@@ -1,0 +1,21 @@
+{
+  "lines": [
+    {"id":"below.cooking.1","speaker":"Host","scene":"below","trigger":"","text":"Low heat. Everybody softens in the end.","variants":["Seventeen chairs filled. Two to go.","A family from Bruges. Lovely people. A little salty.","He said he was allergic to nuts. I left them out.","Gerald always asks for the recipe. I tell him he knew them.","I never taste. It feels like opening somebody's letter.","Tall ones for stock. Broad ones for Sunday.","Not breakfast. Not yet.","The one with the arms asked about protein. I said yes.","The small one smiled all the way down.","Gravy is only patience."]},
+    {"id":"below.service.1","speaker":"Host","scene":"below","trigger":"","text":"Room service.","variants":["At this hour. How nice.","Somebody is hungry."]},
+    {"id":"below.heard.1","speaker":"Host","scene":"below","trigger":"","text":"Is somebody up?","variants":["That was not the soup.","The floor is cold, dear guest. Your slippers are next door.","I count everybody. I will count again."]},
+    {"id":"below.caught.1","speaker":"Host","scene":"below","trigger":"","text":"There you are.","variants":["You should be resting.","Guests in the kitchen. We do not mind.","You are up early."]},
+    {"id":"below.missing.1","speaker":"Host","scene":"below","trigger":"","text":"Somebody borrowed my cleaver. I hope they return it.","variants":[]},
+    {"id":"below.unripe.1","speaker":"Host","scene":"below","trigger":"","text":"Not yet. You need a little longer.","variants":["Still tense. We will hang you again tomorrow.","Oh. This one still talks. My mistake."]},
+    {"id":"below.stretch.1","speaker":"Host","scene":"below","trigger":"","text":"Do breathe out.","variants":["You carry so much in your shoulders. Not for long.","Most guests hum at this point. High notes."]},
+    {"id":"below.taller.1","speaker":"Host","scene":"below","trigger":"","text":"There. Two centimetres taller. No charge.","variants":["You may get up. Slowly. In the right order."]},
+    {"id":"below.tool.1","speaker":"Host","scene":"below","trigger":"","text":"Do go through. The first treatment is included.","variants":[]},
+    {"id":"below.first.1","speaker":"Host","scene":"below","trigger":"","text":"All tools returned. Thank you. The levers are at your disposal.","variants":[]},
+    {"id":"below.second.1","speaker":"Host","scene":"below","trigger":"","text":"Deep massage has begun. Nobody is on the mat. A pity.","variants":[]},
+    {"id":"below.maiden.1","speaker":"Host","scene":"below","trigger":"","text":"One bolt left. It opens after quiet time.","variants":[]},
+    {"id":"below.coming.1","speaker":"Host","scene":"below","trigger":"","text":"One moment, please.","variants":["I will be right with you.","Do lie down. I am on my way."]},
+    {"id":"below.occupied.1","speaker":"Host","scene":"below","trigger":"","text":"Occupied. Good.","variants":["Somebody is having quiet time. I will not knock. I will only stand here."]},
+    {"id":"below.out.1","speaker":"Host","scene":"below","trigger":"","text":"You feel lighter already. They all say so.","variants":[]},
+    {"id":"below.leaving.1","speaker":"Host","scene":"below","trigger":"","text":"You did not finish your treatment. I will keep it warm.","variants":[]},
+    {"id":"below.now.1","speaker":"Nerd","scene":"below","trigger":"","text":"Now.","variants":["Go. Go now.","It just passed. Now."]}
+  ]
+}

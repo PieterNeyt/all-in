@@ -1,0 +1,511 @@
+{
+ "nr": "12",
+ "naam": "Dining hall",
+ "model": "DiningHall",
+ "inHetKort": "Een grote eetzaal met een dak als een omgekeerd schip en een tafel van 18 meter. De twee eten er met hun vrienden en de host, worden opgesloten en moeten vier gasten op de juiste stoel zetten. Daarna openen ze samen de vijfde plaats, waar de sleutel ligt. Hier eindigt het spel voorlopig met TO BE CONTINUED.",
+ "opbouw": [
+  "De zaal ligt langs de z-as. De deur naar de gang ligt vooraan (z -16), de host zit achteraan (z 11.2) voor een ronde nis. Wie binnenkomt kijkt dus over de hele tafel naar de host.",
+  "De tafel is 18 m lang en 2.4 m breed, het blad ligt op 1 m. De looplijn gaat er links en rechts langs. Onder het blad is 0.86 m vrij: de grote kan er gebukt onder (0.8 m), de lange niet (1.15 m).",
+  "Acht stoelen per kant, 2.15 m uit elkaar. Stoelen met een even nummer (0, 2, 4 ...) staan links, oneven rechts, van de deur naar de host. Onder elke zitting staat een eigen teken.",
+  "De kroonluchter hangt boven het midden van de tafel. Er hangen acht bordjes aan, elke gast twee keer, zodat beide kanten van de tafel ze kunnen lezen. De onderkant van een bordje hangt op ongeveer 3.26 m.",
+  "Tegen de linkermuur staat het dressoir (sideboard) voor het belkoord. Het dressoir schuift langs de muur naar achteren.",
+  "Tien harnassen langs de wanden, vier vuurkorven, maanlicht achter de host. Tijdens de puzzel gaat er een extra lamp boven de tafel aan, bij de vijfde plaats een lamp op het uiteinde van de tafel.",
+  "De twee zijdeuren van de zaal (links z -7.8, rechts z 5.4) zijn in dit deel dichtgemaakt. Alleen de deur vooraan telt."
+ ],
+ "waarom": [
+  "De lange (de IT nerd) reikt tot 2.6 m en kan op tafel staand het roet van de bordjes vegen. Die speler weet dus welke gast bij welk teken hoort.",
+  "De grote (de driver) is sterk en kan stoelen kantelen. Die speler weet dus welk teken onder welke stoel staat. Pas samen klopt het.",
+  "Bij de vijfde plaats duwt de grote het dressoir weg en trekt de ander aan het koord.",
+  "Grappig: de vrienden praten door het hele diner heen, een van de deksels snurkt, en de host eet zelf niet.",
+  "Eng: de host staat op, loopt langs de tafel, lacht in de deuropening en slaat de deur dicht. Bij elke fout lacht hij achter de deur, telkens langer en dichterbij.",
+  "Er is geen game over. Fouten kosten kaarsen en tijd, en wie lang vastzit krijgt hulp van het kasteel."
+ ],
+ "stappen": [
+  {
+   "titel": "Binnenkomen",
+   "wat": "Op tijd: de twee staan vooraan in de zaal, nog aan elkaar geketend. Te laat: de host sleept hen op hun rug binnen en zet hen op hun stoel.",
+   "reactie": "Op tijd slaat de klok drie keer, dan 3.6 seconden stilte, dan nog een slag. De host staat achter hen, telt One, two, three en verbetert zich naar two. Daarna zit hij aan het hoofd van de tafel."
+  },
+  {
+   "titel": "Aan tafel",
+   "wat": "Ga zitten op de twee lege plaatsen in het midden (stoel 6 links, stoel 7 rechts) en eet, vijf happen per bord.",
+   "reactie": "De ketting gaat los, de deksels gaan open en het gesprek loopt vanzelf. Niet eten mag, daar komt alleen een opmerking over."
+  },
+  {
+   "titel": "Toast en naar buiten",
+   "wat": "Sta op of loop naar de deur.",
+   "reactie": "De host toost. Na 15 seconden gaat het verhaal ook door als niemand opstaat. Vier borden worden gestapeld, bij elk bord klikt er een slot."
+  },
+  {
+   "titel": "De host sluit hen op",
+   "wat": "Kijken en lopen mag, naar buiten niet.",
+   "reactie": "De host loopt langs de vrijste kant van de tafel naar de deur, lacht 7.1 seconden, zegt Excuse me. Mind your fingers. en slaat de deur dicht. Dan begint de puzzel."
+  },
+  {
+   "titel": "Deksels en kaarten",
+   "wat": "Til de vier deksels in het midden van de tafel op en neem een kaart. Elke speler houdt er hoogstens een vast.",
+   "reactie": "Er liggen vier kaarten in een willekeurige volgorde: The one who counts, looks, eats en runs back. Het deksel vlak bij de host snurkt en gaat niet open."
+  },
+  {
+   "titel": "Tekens en bordjes",
+   "wat": "De grote kantelt lege stoelen (toets ingedrukt houden, of gebukt gebruiken). De lange klimt via een stoel op tafel en veegt het roet van de bordjes.",
+   "reactie": "Een gekantelde stoel toont voortaan zijn teken verlicht op de rugleuning. Een schoon bordje toont een gast en een teken."
+  },
+  {
+   "titel": "Kaarten leggen",
+   "wat": "Leg elke kaart op de stoel met het teken van die gast.",
+   "reactie": "Goed: een belletje, een kaars bij de plaats en de stoel schuift aan alsof er iemand gaat zitten. Fout: de stoel schudt, de kaart gaat terug onder haar deksel, een kandelaar dooft en de host lacht achter de deur."
+  },
+  {
+   "titel": "De vijfde plaats",
+   "wat": "De grote duwt het dressoir weg, de ander trekt aan het koord terwijl er geduwd wordt.",
+   "reactie": "Alle lege stoelen draaien om, de host zit plots weer aan het hoofd en aan het andere eind van de tafel schuift een vijfde plaats uit. Koord en duw samen openen het laatste deksel."
+  },
+  {
+   "titel": "Foto en sleutel",
+   "wat": "Neem de sleutel onder het vijfde deksel.",
+   "reactie": "De tourist ziet de foto: gemaakt met de camera van de tourist, maar niet door de tourist zelf, en er staat tomorrow op. De host stuurt iedereen terug naar de kamer. De deur gaat van het slot en de host verdwijnt als niemand kijkt."
+  },
+  {
+   "titel": "Einde voorlopig",
+   "wat": "Loop door de deur de gang in.",
+   "reactie": "Zodra een van de twee in de gang staat verschijnt TO BE CONTINUED. Het beeld wordt zwart en na 8 seconden gaat het spel terug naar het menu."
+  }
+ ],
+ "regels": [
+  {
+   "regel": "Lengte van de tafel (helft)",
+   "waarde": "9 m, dus 18 m in totaal",
+   "bron": "DiningHall.cs:14"
+  },
+  {
+   "regel": "Vrije hoogte onder de tafel",
+   "waarde": "0.86 m",
+   "bron": "DiningHall.cs:153"
+  },
+  {
+   "regel": "Stoelen aan tafel, zonder die van de host",
+   "waarde": "16",
+   "bron": "DinnerRules.cs:78"
+  },
+  {
+   "regel": "Happen per bord",
+   "waarde": "5",
+   "bron": "DinnerRules.cs:78"
+  },
+  {
+   "regel": "Plaats van de grote en van de nerd",
+   "waarde": "stoel 6 en stoel 7",
+   "bron": "DinnerRules.cs:78"
+  },
+  {
+   "regel": "Plaats van de gym bro en van de tiny tourist",
+   "waarde": "stoel 15 en stoel 10",
+   "bron": "DinnerRules.cs:78"
+  },
+  {
+   "regel": "Stilte voor de laatste klokslag",
+   "waarde": "3.6 s",
+   "bron": "Dinner.cs:9"
+  },
+  {
+   "regel": "Tijd om te eten, minstens",
+   "waarde": "34 s",
+   "bron": "Dinner.cs:9"
+  },
+  {
+   "regel": "Wachten na de toast",
+   "waarde": "15 s",
+   "bron": "Dinner.cs:9"
+  },
+  {
+   "regel": "Lengte van de lach",
+   "waarde": "7.1 s",
+   "bron": "DinnerLaugh.cs:9"
+  },
+  {
+   "regel": "Kaarten",
+   "waarde": "4, volgorde onder de deksels willekeurig",
+   "bron": "DinnerRules.cs:105"
+  },
+  {
+   "regel": "Bordjes aan de kroonluchter",
+   "waarde": "8, elke gast twee keer",
+   "bron": "DinnerRules.cs:78"
+  },
+  {
+   "regel": "Hoe hoog de lange reikt",
+   "waarde": "2.6 m boven de voeten",
+   "bron": "Physique.cs:22"
+  },
+  {
+   "regel": "Hoe hoog de grote reikt",
+   "waarde": "2.05 m boven de voeten",
+   "bron": "Physique.cs:23"
+  },
+  {
+   "regel": "Fouten tot alles opnieuw begint",
+   "waarde": "4",
+   "bron": "DinnerRules.cs:196"
+  },
+  {
+   "regel": "Na herhaald opnieuw beginnen",
+   "waarde": "vanaf de 3e keer legt het kasteel zelf een kaart goed, zolang er meer dan een over is",
+   "bron": "DinnerRules.cs:227"
+  },
+  {
+   "regel": "Na nog meer herhalingen",
+   "waarde": "vanaf de 6e keer schuift elke kaart zelf naar de juiste stoel",
+   "bron": "DinnerRules.cs:205"
+  },
+  {
+   "regel": "Eerste, tweede en derde hint per onderdeel",
+   "waarde": "15 s, 40 s, 75 s",
+   "bron": "Dinner.cs:10"
+  },
+  {
+   "regel": "Het kasteel helpt zelf",
+   "waarde": "na 120 s in hetzelfde onderdeel, dan hoogstens elke 35 s",
+   "bron": "DinnerRules.cs:84"
+  },
+  {
+   "regel": "Dressoir wegduwen",
+   "waarde": "3.5 s",
+   "bron": "DinnerRules.cs:85"
+  },
+  {
+   "regel": "Hoe ver het dressoir schuift",
+   "waarde": "1.7 m",
+   "bron": "DinnerShow.cs:8"
+  },
+  {
+   "regel": "Dressoir blijft staan na het loslaten",
+   "waarde": "10 s, daarna glijdt het terug",
+   "bron": "DinnerRules.cs:84"
+  },
+  {
+   "regel": "Koord telt als samen",
+   "waarde": "tot 3 s na de laatste duw",
+   "bron": "DinnerRules.cs:84"
+  },
+  {
+   "regel": "Koord bereikbaar",
+   "waarde": "vanaf 90% weggeduwd",
+   "bron": "DinnerRules.cs:85"
+  },
+  {
+   "regel": "Herinnering aan de sleutel",
+   "waarde": "elke 12 s",
+   "bron": "Dinner.cs:688"
+  },
+  {
+   "regel": "Lengte van TO BE CONTINUED",
+   "waarde": "8 s",
+   "bron": "DinnerScreen.cs:62"
+  }
+ ],
+ "fout": [
+  "Te laat aan tafel: de host sleept beide spelers binnen. Verder heeft te laat zijn hier geen gevolg, het diner loopt daarna gelijk.",
+  "Verkeerde stoel: de kaart gaat terug onder haar deksel, een van de drie kandelaars dooft en de host lacht achter de deur. Goede kaarten blijven liggen.",
+  "Vierde fout: het licht valt even uit, de deur dreunt en de fouten beginnen opnieuw bij nul. Goede kaarten, geveegde bordjes en gekantelde stoelen blijven.",
+  "Een kaart bij de host leggen telt niet als fout. Hij zegt For me? No. I never count myself.",
+  "Te traag: eerst zinnen van de vrienden, dan tekst op het scherm, na 120 seconden in hetzelfde onderdeel doet het kasteel een stukje zelf.",
+  "Weglopen kan niet: tijdens de scene bij de deur houdt een onzichtbare muur iedereen binnen, daarna is de deur op slot tot de sleutel genomen is.",
+  "Koord zonder duwen: het koord springt terug en er komt een hint. Staat er iemand in de weg van het dressoir, dan schuift het niet.",
+  "Alleen spelen: de computer gaat mee zitten en opstaan. In de puzzel moet de speler zelf van lichaam wisselen. Bij het dressoir duwt of trekt de computer vanzelf mee als die binnen 3.5 m staat."
+ ],
+ "klaar": "Opgelost als de vier kaarten goed liggen, het vijfde deksel open is en iemand de sleutel heeft genomen. De sleutel opent de deur naar de gang. Een stap in de gang geeft TO BE CONTINUED en daarna het menu.",
+ "oplossing": "The one who counts is de IT nerd (bril, teken sleutel): stoel 1, rechts, eerste rij bij de deur. The one who looks is de tiny tourist (camera, teken beker): stoel 8, links, vijfde rij. The one who eats is de driver (hamburger, teken kaars): stoel 6, links, vierde rij, de stoel waar de driver net gegeten heeft. The one who runs back is de gym bro (halter, teken bijl): stoel 13, rechts, zevende rij. De plaatsen zijn elke keer dezelfde, alleen onder welk deksel een kaart ligt verandert. Daarna: de grote duwt het dressoir naar achteren en houdt vast, de ander trekt aan het koord. De sleutel ligt onder het vijfde deksel.",
+ "punten": [
+  {
+   "nr": 1,
+   "x": 0,
+   "z": -16,
+   "titel": "Deur naar de gang",
+   "uitleg": "Hier slaat de host de deur dicht. Later past de sleutel hierop."
+  },
+  {
+   "nr": 2,
+   "x": -0.5,
+   "z": -9.6,
+   "titel": "Start",
+   "uitleg": "Hier begint het diner voor wie op tijd is."
+  },
+  {
+   "nr": 3,
+   "x": 0,
+   "z": 11.2,
+   "titel": "Stoel van de host",
+   "uitleg": "Zit hier tijdens het eten en opnieuw vanaf de vijfde plaats."
+  },
+  {
+   "nr": 4,
+   "x": -1.72,
+   "z": -0.08,
+   "titel": "Stoel 6, de grote",
+   "uitleg": "Bord en plaats van de driver. Later ook een van de vier juiste stoelen."
+  },
+  {
+   "nr": 5,
+   "x": 1.72,
+   "z": -0.08,
+   "titel": "Stoel 7, de nerd",
+   "uitleg": "Bord en plaats van de IT nerd."
+  },
+  {
+   "nr": 6,
+   "x": 0,
+   "z": 1,
+   "titel": "Kroonluchter en deksels",
+   "uitleg": "Acht bordjes in een ring op 2.2 m rond dit punt, onderkant op 3.26 m. De vier deksels staan op tafel bij z -3.3, -0.5, 2.5 en 5.3."
+  },
+  {
+   "nr": 7,
+   "x": 0,
+   "z": 8.55,
+   "titel": "Het deksel dat snurkt",
+   "uitleg": "Gaat nooit open."
+  },
+  {
+   "nr": 8,
+   "x": -8.05,
+   "z": 1,
+   "titel": "Dressoir en belkoord",
+   "uitleg": "Dressoir schuift 1.7 m naar achteren. Het koord hangt erachter op de muur."
+  },
+  {
+   "nr": 9,
+   "x": 0,
+   "z": -8.35,
+   "titel": "Vijfde plaats",
+   "uitleg": "Schuift uit aan het eind van de tafel bij de deur. Foto en sleutel liggen onder het deksel."
+  },
+  {
+   "nr": 10,
+   "x": -1.72,
+   "z": 4.22,
+   "titel": "Tiny tourist en gym bro",
+   "uitleg": "De tourist zit hier op stoel 10. De bro zit schuin tegenover, stoel 15, x 1.72 z 8.53."
+  }
+ ],
+ "looplijn": [
+  [
+   -0.5,
+   -9.6
+  ],
+  [
+   -3,
+   -7
+  ],
+  [
+   -2.6,
+   -0.1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   2.6,
+   2.1
+  ],
+  [
+   2.6,
+   6.4
+  ],
+  [
+   2.6,
+   -6.5
+  ],
+  [
+   -3,
+   -8.6
+  ],
+  [
+   -7.2,
+   -0.5
+  ],
+  [
+   -7.2,
+   1
+  ],
+  [
+   -3,
+   -8.6
+  ],
+  [
+   0,
+   -8.9
+  ],
+  [
+   0,
+   -13.4
+  ],
+  [
+   0,
+   -16
+  ]
+ ],
+ "flow": {
+  "knopen": [
+   {
+    "id": "a",
+    "tekst": "Middernacht geslagen",
+    "soort": "start"
+   },
+   {
+    "id": "b",
+    "tekst": "Beiden op tijd in de zaal?",
+    "soort": "keuze"
+   },
+   {
+    "id": "c",
+    "tekst": "Host telt de gasten",
+    "soort": "stap"
+   },
+   {
+    "id": "d",
+    "tekst": "Host sleept hen naar binnen",
+    "soort": "fout"
+   },
+   {
+    "id": "e",
+    "tekst": "Eten en toast",
+    "soort": "stap"
+   },
+   {
+    "id": "f",
+    "tekst": "Host slaat de deur dicht",
+    "soort": "stap"
+   },
+   {
+    "id": "g",
+    "tekst": "Deksels, stoelen, bordjes",
+    "soort": "stap"
+   },
+   {
+    "id": "h",
+    "tekst": "Kaart op juiste stoel?",
+    "soort": "keuze"
+   },
+   {
+    "id": "i",
+    "tekst": "Kaars uit, host lacht",
+    "soort": "fout"
+   },
+   {
+    "id": "j",
+    "tekst": "Vierde fout: opnieuw",
+    "soort": "fout"
+   },
+   {
+    "id": "l",
+    "tekst": "Vijfde plaats: duwen en trekken",
+    "soort": "stap"
+   },
+   {
+    "id": "m",
+    "tekst": "Sleutel nemen",
+    "soort": "stap"
+   },
+   {
+    "id": "n",
+    "tekst": "TO BE CONTINUED",
+    "soort": "klaar"
+   }
+  ],
+  "pijlen": [
+   {
+    "van": "a",
+    "naar": "b",
+    "tekst": ""
+   },
+   {
+    "van": "b",
+    "naar": "c",
+    "tekst": "ja"
+   },
+   {
+    "van": "b",
+    "naar": "d",
+    "tekst": "nee"
+   },
+   {
+    "van": "c",
+    "naar": "e",
+    "tekst": ""
+   },
+   {
+    "van": "d",
+    "naar": "e",
+    "tekst": ""
+   },
+   {
+    "van": "e",
+    "naar": "f",
+    "tekst": ""
+   },
+   {
+    "van": "f",
+    "naar": "g",
+    "tekst": ""
+   },
+   {
+    "van": "g",
+    "naar": "h",
+    "tekst": ""
+   },
+   {
+    "van": "h",
+    "naar": "i",
+    "tekst": "nee"
+   },
+   {
+    "van": "i",
+    "naar": "g",
+    "tekst": "kaart terug"
+   },
+   {
+    "van": "i",
+    "naar": "j",
+    "tekst": "4 fouten"
+   },
+   {
+    "van": "j",
+    "naar": "g",
+    "tekst": "fouten op nul"
+   },
+   {
+    "van": "h",
+    "naar": "g",
+    "tekst": "ja, nog niet alle 4"
+   },
+   {
+    "van": "h",
+    "naar": "l",
+    "tekst": "alle 4 goed"
+   },
+   {
+    "van": "l",
+    "naar": "m",
+    "tekst": "koord tijdens het duwen"
+   },
+   {
+    "van": "m",
+    "naar": "n",
+    "tekst": "de gang in"
+   }
+  ]
+ },
+ "vragen": [
+  "Bij de vijfde plaats controleert het spel niet wie er trekt. Het koord telt tot 3 seconden na de laatste duw en het dressoir blijft 10 seconden staan. Volgens de code kan de grote dus alleen duwen, loslaten en zelf trekken. Is samenwerken hier verplicht bedoeld? (DinnerRules.cs:280, DinnerRules.cs:84). Niet in het spel getest.",
+  "De bordjes hangen op ongeveer 3.26 m. De grote reikt vanaf de tafel tot 3.05 m, maar springt 0.62 m hoog. Met een sprong op tafel komt die er volgens de cijfers bij, terwijl dit de taak van de lange is. (Player.cs:334, Player.cs:27, Physique.cs:23). Berekend, niet getest.",
+  "Te laat komen heeft geen nadeel, het geeft zelfs een extra scene en de speler zit al klaar. Is dat de bedoeling? (Dinner.cs:326)",
+  "De vier juiste stoelen zijn altijd dezelfde. Wie het spel een tweede keer speelt kent de oplossing. (DinnerRules.cs:80)",
+  "TO BE CONTINUED komt al als een van de twee in de gang staat, ook als de ander nog in de zaal is. (Dinner.cs:135)",
+  "Na TO BE CONTINUED staat Continue in het menu nog op het diner, dat dan van voren af aan begint. Alleen het kasteel bewaart tussenstappen. (Chapters.cs:73, Moving.cs:143)",
+  "De weg terug, het slapengaan en de laatste beelden zijn wel gemaakt, maar worden nu nooit bereikt omdat het verhaal na de sleutel stopt. (Dinner.cs:127)",
+  "De lensdop onder de tafel lijkt een opdracht, maar lost niets op. Het is alleen een duw in de goede richting: kijk onder de tafel. Is dat duidelijk genoeg? (DinnerRules.cs:257)",
+  "In het model staat de plaats van de gym bro op z 4.2 rechts, in het spel zit hij op stoel 15 bij z 8.5. Waarschijnlijk een oude aanduiding. (DiningHall.cs:211, DinnerRules.cs:78)"
+ ]
+}

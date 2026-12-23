@@ -1,0 +1,6 @@
+--- a/Assets/Editor/HallScene.cs
++++ b/Assets/Editor/HallScene.cs
+@@ -287,2 +287,3 @@
+         arrive.Story = story;
++        BookSetup.Add();
+         MixerSetup.Add();

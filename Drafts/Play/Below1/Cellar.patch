@@ -1,0 +1,32 @@
+--- a/Assets/Editor/Sounds/Babble.cs	2026-12-23 19:41:25.790258900 +0100
++++ b/Assets/Editor/Sounds/Babble.cs	2026-12-23 19:42:45.397174000 +0100
+@@ -18,6 +18,7 @@
+         Speaker.Bro => new Voice { Pitch = 118f, Size = 0.95f, Lively = 0.9f, Breath = 0.08f, Rough = 0.6f },
+         Speaker.Host => new Voice { Pitch = 132f, Size = 0.92f, Lively = 1.7f, Breath = 0.14f, Rough = 0.1f },
+         Speaker.Guest => new Voice { Pitch = 104f, Size = 0.9f, Lively = 0.5f, Breath = 0.5f, Rough = 0.8f },
++        Speaker.Gerald => new Voice { Pitch = 236f, Size = 1.12f, Lively = 2.3f, Breath = 0.1f, Rough = 0.75f },
+         _ => throw new ArgumentOutOfRangeException(nameof(who)),
+     };
+ 
+--- a/Assets/Scripts/Plan.cs	2026-12-23 19:41:25.316547100 +0100
++++ b/Assets/Scripts/Plan.cs	2026-12-23 19:42:45.397174000 +0100
+@@ -2,7 +2,7 @@
+ using System.Collections.Generic;
+ using UnityEngine;
+ 
+-public enum Speaker { Driver, Nerd, Tourist, Bro, Host, Guest }
++public enum Speaker { Driver, Nerd, Tourist, Bro, Host, Guest, Gerald }
+ 
+ public enum View { Behind, Van, World }
+ 
+@@ -110,8 +110,8 @@
+         new Line { Start = Midnight, Who = Speaker.Host, Text = "Dinner is at midnight." },
+     };
+ 
+-    public static readonly string[] Names = { "THE BIG ONE", "THE NERD", "THE TOURIST", "THE GYM BRO", "THE HOST", "" };
+-    public static readonly string[] Colors = { "#8fe0b8", "#f1ead2", "#ff9d7a", "#ff8fc4", "#e8d34a", "#b9b2a6" };
++    public static readonly string[] Names = { "THE BIG ONE", "THE NERD", "THE TOURIST", "THE GYM BRO", "THE HOST", "", "GERALD" };
++    public static readonly string[] Colors = { "#8fe0b8", "#f1ead2", "#ff9d7a", "#ff8fc4", "#e8d34a", "#b9b2a6", "#ffb35c" };
+ 
+     public static int ShotIndex(float at) => Mathf.Max(0, Array.FindLastIndex(Shots, s => s.Start <= at));
+ 

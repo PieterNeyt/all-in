@@ -1,0 +1,105 @@
+{
+ "nr": "07",
+ "naam": "Bath house",
+ "model": "BathHouse",
+ "inHetKort": "Een groen betegeld badhuis met een verzonken bad dat volloopt zodra niemand kijkt. De spelers draaien de kraan dicht, trekken de stop uit het bad en spoelen de verstopte afvoer door. Het laatste hokje is ook een schuilplaats als de gastheer komt zoeken.",
+ "opbouw": [
+  "Binnenmaat 15 bij 11 m. De halldeur ligt onderaan het blad, iets links van het midden. Previous zit links, Next rechts.",
+  "Het bad ligt midden in de kamer, 8,4 bij 4,6 m en 1,5 m diep. Vijf treden aan de linkerkant (-x) leiden erin. Op de rand rechts staan de uren waarnaar een speler moet kijken.",
+  "De plekken liggen ver uit elkaar: de kraan linksboven, de pin rechtsonder in de hoek, de stop midden in het bad en de spoelhendel rechtsboven in het laatste hokje. De spelers zitten met een ketting van ongeveer 1,5 m aan elkaar, dus ze maken die tochten samen.",
+  "Langs de bovenwand staan zes hokjes. Alleen het laatste staat ver open (158 graden). Onder de deur van het tweede hokje staan schoenen.",
+  "Koud groen licht door het dakraam, een warme lantaarn links naast de kraan en een beetje vuur van de ketel."
+ ],
+ "waarom": [
+  "De kraan: alleen de sterke kan het wiel draaien, maar het draait terug zodra die loslaat. Alleen de lange dunne kan bij de pin die het wiel vastzet.",
+  "De stop: de sterke trekt met het gezicht naar de trap. De ander moet naar de uren op de badrand blijven kijken en mag niet omkijken.",
+  "Eng: alleen wie naar de uren kijkt hoort natte stappen achter zich dichterbij komen, van 4,5 m tot 0,7 m. Wie omkijkt ziet niemand, en verliest de trekbeurt.",
+  "De afvoer: de dunne staat in het laatste hokje bij de hendel met de rug naar het bad. De ander ziet het water zwellen en moet op tijd roepen.",
+  "Grappig: de schoenen uit hokje 2 staan na elke goede spoeling op een andere plek, en op het eind netjes naast de stoel in het bad."
+ ],
+ "stappen": [
+  {"titel": "De pin halen", "wat": "De dunne pakt de pin van de haak boven de plank in de hoek rechtsonder.", "reactie": "De pin is zichtbaar in de hand. Het bad loopt intussen vol zolang niemand naar het water of de uren kijkt."},
+  {"titel": "De kraan dichtdraaien", "wat": "De sterke houdt het rode wiel vast.", "reactie": "Na 2,5 seconden is het dicht. Bij loslaten draait het in 1,2 seconden weer open."},
+  {"titel": "De pin erin", "wat": "De dunne steekt de pin naast het wiel terwijl de sterke het dichthoudt.", "reactie": "Een grendel schuift, de straal stopt en de stop kan nu getrokken worden."},
+  {"titel": "De stop trekken", "wat": "De sterke trekt aan de stop, de ander kijkt naar de uren. Dat moet drie keer lukken.", "reactie": "Elke trekbeurt van 4,5 seconden laat het water 0,3 m zakken. Achter de kijker klinken natte stappen."},
+  {"titel": "Het zwellen zien", "wat": "Het water staat stil op 0,8 m. Een speler kijkt naar het bad.", "reactie": "Om de 4 tot 8 seconden zwelt het water ongeveer 3,2 seconden op."},
+  {"titel": "Doorspoelen", "wat": "Op dat moment haalt de dunne de hendel over in het laatste hokje. Drie keer.", "reactie": "Goed: het water zakt en de schoenen verschijnen ergens anders. Fout: een boer uit de afvoer en minstens 4 seconden wachten."},
+  {"titel": "Leeg bad", "wat": "De spelers kunnen het lege bad in.", "reactie": "Het water loopt weg en de gastheer zegt een zin. In het bad staat een stoel met de naam Pip; na 14 seconden draait die zich naar je toe als je niet kijkt."}
+ ],
+ "regels": [
+  {"regel": "Het wiel dichtdraaien / terugdraaien", "waarde": "2,5 s / 1,2 s", "bron": "BathRules.cs:33"},
+  {"regel": "Goede trekbeurten aan de stop", "waarde": "3", "bron": "BathRules.cs:30"},
+  {"regel": "Duur van een trekbeurt", "waarde": "4,5 s, alleen de seconden waarin iemand kijkt", "bron": "BathRules.cs:31"},
+  {"regel": "Hoe lang wegkijken mag tijdens het trekken", "waarde": "0,35 s; na 4 missers 0,9 s", "bron": "BathRules.cs:31"},
+  {"regel": "Water stijgt als niemand kijkt", "waarde": "0,075 m per s, tot 1,4 m; daarna loopt de vloer onder", "bron": "BathRules.cs:31"},
+  {"regel": "Kijken naar de uren telt binnen", "waarde": "24 graden", "bron": "BathGame.cs:18"},
+  {"regel": "Goede spoelingen", "waarde": "3", "bron": "BathRules.cs:30"},
+  {"regel": "Het water zwelt", "waarde": "3,2 s; na 3 foute spoelingen 5 s", "bron": "BathRules.cs:33"},
+  {"regel": "Rust tussen twee keer zwellen", "waarde": "4 tot 8 s", "bron": "BathRules.cs:33"},
+  {"regel": "Rust na een foute spoeling", "waarde": "minstens 4 s", "bron": "BathRules.cs:33"},
+  {"regel": "Schuilplaats: de deur valt dicht in / wordt opengerukt in", "waarde": "1,6 s / 0,12 s", "bron": "TornDoor.cs:9"},
+  {"regel": "Schuilplaats: de gastheer staat stil voor de deur", "waarde": "2,2 s", "bron": "LateCatch.cs:38"},
+  {"regel": "Schuilplaats: daarna grijpt hij, ook als je niet kijkt, na", "waarde": "3 s", "bron": "LateCatch.cs:37"}
+ ],
+ "fout": [
+  "Laat de sterke het wiel los voor de pin erin zit, dan draait het open en moet het opnieuw.",
+  "Kijkt niemand meer naar de uren tijdens het trekken, dan schiet de stop terug: die trekbeurt telt niet en het water stijgt 0,12 m. Eerdere goede beurten blijven staan.",
+  "Loopt het bad over, dan komt er een laag water op de vloer en tikt er om de 6 seconden iets tegen je schoen. Er is geen straf of einde.",
+  "Spoelen op het verkeerde moment kost alleen tijd. Eerdere spoelingen blijven staan.",
+  "Alleen als de dunne: de computer draait het wiel zodra je met de pin in de buurt staat, trekt zodra je een seconde naar de uren kijkt en je in het bad bent, en roept wanneer je moet spoelen. Alleen als de sterke: de computer kijkt 3,5 tot 8 seconden, waarschuwt, en dan moet je zelf loslaten. Hij spoelt als jij het water ziet zwellen.",
+  "Te laat voor het eten (middernacht, niet samen aan tafel): de gastheer komt de spelers halen. Zit de speler die hij zoekt in het laatste hokje, dan valt de deur vanzelf dicht, komen zijn schoenen tot voor de deur, blijft het 2,2 seconden stil en rukt hij de deur open. Verstoppen redt je niet; het verandert alleen hoe hij je vindt. Daarna draagt hij je naar de eetzaal."
+ ],
+ "klaar": "Na de derde goede spoeling is de kamer opgelost. Het bad loopt leeg en het kasteel telt een opgeloste kamer: een kaars van de drie die nodig zijn voor de gedekte tafel.",
+ "oplossing": "Dunne haalt de pin rechtsonder, sterke houdt het wiel linksboven dicht, dunne steekt de pin erin. Sterke trekt drie keer 4,5 seconden aan de stop terwijl de dunne naar de uren op de rechter badrand blijft kijken, wat er ook achter hem klinkt. Daarna gaat de dunne in het laatste hokje staan en haalt drie keer de hendel over op het moment dat de sterke het water ziet zwellen.",
+ "punten": [
+  {"nr": 1, "x": -6.9, "z": 2.55, "titel": "De kraan", "uitleg": "Rood wiel op 1,2 m hoogte. Alleen voor de sterke, toets ingedrukt houden."},
+  {"nr": 2, "x": -7.2, "z": 1.99, "titel": "Gat voor de pin", "uitleg": "Naast het wiel, op 1,2 m. Werkt alleen als het wiel helemaal dicht is."},
+  {"nr": 3, "x": 6.73, "z": -4.23, "titel": "De pin", "uitleg": "Hangt op 2,3 m boven de plank in de hoek. Alleen de dunne reikt zo hoog."},
+  {"nr": 4, "x": 0, "z": -0.15, "titel": "De stop", "uitleg": "Op de bodem van het bad, 1,5 m onder de vloer. Alleen voor de sterke."},
+  {"nr": 5, "x": 4.2, "z": -0.15, "titel": "De uren", "uitleg": "Op de rechter badwand, 0,7 m onder de vloer. Hier moet de kijker naar blijven kijken."},
+  {"nr": 6, "x": 3.05, "z": 5.26, "titel": "De spoelhendel", "uitleg": "Op de stortbak in het laatste hokje, op 2,25 m. Alleen voor de dunne."},
+  {"nr": 7, "x": 3.05, "z": 4.9, "titel": "Schuilplaats", "uitleg": "Het laatste hokje. Als de gastheer zoekt valt deze deur vanzelf dicht."},
+  {"nr": 8, "x": 3.05, "z": 3.58, "titel": "Waar de gastheer stilstaat", "uitleg": "Vlak voor de deur, zodat zijn schoenen eronder te zien zijn."},
+  {"nr": 9, "x": -2.15, "z": 4.5, "titel": "De schoenen", "uitleg": "Staan in hokje 2. Klop op die deur en er wordt twee keer teruggeklopt."},
+  {"nr": 10, "x": 1.7, "z": 0.95, "titel": "De stoel van Pip", "uitleg": "Op de bodem van het bad. Verschijnt als niemand kijkt."}
+ ],
+ "looplijn": [[-1.88, -6], [-1.9, -3.6], [5.95, -3.95], [1.5, -3.2], [-4.9, -2.9], [-5.6, 0], [-6.2, 2.3], [-5.2, 0], [-4.2, -0.15], [-2.5, -0.15], [0.55, -0.15], [-2.5, 0.2], [-4.9, 0.6], [-4.5, 3], [3.05, 3.4], [3.05, 4.55], [5.4, 3], [8, 1.5]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Kamer binnen, bad loopt vol", "soort": "start"},
+   {"id": "b", "tekst": "Sterke houdt wiel dicht", "soort": "stap"},
+   {"id": "c", "tekst": "Pin erin terwijl dicht?", "soort": "keuze"},
+   {"id": "d", "tekst": "Sterke trekt, dunne kijkt", "soort": "stap"},
+   {"id": "e", "tekst": "Bleef de ander kijken?", "soort": "keuze"},
+   {"id": "f", "tekst": "Stop schiet terug, water stijgt", "soort": "fout"},
+   {"id": "g", "tekst": "Wachten tot water zwelt", "soort": "stap"},
+   {"id": "h", "tekst": "Gespoeld tijdens het zwellen?", "soort": "keuze"},
+   {"id": "i", "tekst": "Boer, 4 seconden wachten", "soort": "fout"},
+   {"id": "j", "tekst": "Bad leeg, kaars aan", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": "dunne haalt pin"},
+   {"van": "b", "naar": "c", "tekst": ""},
+   {"van": "c", "naar": "b", "tekst": "nee"},
+   {"van": "c", "naar": "d", "tekst": "ja"},
+   {"van": "d", "naar": "e", "tekst": "4,5 s"},
+   {"van": "e", "naar": "f", "tekst": "nee"},
+   {"van": "f", "naar": "d", "tekst": "opnieuw"},
+   {"van": "e", "naar": "d", "tekst": "ja, nog geen 3"},
+   {"van": "e", "naar": "g", "tekst": "ja, 3 van 3"},
+   {"van": "g", "naar": "h", "tekst": "nu!"},
+   {"van": "h", "naar": "i", "tekst": "nee"},
+   {"van": "i", "naar": "g", "tekst": "opnieuw"},
+   {"van": "h", "naar": "g", "tekst": "ja, nog geen 3"},
+   {"van": "h", "naar": "j", "tekst": "ja, 3 van 3"}
+  ]
+ },
+ "vragen": [
+  "Kijken naar de uren wordt alleen getoetst op hoek, niet op afstand of vrij zicht (BathGame.cs:69 en RoomGame.cs:144). Is dat bedoeld?",
+  "Een overstroming heeft geen gevolg behalve een tik tegen de schoen (BathRules.cs:124). Moet er iets op het spel staan?",
+  "Op goed geluk spoelen kost weinig: een foute spoeling geeft alleen minstens 4 seconden rust (BathRules.cs:85), en na 3 fouten zwelt het water langer. Een dunne die blijft trekken komt er dus ook zonder overleg.",
+  "De stoel verschijnt zodra niemand er even naar kijkt, ook al bij het begin (BathGame.cs:134). Het bad staat dan nog vol. Is dat bedoeld, of moet de stoel pas na het leeglopen verschijnen?",
+  "Of iemand verstopt is, hangt af van muren aan 9 van de 12 kanten binnen 1,4 m (LateCatch.cs:167). In het open hokje is dat op papier precies genoeg, dus een stap naast het midden kan al niet meer tellen. Best in het spel nakijken.",
+  "Verstoppen helpt niet: hij komt altijd (LateCatch.cs:320). Weten spelers dat het hokje alleen een schrikmoment is?"
+ ]
+}

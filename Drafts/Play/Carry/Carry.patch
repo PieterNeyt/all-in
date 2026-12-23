@@ -1,0 +1,44 @@
+--- a/Assets/Editor/HallScene.cs
++++ b/Assets/Editor/HallScene.cs
+@@ -288,2 +288,3 @@
+         MixerSetup.Add();
++        CarrySetup.Add();
+         // Above everything else: the dark of the beginning.
+--- a/Assets/Scripts/Player.cs
++++ b/Assets/Scripts/Player.cs
+@@ -28,6 +28,8 @@
+ 
+     // Set while tied to somebody.
+     [System.NonSerialized] public Chain Chain;
++    // Set where one of the two can sit on the other.
++    [System.NonSerialized] public Shoulders Shoulders;
+ 
+     public Physique Physique => Physique.Of(Who);
+     public float EyeHeight => Physique.Eye;
+@@ -142,6 +144,11 @@
+     public void Move(Vector2 steer, bool sprint, bool crouch, float delta)
+     {
+         if (delta <= 0f) return;
++        if (Shoulders != null && Shoulders.Sits(this, ref steer, ref sprint, ref crouch, delta, out float fits))
++        {
++            Sit(fits, delta);
++            return;
++        }
+         bool isLow = crouch || height < Physique.Tall && IsBelowSomething();
+         bool isSprinting = sprint && !isLow && steer.y > 0f;
+         height = Mathf.MoveTowards(height, isLow ? Physique.Low : Physique.Tall, 3.2f * delta);
+@@ -195,6 +202,14 @@
+         Pose();
+     }
+ 
++    // Somebody else walks. In the air, because the feet stand on nothing.
++    void Sit(float fits, float delta)
++    {
++        (speed, went, wish, fall, bob, climb, sinceGround) = (Vector3.zero, Vector3.zero, Vector3.zero, 0f, 0f, 0f, Forgiven + delta);
++        height = Mathf.MoveTowards(height, fits, 3.2f * delta);
++        Pose();
++    }
++
+     bool IsBelowSomething() => Physics.SphereCast(transform.position + Vector3.up * (body.radius + Skin), body.radius * 0.9f, Vector3.up, out _, Physique.Tall - body.radius * 1.9f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+ 
+     // The head is at its lowest when a foot lands, and leans from one leg to the other.

@@ -1,0 +1,146 @@
+--- a/Assets/Scripts/Settings.cs
++++ b/Assets/Scripts/Settings.cs
+@@ -48,10 +48,11 @@
+         Quality = new Setting("Quality", 0, QualitySettings.names.Length - 1, 1, QualitySettings.GetQualityLevel(), v => QualitySettings.names[v]),
+         FullScreen = new Setting("Full screen", Screen.fullScreen),
+         View = new Setting("Field of view", 60, 90, 2, 68, v => v + "\u00b0"),
+-        CalmCamera = new Setting("Reduce camera movement", false);
++        CalmCamera = new Setting("Reduce camera movement", false),
++        Gore = new Setting("Gore", 0, 1, 1, 1, v => v == 1 ? "On" : "Less");
+ 
+     // In the order of the page.
+-    public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, Volume, Subtitles, SubtitleSize, Quality, FullScreen };
++    public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, Gore, Volume, Subtitles, SubtitleSize, Quality, FullScreen };
+ 
+     public static float Loudness => Volume.Value / (float)Volume.High;
+     // What a movement of the mouse is multiplied with.
+@@ -63,6 +64,8 @@
+     public static void Apply()
+     {
+         AudioListener.volume = Loudness;
++        // All blood turns into old wine.
++        Shader.SetGlobalFloat("_LessGore", Gore.IsOn ? 0f : 1f);
+         if (QualitySettings.GetQualityLevel() != Quality.Value) QualitySettings.SetQualityLevel(Quality.Value, true);
+         if (Screen.fullScreen != FullScreen.IsOn) Screen.fullScreenMode = FullScreen.IsOn ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+         // Only the body you are in has a camera.
+--- a/Assets/Scripts/Player.cs
++++ b/Assets/Scripts/Player.cs
+@@ -32,6 +32,8 @@
+ 
+     // Set while tied to somebody.
+     [System.NonSerialized] public Chain Chain;
++    // Set where somebody can get hurt.
++    [System.NonSerialized] public Hurt Hurt;
+ 
+     public Physique Physique => Physique.Of(Who);
+     public float EyeHeight => Physique.Eye;
+@@ -137,6 +139,13 @@
+     public void Move(Vector2 wish, bool sprint, bool crouch, float delta)
+     {
+         if (delta <= 0f) return;
++        if (Hurt != null && !Hurt.CanStand)
++        {
++            (speed, went, sinceJumpKey) = (Vector3.zero, Vector3.zero, 1f);
++            Pose();
++            return;
++        }
++        if (Hurt != null) Hurt.Slow(ref wish, ref sprint);
+         bool isLow = crouch || height < Physique.Tall && IsBelowSomething();
+         bool isSprinting = sprint && !isLow && wish.y > 0f;
+         height = Mathf.MoveTowards(height, isLow ? Physique.Low : Physique.Tall, 3.2f * delta);
+--- a/Assets/Scripts/Net/NetStage.cs
++++ b/Assets/Scripts/Net/NetStage.cs
+@@ -6,7 +6,7 @@
+ [DefaultExecutionOrder(-30)]
+ public class NetStage : MonoBehaviour
+ {
+-    const string ChainName = "chain", DoorName = "door ";
++    const string ChainName = "chain", DoorName = "door ", HurtName = "hurt ", BloodName = "blood ";
+ 
+     public static NetStage Now { get; private set; }
+ 
+@@ -15,6 +15,8 @@
+     public Partner Partner;
+     public Chain Chain;
+     public Door[] Doors;
++    public Hurt[] Hurts; // the same order as Bodies
++    public Bleeding[] Blood;
+     public NetFriend[] Friends;
+     public NpcCast Cast;
+     // Empty when the scene has none.
+@@ -38,6 +40,8 @@
+         // Nothing here may think for itself, not even in the first frame.
+         Partner.enabled = Cast.enabled = false;
+         foreach (Door door in Doors) door.Decides = false;
++        foreach (Hurt hurt in Hurts) hurt.Decides = false;
++        foreach (Bleeding blood in Blood) blood.Decides = false;
+         foreach (NetFriend friend in Friends) friend.Brain.enabled = false;
+     }
+ 
+@@ -72,6 +76,16 @@
+                 int which = i;
+                 Doors[i].Asked += (door, player) => world.DoorRpc(which, !door.Now.IsOpen, player.transform.position);
+             }
++            for (int i = 0; i < Hurts.Length; i++)
++            {
++                int which = i;
++                Hurts[i].Asked += _ => world.StrapRpc(which);
++            }
++            for (int i = 0; i < Blood.Length; i++)
++            {
++                int which = i;
++                Blood[i].Asked += _ => world.TapRpc(which);
++            }
+             world.Changed += Take;
+             world.Tell((name, value) => Take(name, value, true));
+         }
+@@ -86,6 +100,18 @@
+             world.Set(name, Pack(Doors[i].Now));
+             Doors[i].Changed += door => { if (world != null) world.Set(name, Pack(door.Now)); };
+         }
++        for (int i = 0; i < Hurts.Length; i++)
++        {
++            string name = HurtName + i;
++            world.Set(name, Hurts[i].State.Pack());
++            Hurts[i].Changed += hurt => { if (world != null) world.Set(name, hurt.State.Pack()); };
++        }
++        for (int i = 0; i < Blood.Length; i++)
++        {
++            string name = BloodName + i;
++            world.Set(name, Blood[i].Now);
++            Blood[i].Changed += blood => { if (world != null) world.Set(name, blood.Now); };
++        }
+         world.Set(ChainName, Chain.IsOn ? 1 : 0);
+         Chain.Changed += isOn => { if (world != null) world.Set(ChainName, isOn ? 1 : 0); };
+     }
+@@ -99,6 +125,8 @@
+     void Take(string name, int value, bool atOnce)
+     {
+         if (name.StartsWith(DoorName)) Doors[int.Parse(name.Substring(DoorName.Length))].Show(Unpack(value), atOnce);
++        else if (name.StartsWith(HurtName)) Hurts[int.Parse(name.Substring(HurtName.Length))].Show(HurtState.Unpack(value), atOnce);
++        else if (name.StartsWith(BloodName)) Blood[int.Parse(name.Substring(BloodName.Length))].Show(value, atOnce);
+         else if (name == ChainName && value == 1) Chain.Attach();
+         else if (name == ChainName) Chain.Release();
+     }
+--- a/Assets/Scripts/Net/NetWorld.cs
++++ b/Assets/Scripts/Net/NetWorld.cs
+@@ -138,6 +138,19 @@
+         else NetStage.Now.Doors[door].Shut();
+     }
+ 
++    // The guest undoes a strap of the friend.
++    [Rpc(SendTo.Server)]
++    public void StrapRpc(int who)
++    {
++        if (NetStage.Now != null) NetStage.Now.Hurts[who].Loosen();
++    }
++
++    [Rpc(SendTo.Server)]
++    public void TapRpc(int which)
++    {
++        if (NetStage.Now != null) NetStage.Now.Blood[which].Use(NetStage.Now.Other);
++    }
++
+     // The guest pulled and saw it at once; the host decides whether it was allowed.
+     [Rpc(SendTo.Server)]
+     public void AskTugRpc()

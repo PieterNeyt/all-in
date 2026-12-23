@@ -1,0 +1,91 @@
+{
+ "nr": "01", "naam": "Hall", "model": "Hall",
+ "inHetKort": "De grote hal is de eerste kamer van het kasteel en het begin van het verhaal. Je kijkt vrij rond met de twee vrienden, tot de Host er plots staat, zijn drie regels geeft en iedereen naar boven brengt. Later op de avond is dezelfde hal het knooppunt: van hier gaan de grote rode deuren naar het diner.",
+ "opbouw": [
+  "De hal is 26 m breed en 27 m diep, met een plafond op 14 m. Het nulpunt ligt in de voordeur, dus z = 0 is waar je binnenkomt.",
+  "De looplijn is een rechte as: voordeur, vrije vloer, trap (z 12,5 tot 22), overloop op 5,4 m met de grote klok, en dan rechtsachter de deur naar het kasteel.",
+  "De trap is onderaan breed (4,2 m aan elke kant van het midden) en bovenaan smal (2,6 m). Zo trekt de trap je blik naar de klok.",
+  "Links ligt de ontvangst: balie, bel, gastenboek, sleutelbord en koffers. Daarachter de haard met twee fauteuils. Rechts bij de voordeur is een wachthoek met sofa.",
+  "Achter de trap, onder de overloop, ligt de vestiaire met jassen, een rij schoenen en een kelderluik.",
+  "Boven loopt langs beide zijmuren een galerij van 2,6 m breed met reling. Van beneden zie je dus altijd een donkere rand boven je.",
+  "Licht: warme kaarsen en lampen op ooghoogte, een kroonluchter in het midden, en koud maanlicht dat hoog boven de voordeur binnenvalt."
+ ],
+ "waarom": [
+  "Er is hier geen puzzel. De vrije tijd leert de spelers lopen, kijken en dingen gebruiken voor het verhaal begint.",
+  "De twee vrienden vullen de stilte met grapjes (sofa optillen, koffers, twintig squats). Daardoor valt de plotse stilte daarna extra op.",
+  "De Host verschijnt pas als niemand naar de voet van de trap kijkt. Blijft iemand kijken, dan gaan de kaarsen even uit. Je ziet hem dus nooit verschijnen.",
+  "Grappig: hij telt de squats af (That will be twenty). Eng: de voordeur is only for coming in.",
+  "De rode deuren van de eetzaal staan al vanaf het begin rechts, met zacht licht en geroezemoes. Zo kent iedereen het einddoel van de avond."
+ ],
+ "stappen": [
+  {"titel": "Aankomen", "wat": "Jullie staan net binnen de voordeur en kunnen vrij rondlopen.", "reactie": "Pip en Bro praten over de kaarsen. De deuren zijn op slot."},
+  {"titel": "Rondkijken", "wat": "Bekijk de balie, de bel, het gastenboek, de haard en de galerij.", "reactie": "De vrienden gaan intussen naar de sofa, dan naar de koffers, en eindigen met squats."},
+  {"titel": "Roepen of wachten", "wat": "Druk op de bel of ga de trap op. Of doe niets.", "reactie": "Na de bel of de trap komt de Host ten vroegste na 25 s. Anders na minstens 45 s, als de vrienden klaar zijn."},
+  {"titel": "Stilte", "wat": "Jullie merken dat het stil wordt.", "reactie": "Alle geluid valt 1,2 s weg."},
+  {"titel": "De Host staat er", "wat": "Jullie draaien je om.", "reactie": "Hij staat onderaan de trap en zegt That will be twenty. Bro gilt."},
+  {"titel": "De drie regels", "wat": "Luisteren. Rondlopen mag gewoon.", "reactie": "Diner om middernacht, de voordeur is alleen om binnen te komen, en wacht als je kamer niet is waar je ze liet."},
+  {"titel": "Mee naar boven", "wat": "Volg de Host de trap op tot onder de klok.", "reactie": "De deuren naar het kasteel gaan van het slot. De vrienden volgen achter hem."},
+  {"titel": "De hal uit", "wat": "Ga rechts op de overloop door de deur.", "reactie": "Hij opent de deur als hij er bijna is. Erachter ligt de Entrance corridor."},
+  {"titel": "Later: terug voor het diner", "wat": "Is de tafel gedekt, wacht dan samen voor de rode deuren.", "reactie": "De klok loopt daar zes keer zo snel. Om middernacht gaan de rode deuren vanzelf open."}
+ ],
+ "regels": [
+  {"regel": "Vrije tijd in de hal als niemand hem roept, minstens", "waarde": "45 s", "bron": "Story.cs:14"},
+  {"regel": "Vroegste moment dat hij komt na de bel of de trap", "waarde": "25 s", "bron": "Story.cs:14"},
+  {"regel": "De trap telt als roepen vanaf deze hoogte", "waarde": "1,5 m", "bron": "Story.cs:14"},
+  {"regel": "Stilte voor hij verschijnt", "waarde": "1,2 s", "bron": "Story.cs:124"},
+  {"regel": "Zo lang wacht hij tot niemand kijkt, daarna gaat het licht even uit", "waarde": "2 s", "bron": "Story.cs:166"},
+  {"regel": "Loopsnelheid van de Host", "waarde": "1,3 m/s", "bron": "Teller.cs:11"},
+  {"regel": "Hij wacht als iemand verder achterblijft dan", "waarde": "7,5 m", "bron": "Teller.cs:11"},
+  {"regel": "Hij gaat verder als iedereen dichterbij is dan", "waarde": "4,5 m", "bron": "Teller.cs:11"},
+  {"regel": "Waarschuwing voor wie achterblijft, daarna opgehaald", "waarde": "na 4 s, dan na 7 s", "bron": "Teller.cs:14"},
+  {"regel": "Later op de avond: afstand tot de rode deuren waarop wachten telt", "waarde": "4,5 m", "bron": "Moving.cs:57"},
+  {"regel": "Klok bij de rode deuren als de tafel gedekt is", "waarde": "6 keer zo snel", "bron": "CastleRules.cs:41"},
+  {"regel": "Hoogte van de overloop", "waarde": "5,4 m", "bron": "Hall.cs:63"},
+  {"regel": "Aantal treden van de trap", "waarde": "24", "bron": "Hall.cs:64"}
+ ],
+ "fout": [
+  "Je kan hier niets fout doen. Alles gaat vanzelf verder.",
+  "Voordeur: It does not move. Zijdeur links en bovendeur links: Locked. Rode deuren: Dinner is at midnight. Not before.",
+  "Blijf je achter tijdens de wandeling, dan wacht hij, zegt er iets van na 4 s, en na 7 s sta je na een korte duisternis weer bij de groep.",
+  "Speel je alleen, dan loopt de tweede speler mee als computer. Het verhaal blijft gelijk."
+ ],
+ "klaar": "In het verhaal is de hal klaar als de Host onder de klok staat en iedereen mee is naar de Entrance corridor. De hal geeft geen kaars. Later eindigt de avond hier: om middernacht door de rode deuren naar de Dining hall.",
+ "oplossing": "Er valt niets op te lossen. Snelste weg: druk op de bel op de balie (of ga de trap op), wacht tot 25 s voorbij zijn, en volg de Host. Later: los drie kamers op, ga samen vlak voor de rode deuren staan en wacht op middernacht.",
+ "punten": [
+  {"nr": 1, "x": 0, "z": 1.6, "titel": "Begin", "uitleg": "Hier staat de eerste speler, net binnen de voordeur. De tweede staat links op x -1,2."},
+  {"nr": 2, "x": -8.2, "z": 4.6, "titel": "Bel op de balie", "uitleg": "Wie belt, roept de Host. Op 1,05 m hoogte. Het gastenboek ligt op dezelfde balie."},
+  {"nr": 3, "x": 9.3, "z": 5.6, "titel": "Sofa", "uitleg": "Eerste halte van de vrienden. Bro probeert de sofa op te tillen."},
+  {"nr": 4, "x": -8.4, "z": 2.7, "titel": "Koffers", "uitleg": "Tweede halte van de vrienden: foto's en daarna de squats."},
+  {"nr": 5, "x": 0, "z": 11.4, "titel": "Plek van de Host", "uitleg": "Hier staat hij plots, met zijn gezicht naar de voordeur."},
+  {"nr": 6, "x": 0, "z": 23, "titel": "Onder de klok", "uitleg": "Op de overloop, 5,4 m hoog. Hier stopt hij en praten ze over de klok."},
+  {"nr": 7, "x": 5.5, "z": 27, "titel": "Deur naar het kasteel", "uitleg": "Bovendeur rechts, 5,4 m hoog. In het verhaal naar de Entrance corridor. Later wisselt de kamer erachter elk uur."},
+  {"nr": 8, "x": 13, "z": 8, "titel": "Rode deuren", "uitleg": "Naar de Dining hall. Altijd hier, op slot tot middernacht."},
+  {"nr": 9, "x": -13, "z": 8, "titel": "Zijdeur links", "uitleg": "In het verhaal op slot. Later op de avond een gewone deur; om 6 uur ligt de Library erachter."},
+  {"nr": 10, "x": -3.6, "z": 24, "titel": "Kelderluik", "uitleg": "In de vestiaire achter de trap, onder de overloop."}
+ ],
+ "looplijn": [[0, 1.6], [0, 6], [0, 11.4], [0, 12.5], [0, 23], [5.5, 25], [5.5, 27]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Binnen in de hal", "soort": "start"},
+   {"id": "b", "tekst": "Vrij rondkijken", "soort": "stap"},
+   {"id": "c", "tekst": "Bel of trap gebruikt?", "soort": "keuze"},
+   {"id": "d", "tekst": "Vroeger stil, vanaf 25 s", "soort": "stap"},
+   {"id": "e", "tekst": "Stil na minstens 45 s", "soort": "stap"},
+   {"id": "f", "tekst": "Host staat er plots", "soort": "stap"},
+   {"id": "g", "tekst": "Drie regels", "soort": "stap"},
+   {"id": "h", "tekst": "Volg hem de trap op", "soort": "stap"},
+   {"id": "i", "tekst": "Is iedereen mee?", "soort": "keuze"},
+   {"id": "j", "tekst": "Hij wacht, haalt je op", "soort": "fout"},
+   {"id": "k", "tekst": "Naar de Entrance corridor", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""}, {"van": "b", "naar": "c", "tekst": ""}, {"van": "c", "naar": "d", "tekst": "ja"}, {"van": "c", "naar": "e", "tekst": "nee"},
+   {"van": "d", "naar": "f", "tekst": ""}, {"van": "e", "naar": "f", "tekst": ""}, {"van": "f", "naar": "g", "tekst": ""}, {"van": "g", "naar": "h", "tekst": ""},
+   {"van": "h", "naar": "i", "tekst": ""}, {"van": "i", "naar": "j", "tekst": "nee"}, {"van": "j", "naar": "h", "tekst": "na 7 s"}, {"van": "i", "naar": "k", "tekst": "ja"}
+  ]
+ },
+ "vragen": [
+  "Wie meteen op de bel drukt, wacht toch tot 25 s voorbij zijn voor de Host reageert (Story.cs:119). Voelt de bel dan niet alsof ze niets doet?",
+  "In de eerste 25 s kan je al op de overloop en de galerij komen, maar alle deuren zijn er nog dicht en niemand zegt daar iets over (Story.cs:119 en 127). Is dat de bedoeling?"
+ ]
+}

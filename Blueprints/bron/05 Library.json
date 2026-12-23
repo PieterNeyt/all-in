@@ -1,0 +1,102 @@
+{
+ "nr": "05",
+ "naam": "Library",
+ "model": "Library",
+ "inHetKort": "Een achthoekige bibliotheek met twee verdiepingen rond een reusachtig open boek. Beneden zoeken de spelers samen drie kloppende boeken met een rollende ladder. Boven wijst een naald vier rode boeken aan: de een kijkt, de ander pakt.",
+ "opbouw": [
+  "Acht even lange wanden, binnenmaat 17 m van wand tot tegenoverliggende wand. De halldeur ligt onderaan het blad (-z), Previous links, Next rechts. Achter alle andere wanden staan boeken.",
+  "In het midden ligt het grote boek op een lessenaar. Het is het eerste wat je ziet vanaf de halldeur en later het punt waar de speler boven naar kijkt.",
+  "De ladder staat aan de wand rechtsonder (wand 3) en rolt daar 2,6 m naar links en rechts. Die wand is het speelveld van deel 1.",
+  "Achter het boek loopt een trap in een boog van links naar rechts omhoog naar de galerij op 4,7 m. Vanaf de galerij kijk je over de reling (straal 6,34 m) neer op de naald boven het boek.",
+  "De wand linksonder (wand 5) is een geheime kast die nu al een kier openstaat; er schijnt kaarslicht door. Daarachter ligt een nis met een bureau.",
+  "Koud maanlicht valt door de koepel op het boek. Groene lampen bij de kasten en op de twee leestafels. Zodra deel 2 begint, zakken de lampen beneden naar 55 procent, zodat de naald opvalt."
+ ],
+ "waarom": [
+  "Deel 1 is een spel van geluid. De dunne staat op de ladder en hoort als enige het kloppen. De sterke is de enige die de ladder kan duwen en hoort niets. Ze moeten dus praten: links, verder, stop.",
+  "Deel 2 is een spel van vertrouwen. Wie naar de naald kijkt, staat met de rug naar de boeken. Wie het boek pakt, ziet de naald niet. Het boek laat pas los als de ander echt kijkt.",
+  "Lage rode boeken zitten vast en vragen de sterke, hoge vragen de lange dunne. Er zit altijd minstens een laag en een hoog boek bij, dus beide spelers moeten een keer pakken en een keer kijken.",
+  "Grappig: links van de dunne is rechts van wie met de rug naar de wand staat, en een fout boek valt op het hoofd van wie duwt.",
+  "Eng: het grote boek schrijft vanzelf op wat de spelers doen. Na afloop lopen er stappen boven, tot je omhoog kijkt."
+ ],
+ "stappen": [
+  {"titel": "Het boek lezen", "wat": "De spelers lopen naar het grote boek in het midden. Dit is niet verplicht.", "reactie": "Het boek schrijft zinnen over wat de spelers doen. Kijkt iemand daarna omhoog, dan rolt de ladder vanzelf 0,9 m."},
+  {"titel": "Ladder op, ladder duwen", "wat": "De dunne klimt op de ladder. De sterke houdt de toets ingedrukt en loopt langs de wand.", "reactie": "De ladder volgt met hoogstens 1,1 m per seconde. Alleen de dunne hoort kloppen, luider en sneller naarmate het boek dichterbij is."},
+  {"titel": "Drie boeken uittrekken", "wat": "De dunne kijkt naar de juiste plek en trekt het boek uit, drie keer.", "reactie": "Goed: het boek schuift naar voren met de klik van een slot. Het derde boek is altijd het boek dat alleen op zijn plank staat."},
+  {"titel": "Naar boven", "wat": "Beide spelers nemen de trap naar de galerij.", "reactie": "De lampen beneden zakken, alle rode boeken komen 6 cm naar voren en het eerste goede boek klopt elke 7 seconden tot beiden boven zijn."},
+  {"titel": "De naald lezen", "wat": "Een speler kijkt over de reling naar de naald boven het grote boek en zegt welke wand en hoe hoog.", "reactie": "De naald brandt alleen zolang iemand boven ernaar kijkt. Hij wijst naar een wand; een lichtje is laag, twee is midden, drie is hoog."},
+  {"titel": "Het rode boek pakken", "wat": "De ander pakt dat boek terwijl de eerste blijft kijken. Vier keer.", "reactie": "Goed: het boek schuift verder uit en na 1,2 seconden wijst de naald naar het volgende. Fout: gelach, en de naald blijft 3 seconden uit."},
+  {"titel": "De geheime kast", "wat": "De spelers gaan terug naar beneden en de nis in.", "reactie": "De kast draait in 6 seconden open. In de nis hangt een kaart. Kijkt niemand naar het grote boek, dan verandert de bladzijde in een menu: Dinner: four."}
+ ],
+ "regels": [
+  {"regel": "Kloppende boeken beneden", "waarde": "3", "bron": "LibraryRules.cs:30"},
+  {"regel": "Rode boeken die boven nodig zijn", "waarde": "4 (van de 18 die er staan)", "bron": "LibraryRules.cs:30"},
+  {"regel": "Hoe ver de ladder naar elke kant rolt", "waarde": "2,6 m", "bron": "LibraryRules.cs:31"},
+  {"regel": "Hoogste snelheid van de ladder", "waarde": "1,1 m per seconde", "bron": "LibraryRules.cs:31"},
+  {"regel": "Hoe precies de dunne moet mikken", "waarde": "0,3 m, plus 0,08 m per fout boek, hoogstens 0,7 m", "bron": "LibraryRules.cs:32"},
+  {"regel": "Hoe lang wegkijken van de naald mag", "waarde": "0,6 s", "bron": "LibraryRules.cs:31"},
+  {"regel": "Naald uit na een goed boek / na een fout boek", "waarde": "1,2 s / 3 s", "bron": "LibraryRules.cs:32"},
+  {"regel": "Kijken telt binnen deze hoek rond de naald", "waarde": "24 graden", "bron": "LibraryGame.cs:23"},
+  {"regel": "Het goede boek klopt elke", "waarde": "7 s", "bron": "LibraryGame.cs:23"},
+  {"regel": "Het blijft ook kloppen als beiden boven zijn, vanaf", "waarde": "3 fouten samen", "bron": "LibraryGame.cs:24"},
+  {"regel": "De kast gaat open in", "waarde": "6 s", "bron": "LibraryGame.cs:26"},
+  {"regel": "Hint bij te lang geen vooruitgang", "waarde": "na 35 s", "bron": "RoomGame.cs:84"}
+ ],
+ "fout": [
+  "Fout boek op de ladder: er valt een boek op het hoofd van wie duwt, die struikelt. Elke fout maakt het mikken iets makkelijker. Na een goed boek telt dat weer vanaf nul.",
+  "Laat de sterke de toets los of loopt die te ver van de wand, dan stopt de ladder. De dunne blijft staan.",
+  "Fout rood boek: gelach, de naald blijft 3 seconden uit. Al gevonden boeken blijven gevonden.",
+  "Pakt iemand een boek terwijl de ander niet kijkt, dan kraakt het boek en houdt het vast. Dat telt als fout voor de hulp met kloppen.",
+  "Er is geen tijdslimiet. Te traag zijn kost alleen tijd van de avond.",
+  "Alleen spelen: speel je de dunne, dan duwt de computer naar waar je kijkt. Speel je de sterke, dan zegt de computer links, rechts en stop, en pakt het boek zelf. Boven brandt de naald zodra je op de galerij bent. Je mag elk boek pakken, en het boek voor de ander wordt gepakt als je er binnen 1,7 m van staat."
+ ],
+ "klaar": "Na het vierde rode boek is de kamer opgelost. De geheime kast gaat open en het kasteel telt een opgeloste kamer: een kaars van de drie die nodig zijn voor de gedekte tafel.",
+ "oplossing": "Beneden: duw de ladder naar waar het kloppen het luidst en snelst is, drie keer. De eerste twee plekken zijn elke keer anders, de derde is altijd het losse boek ver naar rechts voor wie naar de wand kijkt. Boven: naald wijst de wand aan, 1 lichtje is laag (sterke pakt), 2 is midden (iedereen), 3 is hoog (dunne pakt). De wanden en de volgorde zijn elke keer anders; elke wand komt hoogstens een keer voor, en de wanden van de trap en de oude klok doen niet mee.",
+ "punten": [
+  {"nr": 1, "x": 0, "z": 0, "titel": "Het grote boek", "uitleg": "Schrijft mee met wat de spelers doen. De naald van deel 2 hangt hierboven op 2,6 m."},
+  {"nr": 2, "x": 6.47, "z": -4.77, "titel": "De ladder", "uitleg": "Beginplaats. Rolt langs deze wand; de dunne staat op 1,35 m hoogte."},
+  {"nr": 3, "x": 4.28, "z": -7.39, "titel": "Het losse boek", "uitleg": "Het derde en laatste boek van deel 1, altijd op deze plek, op ruim 3,2 m hoogte."},
+  {"nr": 4, "x": -3.75, "z": 4.16, "titel": "Voet van de trap", "uitleg": "De trap loopt van hier in een boog achter het boek langs naar rechts."},
+  {"nr": 5, "x": 4.6, "z": 5.16, "titel": "Boven aan de trap", "uitleg": "Aankomst op de galerij, 4,7 m hoog. De galerij loopt helemaal rond."},
+  {"nr": 6, "x": 0, "z": -7, "titel": "Galerij boven de halldeur", "uitleg": "Een van de plekken om over de reling naar de naald te kijken, op 4,7 m."},
+  {"nr": 7, "x": -5.92, "z": -5.04, "titel": "De kier", "uitleg": "De geheime kast staat al een beetje open. Na de oplossing draait ze 72 graden verder."},
+  {"nr": 8, "x": -7.32, "z": -6.82, "titel": "De nis", "uitleg": "Bureau, kaars en na de oplossing de kaart aan de achterwand."},
+  {"nr": 9, "x": 3.2, "z": 1.9, "titel": "De wereldbol", "uitleg": "Draait als je hem aanraakt. Hoort niet bij de puzzel."},
+  {"nr": 10, "x": 0, "z": 7.93, "titel": "De oude klok (boven)", "uitleg": "Een keer kloppen geeft twee kloppen terug. Hoort niet bij de puzzel."}
+ ],
+ "looplijn": [[0, -9], [0, -1.8], [5.2, -5.2], [6.0, 0], [2.8, 2.6], [-3.75, 4.16], [-2.5, 5], [0, 5.6], [2.9, 4.8], [4.6, 5.16], [6.9, 0], [4.9, -4.9], [0, -7], [-4.9, -4.9], [-6.9, 0]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Kamer binnen", "soort": "start"},
+   {"id": "b", "tekst": "Dunne klimt, sterke duwt", "soort": "stap"},
+   {"id": "c", "tekst": "Juiste boek uitgetrokken?", "soort": "keuze"},
+   {"id": "d", "tekst": "Boek valt op hoofd", "soort": "fout"},
+   {"id": "e", "tekst": "Drie boeken: samen naar boven", "soort": "stap"},
+   {"id": "f", "tekst": "Een kijkt naar de naald", "soort": "stap"},
+   {"id": "g", "tekst": "Ander pakt het rode boek", "soort": "stap"},
+   {"id": "h", "tekst": "Goed boek en ander kijkt?", "soort": "keuze"},
+   {"id": "i", "tekst": "Naald uit of boek vast", "soort": "fout"},
+   {"id": "j", "tekst": "Geheime kast open, kaars aan", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""},
+   {"van": "b", "naar": "c", "tekst": "stop, hier"},
+   {"van": "c", "naar": "d", "tekst": "nee"},
+   {"van": "d", "naar": "b", "tekst": "opnieuw"},
+   {"van": "c", "naar": "b", "tekst": "ja, nog geen 3"},
+   {"van": "c", "naar": "e", "tekst": "ja, 3 van 3"},
+   {"van": "e", "naar": "f", "tekst": ""},
+   {"van": "f", "naar": "g", "tekst": "wand en hoogte"},
+   {"van": "g", "naar": "h", "tekst": ""},
+   {"van": "h", "naar": "i", "tekst": "nee"},
+   {"van": "i", "naar": "f", "tekst": "opnieuw"},
+   {"van": "h", "naar": "f", "tekst": "ja, nog geen 4"},
+   {"van": "h", "naar": "j", "tekst": "ja, 4 van 4"}
+  ]
+ },
+ "vragen": [
+  "Het eerste goede rode boek klopt elke 7 seconden vanaf zijn eigen plek zolang niet beiden boven zijn (LibraryGame.cs:430 tot 432). Wie goed luistert, kan het dus vinden zonder de naald. Is dat bedoeld, of moet het kloppen van een neutrale plek komen?",
+  "De computer zegt links of rechts gezien vanaf de ladder (LibraryGame.cs:325). Voor wie samen speelt is de verwarring over links en rechts de grap; is de kant voor wie alleen de sterke speelt duidelijk genoeg?",
+  "Het kijken naar de naald wordt alleen getoetst op hoek en hoogte, niet of er iets in de weg staat (LibraryGame.cs:256 en RoomGame.cs:144). Kijken door de reling, een kolom of een vloerrand telt dus ook.",
+  "De tellers voor fout en vastgehouden boven gaan niet terug naar nul (LibraryGame.cs:430). Na drie missers verklapt het kloppen dus elk volgend boek. Is dat de bedoelde hulp?"
+ ]
+}

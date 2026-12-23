@@ -1,0 +1,39 @@
+--- a/Assets/Editor/MenuScene.cs
++++ b/Assets/Editor/MenuScene.cs
+@@ -60,6 +60,7 @@
+         Transform sign = new GameObject("Signpost").transform;
+         sign.SetPositionAndRotation(V(at.x, Land.Height(at.x, at.z), at.z), Quaternion.Euler(0f, SignTurn + 6f, 0f));
+         Signpost(sign);
++        EndingAdvert.Hang(sign);
+         (menu.Eye, menu.Windows, menu.Highest) = (eye, house, V(0f, HighestBoard, -0.1f));
+         menu.Gates = new[] { Limb(castle, "Gate L"), Limb(castle, "Gate R") };
+         menu.Planks = Boards(sign);
+--- a/Assets/Scripts/MenuWindows.cs
++++ b/Assets/Scripts/MenuWindows.cs
+@@ -15,12 +15,14 @@
+     void Awake()
+     {
+         foreach (Renderer cover in Covers) cover.enabled = false;
+-        HostCover.enabled = Host.enabled = false;
++        // Whoever drove home took him along.
++        HostCover.enabled = Endings.Last == Ending.Home;
++        Host.enabled = false;
+     }
+ 
+     IEnumerator Start()
+     {
+-        StartCoroutine(Visit());
++        if (Endings.Last != Ending.Home) StartCoroutine(Visit());
+         var dark = new Queue<Renderer>();
+         while (true)
+         {
+--- a/Assets/Scripts/Net/Lobby.cs
++++ b/Assets/Scripts/Net/Lobby.cs
+@@ -84,6 +84,7 @@
+ 
+     void WriteGate()
+     {
++        if (Endings.Last != Ending.None) Say("Host (position open).", 17, 187f, Paper.Faded);
+         Button("OPEN FOR THIS NETWORK", 150f, () => Session.Open().Host(false));
+         if (Session.HasCloud) Button("OPEN WITH A CODE", 100f, () => Session.Open().Host(true));
+         else Say("Opening with a code needs Unity Cloud, and this game is not linked to it yet.\nOn the same network an address is enough.", 17, 98f, Paper.Faded);

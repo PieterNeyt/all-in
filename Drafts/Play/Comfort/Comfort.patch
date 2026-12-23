@@ -1,0 +1,953 @@
+--- a/Assets/Editor/MenuScene.cs
++++ b/Assets/Editor/MenuScene.cs
+@@ -221,21 +221,21 @@
+ 
+     static MenuPlank[] Boards(Transform sign)
+     {
+-        const float high = 0.19f, front = -0.033f;
++        const float high = 0.165f, front = -0.033f;
+         var planks = new List<MenuPlank>();
+-        void Board(string words, Choice what, int page = 0, int chapter = 0, bool isLocked = false)
++        void Board(string words, Choice what, bool isLocked = false)
+         {
+             int seed = planks.Count;
+             float half = 1.45f + seed * 7 % 3 * 0.03f, lean = (seed * 5 % 3 - 1) * 0.6f;
+             Quaternion turn = Quaternion.Euler(0f, 0f, lean);
+             Paint wood = Wood.Times(0.82f + seed * 3 % 4 * 0.09f);
+             var s = new Sculpt();
+-            s.Box(wood, Vector3.zero, V(half, 0.155f, 0.035f), 0.014f, turn, 3);
++            s.Box(wood, Vector3.zero, V(half, 0.135f, 0.035f), 0.014f, turn, 3);
+             // Its end is an arrow to the gate.
+             Vector3 end = turn * V(half - 0.01f, 0f, 0f);
+-            s.Prism(wood, end, H(0.15f, 0.033f), end + Vector3.up * 0.14f, H(0.03f, 0.03f), Quaternion.Euler(0f, 0f, lean - 90f));
++            s.Prism(wood, end, H(0.15f, 0.033f), end + Vector3.up * 0.12f, H(0.03f, 0.03f), Quaternion.Euler(0f, 0f, lean - 90f));
+             foreach (float x in new[] { -1.34f, 1.34f })
+-                foreach (float y in new[] { -0.08f, 0.08f }) s.Lathe(Iron, turn * V(x, y, front), Vector3.back, 10, H(0.019f, 0f), H(0.015f, 0.008f), H(0f, 0.012f));
++                foreach (float y in new[] { -0.07f, 0.07f }) s.Lathe(Iron, turn * V(x, y, front), Vector3.back, 10, H(0.019f, 0f), H(0.015f, 0.008f), H(0f, 0.012f));
+             Write(s, isLocked ? Pale.Times(0.75f) : White, words, turn * V(-1.22f, -high / 2f, front), high, 0.0125f, lean);
+             if (isLocked)
+             {
+@@ -245,26 +245,24 @@
+                 s.Box(Paint.Of("#e6dabb", 0.1f), note, V(0.24f, 0.11f, 0.004f), 0.003f, hang, 1);
+                 Write(s, Red, "SOON", note + hang * V(-Width("SOON") * 0.055f, -0.055f, -0.004f), 0.11f, 0.0075f, -7f);
+             }
+-            Transform board = Part("Board " + words, sign, V(0f, HighestBoard - (seed - page * 5) * 0.4f, -0.1f), s);
++            Transform board = Part("Board " + words, sign, V(0f, HighestBoard - seed * 0.335f, -0.1f), s);
+             var peg = new Sculpt();
+             peg.Tube(Iron, 0.011f, 8, V(-0.2f, -0.01f, 0.02f), V(0.13f, 0f, 0f));
+             Transform perch = Part("Peg", board, V(half + 0.17f, 0.03f, 0f), peg);
+             var box = board.gameObject.AddComponent<BoxCollider>();
+-            (box.center, box.size) = (V(0.05f, 0f, 0f), V(half * 2f + 0.25f, 0.38f, 0.1f));
++            (box.center, box.size) = (V(0.05f, 0f, 0f), V(half * 2f + 0.25f, 0.32f, 0.1f));
+             var plank = board.gameObject.AddComponent<MenuPlank>();
+-            (plank.What, plank.Page, plank.Chapter, plank.IsLocked, plank.Peg) = (what, page, chapter, isLocked, new GameObject("Perch").transform);
++            (plank.What, plank.IsLocked, plank.Peg) = (what, isLocked, new GameObject("Perch").transform);
+             plank.Peg.SetParent(perch, false);
+             plank.Peg.localPosition = V(0.05f, 0.01f, 0f);
+             planks.Add(plank);
+         }
+-        Board("PLAY", Choice.Play);
++        Board("CONTINUE", Choice.Continue);
++        Board("NEW NIGHT", Choice.Play);
+         Board("WITH A FRIEND", Choice.Friend);
+-        Board("CHAPTERS", Choice.Chapters);
++        Board("HOW TO PLAY", Choice.HowTo);
+         Board("SETTINGS", Choice.Settings);
+         Board("QUIT", Choice.Quit);
+-        for (int i = 0; i < Chapters.All.Length; i++) Board(Chapters.All[i].name, Choice.Chapter, 1, i);
+-        Board("BACK", Choice.Back, 1);
+-        foreach (MenuPlank plank in planks) plank.gameObject.SetActive(plank.Page == 0);
+         return planks.ToArray();
+     }
+ 
+--- a/Assets/Scripts/Arrive.cs
++++ b/Assets/Scripts/Arrive.cs
+@@ -1,6 +1,5 @@
+ using System.Collections;
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ using UnityEngine.UI;
+ 
+ // The first moments in the hall: the doors slam in the dark, then the eyes get used to it.
+@@ -17,13 +16,13 @@
+ 
+     IEnumerator Start()
+     {
+-        Chapters.Reach(1);
+         Black.enabled = true;
+         Black.color = Color.black;
+         Cursor.lockState = CursorLockMode.Locked;
+         Cursor.visible = false;
+         Player.HasControl = false;
+         Player.Place(Place, 0f, 4f);
++        yield return Passage.Through;
+         // The first frame after loading is slow and would eat a part of the darkness.
+         yield return null;
+         Door.Play();
+@@ -40,11 +39,12 @@
+         yield return Explain();
+     }
+ 
+-    // With the letters that are really on this keyboard: ZQSD on azerty.
++    // With the keys of this player.
+     IEnumerator Explain()
+     {
+-        Keyboard keys = Keyboard.current;
+-        Keys.text = $"{keys.wKey.displayName} {keys.aKey.displayName} {keys.sKey.displayName} {keys.dKey.displayName}  walk      Shift  run      Space  jump      Ctrl / C  crouch      E  use".ToUpper();
++        string Cap(Do what) => global::Keys.Cap(what);
++        string walk = global::Keys.IsPad ? Cap(Do.Forward) : $"{Cap(Do.Forward)} {Cap(Do.Left)} {Cap(Do.Back)} {Cap(Do.Right)}";
++        Keys.text = $"{walk}  walk      {Cap(Do.Run)}  run      {Cap(Do.Jump)}  jump      {Cap(Do.Crouch)}  crouch      {Cap(Do.Use)}  use".ToUpper();
+         Color color = Keys.color;
+         for (float t = 0f; t < 9f; t += Time.deltaTime)
+         {
+--- a/Assets/Scripts/Carrying.cs
++++ b/Assets/Scripts/Carrying.cs
+@@ -1,7 +1,6 @@
+ using System;
+ using System.Linq;
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ 
+ public enum CarryWish : byte { Take, Give, Swap, Put, Throw, Lift, Down }
+ 
+@@ -217,19 +216,18 @@
+     void Press()
+     {
+         Player me = Stage.Me;
+-        Keyboard keys = Keyboard.current;
+         int thing = Mine(CarryWhere.Hand);
+         if (me.HasControl && !Shoulders.IsLying)
+         {
+             if (State.IsLifted && Shoulders.WantsDown()) Ask(new CarryAsk { What = CarryWish.Down });
+-            if (keys.xKey.wasPressedThisFrame && Me == CarryRules.CaseBody) Ask(new CarryAsk { What = CarryWish.Swap });
+-            if (thing >= 0 && keys.gKey.wasPressedThisFrame) pressed = 0f;
++            if (Keys.Down(Do.Case) && Me == CarryRules.CaseBody) Ask(new CarryAsk { What = CarryWish.Swap });
++            if (thing >= 0 && Keys.Down(Do.Put)) pressed = 0f;
+         }
+         else pressed = -1f;
+         if (thing < 0) pressed = -1f;
+         if (pressed < 0f) return;
+         pressed += Time.deltaTime;
+-        if (!keys.gKey.wasReleasedThisFrame) return;
++        if (!Keys.Up(Do.Put)) return;
+         float hard = Mathf.InverseLerp(Held, Longest, pressed);
+         if (pressed < Held) Ask(new CarryAsk { What = CarryWish.Put, Place = Spot(thing), Turn = me.transform.eulerAngles.y });
+         else Ask(new CarryAsk { What = CarryWish.Throw, Place = me.Eye.position + me.Eye.forward * 0.2f, Speed = me.Eye.forward * Mathf.Lerp(Weakest, Strongest, hard) + Vector3.up * 1.2f + me.Speed * 0.5f });
+@@ -317,7 +315,7 @@
+ 
+         if (to != CarryWhere.Hand || now.Body != Me) return;
+         if (thing.Words != "") Tell(thing.Words, 5f);
+-        else if (!hasExplained) Tell(Me == CarryRules.CaseBody ? "G  put down      Hold G  throw      X  suitcase" : "G  put down      Hold G  throw", 6f);
++        else if (!hasExplained) Tell($"{Keys.Cap(Do.Put)}  put down      Hold {Keys.Cap(Do.Put)}  throw{(Me == CarryRules.CaseBody ? $"      {Keys.Cap(Do.Case)}  suitcase" : "")}", 6f);
+         hasExplained |= thing.Words == "";
+         thing.Words = "";
+     }
+--- a/Assets/Scripts/EndCard.cs
++++ b/Assets/Scripts/EndCard.cs
+@@ -1,6 +1,5 @@
+ using System.Collections;
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ using UnityEngine.UI;
+ 
+ // The end for now: slowly dark, a few words, and back to the menu.
+@@ -31,13 +30,13 @@
+         Black.color = Color.black;
+         foreach (Player player in Story.Players) player.HasControl = false;
+         yield return new WaitForSeconds(Rest);
+-        (Title.text, Back.text) = ("To be continued", "E  back to the menu");
++        (Title.text, Back.text) = ("To be continued", $"{Keys.Cap(Do.Use)}  back to the menu");
+         for (float t = 0f; t < 1f; t += Time.deltaTime / Appear)
+         {
+             foreach (Text words in new[] { Title, Back }) words.color = new Color(words.color.r, words.color.g, words.color.b, t);
+             yield return null;
+         }
+-        while (!Keyboard.current.eKey.wasPressedThisFrame) yield return null;
++        while (!Keys.Down(Do.Use)) yield return null;
+         // Before anybody goes home: the pictures.
+         bool isShut = Album.Now == null;
+         (Title.text, Back.text) = ("", "");
+--- a/Assets/Scripts/Guestbook.cs
++++ b/Assets/Scripts/Guestbook.cs
+@@ -1,7 +1,6 @@
+ using System.Collections.Generic;
+ using System.Linq;
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ 
+ public enum BookWish : byte { Take, Give, Open, Shut, Turn }
+ 
+@@ -140,13 +139,12 @@
+     void Press()
+     {
+         Player me = Stage.Me;
+-        Keyboard keys = Keyboard.current;
+         if (!me.HasControl)
+         {
+             isPressed = false;
+             return;
+         }
+-        if (keys.bKey.wasPressedThisFrame) (isPressed, sincePressed) = (true, 0f);
++        if (Keys.Down(Do.Book)) (isPressed, sincePressed) = (true, 0f);
+         sincePressed += Time.deltaTime;
+         if (isPressed && !IsMine)
+         {
+@@ -164,14 +162,13 @@
+             if (isFriendNear) Ask(new BookAsk { What = BookWish.Give });
+             else Tell("Nobody close enough to give the book to.", 2f);
+         }
+-        if (isPressed && keys.bKey.wasReleasedThisFrame)
++        if (isPressed && Keys.Up(Do.Book))
+         {
+             isPressed = false;
+             Ask(new BookAsk { What = State.IsOpen ? BookWish.Shut : BookWish.Open });
+         }
+         if (!State.IsOpen) return;
+-        float wheel = Mouse.current.scroll.ReadValue().y;
+-        int way = wheel < 0f || keys.pageDownKey.wasPressedThisFrame ? 1 : wheel > 0f || keys.pageUpKey.wasPressedThisFrame ? -1 : 0;
++        int way = Keys.Wheel < 0f || Keys.Down(Do.NextPage) ? 1 : Keys.Wheel > 0f || Keys.Down(Do.LastPage) ? -1 : 0;
+         if (way != 0 && leaf >= 1f) Ask(new BookAsk { What = BookWish.Turn, Sheet = State.Sheet + way });
+     }
+ 
+@@ -201,7 +198,7 @@
+             if (IsMine && !hasExplained)
+             {
+                 hasExplained = true;
+-                Tell("B  read      Hold B  give it to your friend", 7f);
++                Tell($"{Keys.Cap(Do.Book)}  read      Hold {Keys.Cap(Do.Book)}  give it to your friend", 7f);
+             }
+         }
+         if (State.IsOpen != isShownOpen)
+--- a/Assets/Scripts/Ink.cs
++++ b/Assets/Scripts/Ink.cs
+@@ -140,6 +140,14 @@
+         Pull(pen.Color, wide);
+     }
+ 
++    // Round through all points, by a hand that is never quite still.
++    public void Curve(Pen pen, Vector2[] points, float wide, float shake)
++    {
++        path.Clear();
++        foreach (Vector2 point in points) path.Add(point + new Vector2(Off(shake), Off(shake)));
++        Pull(pen.Color, wide);
++    }
++
+     // Round through all points; a point that is there twice stays sharp.
+     void Pull(Color color, float wide)
+     {
+--- a/Assets/Scripts/Intro.cs
++++ b/Assets/Scripts/Intro.cs
+@@ -1,6 +1,5 @@
+ using System.Collections;
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ using UnityEngine.SceneManagement;
+ using UnityEngine.UI;
+ using UnityEngine.Video;
+@@ -65,13 +64,11 @@
+     void Update()
+     {
+         if (isOver) return;
+-        Keyboard keys = Keyboard.current;
+-        Gamepad pad = Gamepad.current;
+-        bool isHeld = keys.spaceKey.isPressed || pad != null && pad.buttonSouth.isPressed;
++        bool isHeld = Press.IsSkipHeld;
+         held = isHeld ? held + Time.deltaTime : 0f;
+         SkipBar.fillAmount = held / HoldTime;
+         // The hint comes back when somebody presses anything.
+-        hintLeft = keys.anyKey.isPressed || isHeld ? HintTime : hintLeft - Time.deltaTime;
++        hintLeft = Press.Anything ? HintTime : hintLeft - Time.deltaTime;
+         Color color = SkipHint.color;
+         color.a = Mathf.Clamp01(hintLeft);
+         SkipHint.color = color;
+--- a/Assets/Scripts/Menu.cs
++++ b/Assets/Scripts/Menu.cs
+@@ -1,3 +1,4 @@
++using System;
+ using System.Collections;
+ using System.Collections.Generic;
+ using System.Linq;
+@@ -5,12 +6,12 @@
+ using UnityEngine.InputSystem;
+ using UnityEngine.UI;
+ 
+-// The first thing you see: the signpost at the gate of the castle. The crow sits at what you choose, PLAY opens the gate.
++// The first thing you see: the signpost at the gate of the castle. The crow sits at what you choose, NEW NIGHT opens the gate.
+ public class Menu : MonoBehaviour
+ {
+     public const string Title = "ALL IN";
+ 
+-    const float Between = 0.4f, TurnTime = 0.16f, GateAjar = 13f, GateOpen = 84f;
++    const float Between = 0.335f, GateAjar = 13f, GateOpen = 84f;
+ 
+     public Camera Eye;
+     public MenuPlank[] Planks;
+@@ -29,12 +30,12 @@
+     public Image Black;
+ 
+     readonly List<MenuPlank> shown = new List<MenuPlank>();
+-    SettingsPage settings;
++    Sheet sheet;
+     Lobby lobby;
+     Vector3 home;
+     Quaternion ahead;
+-    int page, chosen, closedAt;
+-    float open = 1f, black = 1f;
++    int chosen, closedAt;
++    float black = 1f;
+     bool isBusy;
+ 
+     void Start()
+@@ -44,16 +45,15 @@
+         (home, ahead) = (Eye.transform.position, Eye.transform.rotation);
+         Black.enabled = true;
+         Turn(GateAjar);
+-        Fill(0);
++        Fill();
+         StartCoroutine(Fade(0f, 2.2f));
++        if (!BrightnessPage.WasSeen) Show(BrightnessPage.Open);
+     }
+ 
+-    // The boards of a page, from the top down.
+-    void Fill(int next)
++    // From the top down.
++    void Fill()
+     {
+-        page = next;
+-        shown.Clear();
+-        shown.AddRange(Planks.Where(p => p.Page == next && p.IsShown));
++        shown.AddRange(Planks.Where(p => p.IsShown));
+         foreach (MenuPlank plank in Planks) plank.gameObject.SetActive(shown.Contains(plank));
+         Choose(0);
+     }
+@@ -67,7 +67,7 @@
+     void Update()
+     {
+         if (!isBusy) Listen();
+-        for (int i = 0; i < shown.Count; i++) shown[i].Hang(Highest + Vector3.down * (i * Between), i == chosen, open, Time.deltaTime);
++        for (int i = 0; i < shown.Count; i++) shown[i].Hang(Highest + Vector3.down * (i * Between), i == chosen, Time.deltaTime);
+         Shine.localPosition = Vector3.Lerp(Shine.localPosition, Highest + new Vector3(-0.5f, 0.05f - chosen * Between, -0.75f), 1f - Mathf.Exp(-16f * Time.deltaTime));
+         if (!isBusy && !Settings.CalmCamera.IsOn) Breathe();
+         else if (!isBusy) Eye.transform.SetPositionAndRotation(home, ahead);
+@@ -82,9 +82,9 @@
+ 
+     void Listen()
+     {
+-        if (settings != null)
++        if (sheet != null)
+         {
+-            if (Press.Back) settings.Close();
++            if (Press.Back) sheet.Back();
+             return;
+         }
+         if (lobby != null)
+@@ -110,7 +110,6 @@
+             }
+         }
+         if (isUsed) Use(shown[chosen]);
+-        else if (Press.Back && page != 0) StartCoroutine(To(0));
+     }
+ 
+     void Use(MenuPlank plank)
+@@ -123,26 +122,28 @@
+         }
+         switch (plank.What)
+         {
+-            case Choice.Play: StartCoroutine(Play("Start")); break;
+-            case Choice.Friend: lobby = Lobby.Open(() => (lobby, closedAt) = (null, Time.frameCount), () => StartCoroutine(Play("Start"))); break;
+-            case Choice.Chapter: StartCoroutine(Play(Chapters.All[plank.Chapter].scene)); break;
+-            case Choice.Chapters: StartCoroutine(To(1)); break;
+-            case Choice.Back: StartCoroutine(To(0)); break;
+-            case Choice.Settings: settings = SettingsPage.Open(() => (settings, closedAt) = (null, Time.frameCount)); break;
++            case Choice.Play: Begin(); break;
++            case Choice.Friend: lobby = Lobby.Open(() => (lobby, closedAt) = (null, Time.frameCount), () => StartCoroutine(Play(Chapters.Next))); break;
++            case Choice.Continue: Go(Chapters.Now); break;
++            case Choice.HowTo: Show(HowPage.Open); break;
++            case Choice.Settings: Show(SettingsPage.Open); break;
+             case Choice.Quit: StartCoroutine(Quit()); break;
+         }
+     }
+ 
+-    // The boards turn over.
+-    IEnumerator To(int next)
++    void Show(Func<Action, Sheet> open) => sheet = open(() => (sheet, closedAt) = (null, Time.frameCount));
++
++    // Whoever never got further has nothing to choose.
++    void Begin()
++    {
++        if (Chapters.Reached == 0) Go(0);
++        else Show(closed => ChaptersPage.Open(Go, closed));
++    }
++
++    void Go(int part)
+     {
+-        isBusy = true;
+-        for (; open > 0f; open -= Time.deltaTime / TurnTime) yield return null;
+-        open = 0f;
+-        Fill(next);
+-        for (; open < 1f; open += Time.deltaTime / TurnTime) yield return null;
+-        open = 1f;
+-        isBusy = false;
++        Chapters.Choose(part);
++        StartCoroutine(Play(Chapters.Next));
+     }
+ 
+     // The gate was never locked.
+--- a/Assets/Scripts/MenuPlank.cs
++++ b/Assets/Scripts/MenuPlank.cs
+@@ -1,29 +1,27 @@
+ using UnityEngine;
+ 
+-public enum Choice { Play, Friend, Chapters, Settings, Quit, Chapter, Back }
++public enum Choice { Continue, Play, Friend, HowTo, Settings, Quit }
+ 
+-// One board of the signpost with one choice painted on it. Page 0 is the first page, page 1 the chapters.
++// One board of the signpost with one choice painted on it.
+ public class MenuPlank : MonoBehaviour
+ {
+     public Choice What;
+-    public int Page, Chapter;
+     public bool IsLocked;
+     // Where the crow sits.
+     public Transform Peg;
+ 
+     float forward, shake;
+ 
+-    public bool IsShown => What == Choice.Chapters ? Chapters.Reached > 0 : What != Choice.Chapter || Chapter <= Chapters.Reached;
++    public bool IsShown => What != Choice.Continue || Chapters.Now > 0;
+ 
+     // Rattles on its nails: not this one.
+     public void Refuse() => shake = 1f;
+ 
+-    // Open: 1 hangs straight, 0 is turned on its edge.
+-    public void Hang(Vector3 place, bool isChosen, float open, float delta)
++    public void Hang(Vector3 place, bool isChosen, float delta)
+     {
+         forward = Mathf.Lerp(forward, isChosen ? 1f : 0f, 1f - Mathf.Exp(-14f * delta));
+         shake = Mathf.MoveTowards(shake, 0f, delta * 2.2f);
+         transform.localPosition = place + new Vector3(Mathf.Sin(shake * 40f) * shake * 0.03f, 0f, forward * -0.14f);
+-        transform.localRotation = Quaternion.Euler((1f - open) * 88f + forward * 5f, 0f, Mathf.Sin(shake * 33f) * shake * 2.5f);
++        transform.localRotation = Quaternion.Euler(forward * 5f, 0f, Mathf.Sin(shake * 33f) * shake * 2.5f);
+     }
+ }
+--- a/Assets/Scripts/Net/Lobby.cs
++++ b/Assets/Scripts/Net/Lobby.cs
+@@ -116,14 +116,33 @@
+         Say("Choose who you are. Taking your friend's place swaps you.", 17, -18f, Paper.Faded);
+ 
+         if (!mine.IsServer) Button(mine.IsReady ? "NOT READY AFTER ALL" : "READY", -75f, () => mine.IsReady = !mine.IsReady);
+-        else if (friend == null) Button("GO IN ALREADY", -75f, NetWorld.Now.StartRpc);
+-        else if (friend.IsReady) Button("START", -75f, NetWorld.Now.StartRpc);
++        else if (friend == null) Doors("GO IN ALREADY");
++        else if (friend.IsReady) Doors("START");
+         else Say("Waiting until your friend is ready.", 20, -75f, Paper.Ink);
+         if (mine.IsServer && friend == null) Say("Your friend can still come in later. Until then the computer plays the other one.", 17, -115f, Paper.Faded);
+         if (friend != null) Say(Talk.Now.Problem == "" ? Talk.Hint : Talk.Now.Problem, 17, -165f, Talk.Now.Problem == "" ? Paper.Faded : Paper.Red);
+         Button("LEAVE", -225f, Close);
+     }
+ 
++    // The night of the host is the one that counts.
++    void Doors(string words)
++    {
++        if (Chapters.Now == 0)
++        {
++            Button(words, -75f, () => Leave(0));
++            return;
++        }
++        lines.Add(Paper.Button(sheet, "CONTINUE", new Vector2(-107f, -75f), new Vector2(205f, Line.y), () => Leave(Chapters.Now)));
++        lines.Add(Paper.Button(sheet, "NEW NIGHT", new Vector2(107f, -75f), new Vector2(205f, Line.y), () => Leave(0)));
++    }
++
++    // Through the gate, together.
++    static void Leave(int part)
++    {
++        Chapters.Choose(part);
++        NetWorld.Now.StartRpc();
++    }
++
+     void Person(Speaker who, float high)
+     {
+         NetPlayer player = NetPlayer.Of(who);
+--- a/Assets/Scripts/Net/NetPlayer.cs
++++ b/Assets/Scripts/Net/NetPlayer.cs
+@@ -80,6 +80,12 @@
+         if (NetStage.Now != null) NetStage.Now.Hear(Who, moved);
+     }
+ 
++    [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Owner)]
++    public void PointRpc(Vector3 place, int scene)
++    {
++        if (NetStage.Now != null && NetStage.Now.Scene == scene) Pointing.Hear(place);
++    }
++
+     // The editor can keep statics between two games.
+     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+     static void Clear() => Everybody.Clear();
+--- a/Assets/Scripts/Net/NetWorld.cs
++++ b/Assets/Scripts/Net/NetWorld.cs
+@@ -36,6 +36,8 @@
+     public static NetWorld Now { get; private set; }
+ 
+     readonly NetworkVariable<StoryCopy> story = new NetworkVariable<StoryCopy>();
++    // What the part before this one left behind.
++    readonly NetworkVariable<FixedString512Bytes> carried = new NetworkVariable<FixedString512Bytes>();
+     NetworkList<Fact> facts;
+ 
+     // Only on the computer of the guest.
+@@ -62,6 +64,8 @@
+         else
+         {
+             facts.OnListChanged += Hear;
++            carried.OnValueChanged += Unpack;
++            Chapters.Unpack(carried.Value.ToString());
+             StoryLinks.Done += ActRpc;
+         }
+     }
+@@ -77,6 +81,7 @@
+         else
+         {
+             facts.OnListChanged -= Hear;
++            carried.OnValueChanged -= Unpack;
+             StoryLinks.Done -= ActRpc;
+         }
+     }
+@@ -97,6 +102,10 @@
+ 
+     public void Forget() => facts.Clear();
+ 
++    public void Carry(string words) => carried.Value = words;
++
++    static void Unpack(FixedString512Bytes _, FixedString512Bytes words) => Chapters.Unpack(words.ToString());
++
+     // Everything at once, for a scene that has just started.
+     public void Tell(Action<string, int> each)
+     {
+--- a/Assets/Scripts/Net/Session.cs
++++ b/Assets/Scripts/Net/Session.cs
+@@ -57,7 +57,7 @@
+     // Takes everybody along to a scene. A guest does nothing and is taken along.
+     public static void Go(string scene)
+     {
+-        if (!IsTogether) SceneManager.LoadScene(scene);
++        if (!IsTogether) Passage.Go(scene);
+         else if (Decides)
+         {
+             SceneEventProgressStatus status = Now.Manager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+@@ -69,7 +69,7 @@
+     public static void Home()
+     {
+         if (IsTogether) Now.Leave();
+-        else SceneManager.LoadScene(Menu);
++        else Passage.Go(Menu);
+     }
+ 
+     void Awake()
+@@ -78,6 +78,7 @@
+         Manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version);
+         Manager.ConnectionApprovalCallback = Judge;
+         Manager.OnServerStarted += () => Instantiate(World).GetComponent<NetworkObject>().Spawn();
++        Manager.OnClientStarted += () => Passage.Watch(Manager);
+         Manager.OnClientConnectedCallback += id => IsOn |= id == Manager.LocalClientId;
+         Manager.OnClientDisconnectCallback += MakeRoom;
+         Manager.OnClientStopped += Stopped;
+@@ -87,7 +88,7 @@
+     {
+         if (!isGoingHome) return;
+         isGoingHome = false;
+-        if (SceneManager.GetActiveScene().name != Menu) SceneManager.LoadScene(Menu);
++        if (SceneManager.GetActiveScene().name != Menu) Passage.Go(Menu);
+     }
+ 
+     void Judge(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
+--- a/Assets/Scripts/Paper.cs
++++ b/Assets/Scripts/Paper.cs
+@@ -1,23 +1,9 @@
+ using System;
+ using UnityEngine;
+ using UnityEngine.EventSystems;
+-using UnityEngine.InputSystem;
+ using UnityEngine.InputSystem.UI;
+ using UnityEngine.UI;
+ 
+-// Keyboard and gamepad together, for everything that is not walking.
+-public static class Press
+-{
+-    static Keyboard Keys => Keyboard.current;
+-    static Gamepad Pad => Gamepad.current;
+-
+-    public static bool Pause => Keys != null && Keys.escapeKey.wasPressedThisFrame || Pad != null && Pad.startButton.wasPressedThisFrame;
+-    public static bool Back => Pause || Pad != null && Pad.buttonEast.wasPressedThisFrame;
+-    public static bool Confirm => Keys != null && (Keys.enterKey.wasPressedThisFrame || Keys.numpadEnterKey.wasPressedThisFrame || Keys.spaceKey.wasPressedThisFrame) || Pad != null && (Pad.buttonSouth.wasPressedThisFrame || Pad.startButton.wasPressedThisFrame);
+-    public static bool Up => Keys != null && (Keys.upArrowKey.wasPressedThisFrame || Keys.wKey.wasPressedThisFrame) || Pad != null && (Pad.dpad.up.wasPressedThisFrame || Pad.leftStick.up.wasPressedThisFrame);
+-    public static bool Down => Keys != null && (Keys.downArrowKey.wasPressedThisFrame || Keys.sKey.wasPressedThisFrame) || Pad != null && (Pad.dpad.down.wasPressedThisFrame || Pad.leftStick.down.wasPressedThisFrame);
+-}
+-
+ // The writing paper of the castle: settings and pause are both sheets of it. Made while the game runs, so no scene has to be prepared.
+ public static class Paper
+ {
+--- a/Assets/Scripts/Partner.cs
++++ b/Assets/Scripts/Partner.cs
+@@ -1,8 +1,7 @@
+ using System.Collections.Generic;
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ 
+-// Playing alone: the computer walks the other body, and Tab puts you into it.
++// Playing alone: the computer walks the other body, and a key puts you into it.
+ [DefaultExecutionOrder(-20)]
+ public class Partner : MonoBehaviour
+ {
+@@ -46,6 +45,9 @@
+         if (tugs == Patience) untilRevenge = 0.9f;
+     }
+ 
++    // Looks at what was pointed at.
++    public void Glance(Vector3 place) => (untilLook, look) = (3f, place);
++
+     void Revenge(float delta)
+     {
+         sinceTug += delta;
+@@ -62,7 +64,7 @@
+     void Update()
+     {
+         Player me = Bodies[Me];
+-        if (me.HasControl && gliding >= 1f && Cursor.lockState == CursorLockMode.Locked && Keyboard.current.tabKey.wasPressedThisFrame) Change();
++        if (me.HasControl && gliding >= 1f && Cursor.lockState == CursorLockMode.Locked && Keys.Down(Do.Body)) Change();
+         Walk(Bodies[Me], Bodies[1 - Me], Time.deltaTime);
+         Revenge(Time.deltaTime);
+     }
+--- a/Assets/Scripts/Pause.cs
++++ b/Assets/Scripts/Pause.cs
+@@ -1,3 +1,4 @@
++using System;
+ using System.Linq;
+ using UnityEngine;
+ 
+@@ -8,7 +9,7 @@
+ 
+     Player held;
+     Canvas page;
+-    SettingsPage settings;
++    Sheet sheet;
+ 
+     void Start() => Stop(false);
+ 
+@@ -16,11 +17,11 @@
+     {
+         if (page == null)
+         {
+-            if (Press.Pause) Open();
++            if (Press.Pause && !Passage.IsShut) Open();
+         }
+         else if (Press.Back)
+         {
+-            if (settings != null) settings.Close();
++            if (sheet != null) sheet.Back();
+             else Continue();
+         }
+     }
+@@ -36,22 +37,25 @@
+ 
+     void Show()
+     {
+-        settings = null;
++        sheet = null;
+         page = Paper.Screen("Pause", 10);
+         Paper.Block("Dark", page.transform, Vector2.zero, new Vector2(4000f, 2000f), new Color(0.02f, 0.01f, 0.02f, 0.62f));
+-        RectTransform card = Paper.Card(page.transform, new Vector2(420f, 360f), "DO NOT DISTURB");
+-        Paper.Button(card, "CONTINUE", new Vector2(0f, 50f), Line, Continue).Select();
+-        Paper.Button(card, "SETTINGS", new Vector2(0f, -10f), Line, () =>
++        RectTransform card = Paper.Card(page.transform, new Vector2(420f, 420f), "DO NOT DISTURB");
++        Paper.Button(card, "CONTINUE", new Vector2(0f, 80f), Line, Continue).Select();
++        Paper.Button(card, "HOW TO PLAY", new Vector2(0f, 20f), Line, () => Cover(HowPage.Open));
++        Paper.Button(card, "SETTINGS", new Vector2(0f, -40f), Line, () => Cover(SettingsPage.Open));
++        Paper.Button(card, "MAIN MENU", new Vector2(0f, -100f), Line, Session.Home);
++        Paper.Write(card, "Dinner is at midnight. It will wait.", 17, new Vector2(0f, -168f), new Vector2(380f, 30f), TextAnchor.MiddleCenter, Paper.Faded);
++    }
++
++    void Cover(Func<Action, Sheet> open)
++    {
++        page.gameObject.SetActive(false);
++        sheet = open(() =>
+         {
+-            page.gameObject.SetActive(false);
+-            settings = SettingsPage.Open(() =>
+-            {
+-                Destroy(page.gameObject);
+-                Show();
+-            });
++            Destroy(page.gameObject);
++            Show();
+         });
+-        Paper.Button(card, "MAIN MENU", new Vector2(0f, -70f), Line, Session.Home);
+-        Paper.Write(card, "Dinner is at midnight. It will wait.", 17, new Vector2(0f, -138f), new Vector2(380f, 30f), TextAnchor.MiddleCenter, Paper.Faded);
+     }
+ 
+     void Continue()
+--- a/Assets/Scripts/Player.cs
++++ b/Assets/Scripts/Player.cs
+@@ -1,6 +1,4 @@
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+-using UnityEngine.InputSystem.Controls;
+ using UnityEngine.UI;
+ 
+ // Anything that can be touched. Needs a solid collider on itself or on a child.
+@@ -42,6 +40,7 @@
+ 
+     CharacterController body;
+     Vector3 speed, went, wish;
++    bool isRunning, isCrouching;
+     float height, pitch, fall, stride, bob, climb, sinceGround, sinceJumpKey = 1f, dip, stumbling;
+     string said = "";
+ 
+@@ -78,26 +77,28 @@
+             Say("");
+             return;
+         }
+-        Keyboard keys = Keyboard.current;
+-        Mouse mouse = Mouse.current;
+-        Look(Vector2.Scale(mouse.delta.ReadValue(), Settings.Mouse) * Sensitivity);
+-        // Keys are named by their place on a qwerty keyboard, so this is ZQSD on azerty.
+-        var wish = new Vector2(Axis(keys.aKey, keys.leftArrowKey, keys.dKey, keys.rightArrowKey), Axis(keys.sKey, keys.downArrowKey, keys.wKey, keys.upArrowKey));
+-        if (keys.spaceKey.wasPressedThisFrame) Jump();
+-        // C as well, because Ctrl together with a letter is a shortcut in the editor.
+-        Move(wish, keys.shiftKey.isPressed, keys.ctrlKey.isPressed || keys.cKey.isPressed, Time.deltaTime);
+-        if (keys.rKey.wasPressedThisFrame && Chain != null) Chain.Tug(this);
+-        Touch(mouse.leftButton.wasPressedThisFrame || keys.eKey.wasPressedThisFrame);
++        Look(Keys.Turn(Sensitivity, Time.deltaTime));
++        Vector2 wish = Keys.Walk;
++        if (Keys.Down(Do.Jump))
++        {
++            Jump();
++            isCrouching = false;
++        }
++        isCrouching = Keys.Latch(isCrouching, Do.Crouch, Comforts.CrouchToggles.IsOn);
++        // Standing still ends it, also when it was pressed once.
++        isRunning = Keys.Latch(isRunning, Do.Run, Comforts.RunToggles.IsOn) && wish.y > 0f;
++        Move(wish, isRunning, isCrouching, Time.deltaTime);
++        if (Keys.Down(Do.Tug) && Chain != null) Chain.Tug(this);
++        Touch(Keys.Down(Do.Use));
+     }
+ 
+-    static float Axis(KeyControl less, KeyControl lessToo, KeyControl more, KeyControl moreToo) => (more.isPressed || moreToo.isPressed ? 1f : 0f) - (less.isPressed || lessToo.isPressed ? 1f : 0f);
+-
+     // Puts the body somewhere at once. Turn and look up are in degrees.
+     public void Place(Vector3 place, float turn, float up)
+     {
+         body.enabled = false;
+         transform.SetPositionAndRotation(place, Quaternion.Euler(0f, turn, 0f));
+         body.enabled = true;
++        isRunning = isCrouching = false;
+         (speed, went, wish, fall, climb, bob, pitch) = (Vector3.zero, Vector3.zero, Vector3.zero, 0f, 0f, 0f, up);
+         Pose();
+     }
+--- a/Assets/Scripts/SecretNotes.cs
++++ b/Assets/Scripts/SecretNotes.cs
+@@ -1,6 +1,5 @@
+ using System;
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ 
+ public enum NoteAct : byte { Rang, Opened, Shut }
+ 
+@@ -130,7 +129,7 @@
+     {
+         base.Update();
+         if (Decides && Time.deltaTime > 0f) Decide(Time.deltaTime);
+-        if (Stage.Me.HasControl && Mine.Number > 0 && Keyboard.current.nKey.wasPressedThisFrame) (isOpen, left) = (!isOpen, float.PositiveInfinity);
++        if (Stage.Me.HasControl && Mine.Number > 0 && Keys.Down(Do.Note)) (isOpen, left) = (!isOpen, float.PositiveInfinity);
+     }
+ 
+     void Decide(float delta)
+@@ -204,7 +203,7 @@
+         if (slip.End == NoteEnd.Open && !hasExplained)
+         {
+             hasExplained = true;
+-            Tell("N  look at the note again", 6f);
++            Tell($"{Keys.Cap(Do.Note)}  look at the note again", 6f);
+         }
+         if (slip.End == NoteEnd.Obeyed) Thank(slip.Answer, behind);
+         if (slip.End == NoteEnd.Refused) Regret(slip.Answer, behind);
+--- a/Assets/Scripts/Settings.cs
++++ b/Assets/Scripts/Settings.cs
+@@ -92,7 +92,7 @@
+ 
+     public static readonly Setting
+         Headphones = new Setting("Headphones", true),
+-        VoiceChat = new Setting("Voice chat", 0, 2, 1, 1, v => new[] { "Off", "Push to talk (V)", "Open microphone" }[v]),
++        VoiceChat = new Setting("Voice chat", 0, 2, 1, 1, v => new[] { "Off", "Push to talk", "Open microphone" }[v]),
+         VoiceVolume = new Setting("Voice volume", 0, 20, 1, 10, v => v * 10 + "%"),
+         HostHears = new Setting("The host hears you", true);
+     public static readonly MicrophoneSetting Microphone = new MicrophoneSetting();
+@@ -118,22 +118,6 @@
+             var eye = player.Eye.GetComponentInChildren<Camera>();
+             if (eye != null) eye.fieldOfView = View.Value;
+         }
+-    }
+-}
+-
+-// How far somebody has come. Each chapter is a scene that can be started from the menu.
+-public static class Chapters
+-{
+-    const string Key = "Chapter reached";
+-
+-    public static readonly (string name, string scene)[] All = { ("THE ARRIVAL", "Start"), ("THE HALL", "Hall") };
+-
+-    public static int Reached => PlayerPrefs.GetInt(Key, 0);
+-
+-    public static void Reach(int chapter)
+-    {
+-        if (chapter <= Reached) return;
+-        PlayerPrefs.SetInt(Key, chapter);
+-        PlayerPrefs.Save();
++        Brightness.Apply();
+     }
+ }
+--- a/Assets/Scripts/SettingsPage.cs
++++ b/Assets/Scripts/SettingsPage.cs
+@@ -1,40 +1,73 @@
+ using System;
++using System.Collections.Generic;
+ using System.Linq;
+ using UnityEngine;
+ using UnityEngine.EventSystems;
+ using UnityEngine.UI;
+ 
+-// The house rules, for once written by the guest. The same sheet in the menu and in the pause.
+-public class SettingsPage : MonoBehaviour
++// The house rules, for once written by the guest. The same sheet in the menu and in the pause, in tabs so that everything fits at a size that can be read.
++public class SettingsPage : Sheet
+ {
+-    const float Wide = 660f, RowHigh = 33f;
++    public const float Wide = 700f, High = 640f;
++    const float TabsAt = 212f, First = 160f, RowHigh = 44f;
++    static readonly string[] Tabs = { "PLAYING", "WALKING", "HANDS", "SOUND", "PICTURE" };
++    // By name, so that whoever adds a setting to Settings.All need not know this page: a name that is not here comes under PLAYING.
++    static readonly Dictionary<string, int> tabOf = new Dictionary<string, int>
++    {
++        ["Volume"] = 3, ["Headphones"] = 3, ["Voice chat"] = 3, ["Voice volume"] = 3, ["Microphone"] = 3, ["The host hears you"] = 3, ["Subtitles"] = 3, ["Subtitle size"] = 3,
++        ["Brightness"] = 4, ["Field of view"] = 4, ["Quality"] = 4, ["Full screen"] = 4, ["Gore"] = 4,
++    };
++    static int tab;
++
++    RectTransform card, sheet;
+ 
+-    Action closed;
++    public static SettingsPage Open(Action closed) => Open<SettingsPage>("Settings", closed);
+ 
+-    public static SettingsPage Open(Action closed)
++    protected override void Write()
+     {
+-        Canvas canvas = Paper.Screen("Settings", 20);
+-        var page = canvas.gameObject.AddComponent<SettingsPage>();
+-        page.closed = closed;
+-        Setting[] all = Settings.All.Concat(Settings.Voices).ToArray();
+-        float high = (all.Length + 1) * RowHigh + 160f, top = high / 2f - 102f;
+-        RectTransform card = Paper.Card(canvas.transform, new Vector2(Wide, high), "HOUSE RULES");
+-        for (int i = 0; i < all.Length; i++)
++        card = Paper.Card(transform, new Vector2(Wide, High), "HOUSE RULES");
++        for (int i = 0; i < Tabs.Length; i++)
+         {
+-            SettingRow row = Paper.Line<SettingRow>(card, new Vector2(0f, top - i * RowHigh), new Vector2(Wide - 50f, RowHigh - 4f));
+-            row.Fill(all[i]);
+-            if (i == 0) row.Select();
++            int which = i;
++            Paper.Button(card, Tabs[i], new Vector2((i - 2) * 128f, TabsAt), new Vector2(124f, 34f), () => Turn(which)).GetComponentInChildren<Text>().fontSize = 19;
++        }
++        Paper.Button(card, "HOW TO PLAY", new Vector2(-120f, -High / 2f + 42f), new Vector2(220f, 44f), () => Cover(HowPage.Open));
++        Paper.Button(card, "DONE", new Vector2(120f, -High / 2f + 42f), new Vector2(220f, 44f), Close);
++        Turn(tab);
++    }
++
++    void Update()
++    {
++        if (Press.Leaf != 0) Turn((tab + Press.Leaf + Tabs.Length) % Tabs.Length);
++    }
++
++    void Turn(int next)
++    {
++        tab = next;
++        if (sheet != null)
++        {
++            // Gone at once, otherwise the keyboard can still walk to it.
++            sheet.gameObject.SetActive(false);
++            Destroy(sheet.gameObject);
+         }
+-        TalkMeter.Add(card, top - all.Length * RowHigh);
+-        Paper.Button(card, "DONE", new Vector2(0f, -high / 2f + 42f), new Vector2(200f, 44f), page.Close);
+-        return page;
++        sheet = Paper.Block("Tab", card, Vector2.zero, new Vector2(Wide, High), Color.clear).rectTransform;
++        Paper.Block("Under", sheet, new Vector2((tab - 2) * 128f, TabsAt - 18f), new Vector2(96f, 2f), Paper.Red);
++        if (tab == 1) KeysTab.Write(sheet, Do.Forward, Do.Jump, First);
++        else if (tab == 2) KeysTab.Write(sheet, Do.Use, Do.Body, First);
++        else WriteRows();
+     }
+ 
+-    public void Close()
++    void WriteRows()
+     {
+-        PlayerPrefs.Save();
+-        Destroy(gameObject);
+-        closed();
++        Setting[] rows = Settings.All.Concat(Settings.Voices).Concat(Comforts.All).Where(s => (tabOf.TryGetValue(s.Name, out int on) ? on : 0) == tab).ToArray();
++        for (int i = 0; i < rows.Length; i++)
++        {
++            SettingRow row = Paper.Line<SettingRow>(sheet, new Vector2(0f, First - i * RowHigh), new Vector2(Wide - 80f, RowHigh - 4f));
++            row.Fill(rows[i]);
++            if (i == 0) row.Select();
++        }
++        if (tab == 3) TalkMeter.Add(sheet, First - rows.Length * RowHigh);
++        if (tab == 4) Paper.Button(sheet, "BRIGHTNESS WITH A PICTURE", new Vector2(0f, First - rows.Length * RowHigh - 6f), new Vector2(420f, 40f), () => Cover(BrightnessPage.Open));
+     }
+ }
+ 
+--- a/Assets/Scripts/Shoulders.cs
++++ b/Assets/Scripts/Shoulders.cs
+@@ -1,5 +1,4 @@
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ 
+ // The IT nerd on the shoulders of the big one. The one below walks, sees less and holds the shins; the one above reaches what nobody reaches alone.
+ // Before OwnBody, so that the body above is in its place before it is shown.
+@@ -206,10 +205,6 @@
+         View.transform.SetPositionAndRotation(me.Eye.position + Vector3.down * down, me.Eye.rotation * Quaternion.Euler(0f, 0f, Settings.CalmCamera.IsOn ? 0f : roll));
+     }
+ 
+-    // Space jumps off, crouching puts down.
+-    public bool WantsDown()
+-    {
+-        Keyboard keys = Keyboard.current;
+-        return Stage.Me == Rider ? keys.spaceKey.wasPressedThisFrame : keys.ctrlKey.wasPressedThisFrame || keys.cKey.wasPressedThisFrame;
+-    }
++    // Jumping gets off, crouching puts down.
++    public bool WantsDown() => Keys.Down(Stage.Me == Rider ? Do.Jump : Do.Crouch);
+ }
+--- a/Assets/Scripts/Talk.cs
++++ b/Assets/Scripts/Talk.cs
+@@ -1,6 +1,5 @@
+ using System;
+ using UnityEngine;
+-using UnityEngine.InputSystem;
+ using UnityEngine.UI;
+ 
+ // The microphone of whoever plays here. TalkNet makes one for the session. It listens only while somebody else is there and
+@@ -17,7 +16,7 @@
+ 
+     public static How Chosen => (How)Settings.VoiceChat.Value;
+     // What to do to be heard, for the lobby.
+-    public static string Hint => Chosen == How.Off ? "Voice chat is off. You can turn it on in the settings." : Chosen == How.Push ? "Hold V to talk to each other." : "Your microphone is open: you hear each other.";
++    public static string Hint => Chosen == How.Off ? "Voice chat is off. You can turn it on in the settings." : Chosen == How.Push ? $"Hold {Keys.Cap(Do.Talk)} to talk to each other." : "Your microphone is open: you hear each other.";
+ 
+     // How loud somebody behind a computer talks at this moment, for them: 0.5 is their ordinary voice, 1 is shouting. Also right for
+     // who is far away, and for whoever plays here. 0 when nobody plays them or when they do not want the host to hear it.
+@@ -82,8 +81,7 @@
+         untilTry -= delta;
+         if (isWanted && tape == null && untilTry <= 0f) Open();
+ 
+-        Keyboard keys = Keyboard.current;
+-        sinceKey = keys != null && keys.vKey.isPressed ? 0f : sinceKey + delta;
++        sinceKey = Keys.Held(Do.Talk) ? 0f : sinceKey + delta;
+         Level = Mathf.MoveTowards(Level, 0f, delta * 2f);
+         if (tape == null) IsSending = false;
+         else Listen(delta);

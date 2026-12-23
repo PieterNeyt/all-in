@@ -1,0 +1,5 @@
+{"lines":[
+{"id":"home.eating.1","speaker":"Nerd","scene":"home","trigger":"home.eating","text":"Are you eating?","variants":[]},
+{"id":"home.no.1","speaker":"Driver","scene":"home","trigger":"home.no","text":"No.","variants":[]},
+{"id":"home.there.1","speaker":"Host","scene":"home","trigger":"home.there","text":"Are we there yet?","variants":[]}
+]}

@@ -1,0 +1,104 @@
+{
+ "nr": "11",
+ "naam": "Portrait gallery",
+ "model": "PortraitGallery",
+ "inHetKort": "Een lange smalle galerij vol portretten die je nakijken. De spelers halen drie foto's op drie verstopte plekken en brengen ze naar de lege lijst in het midden. Onderweg moet iedereen stilstaan zodra de portretten kijken.",
+ "opbouw": [
+  "Een gang van 7 m breed en 23 m lang, met iets smallere uiteinden. Previous ligt onderaan het blad, Next bovenaan, en de halldeur midden in de linkerwand.",
+  "Recht tegenover de halldeur, midden in de rechterwand, hangt de lege lijst. Je ziet het doel dus meteen als je uit de hal komt.",
+  "De eerste twee foto's liggen aan de twee uiteinden: bovenaan onder een doek op de schildersezel, onderaan onder een hoek van de loper. Elke tocht naar de lijst is ongeveer 10 m, met portretten aan beide kanten.",
+  "De derde foto zit achter een van de 11 laaghangende portretten langs de zijwanden.",
+  "Twee banken staan midden op de loper. Ze breken de lange zichtlijn en de looplijn.",
+  "Koud maanlicht door de dakramen en vier warme wandlampen. Die wandlampen zijn de teller: bij elke beweging op het verkeerde moment gaat er een uit."
+ ],
+ "waarom": [
+  "Doek: alleen de lange dunne kan het doek optillen, de ander moet eronder om de foto te pakken.",
+  "Loper: de foto zit vast aan de vloer. Pas als allebei bijna tegelijk trekken komt ze los.",
+  "Portret: alleen de sterke kan het portret van de muur houden, de dunne grijpt erachter.",
+  "Ophangen: alleen de dunne kan dat. De eerste twee foto's draagt de sterke, dus zijn beiden nodig bij de lijst. De derde draagt de dunne zelf.",
+  "Eng: als je een foto draagt klinkt er een krak, en dan kijken ze allemaal. Grappig: wie in de lege lijst gaat staan is even zelf het portret."
+ ],
+ "stappen": [
+  {"titel": "Foto 1 onder het doek", "wat": "De dunne houdt het doek op de ezel omhoog. De sterke pakt de foto.", "reactie": "Het doek gaat 0,55 m omhoog. Loopt de dunne meer dan 2,6 m weg, dan valt het terug."},
+  {"titel": "Dragen en stilstaan", "wat": "De spelers brengen de foto naar de lijst en staan stil na de krak.", "reactie": "Eerst een krak en minder licht, 0,8 seconden later kijken alle portretten 1,8 tot 3,2 seconden naar jou. Daarna weer 2,5 tot 5 seconden rust."},
+  {"titel": "Ophangen", "wat": "De dunne hangt de foto in de lege lijst.", "reactie": "De foto hangt. Alle portretten staren nu naar de volgende plek."},
+  {"titel": "Foto 2 onder de loper", "wat": "De spelers tillen de hoek van de loper op en trekken allebei binnen 1,2 seconden.", "reactie": "Samen komt de foto los en de sterke draagt ze. Niet samen: alleen een kort geluid."},
+  {"titel": "Foto 3 achter een portret", "wat": "Alle portretten staren naar een portret. De sterke haalt dat van de muur, de dunne grijpt erachter.", "reactie": "Fout portret: het zucht en alle portretten kijken 3 seconden naar jou. Na drie fouten rilt het goede portret."},
+  {"titel": "Samen op de foto", "wat": "Na de derde foto gaan beiden voor de lijst staan, kijken erin en houden 2,5 seconden stil.", "reactie": "Flits, winmuziek. Het bordje verandert van Reserved in Gerald and friend. One night."}
+ ],
+ "regels": [
+  {"regel": "Aantal foto's", "waarde": "3", "bron": "GalleryRules.cs:25"},
+  {"regel": "Keer betrapt voor de foto teruggaat", "waarde": "3", "bron": "GalleryRules.cs:25"},
+  {"regel": "Waarschuwing voor ze kijken", "waarde": "0,8 s, plus 0,25 s per keer dat de foto terugging", "bron": "GalleryRules.cs:27"},
+  {"regel": "Tijd om stil te vallen als ze al kijken", "waarde": "0,45 s", "bron": "GalleryRules.cs:27"},
+  {"regel": "Te snel is meer dan", "waarde": "0,3 m per s", "bron": "GalleryRules.cs:27"},
+  {"regel": "Hoe lang ze kijken", "waarde": "1,8 tot 3,2 s, 0,3 s korter per teruggave, minstens 1,2 s", "bron": "GalleryRules.cs:136"},
+  {"regel": "Rust tussen twee keer kijken", "waarde": "2,5 tot 5 s, plus 0,8 s per teruggave", "bron": "GalleryRules.cs:131"},
+  {"regel": "Rust na het pakken van een foto", "waarde": "4 s", "bron": "GalleryRules.cs:76"},
+  {"regel": "Samen trekken aan de loper binnen", "waarde": "1,2 s", "bron": "GalleryRules.cs:26"},
+  {"regel": "Samen stil voor de lijst", "waarde": "2,5 s", "bron": "GalleryRules.cs:26"},
+  {"regel": "Hoe dicht bij de lijst om te poseren", "waarde": "2,2 m", "bron": "GalleryGame.cs:18"},
+  {"regel": "Foute portretten voor het goede gaat rillen", "waarde": "3 (Patience)", "bron": "GalleryRules.cs:25"},
+  {"regel": "Doek of portret valt terug als de houder verder is dan", "waarde": "2,6 m", "bron": "GalleryGame.cs:19"}
+ ],
+ "fout": [
+  "Beweegt een van de twee terwijl ze kijken, dan klinkt er gelach en gaat er een wandlamp uit. Per keer kijken telt dat hoogstens een keer.",
+  "Bij de derde keer gaat de foto terug naar haar plek en gaan de lampen weer aan. Foto's die al hangen blijven hangen. Elke teruggave maakt het iets makkelijker.",
+  "Verkeerd portret: geen straf, alleen een zucht en starende ogen.",
+  "Bewegen tijdens het poseren zet de 2,5 seconden terug op nul.",
+  "Er is geen tijdslimiet, behalve de avond zelf.",
+  "Alleen spelen: de computer beweegt nooit per ongeluk. Speel je de sterke, dan tilt hij het doek op als je er dicht bij staat, en hangt de foto op als je binnen 1,7 m van de lijst staat. Speel je de dunne, dan pakt hij de foto onder het doek en haalt hij het goede portret van de muur zodra je er binnen 1,6 m van staat. Aan de loper trekt hij altijd mee."
+ ],
+ "klaar": "Na de geslaagde pose is de kamer opgelost. Het kasteel telt een opgeloste kamer: een kaars van de drie die nodig zijn voor de gedekte tafel.",
+ "oplossing": "Foto 1 ligt onder het doek op de ezel bovenaan. Foto 2 ligt onder de losse hoek van de loper onderaan. Foto 3 zit achter het portret waar alle andere ogen naar kijken; het portret zelf kijkt recht vooruit. Welk van de 11 lage portretten dat is, is elke keer anders. Breng elke foto naar de lijst, sta stil na de krak, en poseer daarna samen voor de lijst.",
+ "punten": [
+  {"nr": 1, "x": 3.5, "z": 0, "titel": "De lege lijst", "uitleg": "Het doel. De lijst past zich aan de lengte van de dichtstbijzijnde speler aan."},
+  {"nr": 2, "x": 2.4, "z": 0, "titel": "Plek om te poseren", "uitleg": "Vlak voor de lijst. Samen stilstaan binnen 2,2 m telt."},
+  {"nr": 3, "x": -2.05, "z": 9.55, "titel": "De ezel met het doek", "uitleg": "Foto 1. De dunne tilt, de sterke pakt."},
+  {"nr": 4, "x": 0.88, "z": -9.98, "titel": "Losse hoek van de loper", "uitleg": "Foto 2, vastgeplakt op een vlek."},
+  {"nr": 5, "x": 3.46, "z": 4.54, "titel": "Laag portret, voorbeeld", "uitleg": "Een van de 11 portretten die foto 3 kunnen verbergen, op 2,05 m."},
+  {"nr": 6, "x": -3.46, "z": -6.55, "titel": "Laag portret, voorbeeld", "uitleg": "Nog een mogelijke plek van foto 3, op 2,1 m aan de linkerwand."},
+  {"nr": 7, "x": 0, "z": -3.8, "titel": "Bank 1", "uitleg": "Staat midden op de loper. Het kussen is nog warm, aan een kant."},
+  {"nr": 8, "x": 0, "z": 3.8, "titel": "Bank 2", "uitleg": "Staat midden op de loper. Zelfde kussen."},
+  {"nr": 9, "x": 2.3, "z": 9.9, "titel": "De kaarsen", "uitleg": "Uit te blazen. Als niemand kijkt gaan ze na 5 seconden weer aan. Hoort niet bij de puzzel."}
+ ],
+ "looplijn": [[-4, 0], [-1, 0], [-1.2, 3.8], [-1.3, 8.6], [1.2, 3.8], [2.4, 0], [1.2, -3.8], [0.75, -9.4], [1.2, -3.8], [2.4, 0], [2.4, 4.54], [2.4, 0]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Galerij binnen", "soort": "start"},
+   {"id": "b", "tekst": "Foto 1: doek optillen", "soort": "stap"},
+   {"id": "c", "tekst": "Foto 2: samen trekken", "soort": "stap"},
+   {"id": "d", "tekst": "Foto 3: achter het portret", "soort": "stap"},
+   {"id": "e", "tekst": "Foto naar de lijst dragen", "soort": "stap"},
+   {"id": "f", "tekst": "Stil als ze kijken?", "soort": "keuze"},
+   {"id": "g", "tekst": "Betrapt, lamp uit", "soort": "fout"},
+   {"id": "h", "tekst": "Derde keer: foto terug", "soort": "fout"},
+   {"id": "i", "tekst": "Dunne hangt foto op", "soort": "stap"},
+   {"id": "j", "tekst": "Samen 2,5 s stil poseren", "soort": "stap"},
+   {"id": "k", "tekst": "Flits, kaars aan", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""},
+   {"van": "b", "naar": "e", "tekst": ""},
+   {"van": "c", "naar": "e", "tekst": ""},
+   {"van": "d", "naar": "e", "tekst": ""},
+   {"van": "e", "naar": "f", "tekst": "krak"},
+   {"van": "f", "naar": "g", "tekst": "nee"},
+   {"van": "g", "naar": "e", "tekst": "1e of 2e keer"},
+   {"van": "g", "naar": "h", "tekst": "3e keer"},
+   {"van": "h", "naar": "b", "tekst": "zelfde foto opnieuw"},
+   {"van": "f", "naar": "i", "tekst": "ja"},
+   {"van": "i", "naar": "c", "tekst": "na foto 1"},
+   {"van": "i", "naar": "d", "tekst": "na foto 2"},
+   {"van": "i", "naar": "j", "tekst": "na foto 3"},
+   {"van": "j", "naar": "k", "tekst": ""}
+  ]
+ },
+ "vragen": [
+  "Ophangen toetst niet waar de drager staat (GalleryRules.cs:91 en GalleryGame.cs:145). Alleen de ketting van ongeveer 1,5 m (Chain.cs:12) houdt de sterke in de buurt. Is dat genoeg?",
+  "Belangrijk: de zin over het gele portret hangt aan het eerste portret met die naam (RoomPuzzleSetup.cs:395). Volgens de volgorde in PortraitGallery.cs hangt dat op 4,75 m hoogte, buiten bereik (2,2 m vanaf de ogen, Player.cs:28). Die zin is dan nooit te horen. Even nakijken in het spel.",
+  "De snelheid van beide spelers telt, waar ze ook zijn (GalleryGame.cs:156). Ook wie net over de drempel staat kan dus betrapt worden.",
+  "Er zijn vier wandlampen, maar bij de derde keer gaat de foto terug en gaan ze weer aan (GalleryRules.cs:127 en GalleryGame.cs:322). Er zijn dus nooit meer dan twee lampen uit. Bedoeld?",
+  "Ophangen terwijl de portretten kijken doet niets, zonder uitleg (GalleryRules.cs:93), en de tekst Hang it up blijft staan (GalleryGame.cs:76). Misschien verwarrend."
+ ]
+}

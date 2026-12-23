@@ -1,0 +1,16 @@
+{
+  "lines": [
+    {"id":"cellar.morning.1","speaker":"Host","scene":"cellar","trigger":"","text":"Good morning.","variants":[]},
+    {"id":"cellar.morning.2","speaker":"Host","scene":"cellar","trigger":"","text":"No. Not yet.","variants":[]},
+    {"id":"cellar.apart.1","speaker":"Host","scene":"cellar","trigger":"","text":"Oh. You have come apart.","variants":[]},
+    {"id":"cellar.knew.1","speaker":"Driver","scene":"cellar","trigger":"","text":"You knew his name.","variants":[]},
+    {"id":"cellar.asked.1","speaker":"Nerd","scene":"cellar","trigger":"","text":"He asked me not to tell.","variants":[]},
+    {"id":"cellar.euros.1","speaker":"Nerd","scene":"cellar","trigger":"","text":"It never said euros.","variants":[]},
+    {"id":"cellar.early.1","speaker":"Host","scene":"cellar","trigger":"","text":"You are early. Do sit.","variants":[]},
+    {"id":"cellar.warm.1","speaker":"Host","scene":"cellar","trigger":"","text":"I can warm it up again.","variants":[]},
+    {"id":"cellar.tried.1","speaker":"Host","scene":"cellar","trigger":"","text":"Gerald did try to tell you.","variants":[]},
+    {"id":"cellar.fun.1","speaker":"Gerald","scene":"cellar","trigger":"","text":"So fun! Never left! Never left!","variants":[]},
+    {"id":"cellar.nearly.1","speaker":"Host","scene":"cellar","trigger":"","text":"Gerald. It is nearly morning.","variants":[]},
+    {"id":"cellar.never.1","speaker":"Gerald","scene":"cellar","trigger":"","text":"Never left.","variants":[]}
+  ]
+}

@@ -1,0 +1,148 @@
+diff -ruN a/Assets/Editor/HallScene.cs b/Assets/Editor/HallScene.cs
+--- a/Assets/Editor/HallScene.cs	2026-12-23 19:25:58.243514900 +0100
++++ b/Assets/Editor/HallScene.cs	2026-12-23 19:25:58.652426600 +0100
+@@ -199,7 +199,7 @@
+         Transform shell = Furnish(root, false);
+         foreach (Renderer part in root.GetComponentsInChildren<Renderer>()) part.gameObject.isStatic = !IsLoose(part.transform);
+         Collide(root, shell);
+-        Darkness();
++        Darkness(Look);
+ 
+         var probe = new GameObject("Mirror").AddComponent<ReflectionProbe>();
+         probe.transform.position = V(0f, 2.4f, 7f);
+@@ -441,7 +441,7 @@
+         item.rotation = turn;
+     }
+ 
+-    static void Darkness()
++    public static void Darkness(string look)
+     {
+         // Almost nothing: it only keeps the corners from being pure black.
+         var night = new GameObject("Night").AddComponent<Light>();
+@@ -462,9 +462,9 @@
+         RenderSettings.ambientEquatorColor = new Color(0.085f, 0.055f, 0.042f);
+         RenderSettings.ambientGroundColor = new Color(0.07f, 0.04f, 0.025f);
+ 
+-        AssetDatabase.DeleteAsset(Look);
++        AssetDatabase.DeleteAsset(look);
+         var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+-        AssetDatabase.CreateAsset(profile, Look);
++        AssetDatabase.CreateAsset(profile, look);
+         T Effect<T>() where T : VolumeComponent
+         {
+             var effect = profile.Add<T>();
+@@ -483,7 +483,7 @@
+         new GameObject("Look").AddComponent<UnityEngine.Rendering.Volume>().sharedProfile = profile;
+     }
+ 
+-    static Player Me()
++    public static Player Me()
+     {
+         var player = new GameObject("Player").AddComponent<Player>();
+         Camera eye = Eye(player.transform);
+@@ -538,7 +538,7 @@
+         return canvas;
+     }
+ 
+-    static (Canvas, Image) Words(Player player, out Text keys)
++    public static (Canvas, Image) Words(Player player, out Text keys)
+     {
+         Canvas canvas = Paper("Screen");
+         var dot = new GameObject("Dot").AddComponent<Image>();
+diff -ruN a/Assets/Editor/StorySetup.cs b/Assets/Editor/StorySetup.cs
+--- a/Assets/Editor/StorySetup.cs	2026-12-23 19:25:58.316941600 +0100
++++ b/Assets/Editor/StorySetup.cs	2026-12-23 19:25:58.653427000 +0100
+@@ -59,9 +59,9 @@
+         return way;
+     }
+ 
+-    static Fixed.Link Link(Room a, string portA, Room b, string portB, Door door) => new Fixed.Link { A = a, PortA = portA, B = b, PortB = portB, Door = door };
++    public static Fixed.Link Link(Room a, string portA, Room b, string portB, Door door) => new Fixed.Link { A = a, PortA = portA, B = b, PortB = portB, Door = door };
+ 
+-    static Room Load(string name)
++    public static Room Load(string name)
+     {
+         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Rooms/{name}.prefab");
+         if (prefab == null) throw new FileNotFoundException($"There is no room {name}.");
+@@ -71,9 +71,9 @@
+         return room.GetComponent<Room>();
+     }
+ 
+-    static Transform Leaf(Room room, string port) => room.At(port).GetComponentsInChildren<Transform>(true).First(t => t.name == "Leaf");
++    public static Transform Leaf(Room room, string port) => room.At(port).GetComponentsInChildren<Transform>(true).First(t => t.name == "Leaf");
+ 
+-    static Door NewDoor(string name, Vector2 opening, float shutsAfter)
++    public static Door NewDoor(string name, Vector2 opening, float shutsAfter)
+     {
+         var door = new GameObject(name).AddComponent<Door>();
+         (door.Opening, door.ShutsAfter, door.IsOneWay) = (opening, shutsAfter, true);
+@@ -83,7 +83,7 @@
+         return door;
+     }
+ 
+-    static void Hang(Door door, params Transform[] leaves)
++    public static void Hang(Door door, params Transform[] leaves)
+     {
+         foreach (Transform leaf in leaves)
+         {
+@@ -116,7 +116,7 @@
+         return clip;
+     }
+ 
+-    static AudioSource Sound(GameObject on, float near)
++    public static AudioSource Sound(GameObject on, float near)
+     {
+         var source = on.AddComponent<AudioSource>();
+         (source.playOnAwake, source.spatialBlend, source.dopplerLevel, source.minDistance, source.maxDistance) = (false, 1f, 0f, near, 25f);
+@@ -205,7 +205,7 @@
+         return story;
+     }
+ 
+-    static Image Dark(Transform canvas, string name)
++    public static Image Dark(Transform canvas, string name)
+     {
+         Image black = Arrival.Stretch(new GameObject(name).AddComponent<Image>(), canvas);
+         (black.color, black.enabled, black.raycastTarget) = (Color.black, false, false);
+diff -ruN a/Assets/Scripts/Partner.cs b/Assets/Scripts/Partner.cs
+--- a/Assets/Scripts/Partner.cs	2026-12-23 19:21:41.319937500 +0100
++++ b/Assets/Scripts/Partner.cs	2026-12-23 19:21:41.450784800 +0100
+@@ -17,6 +17,8 @@
+     public Camera View;
+     public Chain Chain;
+     public int Me;
++    // Where the body of the computer has to be, point by point. Without it, it follows.
++    [System.NonSerialized] public List<Vector3> Errand;
+ 
+     readonly List<Vector3> trail = new List<Vector3>();
+     Vector3 from, last, aside;
+@@ -63,7 +65,8 @@
+     {
+         Player me = Bodies[Me];
+         if (me.HasControl && gliding >= 1f && Cursor.lockState == CursorLockMode.Locked && Keyboard.current.tabKey.wasPressedThisFrame) Change();
+-        Walk(Bodies[Me], Bodies[1 - Me], Time.deltaTime);
++        if (Errand != null) Run(Bodies[Me], Bodies[1 - Me], Time.deltaTime);
++        else Walk(Bodies[Me], Bodies[1 - Me], Time.deltaTime);
+         Revenge(Time.deltaTime);
+     }
+ 
+@@ -133,6 +136,20 @@
+         body.Move(new Vector2(wish.x, wish.z), isSprinting, isLow, delta);
+     }
+ 
++    void Run(Player leader, Player body, float delta)
++    {
++        if (delta <= 0f) return;
++        Vector3 me = body.transform.position;
++        while (Errand.Count > 0 && Flat(Errand[0] - me).magnitude < 0.15f) Errand.RemoveAt(0);
++        Vector3 walk = Errand.Count > 0 ? Flat(Errand[0] - me).normalized * Player.WalkSpeed : Vector3.zero;
++        trail.Clear();
++        last = me;
++        Turn(leader, body, walk, delta);
++        bool isLow = IsLow(body, me + walk.normalized * 0.4f);
++        Vector3 wish = body.transform.InverseTransformDirection(walk) / Player.WalkSpeed;
++        body.Move(new Vector2(wish.x, wish.z), false, isLow, delta);
++    }
++
+     void Remember(Vector3 place)
+     {
+         // The other one was put somewhere else, there is no way to follow.

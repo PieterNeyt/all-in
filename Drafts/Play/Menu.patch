@@ -1,0 +1,102 @@
+--- a/Assets/Scripts/Player.cs
++++ b/Assets/Scripts/Player.cs
+@@ -44,7 +44,6 @@
+     AudioClip lastStep;
+     Vector3 speed, went;
+     float height, pitch, fall, stride, bob, climb, sinceGround, sinceJumpKey = 1f, dip;
+-    bool isCursorFree;
+     string said = "";
+ 
+     void Awake()
+@@ -56,6 +55,7 @@
+         body.minMoveDistance = 0f;
+         height = Physique.Tall;
+         Pose();
++        Settings.Apply();
+     }
+ 
+     void Start()
+@@ -81,26 +81,14 @@
+         }
+         Keyboard keys = Keyboard.current;
+         Mouse mouse = Mouse.current;
+-        bool isClicked = mouse.leftButton.wasPressedThisFrame, wasFree = isCursorFree;
+-        if (keys.escapeKey.wasPressedThisFrame) isCursorFree = true;
+-        else if (isClicked) isCursorFree = false;
+-        Cursor.lockState = isCursorFree ? CursorLockMode.None : CursorLockMode.Locked;
+-        Cursor.visible = isCursorFree;
+-        // The click that locks the cursor again does not touch anything.
+-        if (isCursorFree || wasFree)
+-        {
+-            Move(Vector2.zero, false, false, Time.deltaTime);
+-            Say("");
+-            return;
+-        }
+-        Look(mouse.delta.ReadValue() * Sensitivity);
++        Look(Vector2.Scale(mouse.delta.ReadValue(), Settings.Mouse) * Sensitivity);
+         // Keys are named by their place on a qwerty keyboard, so this is ZQSD on azerty.
+         var wish = new Vector2(Axis(keys.aKey, keys.leftArrowKey, keys.dKey, keys.rightArrowKey), Axis(keys.sKey, keys.downArrowKey, keys.wKey, keys.upArrowKey));
+         if (keys.spaceKey.wasPressedThisFrame) Jump();
+         // C as well, because Ctrl together with a letter is a shortcut in the editor.
+         Move(wish, keys.shiftKey.isPressed, keys.ctrlKey.isPressed || keys.cKey.isPressed, Time.deltaTime);
+         if (keys.rKey.wasPressedThisFrame && Chain != null) Chain.Tug(this);
+-        Touch(isClicked || keys.eKey.wasPressedThisFrame);
++        Touch(mouse.leftButton.wasPressedThisFrame || keys.eKey.wasPressedThisFrame);
+     }
+ 
+     static float Axis(KeyControl less, KeyControl lessToo, KeyControl more, KeyControl moreToo) => (more.isPressed || moreToo.isPressed ? 1f : 0f) - (less.isPressed || lessToo.isPressed ? 1f : 0f);
+@@ -206,7 +194,8 @@
+         // The skin around the body counts for what it fits under.
+         body.height = height - Skin * 2f;
+         body.center = Vector3.up * (height / 2f);
+-        Eye.localPosition = new Vector3(Mathf.Sin(stride * Mathf.PI) * bob * Bobbing * 0.6f, EyeHeight - (Physique.Tall - height) + climb - dip - Mathf.Cos(stride * Mathf.PI * 2f) * bob * Bobbing, 0f);
++        float moving = Settings.CalmCamera.IsOn ? 0f : 1f, sway = bob * Bobbing * moving;
++        Eye.localPosition = new Vector3(Mathf.Sin(stride * Mathf.PI) * sway * 0.6f, EyeHeight - (Physique.Tall - height) + climb - dip * moving - Mathf.Cos(stride * Mathf.PI * 2f) * sway, 0f);
+         Eye.localRotation = Quaternion.Euler(-pitch, 0f, 0f);
+     }
+ 
+--- a/Assets/Scripts/Intro.cs
++++ b/Assets/Scripts/Intro.cs
+@@ -33,6 +33,8 @@
+         {
+             Screen.texture = Film.texture;
+             Screen.color = Color.white;
++            // The film does not pass the ear of the scene, so it has its own volume.
++            Film.SetDirectAudioVolume(0, Settings.Loudness);
+             Film.Play();
+             // Loading at the same moment holds the film on its first frame.
+             while (Film.frame < 5 && !isOver) yield return null;
+@@ -50,7 +52,7 @@
+         for (float t = 0f; t < 1f; t += Time.deltaTime / FadeTime)
+         {
+             Screen.color = Color.Lerp(last, Color.black, t);
+-            Film.SetDirectAudioVolume(0, 1f - t);
++            Film.SetDirectAudioVolume(0, (1f - t) * Settings.Loudness);
+             yield return null;
+         }
+         Screen.color = Color.black;
+@@ -62,10 +64,12 @@
+     {
+         if (isOver) return;
+         Keyboard keys = Keyboard.current;
+-        held = keys.spaceKey.isPressed ? held + Time.deltaTime : 0f;
++        Gamepad pad = Gamepad.current;
++        bool isHeld = keys.spaceKey.isPressed || pad != null && pad.buttonSouth.isPressed;
++        held = isHeld ? held + Time.deltaTime : 0f;
+         SkipBar.fillAmount = held / HoldTime;
+         // The hint comes back when somebody presses anything.
+-        hintLeft = keys.anyKey.isPressed ? HintTime : hintLeft - Time.deltaTime;
++        hintLeft = keys.anyKey.isPressed || isHeld ? HintTime : hintLeft - Time.deltaTime;
+         Color color = SkipHint.color;
+         color.a = Mathf.Clamp01(hintLeft);
+         SkipHint.color = color;
+--- a/Assets/Scripts/Arrive.cs
++++ b/Assets/Scripts/Arrive.cs
+@@ -17,6 +17,7 @@
+ 
+     IEnumerator Start()
+     {
++        Chapters.Reach(1);
+         Black.enabled = true;
+         Black.color = Color.black;
+         Cursor.lockState = CursorLockMode.Locked;

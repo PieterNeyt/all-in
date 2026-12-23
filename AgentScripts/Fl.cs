@@ -1,0 +1,2 @@
+using System.Linq; using UnityEngine; using UnityEditor;
+public static class Fl { public static string Find() => string.Join("\n", Resources.FindObjectsOfTypeAll<Flicker>().Where(f => f.Flames == null || f.Flames.Length == 0 || f.Flames.Any(x => x == null)).Select(f => f.transform.root.name + ".../" + f.transform.parent?.name + "/" + f.name + " n=" + f.Flames?.Length + " kids " + string.Join(",", f.transform.Cast<Transform>().Select(t => t.name)) + " " + AssetDatabase.GetAssetPath(f)).Distinct().Take(20)); }

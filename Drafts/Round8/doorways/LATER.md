@@ -1,0 +1,4 @@
+- A sixth one: a crooked second frame inside the first, with rags pushed into the crack.
+- Two torn carpet runners sewn together over the threshold.
+- The same torn seam on the four doors of the great hall.
+- Rooms that move without a change of hour do not shake the seam.

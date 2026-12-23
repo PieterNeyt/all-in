@@ -1,0 +1,81 @@
+{
+ "nr": "04", "naam": "Arched corridor", "model": "Corridors",
+ "inHetKort": "Een koude, smalle stenen gang met zware bogen. Aan het einde is de loper kletsnat, omdat de afvoer verstopt zit. De sterke speler tilt het rooster op, de dunne haalt de verstopping eruit.",
+ "opbouw": [
+  "De gang is 4 m breed, 19 m lang en 5,9 m hoog. Het is een rechte koker met een deur aan elk einde en een derde deur links in het midden.",
+  "Twaalf paar zware bogen maken de vrije doorgang smaller dan de muren (ongeveer 3,3 m). Je kijkt erdoorheen als door een reeks poorten.",
+  "In het midden, bij de deur links, ontbreken de bogen. Dat open stuk valt daardoor op.",
+  "Kaarsen en lampen staan vooral in de eerste helft. Aan het einde valt blauwgroen maanlicht door twee smalle ramen, precies op het natte stuk.",
+  "De natte plek ligt over 3,6 m lengte. Je hoort water onder je voeten voor je het rooster ziet, rechts tegen de muur."
+ ],
+ "waarom": [
+  "Dit is vanuit de Bedroom de eerste puzzel: kort, zonder tijdsdruk en zonder straf.",
+  "Samenwerken is hier echt nodig: alleen de Driver kan het rooster tillen en alleen de Nerd kan met dunne armen in het gat. Zo leer je de rolverdeling voor de rest van de avond.",
+  "Wie tilt, moet bij het rooster blijven. De ketting helpt daarbij.",
+  "Grappig: wat de afvoer verstopt is een kaartje Do not disturb.",
+  "Eng: klop je op de deur met de ketting, dan klopt er iets terug, altijd een keer meer dan jij. De laatste keer komt de klop van de muur achter je."
+ ],
+ "stappen": [
+  {"titel": "De gang in", "wat": "Loop vanuit de Bedroom door de gang.", "reactie": "Je hoort je stappen op tapijt."},
+  {"titel": "De deur met de ketting", "wat": "Rechts staat een smalle deur op een kier. Klop erop, dit hoeft niet.", "reactie": "Er wordt een keer meer teruggeklopt dan het aantal keren dat je al geklopt hebt."},
+  {"titel": "Het natte stuk", "wat": "Loop verder tot het water.", "reactie": "Je stappen klinken nat en de Host zegt: It has just been cleaned. Quickly."},
+  {"titel": "Het rooster optillen", "wat": "De Driver kiest Lift the grate.", "reactie": "Het rooster klapt open en blijft open zolang de Driver in de buurt blijft."},
+  {"titel": "In de afvoer grijpen", "wat": "De Nerd kiest Reach into the drain.", "reactie": "De Nerd haalt een kaartje boven met Do not disturb."},
+  {"titel": "Het water loopt weg", "wat": "Lees het kaartje.", "reactie": "De Nerd houdt het 2,5 s vast. Het rooster gaat dicht, je stappen klinken weer droog en er brandt een kaars."}
+ ],
+ "regels": [
+  {"regel": "Rooster valt dicht als wie tilt verder weg is dan", "waarde": "2,4 m", "bron": "ArchedGame.cs:27"},
+  {"regel": "Zo lang blijft het kaartje in beeld", "waarde": "2,5 s", "bron": "ArchedGame.cs:27"},
+  {"regel": "De Host spreekt als iemand voorbij dit punt is", "waarde": "z = 5 m", "bron": "ArchedGame.cs:27"},
+  {"regel": "Alleen spelen: de computer helpt als je zo dicht bij het rooster staat", "waarde": "1,6 m", "bron": "ArchedGame.cs:27"},
+  {"regel": "Alleen spelen: de computer wacht na de vorige actie", "waarde": "1,4 s", "bron": "ArchedGame.cs:27"},
+  {"regel": "Aantal keren dat je kan kloppen", "waarde": "4", "bron": "ArchedGame.cs:26"},
+  {"regel": "Wachten op het antwoord na de laatste klop", "waarde": "4,5 s", "bron": "ArchedGame.cs:100"},
+  {"regel": "Een hint verschijnt als er niets vooruitgaat na", "waarde": "35 s", "bron": "RoomGame.cs:84"},
+  {"regel": "De hint blijft staan", "waarde": "5 s", "bron": "RoomGame.cs:85"}
+ ],
+ "fout": [
+  "Er is geen straf en geen teller voor fouten.",
+  "Loopt de Driver te ver weg of laat die los, dan klapt het rooster dicht. Gewoon opnieuw tillen.",
+  "Probeert de verkeerde speler het, dan lees je Only the big one can lift this of Only thin arms fit in there.",
+  "Kom je 35 s niet vooruit, dan verschijnt een hint: The water cannot get away. There is a grate.",
+  "Speel je alleen, dan doet de computer de andere helft zodra je dicht bij het rooster staat, ten vroegste 1,4 s na de vorige actie."
+ ],
+ "klaar": "Als de verstopping eruit is. De kamer telt dan als opgelost en geeft een van de drie kaarsen die nodig zijn voor een gedekte tafel. De deuren zijn nooit op slot door de puzzel: je mag ook doorlopen.",
+ "oplossing": "Ga samen naar het rooster rechts achteraan. De Driver tilt het op en blijft staan. De Nerd kijkt in het gat en grijpt erin. Klaar.",
+ "punten": [
+  {"nr": 1, "x": 0, "z": -10, "titel": "Begin van de gang", "uitleg": "Vanuit de Bedroom in het kasteel. In het verhaal vanuit de Entrance corridor."},
+  {"nr": 2, "x": 0.75, "z": -8, "titel": "Hoek van de loper", "uitleg": "Eronder heeft iemand streepjes geteld. De hoek kan in het spel niet opgetild worden."},
+  {"nr": 3, "x": -2.5, "z": 0, "titel": "Derde deur", "uitleg": "In het verhaal de kamer van Pip en Bro. In het kasteel om 7, 9 en 10 uur en om middernacht naar de hal, anders naar steen."},
+  {"nr": 4, "x": 1.97, "z": 2.625, "titel": "Deur met de ketting", "uitleg": "Staat op een kier. Hier kan je vier keer kloppen. In het verhaal kan er een gezicht in de kier staan."},
+  {"nr": 5, "x": -1.95, "z": 2.625, "titel": "Muur ertegenover", "uitleg": "Van hier komt het antwoord op je vierde klop, op 1,5 m hoogte."},
+  {"nr": 6, "x": 0, "z": 7.1, "titel": "Natte loper", "uitleg": "Van z 5,3 tot 8,9. Klinkt nat tot de puzzel opgelost is."},
+  {"nr": 7, "x": 1.05, "z": 8.3, "titel": "Rooster en afvoer", "uitleg": "In de vloer, 48 cm breed. Het rooster scharniert aan de verste kant."},
+  {"nr": 8, "x": 0, "z": 10, "titel": "Einde van de gang", "uitleg": "In het kasteel naar de Library. In het verhaal naar de Bedroom."}
+ ],
+ "looplijn": [[0, -10], [0, 0], [0, 7.1], [0.6, 8], [0, 10]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "De gang in", "soort": "start"},
+   {"id": "b", "tekst": "Loper is nat", "soort": "stap"},
+   {"id": "c", "tekst": "Wie pakt het rooster?", "soort": "keuze"},
+   {"id": "d", "tekst": "Nerd kan niet tillen", "soort": "fout"},
+   {"id": "e", "tekst": "Driver tilt en blijft staan", "soort": "stap"},
+   {"id": "f", "tekst": "Blijft binnen 2,4 m?", "soort": "keuze"},
+   {"id": "g", "tekst": "Rooster valt dicht", "soort": "fout"},
+   {"id": "h", "tekst": "Nerd grijpt in de afvoer", "soort": "stap"},
+   {"id": "i", "tekst": "Water weg, een kaars", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""}, {"van": "b", "naar": "c", "tekst": ""}, {"van": "c", "naar": "d", "tekst": "Nerd"}, {"van": "d", "naar": "c", "tekst": ""},
+   {"van": "c", "naar": "e", "tekst": "Driver"}, {"van": "e", "naar": "f", "tekst": ""}, {"van": "f", "naar": "g", "tekst": "nee"}, {"van": "g", "naar": "c", "tekst": ""},
+   {"van": "f", "naar": "h", "tekst": "ja"}, {"van": "h", "naar": "i", "tekst": ""}
+  ]
+ },
+ "vragen": [
+  "Onder de losse hoek van de loper staan streepjes gekerfd (Corridors.cs:231), maar alleen de tapijten van de Bedroom, de Portrait gallery, de Bent corridor en het tapijt met het luik kunnen omhoog (CastleSetup.cs:303 tot 320). Niemand krijgt ze te zien.",
+  "Na de oplossing verandert enkel het geluid van je stappen (ArchedGame.cs:124). De plassen horen bij de vaste vloer (Corridors.cs:239) en blijven dus zichtbaar. Moet het er ook droog uitzien?",
+  "Speel je alleen als Nerd, dan gaat het rooster vanzelf open zodra jij er dichtbij staat, ook als de Driver nog verderop staat (ArchedGame.cs:85 en 86). Dat kan er vreemd uitzien.",
+  "De hint is voor beide spelers dezelfde (ArchedGame.cs:90). Moet de Driver niet iets anders lezen dan de Nerd?"
+ ]
+}

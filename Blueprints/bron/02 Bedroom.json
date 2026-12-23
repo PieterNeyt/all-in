@@ -1,0 +1,84 @@
+{
+ "nr": "02", "naam": "Bedroom", "model": "Bedroom",
+ "inHetKort": "De slaapkamer van de twee spelers, met een veel te groot bed en een kussen dat nog warm is. Hier bindt de Host jullie met een ketting aan elkaar en vlucht hij. Daarna begint in dezelfde kamer de avond in het kasteel.",
+ "opbouw": [
+  "De kamer is 11 bij 9 m van binnen en 6 m hoog onder een gewelf: bewust veel te hoog voor een slaapkamer.",
+  "Het bed staat in het midden tegen de achterwand, recht tegenover de deur waardoor je binnenkomt. Je kijkt er dus meteen op.",
+  "Links achter is een ronde erker met zitbank, maanlicht en de oorfauteuil van de Host. Rechts achter staan bureau, haard en een tapijt.",
+  "Links voor is een badhoek achter halve muurtjes van 1,3 m. Rechts voor staat de kleerkast op een kier.",
+  "Er zijn drie deuren: voor (x 0,5), links en rechts (allebei op z -0,55). In het verhaal gebruik je alleen de voorste.",
+  "Onder het bed is ongeveer 0,45 m vrij, zodat je gehurkt kan kijken en er iets kan liggen.",
+  "Licht: koud maanlicht door de erker over vloer en bed, warm vuur rechts, een lantaarn in het midden."
+ ],
+ "waarom": [
+  "De Host wijst zelf zijn stoel aan en vertelt dat hij er 's nachts zit. Een gewone rondleiding wordt zo eng.",
+  "Het vastbinden gebeurt in het donker. Hij komt in beeld nooit dichterbij: na de duisternis staat hij er al.",
+  "Door de ketting zijn de twee spelers vanaf nu altijd samen. Dat is de basis van elke kamer hierna.",
+  "De Host rent achterwaarts weg met zijn gezicht naar jullie. Dat is het eerste echte schrikmoment van het verhaal.",
+  "De kamer gaat zonder breuk over in het volgende deel: jullie blijven staan waar je stond, maar buiten de deur klopt niets meer."
+ ],
+ "stappen": [
+  {"titel": "Binnenkomen", "wat": "Volg de Host door de deur aan het einde van de Arched corridor.", "reactie": "Staat iedereen binnen, dan gaat de deur op slot en zegt hij Welcome to your room."},
+  {"titel": "De rondleiding", "wat": "Luister en kijk rond.", "reactie": "Hij vertelt over de deur, het bureau en het ronde raam."},
+  {"titel": "Zijn stoel", "wat": "Kijk mee naar de hoek.", "reactie": "Hij wijst naar de oorfauteuil links achter: That chair in the corner is mine."},
+  {"titel": "Zelf kijken", "wat": "Kijk onder het bed, klop op de kleerkast, bekijk het bureau.", "reactie": "Je krijgt minstens 5 s. Kijken onder het bed kan een hand of een opmerking geven, kloppen soms een antwoord."},
+  {"titel": "Vastgebonden", "wat": "Je kan even niets doen.", "reactie": "Stilte, donker, en dan staan jullie naast elkaar met de Host voor je. Hij bindt de ketting vast en trekt er eens aan."},
+  {"titel": "Hij vlucht", "wat": "Kijk hem na.", "reactie": "De deur vliegt open, hij rent achterwaarts de gang in. Het wordt donker en de deur slaat dicht."},
+  {"titel": "Alleen samen", "wat": "Jullie staan vast aan elkaar in de kamer.", "reactie": "Na 3,5 s begint het deel The castle in dezelfde kamer. Het is dan 6 uur."},
+  {"titel": "De avond in", "wat": "Kies een deur: rechts naar de Arched corridor, links naar de Entrance corridor.", "reactie": "De voorste deur komt eerst op iets anders uit dan de gang waar je vandaan kwam. Pas om 8, 10 en 11 uur leidt ze naar de hal."}
+ ],
+ "regels": [
+  {"regel": "Tijd om iedereen binnen te krijgen, daarna opgehaald", "waarde": "7 s", "bron": "Teller.cs:14"},
+  {"regel": "Vrij rondkijken na de rondleiding", "waarde": "5 s", "bron": "Story.cs:16"},
+  {"regel": "Langste tijd tot de knoop vastzit", "waarde": "5 s", "bron": "Story.cs:279"},
+  {"regel": "Lengte van de ketting", "waarde": "1,55 m", "bron": "Chain.cs:12"},
+  {"regel": "Snelheid waarmee hij vlucht", "waarde": "9 m/s", "bron": "Teller.cs:14"},
+  {"regel": "Tijd tussen de vlucht en het volgende deel", "waarde": "3,5 s", "bron": "Story.cs:10"},
+  {"regel": "Zo laag gebukt en zo dichtbij telt als onder het bed kijken", "waarde": "binnen 2,8 m", "bron": "Story.cs:329"},
+  {"regel": "Een uur in het kasteel duurt", "waarde": "150 s", "bron": "CastleRules.cs:41"},
+  {"regel": "Nodig voor een gedekte tafel, uit alle kamers samen", "waarde": "3 kaarsen", "bron": "CastleRules.cs:39"}
+ ],
+ "fout": [
+  "Kom je niet binnen, dan zegt hij er na 4 s iets van en na 7 s sta je na een korte duisternis in de kamer.",
+  "Blijf je in de deur staan bij het vastbinden, dan word je toch naast de ander gezet.",
+  "Loop je de Host achterna als hij vlucht, dan word je na het hoofdstuk teruggebracht naar de kamer.",
+  "Speel je alleen, dan zit je vast aan de computer."
+ ],
+ "klaar": "Het verhaal is klaar als de Host weg is en de deur op slot slaat. Dat levert de ketting op en het begin van de avond. De kamer heeft zelf geen puzzel en geeft dus geen kaars.",
+ "oplossing": "Er is geen puzzel. Volg de Host, luister, en laat je vastbinden. Neem in het kasteel daarna de deur rechts: die leidt naar de Arched corridor en de eerste echte puzzel.",
+ "punten": [
+  {"nr": 1, "x": 0.5, "z": -5, "titel": "Voorste deur", "uitleg": "In het verhaal kom je hier binnen vanuit de Arched corridor. Hierdoor vlucht de Host."},
+  {"nr": 2, "x": 0.5, "z": -1.6, "titel": "Plek van de Host", "uitleg": "Hier blijft hij staan voor de rondleiding."},
+  {"nr": 3, "x": 0, "z": 2.91, "titel": "Bed", "uitleg": "Eronder is ongeveer 0,45 m vrij. Aan de voorkant (z 1,45) kan een hand komen."},
+  {"nr": 4, "x": -3.55, "z": 3, "titel": "Stoel van de Host", "uitleg": "De oorfauteuil in de hoek bij de erker. Hij wijst ernaar."},
+  {"nr": 5, "x": -4.35, "z": 3.35, "titel": "Ronde erker", "uitleg": "Raam met zitbank. Hier valt het maanlicht binnen."},
+  {"nr": 6, "x": 3.1, "z": 4.4, "titel": "Bureau", "uitleg": "The desk is for letters home. I keep every one."},
+  {"nr": 7, "x": 4.15, "z": -4.12, "titel": "Kleerkast", "uitleg": "Staat op een kier. Je kan kloppen, soms klopt er iets terug."},
+  {"nr": 8, "x": 0.5, "z": 0.3, "titel": "Vastgebonden", "uitleg": "Hier staan jullie naast elkaar, met je gezicht naar de deur. De Host staat op z -1."},
+  {"nr": 9, "x": 6, "z": -0.55, "titel": "Deur rechts", "uitleg": "In het verhaal op slot. In het kasteel naar de Arched corridor. De deur links gaat dan naar de Entrance corridor."},
+  {"nr": 10, "x": 1.9, "z": 0.1, "titel": "Hoek van het tapijt", "uitleg": "In het kasteel kan je deze hoek optillen. Eronder zit een vlek."}
+ ],
+ "looplijn": [[0.5, -5], [0.5, -1.6], [0.5, 0.3], [6, -0.55]],
+ "flow": {
+  "knopen": [
+   {"id": "a", "tekst": "Volg de Host naar binnen", "soort": "start"},
+   {"id": "b", "tekst": "Is iedereen binnen?", "soort": "keuze"},
+   {"id": "c", "tekst": "Donker, en je bent binnen", "soort": "fout"},
+   {"id": "d", "tekst": "Deur op slot, rondleiding", "soort": "stap"},
+   {"id": "e", "tekst": "Zelf rondkijken, 5 s", "soort": "stap"},
+   {"id": "f", "tekst": "Donker, vastgebonden", "soort": "stap"},
+   {"id": "g", "tekst": "Host rent achterwaarts weg", "soort": "stap"},
+   {"id": "h", "tekst": "Deur slaat dicht", "soort": "stap"},
+   {"id": "i", "tekst": "Avond begint, 6 uur", "soort": "klaar"}
+  ],
+  "pijlen": [
+   {"van": "a", "naar": "b", "tekst": ""}, {"van": "b", "naar": "c", "tekst": "nee, na 7 s"}, {"van": "c", "naar": "d", "tekst": ""}, {"van": "b", "naar": "d", "tekst": "ja"},
+   {"van": "d", "naar": "e", "tekst": ""}, {"van": "e", "naar": "f", "tekst": ""}, {"van": "f", "naar": "g", "tekst": ""}, {"van": "g", "naar": "h", "tekst": ""}, {"van": "h", "naar": "i", "tekst": "3,5 s"}
+  ]
+ },
+ "vragen": [
+  "In lines.json staan zinnen van de Host voor springen op het bed, het raam, het toilet en de kleerkast (regel 89 tot 92, extra.jumpbed.1 en volgende). Ik vond geen code die ze afspeelt. Moeten ze er nog in? De zin over het raam (The view is painted) spreekt wel tegen wat hij in de rondleiding zegt.",
+  "Na de rondleiding krijg je maar 5 s zonder zinnen om zelf rond te kijken (Story.cs:16 en 251), terwijl bed, kleerkast, bureau en badhoek allemaal iets te bieden hebben. Is dat genoeg?",
+  "In het kasteel begint de avond hier, maar de kamer heeft geen puzzel en geeft geen kaars. Merken spelers dat ze verder moeten? De algemene hint telt alleen hoeveel kamers er nog moeten (Evening.cs:38)."
+ ]
+}

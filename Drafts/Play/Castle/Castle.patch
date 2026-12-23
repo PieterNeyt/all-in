@@ -1,0 +1,87 @@
+diff -ru a/Assets/Editor/Sounds/Babble.cs b/Assets/Editor/Sounds/Babble.cs
+--- a/Assets/Editor/Sounds/Babble.cs
++++ b/Assets/Editor/Sounds/Babble.cs
+@@ -17,6 +17,7 @@
+         Speaker.Tourist => new Voice { Pitch = 285f, Size = 1.26f, Lively = 1.5f, Breath = 0.06f, Rough = 0f },
+         Speaker.Bro => new Voice { Pitch = 118f, Size = 0.95f, Lively = 0.9f, Breath = 0.08f, Rough = 0.6f },
+         Speaker.Host => new Voice { Pitch = 132f, Size = 0.92f, Lively = 1.7f, Breath = 0.14f, Rough = 0.1f },
++        Speaker.Guest => new Voice { Pitch = 104f, Size = 0.9f, Lively = 0.5f, Breath = 0.5f, Rough = 0.8f },
+         _ => throw new ArgumentOutOfRangeException(nameof(who)),
+     };
+ 
+diff -ru a/Assets/Editor/Sounds/VoiceSound.cs b/Assets/Editor/Sounds/VoiceSound.cs
+--- a/Assets/Editor/Sounds/VoiceSound.cs
++++ b/Assets/Editor/Sounds/VoiceSound.cs
+@@ -1,4 +1,5 @@
+ using System.IO;
++using System.Linq;
+ using UnityEditor;
+ using UnityEngine;
+ 
+@@ -12,7 +13,7 @@
+         // Lines that are gone would leave their voice behind.
+         AssetDatabase.DeleteAsset(Folder);
+         int count = 0;
+-        foreach (Lines.Entry entry in Lines.Read(File.ReadAllText("Assets/Resources/lines.json")))
++        foreach (Lines.Entry entry in Directory.GetFiles("Assets/Resources/Parts", "*.json").Prepend("Assets/Resources/lines.json").SelectMany(path => Lines.Read(File.ReadAllText(path))))
+             for (int i = 0; i < entry.Ways; i++)
+             {
+                 Speak(entry.Say(i), Seed(entry.id) + i).Save($"Assets/Resources/{entry.Clip(i)}.wav");
+diff -ru a/Assets/Scripts/Lines.cs b/Assets/Scripts/Lines.cs
+--- a/Assets/Scripts/Lines.cs
++++ b/Assets/Scripts/Lines.cs
+@@ -1,8 +1,9 @@
+ using System;
+ using System.Collections.Generic;
++using System.Linq;
+ using UnityEngine;
+ 
+-// Everything that is said in the game, from Assets/Resources/lines.json. The words are the plan, the voices only babble along.
++// Everything that is said in the game, from Assets/Resources/lines.json and one file for every later part in Assets/Resources/Parts. The words are the plan, the voices only babble along.
+ public static class Lines
+ {
+     [Serializable]
+@@ -28,7 +29,7 @@
+ 
+     static Entry[] all;
+ 
+-    public static Entry[] All => all ??= Read(Resources.Load<TextAsset>("lines").text);
++    public static Entry[] All => all ??= Read(Resources.Load<TextAsset>("lines").text).Concat(Resources.LoadAll<TextAsset>("Parts").OrderBy(p => p.name, StringComparer.Ordinal).SelectMany(p => Read(p.text))).ToArray();
+ 
+     public static Entry[] Read(string json) => JsonUtility.FromJson<Book>(json).lines;
+ 
+diff -ru a/Assets/Scripts/Plan.cs b/Assets/Scripts/Plan.cs
+--- a/Assets/Scripts/Plan.cs
++++ b/Assets/Scripts/Plan.cs
+@@ -2,7 +2,7 @@
+ using System.Collections.Generic;
+ using UnityEngine;
+ 
+-public enum Speaker { Driver, Nerd, Tourist, Bro, Host }
++public enum Speaker { Driver, Nerd, Tourist, Bro, Host, Guest }
+ 
+ public enum View { Behind, Van, World }
+ 
+@@ -110,8 +110,8 @@
+         new Line { Start = Midnight, Who = Speaker.Host, Text = "Dinner is at midnight." },
+     };
+ 
+-    public static readonly string[] Names = { "THE BIG ONE", "THE NERD", "THE TOURIST", "THE GYM BRO", "THE HOST" };
+-    public static readonly string[] Colors = { "#8fe0b8", "#f1ead2", "#ff9d7a", "#ff8fc4", "#e8d34a" };
++    public static readonly string[] Names = { "THE BIG ONE", "THE NERD", "THE TOURIST", "THE GYM BRO", "THE HOST", "" };
++    public static readonly string[] Colors = { "#8fe0b8", "#f1ead2", "#ff9d7a", "#ff8fc4", "#e8d34a", "#b9b2a6" };
+ 
+     public static int ShotIndex(float at) => Mathf.Max(0, Array.FindLastIndex(Shots, s => s.Start <= at));
+ 
+diff -ru a/Assets/Scripts/Settings.cs b/Assets/Scripts/Settings.cs
+--- a/Assets/Scripts/Settings.cs
++++ b/Assets/Scripts/Settings.cs
+@@ -123,7 +123,7 @@
+ {
+     const string Key = "Chapter reached";
+ 
+-    public static readonly (string name, string scene)[] All = { ("THE ARRIVAL", "Start"), ("THE HALL", "Hall") };
++    public static readonly (string name, string scene)[] All = { ("THE ARRIVAL", "Start"), ("THE HALL", "Hall"), ("THE CASTLE", "Castle") };
+ 
+     public static int Reached => PlayerPrefs.GetInt(Key, 0);
+ 

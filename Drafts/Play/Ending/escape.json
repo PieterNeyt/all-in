@@ -1,0 +1,10 @@
+{"lines":[
+{"id":"escape.last.1","speaker":"Driver","scene":"escape","trigger":"escape.last","text":"Somebody finally took one.","variants":[]},
+{"id":"escape.bro.1","speaker":"Nerd","scene":"escape","trigger":"escape.bro","text":"Bro. It is open.","variants":[]},
+{"id":"escape.bro.2","speaker":"Nerd","scene":"escape","trigger":"escape.bro","text":"Bro?","variants":[]},
+{"id":"escape.seat.1","speaker":"Host","scene":"escape","trigger":"escape.seat","text":"He would not stay in his seat.","variants":[]},
+{"id":"escape.liked.1","speaker":"Host","scene":"escape","trigger":"escape.liked","text":"I liked him.","variants":[]},
+{"id":"escape.breakfast.1","speaker":"Host","scene":"escape","trigger":"escape.breakfast","text":"You will miss breakfast.","variants":[]},
+{"id":"escape.included.1","speaker":"Host","scene":"escape","trigger":"escape.included","text":"It is included.","variants":[]},
+{"id":"escape.morning.1","speaker":"Host","scene":"escape","trigger":"escape.morning","text":"Good morning.","variants":[]}
+]}

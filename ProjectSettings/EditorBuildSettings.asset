@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Menu.unity
+    guid: e72689a76070e3547b49736d8f0682ed
+  - enabled: 1
+    path: Assets/Scenes/Start.unity
+    guid: 804ec5082972d6342bbf96d0c287a7f3
+  - enabled: 1
+    path: Assets/Scenes/Hall.unity
+    guid: a179af8c69565cf418e5e84dc02f5a53
+  - enabled: 1
+    path: Assets/Scenes/Hunt.unity
+    guid: c8073b7d3beb9e24faad14c32bba4142
+  - enabled: 1
+    path: Assets/Scenes/Castle.unity
+    guid: 4a30bedaa9292624a804e325b74312ca
+  - enabled: 1
+    path: Assets/Scenes/Dinner.unity
+    guid: 1611c1abceb9b62449fad6e1b8bbae6a
+  - enabled: 1
+    path: Assets/Scenes/Cellar.unity
+    guid: c170e279a4e0a9143b60a9d21107e3e5
+  - enabled: 1
+    path: Assets/Scenes/Below.unity
+    guid: 8188aa9039ce81645ba179cfb8d512b4
+  - enabled: 1
+    path: Assets/Scenes/Home.unity
+    guid: c279acf8a6bbbc54ab3fdc07e2a1b813
+  - enabled: 1
+    path: Assets/Scenes/Escape.unity
+    guid: ce796a4457be91346aa27e757dc8e2cb
+  m_configObjects: {}

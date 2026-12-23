@@ -1,0 +1,236 @@
+--- a/Assets/Editor/HallScene.cs
++++ b/Assets/Editor/HallScene.cs
+@@ -288,7 +288,9 @@
+         MixerSetup.Add();
+         // Above everything else: the dark of the beginning.
+         black.transform.SetAsLastSibling();
+-        NetSetup.AddStage(partner, way.Doors, company.Select(f => (f.View.Gait, (Behaviour)f)).ToArray(), story).Cast = NpcSetup.AddCast(company, partner, host.transform, way.Rooms, way.Doors, midnight.Voice, 11);
++        NetStage net = NetSetup.AddStage(partner, way.Doors, company.Select(f => (f.View.Gait, (Behaviour)f)).ToArray(), story);
++        net.Cast = NpcSetup.AddCast(company, partner, host.transform, way.Rooms, way.Doors, midnight.Voice, 11);
++        ScareSetup.Add(way, net, company, unease);
+         CheapShadows.Give(root);
+         EditorSceneManager.SaveScene(scene, ScenePath);
+         return $"{root.GetComponentsInChildren<Renderer>().Length} parts, {root.GetComponentsInChildren<Light>().Length} lights, {root.GetComponentsInChildren<Collider>().Length} colliders, {unease.Eyes.Length} portraits";
+@@ -333,7 +335,7 @@
+     static bool IsLoose(Transform part)
+     {
+         for (Transform t = part; t != null; t = t.parent)
+-            if (t.name == "Armchair" || t.name == "Candle" || t.name == "Turn" || t.name == "Spider" || t.name == "Eyes" || t.name == "Hour hand" || t.name == "Minute hand" || t.name == "Pendulum" || t.name.StartsWith("Leaf ") || t.name == "Button") return true;
++            if (t.name == "Armchair" || t.name == "Chandelier" || t.name == "Candle" || t.name == "Turn" || t.name == "Spider" || t.name == "Eyes" || t.name == "Hour hand" || t.name == "Minute hand" || t.name == "Pendulum" || t.name.StartsWith("Leaf ") || t.name == "Button") return true;
+         return false;
+     }
+ 
+--- a/Assets/Editor/StorySetup.cs
++++ b/Assets/Editor/StorySetup.cs
+@@ -223,7 +223,7 @@
+     }
+ 
+     // Better now than halfway through the game: a person has to fit here, on a floor.
+-    static void Check(Transform point)
++    public static void Check(Transform point)
+     {
+         Physics.SyncTransforms();
+         Vector3 place = point.position;
+--- a/Assets/Resources/lines.json
++++ b/Assets/Resources/lines.json
+@@ -112,6 +112,8 @@
+     {"id":"dinner.2","speaker":"Host","scene":"bedroom","trigger":"","text":"Nobody is late. Some are fetched.","variants":[]},
+     {"id":"dinner.3","speaker":"Host","scene":"bedroom","trigger":"","text":"I will see myself out.","variants":[]},
+     {"id":"extra.packed.1","speaker":"Driver","scene":"bedroom","trigger":"use.wardrobe.after","text":"He packed light.","variants":[]},
++    {"id":"scare.towel.1","speaker":"Host","scene":"","trigger":"scare.towel","text":"Towel?","variants":[]},
++    {"id":"scare.tag.1","speaker":"Host","scene":"entrance","trigger":"scare.tag","text":"I ironed yours myself.","variants":[]},
+     {"id":"tugged.1","speaker":"Host","scene":"","trigger":"do.tugged","text":"Please do not play with the other guest.","variants":["Gently. That one is attached.","If it comes off, you carry it.","Yes, yes. He is still there. For now.","You pull, he looks. Every night the same.","Do not worry. It holds. It has held better."]},
+     {"id":"waiting.1","speaker":"Host","scene":"","trigger":"do.fallbehind","text":"Do keep up. The corridor will not wait.","variants":["One of you is missing. That is early.","No hurry. You are not going anywhere."]},
+     {"id":"together.1","speaker":"Host","scene":"","trigger":"do.apart","text":"Closer together, please. Like spoons.","variants":["A little closer. I only brought the one."]},
+--- a/Assets/Scripts/Door.cs
++++ b/Assets/Scripts/Door.cs
+@@ -14,6 +14,7 @@
+         public bool IsToFront;
+     }
+ 
++    public const float SlamTime = 0.2f;
+     const float SwingTime = 2.4f, Trying = 0.35f, Near = 2.5f, LookEvery = 0.1f, Deep = 1f;
+     static readonly Collider[] found = new Collider[64];
+ 
+@@ -40,6 +41,7 @@
+     Quaternion[] rests;
+     Collider[] solids;
+     float swung, alone, untilLook, tried = float.NegativeInfinity;
++    bool isSlammed;
+ 
+     // Also not a crack: nothing can be seen through it.
+     public bool IsShut => !Now.IsOpen && swung <= 0f;
+@@ -87,6 +89,17 @@
+         return true;
+     }
+ 
++    // Thrown shut. Whoever does it brings the sound.
++    public bool Slam()
++    {
++        if (!Now.IsOpen || IsSomebodyIn()) return false;
++        Hurry();
++        return Shut();
++    }
++
++    // Only how fast it goes, for a computer that gets told that it shuts.
++    public void Hurry() => isSlammed = true;
++
+     // An open door can be locked as well: then it stays shut as soon as it is shut.
+     public void Lock(bool isLocked)
+     {
+@@ -114,13 +127,14 @@
+     {
+         bool isMoving = next.IsOpen != Now.IsOpen;
+         Now = next;
++        isSlammed &= !next.IsOpen;
+         (alone, untilLook) = (0f, 0f);
+         if (atOnce)
+         {
+             swung = next.IsOpen ? 1f : 0f;
+             Pose();
+         }
+-        else if (isMoving) Say(Creaks[UnityEngine.Random.Range(0, Creaks.Length)]);
++        else if (isMoving && !isSlammed) Say(Creaks[UnityEngine.Random.Range(0, Creaks.Length)]);
+     }
+ 
+     void Update()
+@@ -145,10 +159,11 @@
+         float before = swung;
+         // An old hinge sticks and slips.
+         float pace = 0.35f + 1.3f * Mathf.PerlinNoise(Time.time * 3f, transform.position.x);
+-        swung = Mathf.MoveTowards(swung, Now.IsOpen ? 1f : 0f, Time.deltaTime / SwingTime * pace);
++        swung = Mathf.MoveTowards(swung, Now.IsOpen ? 1f : 0f, isSlammed ? Time.deltaTime / SlamTime : Time.deltaTime / SwingTime * pace);
+         if (swung != before) Pose();
+         if (!IsShut) return;
+-        if (before > 0f) Say(Thud);
++        if (before > 0f && !isSlammed) Say(Thud);
++        isSlammed = false;
+         foreach (CharacterController person in passing) Touch(person, true);
+         passing.Clear();
+     }
+@@ -183,7 +198,7 @@
+     }
+ 
+     // On the threshold, or where the leaves come past.
+-    bool IsSomebodyIn()
++    public bool IsSomebodyIn()
+     {
+         Vector3 middle = transform.TransformPoint(0f, Opening.y / 2f, (Now.IsToFront ? 0.5f : -0.5f) * (Deep - 0.35f));
+         int count = Physics.OverlapBoxNonAlloc(middle, new Vector3(Opening.x / 2f, Opening.y / 2f, (Deep + 0.35f) / 2f), found, transform.rotation);
+--- a/Assets/Scripts/HostActor.cs
++++ b/Assets/Scripts/HostActor.cs
+@@ -7,10 +7,19 @@
+     // The neck goes no further than this.
+     static float MostTurned = 62f, HeadSpeed = 80f, Tilt = 11f;
+ 
++    public struct Standing
++    {
++        public Vector3 At;
++        public float Turn;
++    }
++
+     public Teller Story;
+     public Gait Gait; // on another object, because he is not always there
+     public Transform Viewer; // the camera of this machine
+ 
++    // For a moment he stands here, whatever the story says. See ScareShow.
++    [System.NonSerialized] public Standing? Elsewhere;
++
+     readonly Vector3[] hands = { Folded(-1f), Folded(1f) }; // seen from the hips
+     Quaternion head = Quaternion.identity;
+ 
+@@ -28,6 +37,7 @@
+         StoryState state = Story.State;
+         Transform body = Gait.transform;
+         bool wasHere = Gait.gameObject.activeSelf;
++        if (Elsewhere is Standing now) (state.IsHostHere, state.HostAt, state.HostTurn) = (true, now.At, now.Turn);
+         if (wasHere != state.IsHostHere) Gait.gameObject.SetActive(state.IsHostHere);
+         if (!state.IsHostHere) return;
+         Quaternion turn = Quaternion.Euler(0f, state.HostTurn, 0f);
+--- a/Assets/Scripts/Mixer.cs
++++ b/Assets/Scripts/Mixer.cs
+@@ -278,7 +278,7 @@
+         frightClip = null;
+     }
+ 
+-    static bool IsTalking()
++    public static bool IsTalking()
+     {
+         foreach (Speaker who in Speakers)
+         {
+--- a/Assets/Scripts/Net/NetStage.cs
++++ b/Assets/Scripts/Net/NetStage.cs
+@@ -101,6 +101,7 @@
+         if (name.StartsWith(DoorName)) Doors[int.Parse(name.Substring(DoorName.Length))].Show(Unpack(value), atOnce);
+         else if (name == ChainName && value == 1) Chain.Attach();
+         else if (name == ChainName) Chain.Release();
++        else if (name == ScareNet.FactName && Scares.Here != null) Scares.Here.Hear(value);
+     }
+ 
+     void Share()
+--- a/Assets/Scripts/Net/NetWorld.cs
++++ b/Assets/Scripts/Net/NetWorld.cs
+@@ -155,6 +155,25 @@
+     [Rpc(SendTo.Server)]
+     void ActRpc(Act act) => StoryLinks.Did(act);
+ 
++    [Rpc(SendTo.NotServer)]
++    public void ScareRpc(ScareCall call)
++    {
++        if (Scares.Here != null && NetStage.Now.Scene == call.Scene) Scares.Here.Show.Play(call);
++    }
++
++    [Rpc(SendTo.Server)]
++    public void KnockRpc(int times)
++    {
++        if (Scares.Here != null) Scares.Here.Knocked(NetStage.Now.Other, times);
++    }
++
++    // The gentler of the two choices counts for both.
++    [Rpc(SendTo.Server)]
++    public void FewerScaresRpc(bool isFewer)
++    {
++        if (Scares.Here != null) Scares.Here.AskFewer(isFewer);
++    }
++
+     void Chat(Lines.Entry entry, int variant) => ChatRpc(Array.IndexOf(Lines.All, entry), variant);
+ 
+     [Rpc(SendTo.NotServer)]
+--- a/Assets/Scripts/Settings.cs
++++ b/Assets/Scripts/Settings.cs
+@@ -48,10 +48,11 @@
+         Quality = new Setting("Quality", 0, QualitySettings.names.Length - 1, 1, QualitySettings.GetQualityLevel(), v => QualitySettings.names[v]),
+         FullScreen = new Setting("Full screen", Screen.fullScreen),
+         View = new Setting("Field of view", 60, 90, 2, 68, v => v + "\u00b0"),
+-        CalmCamera = new Setting("Reduce camera movement", false);
++        CalmCamera = new Setting("Reduce camera movement", false),
++        JumpScares = new Setting("Jump scares", 0, 1, 1, 1, v => v == 1 ? "On" : "Fewer");
+ 
+     // In the order of the page.
+-    public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, Volume, Subtitles, SubtitleSize, Quality, FullScreen };
++    public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, JumpScares, Volume, Subtitles, SubtitleSize, Quality, FullScreen };
+ 
+     public static float Loudness => Volume.Value / (float)Volume.High;
+     // What a movement of the mouse is multiplied with.
+--- a/Assets/Scripts/Stage.cs
++++ b/Assets/Scripts/Stage.cs
+@@ -75,7 +75,7 @@
+         Read(entry, now.Variant);
+     }
+ 
+-    void Read(Lines.Entry entry, int variant)
++    public void Read(Lines.Entry entry, int variant)
+     {
+         (line, since) = (entry.Say(variant), 0f);
+         Words.fontSize = Settings.SubtitleFont;
+--- a/Assets/Scripts/Teller.cs
++++ b/Assets/Scripts/Teller.cs
+@@ -219,7 +219,7 @@
+         return best;
+     }
+ 
+-    protected bool IsQuiet => next.Count == 0 && Time.time >= quietSince;
++    public bool IsQuiet => next.Count == 0 && Time.time >= quietSince;
+ 
+     protected WaitUntil Quiet() => new WaitUntil(() => IsQuiet);
+ 

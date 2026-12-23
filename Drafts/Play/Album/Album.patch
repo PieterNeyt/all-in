@@ -1,0 +1,20 @@
+--- a/Assets/Editor/HallScene.cs
++++ b/Assets/Editor/HallScene.cs
+@@ -294,2 +294,3 @@
+         CheapShadows.Give(root);
++        AlbumSetup.Add();
+         EditorSceneManager.SaveScene(scene, ScenePath);
+--- a/Assets/Scripts/EndCard.cs
++++ b/Assets/Scripts/EndCard.cs
+@@ -38,6 +38,11 @@
+             yield return null;
+         }
+         while (!Keyboard.current.eKey.wasPressedThisFrame) yield return null;
++        // Before anybody goes home: the pictures.
++        bool isShut = Album.Now == null;
++        (Title.text, Back.text) = ("", "");
++        if (!isShut) Album.Now.Open(() => isShut = true);
++        while (!isShut) yield return null;
+         AudioListener.volume = Settings.Loudness;
+         Cursor.lockState = CursorLockMode.None;
+         Cursor.visible = true;
