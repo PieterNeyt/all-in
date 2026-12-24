@@ -84,14 +84,14 @@ public class ScareShow : MonoBehaviour
             case Scare.FlashFigure: (flash, flashUntil) = (call, Time.time + 3f); break;
             case Scare.PortraitTurns: StartCoroutine(TurnPortrait(call)); break;
             case Scare.FriendsSteps: StartCoroutine(StepBehind(call)); break;
-            case Scare.Breath: Sound("Breath behind", call.Place); break;
+            case Scare.Breath: Sound("Breathing close", call.Place); break;
             case Scare.NameTag: StartCoroutine(Whisper(call)); break;
             case Scare.HandUnderBed: StartCoroutine(Reach(call)); break;
             case Scare.GhostTug:
                 Vector3 way = call.Place - Me.transform.position;
                 way.y = 0f;
                 Me.Nudge(way.normalized * 1.6f);
-                Sound("Chain tightens", call.Place, 0.8f);
+                Sound("Real chains", call.Place, 0.8f);
                 break;
             case Scare.WardrobeKnocks: StartCoroutine(KnockFrom(call, 0f)); break;
             case Scare.WardrobeAnswers: StartCoroutine(KnockFrom(call, 1.1f)); break;

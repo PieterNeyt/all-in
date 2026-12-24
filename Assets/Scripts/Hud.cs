@@ -52,6 +52,7 @@ public class Hud : MonoBehaviour
     Lesson lesson;
     Lesson[] lessons;
     NetStage stage;
+    static Player Me => Crew.Now != null ? Crew.Now.Mine : NetStage.Now != null ? NetStage.Now.Me : null;
     Carrying carrying;
     Guestbook book;
 
@@ -72,29 +73,30 @@ public class Hud : MonoBehaviour
     Lesson[] Lessons() => new[]
     {
         new Lesson { Words = "Walk", Keys = () => Prompts.Key(Do.Forward) + Prompts.Key(Do.Left) + Prompts.Key(Do.Back) + Prompts.Key(Do.Right), IsUseful = () => true },
-        To("Run", Do.Run, () => stage.Me.Speed.magnitude > 1f),
+        To("hold: Talk to your friends", Do.Talk, () => Talk.Now != null && Talk.Now.IsListening && Talk.Chosen == Talk.How.Push),
+        To("Crouch. He hears you less", Do.Crouch, () => Night.Now != null && Night.Now.State.Phase == NightPhase.Out && Me.Speed.magnitude > 1f),
+        To("Run", Do.Run, () => Me.Speed.magnitude > 1f),
         new Lesson { Words = "Down, please", Keys = () => carrying.WayDown, IsUseful = () => carrying != null && carrying.WayDown != "" },
         To("Lay it down", Do.Put, () => IsHolding),
-        To("hold: Throw it", Do.Put, () => IsHolding),
-        new Lesson { Words = "Take it in your hand", Keys = () => Prompts.Key(Keys.IsPad ? Do.NextPage : Do.Slot1 + Filled), IsUseful = () => carrying != null && !IsHolding && Filled >= 0 },
-        To("Into the suitcase", Do.Case, () => IsHolding && carrying.HasCase),
+        To("hold: Throw it", Do.Put, () => carrying != null && IsHolding),
+        new Lesson { Words = "Take it in your hand", Keys = () => Prompts.Key(Keys.IsPad ? Do.NextPage : Do.Slot1 + Filled), IsUseful = () => !IsHolding && Filled >= 0 },
+        To("Into the suitcase", Do.Case, () => carrying != null && IsHolding && carrying.HasCase),
         To("Out of the suitcase", Do.Case, () => carrying != null && !IsHolding && carrying.HasCase && carrying.NameInCase != ""),
         To("Read the guest book", Do.Book, () => HasBook && !book.State.IsOpen),
         new Lesson { Words = "Turn the page", Keys = () => Keys.IsPad ? Prompts.Key(Do.NextPage) : Prompts.Wheel, IsUseful = () => HasBook && book.State.IsOpen },
         To("Shut it", Do.Book, () => HasBook && book.State.IsOpen),
         To("hold: Let your friend read", Do.Book, () => HasBook && book.IsFriendNear),
-        To("hold: Show your friend the paper", Do.Note, () => PrivateNotes.Now.CanShow),
-        To("Tug the chain", Do.Tug, () => stage.Me.Chain != null),
-        To("hold: Talk to your friend", Do.Talk, () => Talk.Now != null && Talk.Now.IsListening && Talk.Chosen == Talk.How.Push),
-        To("hold: See what you can touch", Do.Focus, () => stage.Me.Told != ""),
-        To("Point at it", Do.Point, () => !stage.Partner.enabled),
-        To("Be the other one", Do.Body, () => stage.Partner.enabled),
+        To("hold: Show your friend the paper", Do.Note, () => PrivateNotes.Now != null && PrivateNotes.Now.CanShow),
+        To("Tug the chain", Do.Tug, () => Me.Chain != null),
+        To("hold: See what you can touch", Do.Focus, () => stage != null && Me.Told != ""),
+        To("Point at it", Do.Point, () => stage != null && !stage.Partner.enabled),
+        To("Be the other one", Do.Body, () => stage != null && stage.Partner.enabled),
     };
 
-    bool IsHolding => carrying != null && carrying.NameIn(carrying.InHand) != "";
+    bool IsHolding => Bags.Now != null ? Bags.Now.IsHolding : carrying != null && carrying.NameIn(carrying.InHand) != "";
     bool HasBook => book != null && book.IsMine;
     // The first slot with something in it, or -1.
-    int Filled => System.Array.FindIndex(slots, s => s.Place.gameObject.activeSelf);
+    int Filled => Bags.Now != null ? System.Array.FindIndex(new[] { 0, 1, 2 }, i => Bags.Now.InSlot(i) != Good.None) : System.Array.FindIndex(slots, s => s.Place.gameObject.activeSelf);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Make() => DontDestroyOnLoad(new GameObject("Hud").AddComponent<Hud>().gameObject);
@@ -131,9 +133,9 @@ public class Hud : MonoBehaviour
             stage = NetStage.Now;
             (carrying, book, escape) = (FindAnyObjectByType<Carrying>(), FindAnyObjectByType<Guestbook>(), FindAnyObjectByType<EscapeGame>());
         }
-        if (page.activeSelf != (stage != null)) page.SetActive(stage != null);
-        if (stage == null) return;
-        Player me = stage.Me;
+        Player me = Me;
+        if (page.activeSelf != (me != null)) page.SetActive(me != null);
+        if (me == null) return;
         ShowPrompt(me);
         if (corner.gameObject.activeSelf != me.HasControl) corner.gameObject.SetActive(me.HasControl);
         if (!me.HasControl) return;
@@ -143,18 +145,18 @@ public class Hud : MonoBehaviour
         ShowHands();
     }
 
-    // Near the thing itself. It glides along, so that it can be read while somebody moves. While somebody speaks only the key is left of it.
+    // Near the thing itself. It glides along, so that it can be read while somebody moves. It stays while somebody speaks: that is read lower down.
     void ShowPrompt(Player me)
     {
         string line = me.Line != "" ? me.Line : me.Told != "" || carrying == null ? me.Told : carrying.Together;
-        bool isRead = line == "" || Reading.May(me.Line != "" ? Claim.Prompt : Claim.Hint);
-        if (!isRead) line = Prompts.OnlyKeys(line);
-        prompt.Show(line, isRead ? me.About : "");
+        // For the lessons in the corner, which do wait.
+        if (line != "") Reading.May(me.Line != "" ? Claim.Prompt : Claim.Hint);
+        prompt.Show(line, me.About);
         float aspect = Screen.width / (float)Screen.height;
         Vector2 thing = Vector2.zero;
         if (me.Line != "" && me.Spot != null)
         {
-            Vector3 seen = stage.View.WorldToViewportPoint(me.Spot.Value);
+            Vector3 seen = (Crew.Now != null ? Crew.Now.View : stage.View).WorldToViewportPoint(me.Spot.Value);
             if (seen.z > 0f) thing = new Vector2((seen.x - 0.5f) * aspect, seen.y - 0.5f) * HudRules.High;
         }
         Vector2 goes = HudRules.PromptAt(thing, prompt.Wide, prompt.High, aspect, Settings.SubtitleFont);
@@ -205,8 +207,27 @@ public class Hud : MonoBehaviour
         if (lesson != null) Row($"{lesson.Keys()} {lesson.Words}", lesson.Words);
     }
 
+    void ShowBags(Bags bags)
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i].Cap = Keys.IsPad ? "" : Keys.Cap(Do.Slot1 + i);
+            Good what = bags.InSlot(i);
+            bool isHeld = bags.ChosenSlot == i;
+            slots[i].Show(what == Good.None ? "" : Goods.Of(what).Name, () => LootInk.Draw(what), isHeld);
+            slots[i].Place.gameObject.SetActive(true);
+            slots[i].Place.anchoredPosition = At(i, 0) + Vector2.up * (isHeld ? Raised : 0f);
+        }
+        inCase.Show("", null, false);
+    }
+
     void ShowThings()
     {
+        if (Bags.Now != null)
+        {
+            ShowBags(Bags.Now);
+            return;
+        }
         bool hasThings = carrying != null, hasCase = hasThings && carrying.HasCase;
         for (int i = 0; i < slots.Length; i++)
         {

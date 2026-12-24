@@ -10,7 +10,10 @@ public static partial class Bedroom
     const float BayX = -4.35f, BayZ = 3.35f, BayR = 1.5f, BayLow = 2.387f, BayRight = -3.387f, BayFrom = 50.06f, BayTo = 219.94f;
     const float PaneHalf = 0.4f, PaneR = 1.4457f, PaneAngle = 15.47f, SeatIn = 1.08f, SeatOut = 1.42f, SeatHigh = 0.42f, Pelmet = 4.02f, NightChairTurn = 78f;
     static readonly float[] Panes = { 83f, 135f, 187f };
-    static readonly Arch Lancet = new Arch(0f, 0.2f, 1.12f, 2.7f, 3.35f);
+    static readonly Arch Lancet = new Arch(0f, 0.2f, 1.12f, 2.7f, 3.35f), WideLancet = new Arch(0f, 0.42f, 1.12f, 2.6f, 3.35f);
+    // The middle one: Gerald hangs behind it. Origin of GeraldShop: on the floor below the middle of it.
+    const float WideHalf = 0.62f, WideR = 1.366f, WideAngle = 24.41f;
+    static bool IsWide(float angle) => angle == 135f;
 
     // Not fields: the plan is made before the fields of this file.
     static Vector3 NightChairPlace => new Vector3(-3.55f, 0f, 3f);
@@ -51,16 +54,18 @@ public static partial class Bedroom
         var s = new Sculpt();
         foreach (float angle in Panes)
         {
-            Face f = BayFace(angle, PaneR);
-            Pierced(s, Mortar, Castle.Dark, f, -PaneHalf, PaneHalf, Spring, Lancet, 0.2f);
-            Courses(s, Stone, f, -PaneHalf, PaneHalf, 0f, HoleHigh, 10, 0, Lancet.Wider(0.13f));
-            Courses(s, Stone, f, -PaneHalf, PaneHalf, HoleHigh, Spring, 1, 0);
-            Voussoirs(s, Pale, f, Lancet, 0.13f, 0.07f);
-            Hewn(s, Pale, f, -0.33f, 0.33f, Lancet.Low - 0.1f, Lancet.Low + 0.012f, -0.02f, 0.13f, 0.03f, 5, 0.003f);
-            foreach (float side in Sides) s.Tube(Pale.Times(0.95f), 0.036f, 10, f.At(side * PaneHalf, 0f, 0.012f), f.At(side * PaneHalf, Spring, 0.012f));
+            Face f = BayFace(angle, IsWide(angle) ? WideR : PaneR);
+            float half = IsWide(angle) ? WideHalf : PaneHalf;
+            Arch lancet = IsWide(angle) ? WideLancet : Lancet;
+            Pierced(s, Mortar, Castle.Dark, f, -half, half, Spring, lancet, 0.2f);
+            Courses(s, Stone, f, -half, half, 0f, HoleHigh, 10, 0, lancet.Wider(0.13f));
+            Courses(s, Stone, f, -half, half, HoleHigh, Spring, 1, 0);
+            Voussoirs(s, Pale, f, lancet, 0.13f, 0.07f);
+            Hewn(s, Pale, f, 0.07f - half, half - 0.07f, Lancet.Low - 0.1f, Lancet.Low + 0.012f, -0.02f, IsWide(angle) ? 0.05f : 0.13f, 0.03f, 5, 0.003f);
+            foreach (float side in Sides) s.Tube(Pale.Times(0.95f), 0.036f, 10, f.At(side * half, 0f, 0.012f), f.At(side * half, Spring, 0.012f));
         }
         // The round wall between the windows, stone by stone.
-        float[] ends = { BayFrom, Panes[0] - PaneAngle, Panes[0] + PaneAngle, Panes[1] - PaneAngle, Panes[1] + PaneAngle, Panes[2] - PaneAngle, Panes[2] + PaneAngle, BayTo };
+        float[] ends = { BayFrom, Panes[0] - PaneAngle, Panes[0] + PaneAngle, Panes[1] - WideAngle, Panes[1] + WideAngle, Panes[2] - PaneAngle, Panes[2] + PaneAngle, BayTo };
         for (int i = 0; i < ends.Length; i += 2)
         {
             const int strips = 6;
@@ -98,7 +103,7 @@ public static partial class Bedroom
         for (int i = 0; i < fine; i++)
         {
             float a = Mathf.Lerp(BayFrom - 2f, BayTo + 2f, i / (float)fine), b = Mathf.Lerp(BayFrom - 2f, BayTo + 2f, (i + 1f) / fine), middle = (a + b) / 2f;
-            bool isOpen = Panes.Any(p => Mathf.Abs(p - middle) < 10.5f);
+            bool isOpen = Panes.Any(p => Mathf.Abs(p - middle) < (IsWide(p) ? 21f : 10.5f));
             void Behind(float low, float high) => Flat(s, Soot, BayWay(middle), BayAt(a, skin, low), BayAt(b, skin, low), BayAt(b, skin, high), BayAt(a, skin, high));
             Behind(0f, isOpen ? Lancet.Low - 0.02f : above);
             if (isOpen) Behind(Lancet.Top + 0.02f, above);
@@ -127,19 +132,19 @@ public static partial class Bedroom
     {
         const float deep = -0.1f;
         var s = new Sculpt();
-        foreach (float angle in Panes)
+        foreach (float angle in new[] { Panes[0], Panes[2] })
         {
             Face f = BayFace(angle, PaneR);
             s.Tube(Castle.Iron, 0.011f, 6, f.At(0f, Lancet.Low, deep), f.At(0f, Lancet.Top, deep));
             for (int i = 1; i < 7; i++)
             {
-                float v = Mathf.Lerp(Lancet.Low, Lancet.Top, i / 7.2f), half = Lancet.HalfAt(v), bent = i == 2 && angle == Panes[1] ? 0.05f : 0f;
-                s.Tube(Castle.Iron, 0.009f, 5, f.At(-half, v, deep), f.At(0f, v + bent, deep), f.At(half, v + bent, deep));
+                float v = Mathf.Lerp(Lancet.Low, Lancet.Top, i / 7.2f), half = Lancet.HalfAt(v);
+                s.Tube(Castle.Iron, 0.009f, 5, f.At(-half, v, deep), f.At(half, v, deep));
             }
         }
-        // He burns a candle on every sill. Some nights are long.
-        foreach ((float angle, float side, float high) in new[] { (Panes[0], -0.12f, 0.11f), (Panes[0], 0.03f, 0.045f), (Panes[1], 0.1f, 0.06f), (Panes[2], -0.1f, 0.035f), (Panes[2], 0.11f, 0.08f) })
-            Stub(s, BayFace(angle, PaneR).At(side, Lancet.Low + 0.012f, 0.07f), high, 0.021f);
+        // He burns a candle on every sill, on both sides of the window with the trade. Some nights are long.
+        foreach ((float angle, float side, float high) in new[] { (Panes[0], 0.03f, 0.045f), (Panes[2], -0.1f, 0.035f) }) Stub(s, BayFace(angle, PaneR).At(side, Lancet.Low + 0.012f, 0.07f), high, 0.021f);
+        foreach ((float angle, float side, float high) in new[] { (Panes[0], -0.12f, 0.11f), (Panes[0], 0.12f, 0.16f), (Panes[2], -0.02f, 0.19f), (Panes[2], 0.11f, 0.08f) }) StairCandles.Candle(s, BayFace(angle, PaneR).At(side, Lancet.Low + 0.012f, 0.07f), high, 0.021f);
         return s;
     }
 
@@ -305,7 +310,7 @@ public static partial class Bedroom
             }
         // A cloth against the grease of a head.
         Vector2[] over = { H(0.13f, 0.082f), H(0.3f, 0.084f), H(0.46f, 0.094f), H(0.55f, 0.074f), H(0.592f, 0f), H(0.53f, -0.084f), H(0.36f, -0.086f) };
-        HallFurniture.Soft(s, Linen, 21, 17, (r, c) =>
+        HallFurniture.Soft(s, Linen.Times(0.22f), 21, 17, (r, c) =>
         {
             float t = Mathf.Clamp01(r) * (over.Length - 1f), x = 1f - 2f * c;
             int i = Mathf.Min((int)t, over.Length - 2);
@@ -637,13 +642,20 @@ public static partial class Bedroom
             Oval(Paint.Of("#352a2c", 0.3f), 0f, 0f, 0.172f, 0.172f, 0f);
             Oval(Linen.Times(0.95f), 0f, 0.02f, 0.13f, 0.082f, 0.003f);
             // Up to the chin.
-            Flat(s, i == 3 ? Faded.Times(0.6f) : Red, Back.Out, Enumerable.Range(0, 15).Select(k => Mathf.PI * (1f + k / 14f)).Select(a => At(Mathf.Cos(a) * 0.162f, -0.052f + Mathf.Sin(a) * 0.108f, 0.008f)).ToArray());
+            Flat(s, new[] { Red, Teal.Times(1.3f), Knitted, Faded.Times(0.6f) }[i], Back.Out, Enumerable.Range(0, 15).Select(k => Mathf.PI * (1f + k / 14f)).Select(a => At(Mathf.Cos(a) * 0.162f, -0.052f + Mathf.Sin(a) * 0.108f, 0.008f)).ToArray());
             s.Tube(Linen, 0.009f, 6, At(-0.155f, -0.05f, 0.008f), At(0f, -0.045f, 0.012f), At(0.155f, -0.05f, 0.008f));
             s.Tube(Castle.Iron, 0.0025f, 4, At(-0.08f, 0.185f, 0f), At(0f, 0.27f, -0.015f), At(0.08f, 0.185f, 0f));
             if (i == 3) continue;
             Puff(s, Skin.Times(i == 1 ? 0.9f : 1f), At(0f, 0.012f, 0.006f), Quaternion.identity, V(0.045f, 0.058f, 0.014f), 0f, 11, 15);
             Oval(hair[i], 0f, 0.062f, 0.05f, 0.026f, 0.0215f);
-            foreach (float side in Sides) s.Tube(Ink, 0.0022f, 4, At(side * 0.02f - 0.011f, 0.016f, 0.0215f), At(side * 0.02f, 0.011f, 0.0225f), At(side * 0.02f + 0.011f, 0.016f, 0.0215f));
+            // The third one was awake.
+            foreach (float side in Sides)
+                if (i == 2)
+                {
+                    Oval(Linen.Times(1.2f), side * 0.02f, 0.016f, 0.013f, 0.013f, 0.0215f);
+                    Oval(Ink, side * 0.02f, 0.016f, 0.0045f, 0.0045f, 0.023f);
+                }
+                else s.Tube(Ink, 0.0022f, 4, At(side * 0.02f - 0.011f, 0.016f, 0.0215f), At(side * 0.02f, 0.011f, 0.0225f), At(side * 0.02f + 0.011f, 0.016f, 0.0215f));
             s.Tube(Ink, 0.002f, 4, At(-0.01f, -0.02f, 0.0215f), At(0.01f, -0.021f, 0.0215f));
         }
         return s;

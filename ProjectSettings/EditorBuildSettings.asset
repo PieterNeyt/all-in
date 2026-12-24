@@ -35,4 +35,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Escape.unity
     guid: ce796a4457be91346aa27e757dc8e2cb
+  - enabled: 1
+    path: Assets/Scenes/Night.unity
+    guid: e81f510ae9ead8e43af722723a3b2a17
   m_configObjects: {}

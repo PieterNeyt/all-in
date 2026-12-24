@@ -24,7 +24,7 @@ public abstract class Post<TState, TAsk> : MonoBehaviour where TState : class, n
     string hint;
 
     protected abstract string Line { get; }
-    // Only where it is decided. The body is the one of whoever asks: 0 or 1.
+    // Only where it is decided. The body is the one of whoever asks: its number in Crew, in the old scenes its place in the stage.
     protected abstract void Judge(TAsk ask, int body);
     // Only on the other computer. Before is null for everything at once, when somebody comes in later.
     protected virtual void Heard(TState before) { }
@@ -36,15 +36,16 @@ public abstract class Post<TState, TAsk> : MonoBehaviour where TState : class, n
     // State is the truth here, and not what it was before the host was heard.
     protected bool KnowsAll => Decides || hasHeard;
     // Nobody sits behind the other body.
-    protected static bool IsAlone => Stage.Partner.enabled;
-    protected static int Me => Array.IndexOf(Stage.Bodies, Stage.Me);
+    protected static bool IsAlone => Stage != null && Stage.Partner.enabled;
+    protected static int Me => Crew.Now != null ? Crew.Now.Me : Array.IndexOf(Stage.Bodies, Stage.Me);
 
     protected void Changed() => isChanged = true;
 
     protected void Ask(TAsk ask)
     {
         if (Decides) Judge(ask, Me);
-        else Send(NetworkManager.ServerClientId, JsonUtility.ToJson(new Envelope { Ask = ask }));
+        // Without a line the host is gone and the menu on its way.
+        else if (Session.IsTogether) Send(NetworkManager.ServerClientId, JsonUtility.ToJson(new Envelope { Ask = ask }));
     }
 
     // A few words for whoever plays here, as long as there is nothing to touch.
@@ -52,7 +53,9 @@ public abstract class Post<TState, TAsk> : MonoBehaviour where TState : class, n
 
     protected void ShowHint()
     {
-        if (hintLeft > 0f && Stage.Me.HasControl) Stage.Me.Tell(hint);
+        if (hintLeft <= 0f) return;
+        Player mine = Crew.Now != null ? Crew.Now.Mine : Stage.Me;
+        if (mine.HasControl) mine.Tell(hint);
     }
 
     protected virtual void Update()
@@ -97,18 +100,26 @@ public abstract class Post<TState, TAsk> : MonoBehaviour where TState : class, n
 
     void Send(ulong whom, string words)
     {
-        using var writer = new FastBufferWriter(FastBufferWriter.GetWriteSize(words), Allocator.Temp);
-        writer.WriteValueSafe(words);
+        using var writer = new FastBufferWriter(FastBufferWriter.GetWriteSize(words, true), Allocator.Temp);
+        writer.WriteValueSafe(words, true);
         line.CustomMessagingManager.SendNamedMessage(Line, whom, writer, NetworkDelivery.ReliableFragmentedSequenced);
+    }
+
+    // False for whoever has just left, or waits for the next night.
+    static bool IsHere(ulong from, out int body)
+    {
+        NetPlayer sender = NetPlayer.Everybody.Find(p => p.OwnerClientId == from);
+        body = sender == null ? -1 : Crew.Now == null ? Array.FindIndex(Stage.Bodies, b => b.Who == sender.Who) : sender.IsIn ? (int)sender.Who : -1;
+        return body >= 0;
     }
 
     void Hear(ulong from, FastBufferReader reader)
     {
-        reader.ReadValueSafe(out string words);
+        reader.ReadValueSafe(out string words, true);
         if (Decides)
         {
             if (words == "") SendAll();
-            else Judge(JsonUtility.FromJson<Envelope>(words).Ask, 1 - Me);
+            else if (IsHere(from, out int body)) Judge(JsonUtility.FromJson<Envelope>(words).Ask, body);
             return;
         }
         TState before = hasHeard ? State : null;

@@ -3,10 +3,12 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 
-// The test build for exe.sh: all scenes of the game and ExeTour, in its own folder and under its own name, so that it has its own settings and chapters.
+// The test build for exe.sh: the scenes of the game and the tours, in its own folder and under its own name, so that it has its own settings and chapters.
 public static class TourBuild
 {
     const string Folder = "Temp/TryAll";
+    // The same as in ForFriends, otherwise it says nothing about what the players get.
+    static readonly string[] Scenes = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Night.unity" };
 
     // Not for development: what the players get, apart from ExeTour. Needed because some code is only there in a development build.
     public static string Make(bool isDevelopment)
@@ -19,7 +21,7 @@ public static class TourBuild
             PlayerSettings.productName = "All In Tour";
             report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                scenes = Scenes,
                 locationPathName = Folder + "/All In Tour.exe",
                 target = BuildTarget.StandaloneWindows64,
                 options = isDevelopment ? BuildOptions.Development : BuildOptions.CompressWithLz4HC,

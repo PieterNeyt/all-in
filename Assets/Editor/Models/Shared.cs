@@ -72,7 +72,7 @@ public static partial class Shared
         }, points + 1, sides + 1);
     }
 
-    static void Rivet(Sculpt s, Paint paint, Vector3 at, Vector3 outward, float size) => s.Lathe(paint, at, outward, 8, H(size, 0f), H(size * 0.8f, size * 0.55f), H(size * 0.35f, size * 0.9f), H(0f, size));
+    static void Rivet(Sculpt s, Paint paint, Vector3 at, Vector3 outward, float size) => s.Lathe(paint, at, outward, 6, H(size, 0f), H(0f, size * 0.9f));
 
     // A bar that ends in a curl. The curl lies in the plane of the two directions.
     static void Curl(Sculpt s, Paint paint, Vector3 from, Vector3 along, Vector3 aside, float size, float thick, float turns = 1.25f)
@@ -169,7 +169,7 @@ public static partial class Shared
         random = new System.Random(41);
         var model = new Model("Doorway");
         model.Part("Arch", null, Vector3.zero, StoneArch());
-        model.Part("Threshold", null, Vector3.zero, Threshold());
+        model.Part("Threshold", null, Vector3.zero, Spare.Rough(Threshold()));
         model.Part("Leaf", null, Hinge, Leaf());
         return model.Save();
     }
@@ -611,10 +611,12 @@ public static partial class Shared
         }
 
         public void Rim(Sculpt s, Paint paint, float t, float thick, float lift = 0f, float from = -180f, float to = 180f, int pieces = 24) =>
-            s.Tube(paint, Enumerable.Range(0, pieces + 1).Select(i => At(t, Mathf.Lerp(from, to, i / (float)pieces), lift)).ToArray(), _ => thick, 4);
+            Spare.Welt(s, paint, Enumerable.Range(0, pieces + 1).Select(i => At(t, Mathf.Lerp(from, to, i / (float)pieces), lift)).ToArray(), i => Away(t, Mathf.Lerp(from, to, i / (float)pieces)), _ => thick);
+
+        Vector3 Away(float t, float angle) => At(t, angle, 1f) - At(t, angle);
 
         public void Line(Sculpt s, Paint paint, float t, float angle, float toT, float toAngle, float thick, float lift = 0f, int pieces = 8, float end = 0.3f) =>
-            s.Tube(paint, Enumerable.Range(0, pieces + 1).Select(i => At(Mathf.Lerp(t, toT, i / (float)pieces), Mathf.Lerp(angle, toAngle, i / (float)pieces), lift)).ToArray(), x => thick * Mathf.Lerp(end, 1f, Mathf.Sin(x * Mathf.PI)), 4);
+            Spare.Welt(s, paint, Enumerable.Range(0, pieces + 1).Select(i => At(Mathf.Lerp(t, toT, i / (float)pieces), Mathf.Lerp(angle, toAngle, i / (float)pieces), lift)).ToArray(), i => Away(Mathf.Lerp(t, toT, i / (float)pieces), Mathf.Lerp(angle, toAngle, i / (float)pieces)), x => thick * Mathf.Lerp(end, 1f, Mathf.Sin(x * Mathf.PI)));
 
         // Plates that overlap like the tail of a lobster.
         public void Lames(Sculpt s, Paint paint, float low, float high, int count, int sides, float lift, float from = -180f, float to = 180f)
@@ -1424,7 +1426,7 @@ public static partial class Shared
             Grit(s, i % 4 == 0 ? Ember.Times(R(0.5f, 1.1f)) : Coal.Times(R(0.7f, 1.6f)), Around(R(0f, 1f), far * 0.225f, 0.72f - 0.06f * far * far + R(-0.01f, 0.03f)), R(0.024f, 0.045f));
         }
         for (int i = 0; i < 26; i++) Grit(s, (i % 3 == 0 ? Dust : Coal).Times(R(0.7f, 1.2f)), Around(R(0f, 1f), R(0.05f, 0.42f), 0.013f), R(0.005f, 0.014f));
-        model.Part("Basket", null, Vector3.zero, s);
+        model.Part("Basket", null, Vector3.zero, Spare.Rough(s));
         model.Part("Flame 1", null, V(0f, 0.74f, 0f), Flame((0f, 0f, 0.62f, 0.12f, 0.05f), (0.1f, 0.03f, 0.4f, 0.08f, -0.04f), (-0.09f, 0.05f, 0.45f, 0.085f, 0.03f)));
         model.Part("Flame 2", null, V(0.1f, 0.73f, -0.1f), Flame((0f, 0f, 0.42f, 0.09f, 0.04f), (0.07f, 0.06f, 0.27f, 0.06f, 0.05f)));
         model.Part("Flame 3", null, V(-0.1f, 0.73f, -0.07f), Flame((0f, 0f, 0.36f, 0.085f, -0.05f), (-0.05f, 0.09f, 0.24f, 0.055f, -0.03f)));

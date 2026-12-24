@@ -1,0 +1,36 @@
+<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:Title;src:url(font/Title.ttf)}@font-face{font-family:Words;src:url(font/Words.ttf)}body{margin:0;background:#000}</style><canvas id="c"></canvas>
+<script>
+// Few words, large, whole at once and still. All measures are in a picture of 1920 by 1080; nothing comes outside Safe.
+const W = 1920, H = 1080, Safe = { left: 192, right: 1728, top: 108, bottom: 972 }, Paper = '#efe4cb', In = 0.08, Out = 0.1;
+let g;
+const clamp = x => Math.min(1, Math.max(0, x));
+// The words go before the cut does.
+const seen = (t, from, until) => clamp((t - from) / In) * clamp((until - t) / Out);
+
+function row(text, size, y, face, color, shadow = 0) {
+    g.font = `${size}px ${face}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.wordSpacing = `${size * 0.16}px`; g.letterSpacing = `${size * 0.02}px`;
+    const m = g.measureText(text), box = [W / 2 - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, W / 2 + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent];
+    if (box[0] < Safe.left || box[2] > Safe.right || box[1] < Safe.top || box[3] > Safe.bottom) throw new Error(`"${text}" does not fit: ${box.map(Math.round)}`);
+    if (shadow) { g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,4,8,.92)'; g.lineWidth = shadow; g.strokeText(text, W / 2, y); }
+    g.fillStyle = color; g.fillText(text, W / 2, y);
+}
+function show(name, rows, t, long) {
+    g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    if (!rows.length) return;
+    const light = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.55);
+    light.addColorStop(0, '#120c0d'); light.addColorStop(1, '#000'); g.fillStyle = light; g.fillRect(0, 0, W, H);
+    if (name.endsWith('title')) {
+        g.globalAlpha = seen(t, 0, long - 0.35); row('ALL IN', 400, 600, 'Title', '#b3202c');
+        g.globalAlpha = seen(t, 0.6, long - 0.35); rows.forEach((text, i) => row(text, 84, 770 + i * 110, 'Title', Paper));
+    } else {
+        g.globalAlpha = seen(t, 0.04, long - 0.08); rows.forEach((text, i) => row(text, 164, H / 2 + 50 + (i - (rows.length - 1) / 2) * 180, 'Title', Paper));
+    }
+    g.globalAlpha = 1;
+}
+function says(text) { g.globalAlpha = 1; g.clearRect(0, 0, W, H); if (text) row(text, 78, 935, 'Words', '#fff6e2', 16); }
+async function begin(w, h) {
+    await Promise.all(['Title', 'Words'].map(async f => { if (!(await document.fonts.load(`40px ${f}`)).length) throw new Error(`Font ${f} is missing.`); }));
+    const c = document.getElementById('c'); [c.width, c.height] = [w, h]; g = c.getContext('2d', { willReadFrequently: true }); g.scale(w / W, h / H);
+}
+const data = kind => document.getElementById('c').toDataURL(kind, 0.98);
+</script>

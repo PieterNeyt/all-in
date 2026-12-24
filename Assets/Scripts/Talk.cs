@@ -10,13 +10,14 @@ public class Talk : MonoBehaviour
 
     // A key that is let go is often let go too soon.
     const float LetGo = 0.15f, TriesAgain = 3f, SilentFor = 3f;
-    const int BestRate = 48000;
+    // In parts of 10 ms: what waits longer comes too late anyway.
+    const int BestRate = 48000, TooOld = 24;
 
     public static Talk Now { get; private set; }
 
     public static How Chosen => (How)Settings.VoiceChat.Value;
     // What to do to be heard, for the lobby.
-    public static string Hint => Chosen == How.Off ? "Voice chat is off. You can turn it on in the settings." : Chosen == How.Push ? $"Hold {Keys.Cap(Do.Talk)} to talk to each other." : "Your microphone is open: you hear each other.";
+    public static string Hint => Chosen == How.Off ? "Voice chat is off. You can turn it on in the settings." : Chosen == How.Push ? $"Hold {Keys.Cap(Do.Talk)} to talk to each other." : "Your microphone is open: you hear each other. Use headphones, or they hear themselves.";
 
     // How loud somebody behind a computer talks at this moment, for them: 0.5 is their ordinary voice, 1 is shouting. Also right for
     // who is far away, and for whoever plays here. 0 when nobody plays them or when they do not want the host to hear it.
@@ -36,7 +37,8 @@ public class Talk : MonoBehaviour
     public bool IsSending { get; private set; }
 
     readonly byte[] packet = new byte[TalkCodec.Size];
-    readonly float[] before = new float[TalkCodec.Frame];
+    // The last pieces, each at its number.
+    readonly float[][] before = { new float[TalkCodec.Frame], new float[TalkCodec.Frame], new float[TalkCodec.Frame], new float[TalkCodec.Frame] };
     Action take;
     AudioClip tape;
     string device;
@@ -45,8 +47,8 @@ public class Talk : MonoBehaviour
     TalkCodec.State state;
     float[] part, mono;
     ushort number;
-    int read;
-    float sinceKey = 1f, untilTry, silent, shown;
+    int read, stoodAt;
+    float sinceKey = 1f, untilTry, silent, shown, stands;
     bool hasSounded;
     GameObject sign;
     Image dot;
@@ -109,6 +111,7 @@ public class Talk : MonoBehaviour
         // 10 ms at a time.
         (part, mono) = (new float[tape.frequency / 100 * tape.channels], new float[tape.frequency / 100]);
         (intake, gate, read, silent, hasSounded, Problem) = (new Intake(tape.frequency), new Gate(), 0, 0f, false, "");
+        (stoodAt, stands) = (0, 0f);
     }
 
     void Fail(string why)
@@ -123,13 +126,28 @@ public class Talk : MonoBehaviour
         Microphone.End(device);
         Destroy(tape);
         (tape, IsSending, Level) = (null, false, 0f);
-        Array.Clear(before, 0, before.Length);
+        foreach (float[] piece in before) Array.Clear(piece, 0, piece.Length);
     }
 
     void Listen(float delta)
     {
-        int behind = Microphone.GetPosition(device) - read;
+        int now = Microphone.GetPosition(device), behind = now - read;
+        // A headset that fell away can stand still and still say that it records.
+        (stoodAt, stands) = (now, now == stoodAt ? stands + Mathf.Min(delta, 0.1f) : 0f);
+        if (stands > SilentFor)
+        {
+            Fail("The microphone is gone.");
+            return;
+        }
         if (behind < 0) behind += tape.samples;
+        // The game stood still. By two, because two parts are one piece.
+        int over = (behind / mono.Length - TooOld + 1) / 2 * 2;
+        if (over > 0)
+        {
+            read = (read + over * mono.Length) % tape.samples;
+            behind -= over * mono.Length;
+            number += (ushort)(over / 2);
+        }
         float loudest = 0f;
         for (; behind >= mono.Length; behind -= mono.Length)
         {
@@ -164,10 +182,16 @@ public class Talk : MonoBehaviour
         if (IsSending)
         {
             // The first letter of a word is softer than what opened the microphone. Never from before the key.
-            if (!was && Chosen == How.Open) Send(before, (ushort)(number - 1), decibels);
+            if (!was && Chosen == How.Open)
+                for (int i = Gate.Waits; i > 0; i--)
+                {
+                    var which = (ushort)(number - i);
+                    float[] old = before[which % before.Length];
+                    Send(old, which, TalkCodec.Decibels(old, old.Length));
+                }
             Send(piece, number, decibels);
         }
-        if (Chosen == How.Open) Array.Copy(piece, before, before.Length);
+        if (Chosen == How.Open) Array.Copy(piece, before[number % before.Length], piece.Length);
     }
 
     void Send(float[] piece, ushort which, float decibels)

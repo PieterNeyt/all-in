@@ -114,7 +114,7 @@ public static partial class Bedroom
     {
         Single("Bedroom bed", AddBed), Single("Bedroom wardrobe", m => AddWardrobe(m, m.Joint("Leaning", null, V(0f, -0.004f, 0f), Quaternion.Euler(0f, 0f, -1f)))), Single("Bedroom chair", m => m.Part("Chair", null, Vector3.zero, Chair())),
         Single("Bedroom table", m => m.Part("Table", null, Vector3.zero, Table())), Single("Bedroom rug", AddRug), Single("Bedroom shoe", m => m.Part("Shoe", null, Vector3.zero, Shoe())), Single("Bedroom litter", AddLitter),
-    }.Concat(MoreThings()).ToArray();
+    }.Concat(MoreThings()).Concat(NightThings()).ToArray();
 
     static GameObject Single(string name, Action<Model> add)
     {
@@ -126,7 +126,7 @@ public static partial class Bedroom
 
     public static GameObject Build() => Single(Plan.Name, model =>
     {
-        model.Part("Floor", null, Vector3.zero, Floor());
+        model.Part("Floor", null, Vector3.zero, Spare.Rough(Floor()));
         Dry(model, "Wall left", WallLeft());
         Dry(model, "Wall right", WallRight());
         Dry(model, "Wall front", WallFront());
@@ -842,7 +842,7 @@ public static partial class Bedroom
     {
         model.Part("Frame", null, Vector3.zero, BedFrame());
         model.Part("Mattress", null, Vector3.zero, Bedding());
-        model.Part("Blanket", null, Vector3.zero, Blanket());
+        model.Part("Blanket", null, Vector3.zero, Soiled(Blanket()));
         // In the room the bed is turned around: this is the left pillow for somebody who looks at it.
         model.Part("Warm pillow", null, V(0.68f, 0.955f, 0.5f), Pillow(true), Quaternion.Euler(-15f, 9f, 0f));
         model.Part("Pillow", null, V(-0.68f, 0.955f, 0.5f), Pillow(false), Quaternion.Euler(-11f, -17f, 3f));
@@ -1309,6 +1309,7 @@ public static partial class Bedroom
         // Letters that were never sent, up to the fire.
         foreach ((float x, float y, float z, float turn) in new[] { (3.95f, 0.013f, 3.25f, 20f), (4.1f, 0.017f, 3.6f, -35f), (3.6f, 0.013f, 3.75f, 71f), (3.75f, 0.021f, 3.45f, 110f), (4.35f, 0.013f, 3.85f, 5f) }) Letter(floor, V(x, y, z), turn);
         Blots(floor, 0.0125f, (-3.05f, 3.95f, 0.13f, 1f), (-2.85f, 3.8f, 0.04f, 3f), (3.55f, -1.95f, 0.11f, 5f), (3.75f, -1.8f, 0.03f, 2f), (-4.75f, 0.95f, 0.16f, 4f), (-4.5f, 1.12f, 0.05f, 0f), (1.95f, -2.7f, 0.07f, 6f));
+        Dragged(floor);
         model.Part("Litter", null, Vector3.zero, floor);
     }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 // What the castle has to know about a room besides its model. All in the room itself: origin on the floor in the middle.
@@ -43,6 +44,73 @@ public class RoomPlan
         public readonly float Turn;
         public Spot(string name, Vector3 at, float turn = 0f) => (Name, At, Turn) = (name, at, turn);
     }
+
+    // Where loot can lie: its underside stands at At. A lid is a part of a thing or of the shell, by name: the one of that name nearest to At.
+    public readonly struct Loot
+    {
+        public readonly int Number;
+        public readonly StashKind Kind;
+        public readonly global::Size Most;
+        public readonly Vector3 At, OpenTurn, OpenShift;
+        public readonly float Turn, Heard;
+        public readonly string Lid;
+        public readonly bool IsDrawer;
+
+        public Loot(int number, StashKind kind, global::Size most, Vector3 at, float turn = 0f) : this(number, kind, most, at, turn, null, default, default, 0f, false) { }
+
+        Loot(int number, StashKind kind, global::Size most, Vector3 at, float turn, string lid, Vector3 openTurn, Vector3 openShift, float heard, bool isDrawer)
+        {
+            (Number, Kind, Most, At, Turn, Lid, OpenTurn, OpenShift, Heard, IsDrawer) = (number, kind, most, at, turn, lid, openTurn, openShift, heard, isDrawer);
+        }
+
+        // Heard: how many metres it carries when it opens.
+        public Loot Below(string lid, Vector3 openTurn, Vector3 openShift = default, float heard = 0f) => new Loot(Number, Kind, Most, At, Turn, lid, openTurn, openShift, heard, false);
+        public Loot Moved(Vector3 at, float turn) => new Loot(Number, Kind, Most, at, turn, Lid, OpenTurn, OpenShift, Heard, IsDrawer);
+        public Loot InDrawer(string lid, float pull, float heard) => new Loot(Number, Kind, Most, At, Turn, lid, default, Vector3.forward * pull, heard, true);
+    }
+
+    // Where somebody hides: At is where the feet stand, the turn looks out. The leaf is found like a lid. Only a cupboard has a leaf.
+    public readonly struct Hide
+    {
+        public readonly HideKind Kind;
+        public readonly Vector3 At;
+        public readonly float Turn;
+        public readonly string Leaf;
+        public Hide(HideKind kind, Vector3 at, float turn, string leaf = null) => (Kind, At, Turn, Leaf) = (kind, at, turn, leaf);
+    }
+
+    // A floor that is heard Reach metres away, also below somebody who crouches. At is the middle.
+    public readonly struct Loud
+    {
+        public readonly Vector3 At, Size;
+        public readonly float Reach;
+        public Loud(Vector3 at, Vector3 size, float reach) => (At, Size, Reach) = (at, size, reach);
+    }
+
+    // A piece of furniture with everything that belongs to it, see Hideouts.
+    public class Piece
+    {
+        public Spot[] Things = Array.Empty<Spot>();
+        public Box[] Solid = Array.Empty<Box>();
+        public Loot[] Loots = Array.Empty<Loot>();
+        public Hide[] Hides = Array.Empty<Hide>();
+    }
+
+    public RoomPlan With(params Piece[] pieces)
+    {
+        foreach (Piece piece in pieces)
+        {
+            Things = Things.Concat(piece.Things).ToArray();
+            Solid = Solid.Concat(piece.Solid).ToArray();
+            Loots = Loots.Concat(piece.Loots).ToArray();
+            Hides = Hides.Concat(piece.Hides).ToArray();
+        }
+        return this;
+    }
+
+    public Loot[] Loots = Array.Empty<Loot>();
+    public Hide[] Hides = Array.Empty<Hide>();
+    public Loud[] Louds = Array.Empty<Loud>();
 
     public string Name;
     public Vector3 Size;

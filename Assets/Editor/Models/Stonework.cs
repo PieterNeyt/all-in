@@ -258,6 +258,18 @@ public static class Stonework
     // Edge: how much paler its rubbed edge is. What lies deeper than filled is hidden by mortar.
     static void Hewn(Sculpt s, Func<Vector3, Paint> paint, float edge, WallFace f, float d0, float filled, float d1, float bevel, Vector2[] shape)
     {
+        if (bevel == 0f)
+        {
+            Vector2 heart = shape.Aggregate(H(0f, 0f), (sum, p) => sum + p * (1f / shape.Length));
+            int[] corners = shape.Select(p =>
+            {
+                Vector2 away = (p - heart).normalized * 0.45f;
+                return s.Add(f.At(p.x, p.y, d1), (f.Out + f.Right * away.x + f.Up * away.y).normalized, paint(f.At(p.x, p.y, d1)));
+            }).ToArray();
+            bool isTurned = Vector3.Dot(Vector3.Cross(f.At(shape[1].x, shape[1].y) - f.At(shape[0].x, shape[0].y), f.At(shape[2].x, shape[2].y) - f.At(shape[0].x, shape[0].y)), f.Out) < 0f;
+            for (int i = 1; i < corners.Length - 1; i++) s.Triangle(corners[0], corners[isTurned ? i + 1 : i], corners[isTurned ? i : i + 1]);
+            return;
+        }
         void Ring(Vector2[] outer, float low, Vector2[] inner, float high, float light)
         {
             for (int i = 0; i < shape.Length; i++)
@@ -269,10 +281,11 @@ public static class Stonework
                 Flat(s, p => paint(p).Times(light), f.Right * side.x + f.Up * side.y + f.Out * 0.3f, f.At(outer[i].x, outer[i].y, low), f.At(outer[next].x, outer[next].y, low), f.At(inner[next].x, inner[next].y, high), f.At(inner[i].x, inner[i].y, high));
             }
         }
-        Vector2[] half = Inset(shape, bevel * 0.3f), front = Inset(shape, bevel);
-        if (filled < d1 - bevel) Ring(shape, d0, shape, d1 - bevel, 1f);
-        Ring(shape, d1 - bevel, half, d1 - bevel * 0.3f, 1f);
-        Ring(half, d1 - bevel * 0.3f, front, d1, edge);
+        Vector2[] front = Inset(shape, bevel);
+        // One slope is enough, its normals make it round. A side of its own only where it sticks out.
+        float low = Mathf.Max(d0, Mathf.Min(filled, d1 - bevel));
+        if (d1 - bevel - low > 0.012f) Ring(shape, low, shape, low = d1 - bevel, 1f);
+        Ring(shape, low, front, d1, edge);
         Flat(s, paint, f.Out, front.Select(p => f.At(p.x, p.y, d1)).ToArray());
     }
 
@@ -290,7 +303,6 @@ public static class Stonework
     {
         const int rows = 3;
         const float gap = 0.006f;
-        Vector2[] away = { H(0f, -1f), H(1f, 0f), H(0f, 1f), H(-1f, 0f) };
         int count = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / 0.23f));
         Flat(s, paint.Times(0.62f), f, u0, u1, v0, v1, -0.02f);
         for (int r = 0; r < rows; r++)
@@ -303,13 +315,7 @@ public static class Stonework
                 if (b - a < 0.03f || Own(at, 1) < 0.08f) continue;
                 Paint brick = paint.Stained("#7a3a26", 0.5f).Times(Mathf.Lerp(0.7f, 1.15f, Own(at, 2)));
                 float d = -0.004f - 0.008f * Own(at, 3);
-                Vector2[] shape = { H(a, low), H(b, low), H(b, high), H(a, high) }, front = Inset(shape, 0.007f);
-                for (int k = 0; k < 4; k++)
-                {
-                    int next = (k + 1) % 4;
-                    Flat(s, brick, f.Right * away[k].x + f.Up * away[k].y + f.Out * 0.5f, f.At(shape[k].x, shape[k].y, -0.021f), f.At(shape[next].x, shape[next].y, -0.021f), f.At(front[next].x, front[next].y, d), f.At(front[k].x, front[k].y, d));
-                }
-                Flat(s, brick, f.Out, front.Select(p => f.At(p.x, p.y, d)).ToArray());
+                Spare.Tile(s, brick, f.Out, 0.12f, f.At(a, low, d), f.At(b, low, d), f.At(b, high, d), f.At(a, high, d));
             }
     }
 
@@ -385,7 +391,8 @@ public static class Stonework
             }
             // Hands go around the corners of a wall, at the height of a hip.
             float used = !isUpright || u != u0 && next != u1 ? 0f : low < 1.6f && high > 0.4f ? 0.5f : 0.2f;
-            Laid(s, own, f, u, next, low, high, JointDeep, d, 0f, 0.022f, used, isUpright ? p => Grime(p, p.y - f.Origin.y) : null);
+            // Where nobody comes close the light makes the round edge alone.
+            Laid(s, own, f, u, next, low, high, JointDeep, d, 0f, isUpright && low > 3.4f ? 0f : 0.022f, used, isUpright ? p => Grime(p, p.y - f.Origin.y) : null);
         }
     }
 
@@ -500,7 +507,7 @@ public static class Stonework
             Vector3 along = path[i + 1] - path[i];
             Vector3 at = (path[i] + path[i + 1]) / 2f;
             float worn = Wear(at), more = (i % 2 == 0 ? 1f : 0.94f) - 0.07f * Own(at, 1) * worn;
-            s.Box(paint.Times(R(0.86f, 1.08f) * Mathf.Lerp(1.05f, 0.88f, worn)), at, V(halfWide * more, halfDeep * more, along.magnitude / 2f - Mathf.Lerp(0.002f, 0.009f, worn * Own(at, 2))), Mathf.Lerp(0.02f, 0.05f, Own(at, 3)), Quaternion.LookRotation(along, inward(i)) * Quaternion.Euler(0f, 0f, 3f * (Own(at, 4) - 0.5f)), 1);
+            Spare.Block(s, paint.Times(R(0.86f, 1.08f) * Mathf.Lerp(1.05f, 0.88f, worn)), at, V(halfWide * more, halfDeep * more, along.magnitude / 2f - Mathf.Lerp(0.002f, 0.009f, worn * Own(at, 2))), Mathf.Lerp(0.02f, 0.05f, Own(at, 3)), Quaternion.LookRotation(along, inward(i)) * Quaternion.Euler(0f, 0f, 3f * (Own(at, 4) - 0.5f)));
         }
     }
 
@@ -524,7 +531,7 @@ public static class Stonework
         Paint Worn(Paint paint, float across, float z)
         {
             float soaked = wet <= 0f ? 0f : Mathf.SmoothStep(0f, 1f, (z - (length - wet) + 0.35f * Mathf.Sin(across * 4f)) / 1.1f);
-            if (soaked > 0.5f) return Paint.Of(paint.Second.r > 0.05f ? "#4a3a1c" : "#2b060c", 0.93f).Times(R(0.8f, 1f));
+            if (soaked > 0.5f) return Paint.Of(paint.Second.r > 0.05f ? "#3b2d17" : "#22060a", 0.45f).Times(R(0.8f, 1f));
             return paint.Times((1f + 0.35f * Mathf.Exp(-across * across * 7f) + 0.07f * Mathf.Sin(z * 2.3f)) * (1f - 0.4f * soaked));
         }
         // Across and along, with the wear and the water at every corner of its own.
@@ -574,7 +581,8 @@ public static class Stonework
         Vector3 Curled(float r, float c, float under)
         {
             float width = half * (1.01f - r);
-            return V((c * 2f - 1f) * width, 0.05f * r * r - under, -r * reach);
+            float x = (c * 2f - 1f) * width;
+            return V(x, 0.03f * r * r + Hideouts.Lump(r * reach, Mathf.Abs(x)) * Mathf.SmoothStep(1f, 0f, (r - 0.7f) / 0.3f) - under, -r * reach);
         }
         HallFurniture.Soft(flap, Red, 6, 7, (r, c) => Curled(r, 1f - c, 0f), (r, c) => 1f - 0.2f * r);
         HallFurniture.Soft(flap, Backing, 6, 7, (r, c) => Curled(r, c, 0.012f), (r, c) => 0.9f);

@@ -1,0 +1,26 @@
+night, Medium and High                         all  3230  samples 123  if  70  loop  4  deriv  8  div/sqrt/exp/log/sin 119  registers  25
+night, Low (no shade in corners)               all  3220  samples 122  if  70  loop  4  deriv  8  div/sqrt/exp/log/sin 119  registers  25
+night, no lamps                                all  2751  samples  60  if  59  loop  1  deriv  8  div/sqrt/exp/log/sin 102  registers  24
+night, lamps without shadows                   all  2903  samples  63  if  60  loop  4  deriv  8  div/sqrt/exp/log/sin 109  registers  25
+night, no baked light                          all  2783  samples  98  if  53  loop  4  deriv  8  div/sqrt/exp/log/sin 112  registers  24
+night, no light of rooms                       all  3096  samples 119  if  67  loop  3  deriv  8  div/sqrt/exp/log/sin 116  registers  23
+outside, with the sun                          all  3675  samples 163  if  52  loop  8  deriv  6  div/sqrt/exp/log/sin  82  registers  26
+no pattern at all                              all  1222  samples  93  if  32  loop  4  deriv  2  div/sqrt/exp/log/sin  43  registers  25
+only pattern 0 bare                            all  1310  samples  96  if  35  loop  4  deriv  6  div/sqrt/exp/log/sin  47  registers  23
+only pattern 1 flowers                         all  1322  samples  94  if  33  loop  4  deriv  6  div/sqrt/exp/log/sin  49  registers  24
+only pattern 2                                 all  1295  samples  95  if  35  loop  4  deriv  6  div/sqrt/exp/log/sin  46  registers  25
+only pattern 3 masonry                         all  1726  samples  97  if  37  loop  4  deriv  6  div/sqrt/exp/log/sin  58  registers  23
+only pattern 4 slates                          all  1373  samples  96  if  35  loop  4  deriv  6  div/sqrt/exp/log/sin  48  registers  24
+only pattern 5 timber                          all  1429  samples  97  if  36  loop  4  deriv  8  div/sqrt/exp/log/sin  53  registers  24
+only pattern 6 fabric                          all  1396  samples  96  if  36  loop  4  deriv  8  div/sqrt/exp/log/sin  54  registers  24
+only pattern 7 hide                            all  1364  samples  97  if  36  loop  4  deriv  8  div/sqrt/exp/log/sin  53  registers  24
+only pattern 8 rusty                           all  1378  samples  97  if  36  loop  4  deriv  8  div/sqrt/exp/log/sin  53  registers  24
+only pattern 9 stone                           all  1465  samples  98  if  38  loop  4  deriv  8  div/sqrt/exp/log/sin  54  registers  24
+only pattern 10 plaster                        all  1506  samples  98  if  37  loop  4  deriv  6  div/sqrt/exp/log/sin  56  registers  24
+only pattern 11 paper                          all  1637  samples  98  if  38  loop  4  deriv  6  div/sqrt/exp/log/sin  63  registers  24
+only pattern 12 glazed                         all  1391  samples  98  if  36  loop  4  deriv  8  div/sqrt/exp/log/sin  54  registers  24
+only pattern 13 skin                           all  1333  samples  97  if  36  loop  4  deriv  6  div/sqrt/exp/log/sin  48  registers  23
+ShadowCaster vertex                            all    42  samples   0  if   0  loop  0  deriv  0  div/sqrt/exp/log/sin   3  registers   3
+DepthOnly vertex                               all    37  samples   0  if   1  loop  0  deriv  0  div/sqrt/exp/log/sin   1  registers   3
+DepthNormals vertex                            all    44  samples   0  if   1  loop  0  deriv  0  div/sqrt/exp/log/sin   2  registers   3
+ForwardLit vertex                              all    50  samples   0  if   1  loop  0  deriv  0  div/sqrt/exp/log/sin   2  registers   3

@@ -133,6 +133,21 @@ public static class RoomSound
     }
 
     // Fires in iron baskets along both walls, and above them a hall so high that the wind has room.
+    // Comes by, turns and is gone: the wings are a saw that never holds its tone.
+    static float[] Fly(float length)
+    {
+        float[] sound = Empty(length);
+        float turn = 0f, tone = R(165f, 215f), seed = R(0f, 9f);
+        for (int i = 0; i < sound.Length; i++)
+        {
+            float t = i / (float)sound.Length, at = i / (float)Rate;
+            turn += tone * (1f + 0.07f * Mathf.Sin(at * 5.3f + seed) + 0.03f * Mathf.Sin(at * 23f)) / Rate;
+            float saw = 2f * (turn - Mathf.Floor(turn)) - 1f, near = Mathf.Sin(t * Mathf.PI);
+            sound[i] = saw * near * near * (0.7f + 0.3f * Mathf.Sin(at * 9f + seed));
+        }
+        return sound;
+    }
+
     static Track DiningHall()
     {
         Track loop = Blow(Loop, ear =>
@@ -167,6 +182,9 @@ public static class RoomSound
                 for (int k = 0; k < 9; k++) Burst(log, R(0.02f, 0.5f), R(1200f, 3000f), 3f, 200f, R(0.1f, 0.5f));
                 things.Add(at, log, 0.4f, side);
             }
+            // Flies over the food, and the ship above the table that settles.
+            for (float at = R(1f, 3f); at < Loop - 4f; at += R(3f, 7f)) things.Add(at, Fly(R(1.2f, 3.2f)), R(0.04f, 0.09f), R(-0.9f, 0.9f));
+            foreach ((float at, float side) in new[] { (6.3f, 0.5f), (22.9f, -0.4f), (41.1f, 0.1f) }) things.Add(at, Instruments.Creak(1.6f), 0.22f, side);
         });
         return loop;
     }

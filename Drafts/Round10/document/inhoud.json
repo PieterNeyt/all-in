@@ -1,0 +1,385 @@
+{
+ "uitleg": "Alle tekst van het document. Foto's staan in beelden/. NA-FOTO'S: zet beelden/na/<naam>.jpg of .png, met de naam uit 'na.foto' van een blad. Dan komt er vanzelf een blad 'Voor en na' achter dat blad. FPS NA: vul bij snelheid.plekken 'na' in, als getal in fps. STATUS: 'nu', 'voorstel' of 'klaar'.",
+ "naam": "All In verbeterplan",
+ "datum": "24 december 2026",
+ "versieNa": "0.6.0",
+ "delen": { "1": "het korte antwoord", "2": "wat goed werkt", "3": "de avond", "4": "de lus van het spel", "5": "andere spellen", "6": "de lijst", "7": "snelheid", "8": "vragen", "9": "bronnen" },
+ "bladen": [
+  { "soort": "omslag", "foto": "omslag", "titel": "ALL IN", "onder": "Wat goed is, wat beter kan en in welke volgorde", "klein": "Voor de twee makers en spelers. 24 december 2026" },
+
+  { "soort": "antwoord", "deel": "1", "titel": "Het korte antwoord",
+    "groot": "Het kasteel is al mooi en de host is al sterk. Maar het spel praat te veel, houdt je te lang op en tekent te zwaar.",
+    "blokken": [
+     { "t": "Minder uitleg op het scherm", "p": "Het papier bedekt meer dan de helft van het beeld. Soms staan er drie teksten tegelijk. Weg ermee: kijken is het spel." },
+     { "t": "Korter en vrijer", "p": "Het rondlopen duurde 15 minuten en hing vol puzzels. Het wordt 2,5 minuut zonder puzzels. De eetzaal is dan de enige escaperoom." },
+     { "t": "Eerst gewoon, dan pas fout", "p": "Je schrikt pas van iets kleins als je weet hoe het hoorde. Eén grote schrik per avond is genoeg." },
+     { "t": "De grote hal vier keer lichter", "p": "De hal haalt 24 tot 40 fps. Voor 120 fps mag een beeld maar 8,3 milliseconden duren. Nu is dat ongeveer 35." }
+    ],
+    "slot": "Veel hiervan wordt nu al gemaakt. Bij elk punt staat of dat zo is." },
+
+  { "soort": "leeswijzer", "deel": "1", "titel": "Zo is dit gemaakt",
+    "eerlijk": "Niemand heeft het spel hiervoor met de hand gespeeld. De foto’s komen uit testritten die een script op 23 en 24 december maakte. Ik heb ze bekeken als iemand die het spel voor de eerste keer ziet. Geluid, stemmen en het gevoel van bewegen kon ik dus niet beoordelen. Dat kunnen alleen jullie.",
+    "tabelTitel": "Wat jullie zelf zeiden, en waar het nu staat",
+    "rijen": [
+     ["Geen puzzels voor het eten, gewoon rondwandelen", "nu", "De puzzels gaan eruit. Er zijn dingen om te ontdekken."],
+     ["Twee keer sneller, max 2 tot 3 minuten", "nu", "Van zes tot twaalf uur duurt 2,5 minuut. Dat was 15."],
+     ["Niet wachten op elke deur", "nu", "Een deur gaat open in 0,7 seconde."],
+     ["Kleine kamertjes achter kleine deuren", "nu", "Twee grote kamers gaan eruit, kleine komen erbij."],
+     ["De twee npc’s praten terwijl je ze niet ziet", "nu", "Je hoort ze alleen nog als ze echt bij jou zijn."],
+     ["De creepy man op meer plekken", "nu", "Er komen veel plekken waar hij kan opduiken."],
+     ["Iedereen moet alles kunnen, geen rare knoppen", "nu", "Eén regel voor hoe ver je kan reiken, voor allebei gelijk."],
+     ["Ingang van de eetzaal cooler, niet overdreven", "nu", "Zwarte deuren met gloed erachter."],
+     ["Texturen en figuren donkerder, minder blinkend", "nu", "Nieuwe muren, stof en huid."],
+     ["120 fps in plaats van 30", "nu", "Gemeten. Er wordt aan gewerkt, het resultaat is nog niet bekend."]
+    ] },
+
+  { "soort": "vol", "deel": "2", "titel": "Wat goed werkt", "foto": "bogengang", "positie": "50% 40%",
+    "tekst": "Dit is het beste beeld van het spel. Koud blauw vooraan, warm licht in de diepte. De loper trekt je naar een deur die je bijna niet ziet. Je wilt niet, maar je gaat.",
+    "regel": "Onthoud dit recept: één koude kleur, één warme kleur, en het doel in het donker." },
+  { "soort": "vier", "deel": "2", "titel": "Vier dingen om zo te houden",
+    "fotos": [
+     { "f": "bibliotheek", "t": "De bibliotheek", "p": "Kleine lampen, veel zwart, een groen dat nergens anders zit. Je zoekt vanzelf naar iets in het donker." },
+     { "f": "portretten", "t": "De portretten", "p": "Elk schilderij is een grap, en samen kijken ze naar jou. Je blijft staan zonder dat iemand het vraagt." },
+     { "f": "menu", "t": "Het menu", "p": "Cozy Castle, vijf sterren, eentje hangt los. In twee seconden weet je welk soort spel dit is." },
+     { "f": "wijst", "t": "De host", "p": "Te lang, te beleefd, een te brede lach. Je voelt meteen dat er iets niet klopt." }
+    ] },
+
+  { "soort": "zij", "deel": "3", "titel": "Het begin: menu, uitleg, busje",
+    "na": { "foto": "busje", "voor": "busje", "tekst": "De openingsfilm met de nieuwe figuren." },
+    "fotos": [ { "f": "busje", "b": "Het busje in de openingsfilm" }, { "f": "uitleg", "b": "Bladzijde 5 van de 22" }, { "f": "kasteel", "b": "Aankomst aan het kasteel" } ],
+    "punten": [
+     { "t": "Een handleiding van 22 bladzijden", "erg": 2, "wat": "De tekeningen zijn grappig, maar bijna niemand leest dit voor het spelen.", "doe": "Hou vijf bladen. Leer de rest op de plek waar je het nodig hebt.", "status": "voorstel", "op": [1, 50, 79] },
+     { "t": "Gezichten als glad speelgoed", "erg": 2, "wat": "Zonder poriën, vuil of rimpels lijkt iedereen van plastic. Lief, niet ongemakkelijk.", "doe": "Doffe huid, versleten kleren, vermoeide ogen.", "status": "nu", "op": [0, 72, 22] },
+     { "t": "Een tekst in een ander lettertype", "erg": 1, "wat": "“Your friend is still watching” staat in een gewone computerletter. De rest is met zorg gekozen.", "doe": "Zelfde letter als de ondertitels.", "status": "voorstel", "op": [0, 89, 88] }
+    ] },
+
+  { "soort": "zij", "deel": "3", "titel": "De grote hal",
+    "na": { "foto": "hal", "voor": "hal", "tekst": "Kijk of je blik nu eerst naar de trap gaat en dan naar de zwarte deuren." },
+    "fotos": [ { "f": "hal", "breed": true, "b": "Het eerste beeld waarin je zelf mag lopen" }, { "f": "hal2", "b": "Dezelfde plek, de rode deur valt net buiten beeld" }, { "f": "trap", "b": "De host gaat voor op de trap" } ],
+    "punten": [
+     { "t": "De eetzaal zie je niet", "erg": 3, "wat": "Alles wijst naar de trap. De deur waar het om draait staat rechts, half achter een zuil.", "doe": "Donkere deuren met gloed erachter, die je van ver vindt.", "status": "nu", "op": [1, 95, 46] },
+     { "t": "Twee klokken, twee uren", "erg": 2, "wat": "De grote klok staat op vijf voor twaalf, je zakhorloge op 5:15. Als dat bewust is, snapt niemand het.", "doe": "Zet ze gelijk. Of laat de host erover liegen.", "status": "voorstel", "op": [0, 50, 24] },
+     { "t": "Lege vakjes in beeld", "erg": 1, "wat": "Drie lege vakken in de hoek, en je hebt nog niets.", "doe": "Toon een vakje pas als er iets in zit.", "status": "voorstel", "op": [0, 81, 94] },
+     { "t": "Maj en Espace", "erg": 1, "wat": "Het spel is Engels, maar twee toetsen zijn Frans.", "doe": "Schrijf altijd Shift en Space.", "status": "voorstel", "op": [0, 26, 6] }
+    ] },
+
+  { "soort": "voorna", "deel": "3", "titel": "De ingang van de eetzaal", "labels": ["Zo was het, van ver", "Het nieuwe ontwerp, om middernacht"],
+    "na": { "foto": "ingang", "voor": "deuroud", "tekst": "De nieuwe deuren in het echte licht van het spel." },
+    "fotos": ["deuroud", "deurdicht"],
+    "punten": [
+     { "t": "Een rode kast met een bord", "erg": 3, "wat": "Fel rood, twee lantaarns, grote letters. Het lijkt een kermiskraam. Het roept wel, maar het dreigt niet.", "doe": "Zwart hout, vorken als scharnieren, vuur achter het raam.", "status": "nu" },
+     { "t": "Het licht zegt wanneer", "erg": 0, "wat": "Voor middernacht gloeit het raam rood. Om twaalf uur wordt het fel en brandt de kier. Daar is geen tekst voor nodig.", "doe": "Haal dan ook de zin over de rode deuren weg.", "status": "nu" },
+     { "t": "Let op de muur ernaast", "erg": 1, "wat": "In het ontwerp trekt de witte vlek links nog te veel aandacht.", "doe": "Dim de lamp links. De deur werkt alleen als de muur donker is.", "status": "voorstel" }
+    ],
+    "voet": "Beide beelden zijn buiten het spel getekend, met eigen lampen. In het spel ziet het licht er anders uit." },
+
+  { "soort": "zij", "deel": "3", "titel": "De rondleiding",
+    "na": { "foto": "rondleiding", "voor": "pasje2", "tekst": "Boven aan de trap, zonder iets voor je gezicht." },
+    "fotos": [ { "f": "pasje2", "b": "Boven aan de trap: de host legt iets uit, achter een pasje" }, { "f": "gang", "b": "De doorgang naar de gangen" }, { "f": "slaapkamer", "b": "De slaapkamer" } ],
+    "punten": [
+     { "t": "Er zit een lichaam voor je ogen", "erg": 3, "wat": "Een grijze kaart en een zwarte riem vullen het midden, net als de host praat. Het lijkt het lijf van de nerd dat door de camera steekt.", "doe": "Verberg pasje en riem voor wie erin zit. Laat niemand tegen de camera staan.", "status": "voorstel", "op": [0, 47, 45] },
+     { "t": "Een vriend in je gezicht", "erg": 2, "wat": "De toerist staat zo dicht dat je vooral een oog ziet. Grappig, maar niet gepland.", "doe": "Hou vrienden op minstens een meter.", "status": "voorstel", "op": [0, 88, 40] },
+     { "t": "Deze doorgang is prachtig", "erg": 0, "wat": "Gebarsten boog, wortels, jassen met kaartjes. Dit heeft elke kamer nodig: een reden om te blijven kijken.", "doe": "", "status": "", "op": [1, 25, 30] }
+    ] },
+
+  { "soort": "zij", "deel": "3", "titel": "Het papier staat in de weg",
+    "na": { "foto": "papier", "voor": "brief", "tekst": "Hoeveel van de kamer zie je nu?" },
+    "fotos": [ { "f": "brief", "b": "Je komt een nieuwe gang binnen en ziet dit" }, { "f": "kamerhost", "b": "Zonder papier is de host veel sterker" }, { "f": "klok", "b": "De klokkenkamer, een plek om stil te kijken" } ],
+    "punten": [
+     { "t": "De kamer zit erachter", "erg": 3, "wat": "Het papier is wit en groot, de kamer donker. Je oog kan niet anders. In de testrit stond het in elke nieuwe kamer.", "doe": "Een klein papiertje onderaan, één keer. Groot alleen als je erom vraagt.", "status": "voorstel", "op": [0, 88, 20] },
+     { "t": "Regels voor een spel dat weg is", "erg": 3, "wat": "Kaarsen, linten, drie kamers in orde brengen. Zonder puzzels klopt daar niets meer van.", "doe": "Eén zin blijft over: dinner is at twelve, be on time.", "status": "nu", "op": [0, 12, 40] },
+     { "t": "Het plan lijkt een schema", "erg": 2, "wat": "Een ring van vraagtekens, en een lijn dwars door de naam Dining hall.", "doe": "Teken alleen de plekken die je al zag.", "status": "voorstel", "op": [0, 82, 58] }
+    ] },
+
+  { "soort": "zij", "deel": "3", "titel": "Drie stemmen tegelijk",
+    "na": { "foto": "teksten", "voor": "klok", "tekst": "Eén tekst tegelijk, en die hoort bij deze kamer." },
+    "fotos": [ { "f": "stoelen", "b": "De stoelenkamer. De tekst zegt: the great hall" }, { "f": "portretten", "b": "De portretten. De tekst zegt: the library" }, { "f": "bocht", "b": "Een ondertitel na twee letters" } ],
+    "punten": [
+     { "t": "De tekst hoort bij een andere kamer", "erg": 3, "wat": "Teksten blijven staan of komen te laat. Hier noemt het spel twee keer de verkeerde plek. De testrit gaat snel, maar straks loop jij ook sneller.", "doe": "Weg met de tekst zodra je de kamer verlaat.", "status": "voorstel", "op": [0, 23, 12] },
+     { "t": "Drie kaders in één beeld", "erg": 3, "wat": "Een hint boven, een hint in het midden, een ondertitel onderaan en de klok ernaast.", "doe": "Eén tekst tegelijk. De host wint altijd.", "status": "voorstel", "op": [1, 36, 60] },
+     { "t": "Letter voor letter", "erg": 1, "wat": "Je ziet vaak een half woord. De naam staat in het midden, de zin begint links.", "doe": "Toon hele woorden, op één lijn.", "status": "voorstel", "op": [2, 22, 95] }
+    ] },
+
+  { "soort": "vier", "deel": "3", "titel": "Overal dezelfde steen",
+    "na": { "foto": "gang", "voor": "bocht", "tekst": "Een gang met het nieuwe, versleten behang." },
+    "fotos": [
+     { "f": "stoelen", "t": "Zeesterren op roze", "p": "Vrolijk als een kinderkamer. Deze kamer gaat eruit, maar het behang zit ook elders." },
+     { "f": "bocht", "t": "Zeesterren op oranje", "p": "Zelfde patroon, zelfde strakke rijen. De warme lamp maakt het nog gezelliger." },
+     { "f": "klok", "t": "En overal deze steen", "p": "Grote blokken met een zwarte voeg. Mooi, maar bijna elke kamer heeft precies deze muur." },
+     { "f": "muren", "t": "Zo wordt het behang", "p": "Links nu, rechts nieuw: gescheurd en vochtig. Het patroon blijft, de vrolijkheid niet." }
+    ],
+    "voet": "Mijn advies: geef elke kamer één muur die nergens anders zit. Dan weet je zonder tekst waar je bent. Het nieuwe behang wordt nu gemaakt, een eigen muur per kamer is een voorstel." },
+
+  { "soort": "zij", "deel": "3", "titel": "Donker is goed, onleesbaar niet",
+    "na": { "foto": "badhuis", "voor": "baddonker", "tekst": "Zie je nu water, een deur en je vriend?" },
+    "fotos": [ { "f": "baddonker", "b": "Het badhuis om middernacht" }, { "f": "bad", "b": "Het badhuis van dichtbij" }, { "f": "nerd", "b": "Je medespeler in de slaapkamer" } ],
+    "punten": [
+     { "t": "Alles is hetzelfde groen", "erg": 2, "wat": "Muur, vloer, water en deur hebben één kleur. Je weet niet wat je ziet. Dat is vaag, niet eng.", "doe": "Eén warme lamp aan de overkant, en water dat dat licht terugkaatst.", "status": "voorstel", "op": [0, 65, 82] },
+     { "t": "De nerd verdwijnt", "erg": 2, "wat": "Een donker gezicht, half voor een donkere deur. Je ziet vooral bril, tanden en hemd. De nieuwe versie is nog donkerder.", "doe": "Een dun randje koud licht langs hoofd en schouders van de twee spelers.", "status": "voorstel", "op": [2, 14, 22] },
+     { "t": "Grote muren zonder iets", "erg": 1, "wat": "Van dichtbij is de muur een groen vlak zonder vlek of kalk.", "doe": "Tegels met kalk, barsten en vocht.", "status": "nu", "op": [1, 60, 72] }
+    ] },
+
+  { "soort": "voorna", "deel": "3", "titel": "De vrienden", "labels": ["Zo was het", "Nieuw"], "heel": true,
+    "na": { "foto": "vrienden", "voor": "vriendenoud", "tekst": "De nieuwe figuren in het licht van het spel." },
+    "fotos": ["vriendenoud", "vriendennieuw"],
+    "punten": [
+     { "t": "Van speelgoed naar pop", "erg": 0, "wat": "Naden, wallen, een litteken, een lap op de trui. Ze lijken nu door iemand gemaakt. Dat is het goede gevoel.", "doe": "", "status": "nu" },
+     { "t": "De kleur is er te hard uit", "erg": 1, "wat": "De roze gymbro was de grap van de hal. In het bordeaux verdwijnt hij in het tapijt.", "doe": "Geef elke vriend één vuile, maar herkenbare kleur.", "status": "voorstel" },
+     { "t": "Van ver herkenbaar", "erg": 0, "wat": "Lang, breed, rond, klein: de vormen werken nog altijd. Je weet meteen wie er staat.", "doe": "", "status": "" }
+    ],
+    "voet": "Beide beelden komen uit een eigen tekenprogramma, niet uit het spel zelf." },
+
+  { "soort": "briefjes", "deel": "3", "titel": "Kaartjes die enkel voor jou zijn",
+    "links": [
+     { "t": "Nu", "p": "De host schuift één van jullie soms een briefje toe. Er zijn al tientallen grappige opdrachten geschreven. Maar je ziet er zelden een, en als je het doet gebeurt er niets." },
+     { "t": "Waarom dit goud waard is", "p": "Jullie zitten aan elkaar vast. Als jij iets weet wat de ander niet weet, begint het liegen vanzelf. Dat kost geen kamer en geen monster." },
+     { "t": "Wat nu wordt uitgewerkt", "p": "Briefjes komen in paren die botsen. Je mag je briefje tonen of zwijgen. De host onthoudt wat je deed. Op het einde komt een blad: wat jullie elkaar niet vertelden." }
+    ],
+    "een": "Do not let your friend ring the bell. I will know.",
+    "twee": "Ring the bell before dinner. Do not say why.",
+    "bijschrift": "Zelf verzonnen voorbeeld van een paar dat botst. Het staat zo niet in het spel.",
+    "regelsTitel": "Mijn advies erbij",
+    "regels": [ "Drie per avond is genoeg: een vroeg, een vlak voor middernacht, een aan tafel.", "Zwijgen en tonen moeten allebei iets opleveren. Anders is er geen keuze.", "Een briefje mag nooit de escaperoom blokkeren.", "Gelukt? Dan merk je dat aan de host. Geen vinkje, wel een knikje." ] },
+
+  { "soort": "zij", "deel": "3", "titel": "Aan tafel",
+    "na": { "foto": "tafel", "voor": "tafel", "tekst": "Een kleed dat rood blijft, ook van dichtbij." },
+    "fotos": [ { "f": "tafel", "b": "Zo zit je aan het diner" }, { "f": "eetzaal", "b": "Binnenkomen: dit beeld is sterk" }, { "f": "tafelglad", "b": "Even later, bijna hetzelfde beeld" } ],
+    "punten": [
+     { "t": "Het kleed gloeit oranje", "erg": 3, "wat": "Van dichtbij is de tafel het helderste ding in de zaal. Van ver is hij mooi donkerrood.", "doe": "Minder licht op de tafel zelf. Zwaarder en doffer rood.", "status": "nu", "op": [0, 14, 56] },
+     { "t": "Een feest zonder eten", "erg": 2, "wat": "Een reuzentafel met een handvol dingen erop. Zo voelt het niet als een diner.", "doe": "Zet het voor de spelers vol: brood, wijn, vet, vliegen. Verderop mag het leeg zijn.", "status": "voorstel", "op": [0, 82, 56] },
+     { "t": "Je zit te ver van elkaar", "erg": 2, "wat": "Dit is het moment om naar elkaar te kijken. Je vriend is een klein hoofd achter een deksel.", "doe": "Zet de twee spelers schuin tegenover elkaar, zonder deksel ertussen.", "status": "voorstel", "op": [0, 43, 46] }
+    ] },
+
+  { "soort": "zij", "deel": "3", "titel": "De escaperoom",
+    "na": { "foto": "puzzel", "voor": "rugleuning", "tekst": "De kroonluchter hangt lager en iedereen kan erbij." },
+    "fotos": [ { "f": "rugleuning", "b": "Wat je ziet als je achter de stoelen staat" }, { "f": "bordjes", "b": "De bordjes boven de tafel, nog leeg" }, { "f": "kaartjes", "b": "De eerste uitleg van de puzzel" } ],
+    "punten": [
+     { "t": "Stoelen als muren", "erg": 3, "wat": "Twee leuningen dekken samen meer dan de helft van het beeld. Net op de plek waar je moet kijken.", "doe": "Laat een leuning vervagen als je er vlak achter staat, of schuif de stoel weg.", "status": "voorstel", "op": [0, 14, 60] },
+     { "t": "Lege bordjes zijn geen hint", "erg": 2, "wat": "Je ziet beige planken aan een lamp. Je denkt niet: die kan ik schoonvegen.", "doe": "Laat op één bordje al een half teken zien, en hang de luchter lager.", "status": "nu", "op": [1, 24, 22] },
+     { "t": "Fout, maar waarom?", "erg": 2, "wat": "“The card is back under its lid” zegt dat het fout is. Niet wat er niet past.", "doe": "Laat de stoel en het bordje samen oplichten.", "status": "nu" }
+    ] },
+
+  { "soort": "vol", "deel": "3", "titel": "En dan is het zwart", "foto": "einde", "positie": "50% 50%",
+    "tekst": "Na een halfuur samen spelen krijg je drie woorden. Geen lach, geen beloning, niets om over na te praten.",
+    "regel": "Voorstel: zes foto’s van jullie eigen avond. Het album zit al in het spel, maar werkt alleen in de hal." },
+
+  { "soort": "curves", "deel": "4", "titel": "De avond toen, en hoe hij kan worden",
+    "max": 30,
+    "grafieken": [
+     { "naam": "Zo was het", "duur": "ongeveer 29 minuten", "delen": [["Film",0,1.17],["Hal",1.17,1.9],["Rondleiding",1.9,4.5],["Kasteel met puzzels",4.5,19.5],["Tafel",19.5,21.2],["Escaperoom",21.2,28.7]], "punten": [[0,1.5],[1.2,2],[2,4],[3.2,3.5],[4.5,5],[6,3.5],[8,2.8],[10,3.6],[12,2.4],[14,3],[16,2.2],[18.5,2.8],[19.4,7],[20.3,5],[21.2,6.5],[23,4.5],[25,4],[27,5.5],[28,7.5],[28.7,3]], "noten": [[12,4.6,"zoeken, lezen en wachten op deuren"]] },
+     { "naam": "Voorstel", "duur": "ongeveer 16,5 minuten", "delen": [["Film",0,1.17],["Hal",1.17,1.75],["Rondleiding",1.75,3.25],["Wandelen",3.25,5.75],["",5.75,6.1],["Tafel",6.1,8.25],["Escaperoom",8.25,15.5],["Slot",15.5,16.5]], "punten": [[0,1.5],[1.2,2],[1.7,4],[2.9,4.6],[3.5,2],[4.4,4.5],[5,6],[5.4,9],[5.7,4.2],[6,8.4],[7,4],[8,7.8],[8.8,4.6],[11,6],[13.5,7.4],[15,9.2],[15.6,3.5],[16.1,6],[16.5,5]], "noten": [[5.4,9.9,"één grote schrik"],[3.5,0.7,"even gewoon"],[8,8.6,"de sloten klikken"]] }
+    ],
+    "voet": "De tijd van de film (68 seconden) en het kasteel (toen 15 minuten, straks 2,5) komt uit het spel. De andere tijden zijn schattingen. De spanning is mijn inschatting, niet gemeten." },
+
+  { "soort": "stappen", "deel": "4", "titel": "De nieuwe avond, stap voor stap",
+    "kern": "De kern is altijd dezelfde: jij ziet iets, je roept je vriend, je trekt aan de ketting. En dan is het weg.",
+    "stappen": [
+     { "u": "0:00", "t": "Film", "p": "Vrolijk in het busje. Overslaan mag altijd.", "g": "Vakantie" },
+     { "u": "1:10", "t": "De hal", "p": "Rondkijken, bellen. De host komt binnen 35 seconden.", "g": "Raar hotel" },
+     { "u": "1:45", "t": "Rondleiding", "p": "Eén regel: wees op tijd. Dan klikt de ketting vast.", "g": "Te beleefd" },
+     { "u": "3:15", "t": "Alles gewoon", "p": "Eén gang, één kamertje, een halve minuut waarin alles klopt.", "g": "Ademen" },
+     { "u": "3:45", "t": "Kleine fouten", "p": "Vrij rondlopen. Per plek klopt één ding niet.", "g": "Zag jij dat?" },
+     { "u": "4:30", "t": "Zelfde plek, anders", "p": "Je komt terug en er is iets verplaatst.", "g": "Twijfel" },
+     { "u": "5:15", "t": "Eén schrik", "p": "Daarna tien seconden stilte.", "g": "De lach stokt" },
+     { "u": "5:45", "t": "Twaalf slagen", "p": "Het licht wijst de weg. Ren, met een ketting eraan.", "g": "Haast" },
+     { "u": "6:05", "t": "Aan tafel", "p": "Eten, praten, een toast. Dan klikken de sloten.", "g": "Te lang gezellig" },
+     { "u": "8:15", "t": "Snelle winst", "p": "De eerste kaart vind je bijna meteen.", "g": "Dit kunnen wij" },
+     { "u": "9:30", "t": "Twee sporen", "p": "Stoelen of luchter. Kies zelf, wissel altijd.", "g": "Druk praten" },
+     { "u": "15:30", "t": "Het slot", "p": "Sleutel, drempel en jullie eigen foto’s.", "g": "Nog eens?" }
+    ],
+    "voet": "Het korte rondlopen, de slagen en de vrije rollen aan tafel worden nu gemaakt. De gewone start, de ene schrik, de snelle winst en de foto’s zijn voorstellen. De tijden zijn schattingen." },
+
+  { "soort": "tweede", "deel": "4", "titel": "Waarom zou je nog eens spelen?", "foto": "lampbordjes",
+    "punten": [
+     { "t": "Sneller binnen", "p": "Een knop “Another evening” begint meteen bij de ketting. De host zegt dat jullie de weg kennen.", "s": "voorstel" },
+     { "t": "Andere stoelen", "p": "Elke avond zitten de gasten ergens anders. Weten hoe het werkt helpt, het antwoord onthouden niet.", "s": "nu" },
+     { "t": "Andere fouten", "p": "Een pot van 25 tot 30 kleine rare dingen. Het spel trekt er elke avond zes tot acht, eerst wat jullie nog niet zagen.", "s": "voorstel" },
+     { "t": "De host onthoudt", "p": "“You were late last time. I kept your plate.” Eén zin is genoeg om je gekend te voelen.", "s": "voorstel" }
+    ] },
+
+  { "soort": "lessen", "deel": "5", "titel": "Wat andere spellen ons leren",
+    "lessen": [
+     { "t": "Toon eerst hoe het hoort", "spel": "P.T. en The Exit 8", "feit": "In P.T. ziet het huis er eerst gewoon en goed verlicht uit. In The Exit 8 zijn de eerste gangen volgens spelers altijd normaal.", "les": "Onze eerste gang na de slaapkamer moet dertig seconden gewoon zijn. Dat maakt alles daarna enger." },
+     { "t": "Te veel schrik is geen schrik", "spel": "Layers of Fear", "feit": "Een recensent vindt dat er zoveel schrikmomenten zijn dat ze hun kracht verliezen.", "les": "Eén groot moment per wandeling. De rest is ver weg, stil en kort." },
+     { "t": "Niemand mag wachten", "spel": "We Were Here Forever", "feit": "Twee mensen zitten vast in een kasteel. Een klacht is dat in sommige puzzels één speler met de duimen draait.", "les": "Dat is ook jullie klacht. Twee sporen, altijd open, voor iedereen." },
+     { "t": "Eerst dezelfde handen", "spel": "Split Fiction", "feit": "Beide spelers delen dezelfde basis. Daarbovenop heeft elke figuur eigen krachten.", "les": "Je lichaam mag iets sneller of grappiger maken, maar nooit de enige sleutel zijn." }
+    ] },
+  { "soort": "lessen", "deel": "5", "titel": "Samen lachen, samen bang",
+    "lessen": [
+     { "t": "Verhalen om door te vertellen", "spel": "Lethal Company", "feit": "Volgens een analyse maakt het spel zelf verhalen die mensen willen doorvertellen.", "les": "Briefjes die botsen doen dat ook. “Had jij dat de hele tijd in je zak?”" },
+     { "t": "Kijk samen terug", "spel": "Content Warning", "feit": "Na een tocht kijkt de groep samen naar de eigen beelden.", "les": "Ons album bestaat al. Zet het op het einde, dan lach je twee keer om hetzelfde." },
+     { "t": "Je stem telt", "spel": "Phasmophobia en R.E.P.O.", "feit": "In beide spellen kan een monster je horen praten.", "les": "Ons spel meet al hoe luid je bent. Laat de host er ook in het kasteel op reageren. Er wordt niets opgenomen." },
+     { "t": "De band is de grap", "spel": "Chained Together", "feit": "Spelers zitten met een ketting aan elkaar. Een recensent beschrijft veel gekibbel.", "les": "De ketting is ons sterkste beeld. Gebruik hem voor grappen en twijfel, nooit als straf." }
+    ],
+    "voet": "Feit: gelezen in een recensie, analyse of winkelpagina, zie de bronnen. Les: mijn eigen oordeel voor ons spel. De andere spellen zijn hiervoor niet gespeeld." },
+
+  { "soort": "lijst", "deel": "6", "titel": "De lijst, in volgorde", "van": 1, "rijen": [
+     ["Rondlopen zonder puzzels, in 2,5 minuut", "groot", "middel", "nu"],
+     ["Iedereen kan alles aanraken", "groot", "groot", "nu"],
+     ["Eetzaal: altijd iets te doen voor allebei", "groot", "groot", "nu"],
+     ["De grote hal sneller laten tekenen", "groot", "groot", "nu"],
+     ["Geen lichaam meer voor de camera", "groot", "klein", "voorstel"],
+     ["Eén tekst tegelijk, en weg als je de kamer verlaat", "groot", "klein", "voorstel"],
+     ["Het papier klein, en maar één keer", "groot", "klein", "voorstel"],
+     ["Eerst dertig seconden gewoon", "groot", "klein", "voorstel"],
+     ["Een fout toont zelf wat er niet past", "groot", "klein", "nu"],
+     ["De computerspeler loopt en doet als een mens", "groot", "middel", "voorstel"],
+     ["Briefjes in paren die botsen", "groot", "middel", "nu"],
+     ["Kleine kamertjes achter kleine deuren", "groot", "middel", "nu"]
+    ], "voet": "Effect en werk zijn mijn inschatting. Bovenaan staat wat het meeste verschil maakt, of wat eerst af moet zijn." },
+  { "soort": "lijst", "deel": "6", "titel": "De lijst, vervolg", "van": 13, "rijen": [
+     ["De host op meer plekken, maar zelden", "groot", "klein", "nu"],
+     ["Muren, behang en stof versleten en dof", "groot", "middel", "nu"],
+     ["Elke avond andere stoelen", "groot", "klein", "nu"],
+     ["Foto’s van jullie avond als slot", "groot", "middel", "voorstel"],
+     ["Een pot vol kleine rare dingen", "groot", "middel", "voorstel"],
+     ["Nieuwe ingang van de eetzaal", "middel", "middel", "nu"],
+     ["De figuren donkerder, met elk één eigen kleur", "middel", "middel", "nu"],
+     ["Niets wit uitgebrand, spelers altijd te zien", "middel", "klein", "voorstel"],
+     ["De tafel vol, de stoelen uit de weg", "middel", "middel", "voorstel"],
+     ["Hulp vragen aan de host met een belletje", "middel", "klein", "voorstel"],
+     ["Verder spelen na een breuk in de verbinding", "middel", "middel", "voorstel"],
+     ["Another evening: meteen bij de ketting", "middel", "klein", "voorstel"],
+     ["Engelse toetsen, geen lege vakjes, klokken gelijk", "klein", "klein", "voorstel"]
+    ] },
+
+  { "soort": "snelheid", "deel": "7", "titel": "Waarom je 30 fps haalt" },
+  { "soort": "driehoeken", "deel": "7", "titel": "Miljoenen driehoeken, en wat eraan gebeurt" },
+
+  { "soort": "vragen", "deel": "8", "titel": "Vragen voor jullie",
+    "vragen": [
+     { "v": "Mag de rondleiding ook korter, tot 90 seconden?", "a": "Ja. Hou één regel, de deuren van de eetzaal en de ketting." },
+     { "v": "Moet te laat aan tafel komen iets kosten?", "a": "Geen straf. Laat de host er de hele avond beleefd op terugkomen." },
+     { "v": "Mag één moment echt twee mensen nodig hebben?", "a": "Ja, één keer in de eetzaal. Wie wat doet kies je zelf." },
+     { "v": "Mogen jullie soms iets verschillends zien?", "a": "Ja, hoogstens twee keer per avond en nooit in de escaperoom." },
+     { "v": "Moet een briefje tonen iets kosten?", "a": "Ja, iets kleins. Anders toon je alles en is het geheim weg." },
+     { "v": "Mag de gymbro zijn roze houden?", "a": "Ja, maar vuil en verschoten." },
+     { "v": "Op welke pc, welk scherm en welke stand haal je 30 fps?", "a": "Schrijf het op. Anders weten we niet of het bij jou opgelost is." },
+     { "v": "Mag het oude plan met gokken en lichaamsdelen weg?", "a": "Ja. Het staat nog in GAME.md en botst met wat jullie nu willen." }
+    ] },
+
+  { "soort": "spoiler", "titel": "SPOILER", "tekst": "Hierna staan de schrikmomenten. Wil je straks nog kunnen schrikken? Sla dan de volgende bladen over, tot aan de bronnen.", "naar": "Voor wie het maakt, niet voor wie het nog moet beleven." },
+  { "soort": "zij", "deel": "Spoiler", "titel": "De host komt je halen",
+    "na": { "foto": "halen", "voor": "s_zwaait", "tekst": "De host in het licht, zonder witte vlekken." },
+    "fotos": [ { "f": "s_zwaait", "b": "Te laat: de host komt vrolijk aangelopen" }, { "f": "s_ver", "b": "Even eerder, heel klein achterin" }, { "f": "s_hand", "b": "Van opzij gepakt" } ],
+    "punten": [
+     { "t": "Het beste idee van het spel", "erg": 0, "wat": "Klein in de verte, dan zwaaiend, dan vlak voor je. Zwaaien is enger dan grijpen.", "doe": "Laat het kleine beeld een seconde langer staan.", "status": "voorstel", "op": [1, 42, 32] },
+     { "t": "Handen en gezicht branden uit", "erg": 2, "wat": "Van dichtbij wordt alles wit door de lamp. De hand is een lichtvlek.", "doe": "Een zwakkere lamp en doffe stof. Hou de helderste plek op de tanden.", "status": "voorstel", "op": [2, 46, 80] },
+     { "t": "Een oude hint op de hand", "erg": 3, "wat": "“The ladder rolls, if somebody strong pushes it.” Op het engste moment lees je over een ladder.", "doe": "Alle teksten weg zodra de host je ziet.", "status": "voorstel", "op": [2, 32, 60] }
+    ] },
+  { "soort": "zij", "deel": "Spoiler", "titel": "Verstopt in het hokje",
+    "na": { "foto": "hokje", "voor": "s_zwart", "tekst": "Zie je nu licht en schoenen in de kier?" },
+    "fotos": [ { "f": "s_mond", "b": "Het gezicht waar alles naartoe werkt" }, { "f": "s_zwart", "b": "Wat je ziet terwijl je verstopt zit" }, { "f": "s_door", "b": "De overgang naar het slepen" } ],
+    "punten": [
+     { "t": "Een balk over de lach", "erg": 3, "wat": "De tekst over het rode wiel staat precies op de mond. De schrik is weg, je gaat lezen.", "doe": "Geen enkele tekst in dit deel, ook geen klok.", "status": "voorstel", "op": [0, 22, 60] },
+     { "t": "Te lang niets te zien", "erg": 3, "wat": "Tien foto’s na elkaar bijna helemaal zwart, met alleen de klok helder. Donker werkt pas als er iets in beweegt.", "doe": "Licht in de kier, en schoenen die voorbijgaan en stoppen.", "status": "voorstel", "op": [1, 38, 40] },
+     { "t": "Twee beelden door elkaar", "erg": 1, "wat": "Het gezicht schuift door het plafond van de gang. Het lijkt een fout, geen droom.", "doe": "Knipper: zwart, en dan word je gesleept.", "status": "voorstel", "op": [2, 34, 60] }
+    ] },
+  { "soort": "host", "deel": "Spoiler", "titel": "Een gezicht dat een masker is",
+    "fotos": ["hostoud", "hostnieuw", "s_balkon"], "ring": [2, 50, 47],
+    "bij": ["Zo was de host", "Nieuw: een masker met een barst", "Uitvergroot uit de eerste foto van de hal"],
+    "punten": [
+     { "t": "Hij staat er al, en niemand ziet het", "p": "Terwijl je de toetsen leest, kijkt hij toe vanaf het balkon. Zet één kaars achter hem. Wie het ziet, roept de ander." },
+     { "t": "Van voren een gezicht", "p": "Pas als hij zich draait zie je de rand. Laat dat één keer gebeuren, aan tafel, zonder muziek." },
+     { "t": "De lege stoel", "p": "Toon één keer een stoel waar hij net nog zat, met een deuk in het kussen." },
+     { "t": "Een derde polsband", "p": "Sta je lang stil, dan hangt er even een derde band aan de ketting." },
+     { "t": "De laatste foto", "p": "In het album staat hij op de laatste foto, vlak achter jullie." }
+    ] },
+
+  { "soort": "bronnen", "deel": "9", "titel": "Bronnen" }
+ ],
+ "snelheid": {
+  "doel": 8.3,
+  "plekken": [
+   { "naam": "Grote hal", "ms": [25, 41], "midden": 35, "fps": "24 tot 40", "na": null },
+   { "naam": "Kasteel", "ms": [14, 20], "midden": 17, "fps": "50 tot 70", "na": null },
+   { "naam": "Eetzaal", "ms": [15, 20], "midden": 17.5, "fps": "50 tot 65", "na": null }
+  ],
+  "winst": [ ["Lampen en hun schaduw uit", 13], ["Tekenen op 0,67 van de grootte", 12], ["Alleen schaduwen uit", 10], ["Effecten achteraf uit", 3.5] ],
+  "uitleg": [
+   { "t": "Je processor is niet het probleem", "p": "De grafische kaart is de rem. Als er niets getekend wordt, duurt een beeld in de hal maar ongeveer 4 milliseconden." },
+   { "t": "Lager zetten alleen lukt niet", "p": "Zelfs op een tiende van de grootte duurde een beeld in de hal nog 13 milliseconden. Er moet dus echt minder getekend worden." },
+   { "t": "Schaduw telt dubbel", "p": "In de hal branden 34 lichten, vijf daarvan met schaduw. Zo’n lamp tekent alles in zijn licht nog een keer." }
+  ],
+  "voet": "Gemeten in het gebouwde spel, 2560 bij 1280, stand High, voor de verbeteringen. Marge: 3 milliseconden meer of minder. In één losse meting was de eetzaal veel trager, 30 tot 39 milliseconden. Dat moet opnieuw gemeten worden."
+ },
+ "driehoeken": {
+  "totaal": [ ["Kasteel", "7,7"], ["Grote hal", "4,1"], ["Eetzaal", "3,1"] ],
+  "dingen": [ ["Tien harnassen", 334], ["Draden van spinnenwebben", 287], ["Borden en bestek", 222], ["Stof in de lucht, met schaduw", 45] ],
+  "antwoord": "Jullie hebben gelijk, dit is zwaar overdreven. Aan spinnenwebben die je amper ziet gaan meer driehoeken dan aan alle borden en bestek samen.",
+  "doen": [
+   { "t": "Wat je niet ziet, niet tekenen", "p": "Kamers achter een dichte deur en dingen achter een muur vallen weg.", "s": "nu" },
+   { "t": "Schaduw alleen waar ze telt", "p": "Minder dingen die schaduw geven. Stof en webben hebben die niet nodig.", "s": "nu" },
+   { "t": "Van ver een simpele vorm", "p": "Een harnas aan de overkant heeft geen klinknagels nodig.", "s": "nu" },
+   { "t": "Details als tekening", "p": "Webben, voegen en vuil in het oppervlak in plaats van in de vorm.", "s": "voorstel" },
+   { "t": "Kleiner tekenen, slim vergroten", "p": "Kan in de hal 12 milliseconden winnen. Het beeld moet wel scherp blijven.", "s": "voorstel" }
+  ],
+  "voet": "Aantallen van de hele scène op het hoogste detail. Je ziet nooit alles tegelijk. Vanaf de start in de hal tekende de kaart er 2,8 miljoen, schaduwen meegeteld. De nieuwe figuren hebben ongeveer anderhalf keer zoveel driehoeken als de oude. Die moeten van ver dus zeker eenvoudiger."
+ },
+ "bronnen": [
+  {"titel":"Steam winkelpagina: We Were Here Forever","url":"https://store.steampowered.com/app/1341290/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Steam: kritische spelersreviews van We Were Here Forever","url":"https://steamcommunity.com/app/1341290/negativereviews/?browsefilter=toprated&filterLanguage=english","gelezen":"pagina, meningen van losse spelers"},
+  {"titel":"TheSixthAxis: We Were Here Forever Review","url":"https://www.thesixthaxis.com/2023/02/08/we-were-here-forever-review/","gelezen":"pagina"},
+  {"titel":"TheXboxHub: We Were Here Forever Review","url":"https://www.thexboxhub.com/we-were-here-forever-review/","gelezen":"pagina"},
+  {"titel":"GameSkinny: We Were Here Forever Review","url":"https://www.gameskinny.com/reviews/we-were-here-forever-review-a-head-scratcher/","gelezen":"alleen een fragment uit de zoekresultaten"},
+  {"titel":"Steam winkelpagina: Escape Simulator","url":"https://store.steampowered.com/app/1435790/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Screen Rant: Escape Simulator Review","url":"https://screenrant.com/escape-simulator-game-review/","gelezen":"pagina"},
+  {"titel":"Adventure Gamers: Escape Simulator","url":"https://adventuregamers.com/?p=187356","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: Escape the Backrooms","url":"https://store.steampowered.com/app/1943950/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Steam: kritische spelersreviews van Escape the Backrooms","url":"https://steamcommunity.com/app/1943950/negativereviews/?browsefilter=toprated&filterLanguage=english","gelezen":"pagina, meningen van losse spelers"},
+  {"titel":"Push Square: Escape the Backrooms","url":"https://www.pushsquare.com/reviews/ps5/escape-the-backrooms","gelezen":"pagina"},
+  {"titel":"Wikipedia: Escape the Backrooms","url":"https://en.wikipedia.org/wiki/Escape_the_Backrooms","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: Lethal Company","url":"https://store.steampowered.com/app/1966720/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Steam: kritische spelersreviews van Lethal Company","url":"https://steamcommunity.com/app/1966720/negativereviews/?browsefilter=toprated&filterLanguage=english","gelezen":"pagina, meningen van losse spelers"},
+  {"titel":"Push to Talk: The 10-Year Journey Behind Lethal Company’s Success","url":"https://www.pushtotalk.gg/p/how-lethal-company-sold-10-million-copies","gelezen":"pagina"},
+  {"titel":"GosuNoob: Lethal Company Preview","url":"https://gosunoob.com/previews/lethal-company-preview-looter-screamer/","gelezen":"pagina"},
+  {"titel":"Wikipedia: Lethal Company","url":"https://en.wikipedia.org/wiki/Lethal_Company","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: R.E.P.O.","url":"https://store.steampowered.com/app/3241660/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Steam: kritische spelersreviews van R.E.P.O.","url":"https://steamcommunity.com/app/3241660/negativereviews/?browsefilter=toprated&filterLanguage=english","gelezen":"pagina, meningen van losse spelers"},
+  {"titel":"Vice: R.E.P.O. is 6-player chaos","url":"https://www.vice.com/en/article/r-e-p-o-is-6-player-chaos-in-the-greatest-way-possible-and-i-cant-get-enough","gelezen":"pagina"},
+  {"titel":"Culture Slate: R.E.P.O. Spoiler-Free Review","url":"https://www.cultureslate.com/gaming-reviews/repo-spoiler-free-review","gelezen":"pagina"},
+  {"titel":"VGTimes: R.E.P.O. Preview","url":"https://vgtimes.com/articles/123261-repo-preview-why-garbage-collection-is-fun.html","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: Content Warning","url":"https://store.steampowered.com/app/2881650/","gelezen":"winkeltekst van de makers"},
+  {"titel":"eXputer: Content Warning Review","url":"https://exputer.com/reviews/content-warning/","gelezen":"pagina"},
+  {"titel":"Gaming.net: Content Warning Review","url":"https://www.gaming.net/reviews/content-warning-review-pc/","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: Phasmophobia","url":"https://store.steampowered.com/app/739630/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Shacknews: Phasmophobia review","url":"https://shacknews.com/article/141986/phasmophobia-review-score","gelezen":"pagina"},
+  {"titel":"GameGrin: So I Tried Phasmophobia","url":"https://www.gamegrin.com/articles/so-i-tried-phasmophobia","gelezen":"pagina"},
+  {"titel":"PC Gamer: Phasmophobia is the best ghost game ever made","url":"https://www.pcgamer.com/phasmophobia-is-the-best-ghost-game-ever-made","gelezen":"pagina, alleen het begin was leesbaar"},
+  {"titel":"Wikipedia: Phasmophobia","url":"https://en.wikipedia.org/wiki/Phasmophobia_(video_game)","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: Split Fiction","url":"https://store.steampowered.com/app/2001120/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Xbox Wire: interview met Josef Fares over Split Fiction","url":"https://news.xbox.com/en-us/2025/03/05/split-fiction-josef-fares-interview/","gelezen":"pagina"},
+  {"titel":"AV Club: interview met Josef Fares over It Takes Two","url":"https://www.avclub.com/josef-fares-it-takes-two-interview","gelezen":"pagina"},
+  {"titel":"VGC: Split Fiction review","url":"https://www.videogameschronicle.com/review/split-fiction-review/","gelezen":"pagina"},
+  {"titel":"Shacknews: Split Fiction review","url":"https://shacknews.com/article/143312/split-fiction-review-score","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: Chained Together","url":"https://store.steampowered.com/app/2567870/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Steam: kritische spelersreviews van Chained Together","url":"https://steamcommunity.com/app/2567870/negativereviews/?browsefilter=toprated&filterLanguage=english","gelezen":"pagina, meningen van losse spelers"},
+  {"titel":"Gaming.net: Chained Together Review","url":"https://www.gaming.net/reviews/chained-together-review-pc/","gelezen":"pagina"},
+  {"titel":"Dexerto: What is Chained Together?","url":"https://www.dexerto.com/gaming/what-is-chained-together-new-only-up-style-co-op-game-quickly-takes-over-twitch-2787791/","gelezen":"pagina"},
+  {"titel":"Wikipedia: Chained Together","url":"https://en.wikipedia.org/wiki/Chained_Together","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: Layers of Fear (2016)","url":"https://store.steampowered.com/app/391720/","gelezen":"winkeltekst van de makers"},
+  {"titel":"PCWorld: Layers of Fear review","url":"https://www.pcworld.com/article/3035541/layers-of-fear-review-an-unsettling-subversion-of-expectations.html","gelezen":"pagina"},
+  {"titel":"Game Rant: Layers of Fear Review","url":"https://gamerant.com/layers-of-fear-review/","gelezen":"pagina"},
+  {"titel":"Game Informer: Layers of Fear Review","url":"https://gameinformer.com/games/layers_of_fear/b/pc/archive/2016/02/19/layers-of-fear-review-gameinformer.aspx","gelezen":"alleen een fragment uit de zoekresultaten"},
+  {"titel":"Kill Screen: The corridor and the corner","url":"https://killscreen.com/pt-turns-corner-horror","gelezen":"pagina"},
+  {"titel":"Game Developer: P.T. game analysis","url":"https://www.gamedeveloper.com/design/p-t-silent-hills-teaser-game-analysis","gelezen":"pagina"},
+  {"titel":"Wikipedia: P.T.","url":"https://en.wikipedia.org/wiki/P.T._(video_game)","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: Superliminal","url":"https://store.steampowered.com/app/1049410/","gelezen":"winkeltekst van de makers"},
+  {"titel":"DigiPen: interview met ontwerper Logan Fieth","url":"https://digipen.edu/showcase/news/digipen-alumni-logan-fieth-bends-minds-with-viral-puzzler-superliminal","gelezen":"pagina"},
+  {"titel":"PC Gamer: Size is ruled by perspective in Superliminal","url":"https://www.pcgamer.com/size-is-ruled-by-perspective-in-the-bizarre-dreamworld-of-superliminal","gelezen":"pagina"},
+  {"titel":"The Tech: Superliminal review","url":"https://thetech.com/2021/01/20/superliminal-review","gelezen":"pagina"},
+  {"titel":"GamingTrend: Superliminal Review","url":"https://gamingtrend.com/reviews/eye-of-the-beholder-superliminal-review/","gelezen":"pagina"},
+  {"titel":"Wikipedia: Superliminal","url":"https://en.wikipedia.org/wiki/Superliminal_(video_game)","gelezen":"pagina"},
+  {"titel":"Steam winkelpagina: The Exit 8","url":"https://store.steampowered.com/app/2653790/","gelezen":"winkeltekst van de makers"},
+  {"titel":"Wikipedia: The Exit 8","url":"https://en.wikipedia.org/wiki/The_Exit_8","gelezen":"pagina"},
+  {"titel":"Steam-forum: spelers over de eerste gangen van The Exit 8","url":"https://steamcommunity.com/app/2653790/discussions/0/4035851881538765319","gelezen":"pagina, uitleg van spelers en niet van de maker"},
+  {"titel":"GameSpew: The Exit 8 Walkthrough","url":"https://www.gamespew.com/2025/08/the-exit-8-walkthrough/","gelezen":"pagina"},
+  {"titel":"TheXboxHub: The Exit 8 Review","url":"https://www.thexboxhub.com/the-exit-8-review/","gelezen":"pagina"},
+  {"titel":"Game Developer: How a game jam on sacrifices became Inscryption","url":"https://www.gamedeveloper.com/design/how-game-jam-sacrifices-became-inscryption","gelezen":"pagina"},
+  {"titel":"PC Gamer: Inscryption review","url":"https://www.pcgamer.com/inscryption-review/","gelezen":"pagina, alleen het begin was leesbaar"},
+  {"titel":"Room Escape Artist: Inscryption Review","url":"https://roomescapeartist.com/2022/04/20/inscryption-review/","gelezen":"pagina"},
+  {"titel":"TechRaptor: Inscryption Makes A Game of Cards Creepy","url":"https://techraptor.net/gaming/previews/inscryption-makes-game-of-cards-creepy","gelezen":"alleen een fragment uit de zoekresultaten"},
+  {"titel":"The Codex: 13 Rules for Escape Room Puzzle Design","url":"https://thecodex.ca/13-rules-for-escape-room-puzzle-design/","gelezen":"pagina"},
+  {"titel":"Sherlocked: Player focused escape room puzzle design","url":"https://www.sherlocked.nl/blog/player-focused-escape-room-puzzle-design","gelezen":"pagina"}
+ ]
+}

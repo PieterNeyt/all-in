@@ -1,0 +1,20 @@
+{
+  "lines": [
+    {"id":"gerald.greet.1","speaker":"Gerald","scene":"night","trigger":"gerald.greet","text":"Bring me things. Some are worth more than others.","variants":[]},
+    {"id":"gerald.idle.1","speaker":"Gerald","scene":"night","trigger":"gerald.idle","text":"Keep your voice down. He counts them.","variants":[]},
+    {"id":"gerald.idle.6","speaker":"Gerald","scene":"night","trigger":"gerald.idle","text":"I gave it five stars. He asked so nicely.","variants":[]},
+    {"id":"gerald.idle.3","speaker":"Gerald","scene":"night","trigger":"gerald.idle","text":"Gold is good. Old is good. Warm is not good.","variants":[]},
+    {"id":"gerald.idle.4","speaker":"Gerald","scene":"night","trigger":"gerald.idle","text":"Is that door really shut?","variants":[]},
+    {"id":"gerald.idle.7","speaker":"Gerald","scene":"night","trigger":"gerald.idle","text":"One night, I booked. One.","variants":[]},
+    {"id":"gerald.buy.1","speaker":"Gerald","scene":"night","trigger":"gerald.buy","text":"Take it. It was not mine either.","variants":[]},
+    {"id":"gerald.buy.2","speaker":"Gerald","scene":"night","trigger":"gerald.buy","text":"No refunds. Nobody ever came back for one.","variants":[]},
+    {"id":"gerald.buy.3","speaker":"Gerald","scene":"night","trigger":"gerald.buy","text":"The last one had it for a whole night.","variants":[]},
+    {"id":"gerald.sell.1","speaker":"Gerald","scene":"night","trigger":"gerald.sell","text":"Yes. Yes. More of these.","variants":[]},
+    {"id":"gerald.sell.2","speaker":"Gerald","scene":"night","trigger":"gerald.sell","text":"I know whose this was. He does not need it.","variants":[]},
+    {"id":"gerald.sell.3","speaker":"Gerald","scene":"night","trigger":"gerald.sell","text":"Still a little wet. Never mind.","variants":[]},
+    {"id":"gerald.read.1","speaker":"Driver","scene":"night","trigger":"gerald.read","text":"Oru vash temmin. Kel oru dath.","variants":[]},
+    {"id":"gerald.read.2","speaker":"Nerd","scene":"night","trigger":"gerald.read","text":"Oru vash temmin. Kel oru dath.","variants":[]},
+    {"id":"gerald.read.3","speaker":"Tourist","scene":"night","trigger":"gerald.read","text":"Oru vash temmin. Kel oru dath.","variants":[]},
+    {"id":"gerald.read.4","speaker":"Bro","scene":"night","trigger":"gerald.read","text":"Oru vash temmin. Kel oru dath.","variants":[]}
+  ]
+}

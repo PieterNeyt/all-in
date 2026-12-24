@@ -1,0 +1,62 @@
+look_hall|look_hall_start_door.png|Hall, door, start   median 12,2  black 5   SLOW
+look_hall|look_hall_start_middle.png|Hall, middle, start   median 17,6  black 2   SLOW
+look_hall|look_hall_start_far_door.png|Hall, far door, start   median 12,2  black 8   SLOW
+look_hall|look_hall_last_door.png|Hall, door, last   median 8,6  black 20   SLOW
+look_hall|look_hall_last_middle.png|Hall, middle, last   median 11,8  black 8   SLOW
+look_hall|look_hall_last_far_door.png|Hall, far door, last   median 8,6  black 17   SLOW
+look_bedroom|look_bedroom_start_door.png|Bedroom, door, start   median 10,2  black 14   SLOW
+look_bedroom|look_bedroom_start_middle.png|Bedroom, middle, start   median 3,5  black 17   TOO DARK, NOTHING LIT, SLOW
+look_bedroom|look_bedroom_start_far_door.png|Bedroom, far door, start   median 12,2  black 4   SLOW
+look_bedroom|look_bedroom_last_door.png|Bedroom, door, last   median 10,2  black 15   SLOW
+look_bedroom|look_bedroom_last_middle.png|Bedroom, middle, last   median 3,1  black 17   SLOW
+look_bedroom|look_bedroom_last_far_door.png|Bedroom, far door, last   median 12,2  black 4   TOO BRIGHT
+look_arched_corridor|look_arched_corridor_start_door.png|Arched corridor, door, start   median 0,4  black 45   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_arched_corridor|look_arched_corridor_start_middle.png|Arched corridor, middle, start   median 0,0  black 76   TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+look_arched_corridor|look_arched_corridor_start_hide.png|Arched corridor, hide, start   median 0,0  black 78   TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+look_arched_corridor|look_arched_corridor_last_door.png|Arched corridor, door, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_arched_corridor|look_arched_corridor_last_middle.png|Arched corridor, middle, last   median 0,0  black 91   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_arched_corridor|look_arched_corridor_last_hide.png|Arched corridor, hide, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_library|look_library_start_door.png|Library, door, start   median 0,8  black 53   TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+look_library|look_library_start_middle.png|Library, middle, start   median 0,4  black 57   TOO DARK, TOO MUCH BLACK, SLOW
+look_library|look_library_start_hide.png|Library, hide, start   median 1,2  black 46   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_library|look_library_last_door.png|Library, door, last   median 0,0  black 95   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_library|look_library_last_middle.png|Library, middle, last   median 0,0  black 99   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_library|look_library_last_hide.png|Library, hide, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_bathhouse|look_bathhouse_start_door.png|BathHouse, door, start   median 0,4  black 69   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_bathhouse|look_bathhouse_start_middle.png|BathHouse, middle, start   median 0,8  black 62   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_bathhouse|look_bathhouse_start_hide.png|BathHouse, hide, start   median 0,4  black 76   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_bathhouse|look_bathhouse_last_door.png|BathHouse, door, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+look_bathhouse|look_bathhouse_last_middle.png|BathHouse, middle, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+look_bathhouse|look_bathhouse_last_hide.png|BathHouse, hide, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_chair_room|look_chair_room_start_door.png|Chair room, door, start   median 0,0  black 71   TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+look_chair_room|look_chair_room_start_middle.png|Chair room, middle, start   median 0,0  black 74   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_chair_room|look_chair_room_start_hide.png|Chair room, hide, start   median 0,0  black 91   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_chair_room|look_chair_room_last_door.png|Chair room, door, last   median 0,0  black 99   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_chair_room|look_chair_room_last_middle.png|Chair room, middle, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_chair_room|look_chair_room_last_hide.png|Chair room, hide, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_portrait_gallery|look_portrait_gallery_start_door.png|Portrait gallery, door, start   median 0,4  black 65   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_portrait_gallery|look_portrait_gallery_start_middle.png|Portrait gallery, middle, start   median 0,0  black 68   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_portrait_gallery|look_portrait_gallery_start_hide.png|Portrait gallery, hide, start   median 0,0  black 83   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_portrait_gallery|look_portrait_gallery_last_door.png|Portrait gallery, door, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_portrait_gallery|look_portrait_gallery_last_middle.png|Portrait gallery, middle, last   median 0,0  black 88   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_portrait_gallery|look_portrait_gallery_last_hide.png|Portrait gallery, hide, last   median 0,0  black 100   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_dining_hall|look_dining_hall_start_door.png|Dining hall, door, start   median 1,6  black 34   TOO DARK, NOTHING LIT
+look_dining_hall|look_dining_hall_start_middle.png|Dining hall, middle, start   median 1,2  black 39   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_dining_hall|look_dining_hall_start_hide.png|Dining hall, hide, start   median 0,8  black 35   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_dining_hall|look_dining_hall_last_door.png|Dining hall, door, last   median 0,0  black 95   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_dining_hall|look_dining_hall_last_middle.png|Dining hall, middle, last   median 0,0  black 99   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_dining_hall|look_dining_hall_last_hide.png|Dining hall, hide, last   median 0,0  black 93   TOO DARK, NOTHING LIT, TOO MUCH BLACK
+look_shop|look_shop_start_1,3_m.png|Shop, 1,3 m, start   median 7,1  black 17   
+look_shop|look_shop_start_2,6_m.png|Shop, 2,6 m, start   median 4,7  black 19   
+look_demon|look_demon_start_light_0,0.png|Demon, 0,0, start light   median 0,0  black 77   HE IS TOO DARK
+look_demon|look_demon_start_light_0,5.png|Demon, 0,5, start light   median 0,0  black 77   HE IS TOO DARK
+look_demon|look_demon_start_light_0,8.png|Demon, 0,8, start light   median 0,0  black 77   HE IS TOO DARK
+look_demon|look_demon_start_light_1,0.png|Demon, 1,0, start light   median 0,0  black 78   HE IS TOO DARK
+look_demon|look_demon_real_light_0,0.png|Demon, 0,0, real light   median 0,0  black 77   HE IS TOO DARK
+look_demon|look_demon_real_light_0,5.png|Demon, 0,5, real light   median 0,0  black 77   HE IS TOO DARK
+look_demon|look_demon_real_light_0,8.png|Demon, 0,8, real light   median 0,0  black 77   HE IS TOO DARK
+look_demon|look_demon_real_light_1,0.png|Demon, 1,0, real light   median 0,0  black 100   HE IS TOO DARK
+look_scare|look_scare_scare_0,3_s.png|Scare, 0,3 s, scare   median 0,0  black 66   
+look_scare|look_scare_scare_0,8_s.png|Scare, 0,8 s, scare   median 0,0  black 66   
+look_scare|look_scare_scare_1,3_s.png|Scare, 1,3 s, scare   median 0,8  black 48   
+look_scare|look_scare_scare_1,8_s.png|Scare, 1,8 s, scare   median 0,0  black 100   

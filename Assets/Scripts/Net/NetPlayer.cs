@@ -4,20 +4,21 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-// A body at one moment. At is the clock of the sender in seconds.
+// A body at one moment. At is the clock of the sender in seconds. With a Crew the body stands in that Room, otherwise in the world.
 public struct Moved : INetworkSerializeByMemcpy
 {
     public float At;
-    public int Scene;
+    public int Scene, Room;
     public BodyState Body;
+    // Where the hunter is, from the host; Room is -1 when he is away.
+    public RoomSpot Him;
 }
 
 // A person behind a computer: who they are and whether they are ready, and in the castle where their body is.
 public class NetPlayer : NetworkBehaviour
 {
     public static readonly List<NetPlayer> Everybody = new List<NetPlayer>();
-    // The body of whoever left the castle. Only for the host.
-    static Speaker? gone;
+
 
     readonly NetworkVariable<Speaker> who = new NetworkVariable<Speaker>(Speaker.Nerd);
     readonly NetworkVariable<bool> isReady = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -25,11 +26,16 @@ public class NetPlayer : NetworkBehaviour
     readonly NetworkVariable<FixedString32Bytes> has = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<FixedString32Bytes> stands = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Moved> stoodAt = new NetworkVariable<Moved>(new Moved { Scene = -1 });
+    readonly NetworkVariable<bool> isIn = new NetworkVariable<bool>();
 
     public static NetPlayer Mine => Everybody.Find(p => p.IsLocalPlayer);
     public static NetPlayer Of(Speaker who) => Everybody.Find(p => p.Who == who);
 
     public Speaker Who => who.Value;
+    // Plays along in the night. Whoever comes later first waits for the door to be shut.
+    public bool IsIn => isIn.Value;
+    // Only on the host.
+    public void LetIn() => isIn.Value = true;
     public string Has => has.Value.ToString();
     public string Stands => stands.Value.ToString();
     string toldHas = "";
@@ -60,11 +66,7 @@ public class NetPlayer : NetworkBehaviour
         DontDestroyOnLoad(gameObject);
         if (IsServer)
         {
-            NetPlayer other = Everybody.Find(p => p != this);
-            if (other == null) gone = null;
-            // Whoever comes back gets the same body, also when the host went into it in the meantime.
-            else if (other.Who == gone) other.who.Value = gone == Speaker.Nerd ? Speaker.Driver : Speaker.Nerd;
-            who.Value = other != null && other.Who == Speaker.Nerd ? Speaker.Driver : Speaker.Nerd;
+            who.Value = Session.Now.Enter(OwnerClientId);
             if (NetStage.Now != null) stoodAt.Value = new Moved { Scene = NetStage.Now.Scene, Body = Array.Find(NetStage.Now.Bodies, b => b.Who == Who).State };
         }
         if (IsOwner) NetworkManager.NetworkTickSystem.Tick += Send;
@@ -73,7 +75,7 @@ public class NetPlayer : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         Everybody.Remove(this);
-        if (IsServer && !IsOwner && NetStage.Now != null) gone = Who;
+
         if (IsOwner) NetworkManager.NetworkTickSystem.Tick -= Send;
     }
 
@@ -81,21 +83,23 @@ public class NetPlayer : NetworkBehaviour
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
     public void ChooseRpc(Speaker wanted)
     {
-        NetPlayer other = Of(wanted);
-        if (NetStage.Now != null || IsReady || other == this || wanted != Speaker.Nerd && wanted != Speaker.Driver) return;
-        if (other != null)
-        {
-            if (other.IsReady) return;
-            other.who.Value = Who;
-        }
-        who.Value = wanted;
+        if (!Session.IsPlaying) Take(wanted);
     }
 
-    // The host alone in the castle went into the other body.
-    public void Take(Speaker other) => who.Value = other;
+    // Only on the host.
+    public void Take(Speaker wanted)
+    {
+        if (!Session.Now.Choose(OwnerClientId, wanted, id => Everybody.Exists(p => p.OwnerClientId == id && p.IsReady))) return;
+        foreach (NetPlayer player in Everybody) player.who.Value = Session.Now.BodyOf(player.OwnerClientId);
+    }
 
     void Send()
     {
+        if (Crew.Now != null)
+        {
+            if (Crew.Now.IsIn) MovedRpc(Crew.Now.Tell());
+            return;
+        }
         NetStage stage = NetStage.Now;
         if (stage == null || !stage.IsReady) return;
         MovedRpc(new Moved { At = Time.unscaledTime, Scene = stage.Scene, Body = stage.Me.State });
@@ -104,7 +108,8 @@ public class NetPlayer : NetworkBehaviour
     [Rpc(SendTo.NotMe, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Owner)]
     void MovedRpc(Moved moved)
     {
-        if (NetStage.Now != null) NetStage.Now.Hear(Who, moved);
+        if (Crew.Now != null) Crew.Now.Hear(OwnerClientId, (int)Who, moved);
+        else if (NetStage.Now != null) NetStage.Now.Hear(Who, moved);
     }
 
     [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Owner)]
@@ -115,9 +120,5 @@ public class NetPlayer : NetworkBehaviour
 
     // The editor can keep statics between two games.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Clear()
-    {
-        Everybody.Clear();
-        gone = null;
-    }
+    static void Clear() => Everybody.Clear();
 }

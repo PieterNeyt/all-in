@@ -51,6 +51,7 @@ public static class RoomMaker
             HallScene.SizeShadows(lamps);
             Flames(placed, lamps.GetComponentsInChildren<Light>());
             foreach (RoomPlan.Spot spot in plan.Spots) Empty(spot.Name, spots, spot.At, spot.Turn);
+            RoomPlaces.Add(root.transform, plan);
 
             bool hasDoorway = AssetDatabase.LoadAssetAtPath<GameObject>($"{Model.Folder}/Doorway.prefab") != null;
             for (int i = 0; i < plan.Ports.Length; i++)

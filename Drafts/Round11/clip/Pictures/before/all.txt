@@ -1,0 +1,782 @@
+Cutlery others 2 turn: head 0,0 torso 10,8 legs 0,0 arms 0,0 hands 0,0
+Cutlery mine 2 look down: head 0,0 torso 8,1 legs 0,0 arms 0,0 hands 0,0
+Cutlery others 3 turn: head 0,0 torso 2,5 legs 0,0 arms 0,0 hands 0,0
+Dentures others 2 turn: head 0,0 torso 11,4 legs 0,0 arms 0,0 hands 0,3
+Dentures mine 2 look down: head 0,0 torso 7,0 legs 0,0 arms 0,0 hands 0,3
+Dentures others 3 turn: head 0,0 torso 3,6 legs 0,0 arms 0,0 hands 0,4
+Receiver others 2 turn: head 0,0 torso 10,2 legs 0,0 arms 0,0 hands 0,0
+Receiver mine 2 look down: head 0,0 torso 8,0 legs 0,0 arms 0,0 hands 0,0
+Receiver others 3 turn: head 0,0 torso 2,6 legs 0,0 arms 0,0 hands 0,0
+PocketWatch others 2 turn: head 0,0 torso 5,0 legs 0,0 arms 0,0 hands 0,0
+RoomKeys others 2 turn: head 0,0 torso 10,6 legs 0,0 arms 0,0 hands 0,0
+RoomKeys mine 2 look down: head 0,0 torso 5,4 legs 0,0 arms 0,0 hands 0,0
+RoomKeys others 3 turn: head 0,0 torso 2,5 legs 0,0 arms 0,0 hands 0,0
+Doll others 2 turn: head 0,0 torso 11,8 legs 0,0 arms 0,0 hands 0,0
+Doll mine 2 look down: head 0,0 torso 11,7 legs 0,0 arms 0,0 hands 0,0
+Doll others 3 turn: head 0,0 torso 3,8 legs 0,0 arms 0,0 hands 0,0
+Teapot others 2 look down: head 0,0 torso 1,5 legs 0,0 arms 0,0 hands 0,0
+Teapot others 2 turn: head 0,0 torso 14,1 legs 0,0 arms 0,0 hands 0,0
+Teapot mine 2 look down: head 0,0 torso 13,8 legs 0,0 arms 0,0 hands 0,0
+Teapot others 3 stand: head 0,0 torso 5,4 legs 0,0 arms 0,0 hands 0,0
+Teapot others 3 look down: head 0,0 torso 6,0 legs 0,0 arms 0,0 hands 0,0
+Teapot others 3 turn: head 0,0 torso 9,5 legs 0,3 arms 1,9 hands 0,0
+Teapot others 3 walk: head 0,0 torso 6,1 legs 0,0 arms 0,0 hands 0,0
+Teapot others 3 run: head 0,0 torso 5,9 legs 0,0 arms 0,0 hands 0,0
+Teapot others 3 stairs up: head 0,0 torso 5,5 legs 0,0 arms 0,0 hands 0,0
+Teapot others 3 stairs down: head 0,0 torso 6,3 legs 0,0 arms 0,0 hands 0,0
+Teapot mine 3 look down: head 0,0 torso 3,6 legs 0,0 arms 0,0 hands 0,0
+Teapot others 4 turn: head 0,0 torso 2,2 legs 0,0 arms 0,0 hands 0,0
+Teapot mine 4 look down: head 0,0 torso 2,8 legs 0,0 arms 0,0 hands 0,0
+Crow others 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 turn: head 0,0 torso 10,8 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 look down: head 0,0 torso 12,7 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,1 hands 1,4
+Crow others 3 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow others 3 look down: head 0,0 torso 0,6 legs 0,0 arms 0,2 hands 1,4
+Crow others 3 turn: head 0,6 torso 5,8 legs 0,0 arms 0,3 hands 1,4
+Crow others 3 walk: head 0,0 torso 1,3 legs 0,0 arms 0,1 hands 1,4
+Crow others 3 run: head 0,0 torso 1,1 legs 0,0 arms 0,1 hands 1,4
+Crow others 3 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,1 hands 1,4
+Crow others 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,1 hands 1,4
+Crow others 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,1 hands 1,4
+Crow others 3 stairs down: head 0,0 torso 0,6 legs 0,0 arms 0,1 hands 1,4
+Crow mine 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow mine 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+Crow others 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,1 hands 1,2
+Crow others 4 turn: head 0,0 torso 0,1 legs 0,0 arms 0,2 hands 1,2
+Crow others 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow others 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 look down: head 0,0 torso 0,4 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Crow mine 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+MusicBox others 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 turn: head 0,0 torso 12,8 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 look down: head 0,0 torso 11,2 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 3 look down: head 0,0 torso 1,2 legs 0,0 arms 0,0 hands 0,8
+MusicBox others 3 turn: head 0,0 torso 7,0 legs 0,0 arms 0,0 hands 0,8
+MusicBox others 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox others 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+MusicBox mine 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+Suitcase others 2 stand: head 0,0 torso 0,0 legs 7,3 arms 0,0 hands 0,0
+Suitcase others 2 look up: head 0,0 torso 0,0 legs 7,3 arms 0,0 hands 0,0
+Suitcase others 2 look down: head 0,0 torso 0,0 legs 7,3 arms 0,0 hands 0,0
+Suitcase others 2 turn: head 0,0 torso 0,0 legs 6,0 arms 0,0 hands 0,0
+Suitcase others 2 walk: head 0,0 torso 0,0 legs 5,6 arms 0,0 hands 0,0
+Suitcase others 2 run: head 0,0 torso 0,0 legs 6,0 arms 0,0 hands 0,0
+Suitcase others 2 crouch: head 0,0 torso 6,5 legs 7,1 arms 0,0 hands 0,0
+Suitcase others 2 crouch walk: head 0,0 torso 8,1 legs 8,4 arms 0,0 hands 0,0
+Suitcase others 2 stairs up: head 0,0 torso 0,0 legs 5,1 arms 0,0 hands 0,0
+Suitcase others 2 stairs down: head 0,0 torso 0,0 legs 5,5 arms 0,0 hands 0,0
+Suitcase mine 2 stand: head 0,0 torso 0,0 legs 7,3 arms 0,0 hands 0,0
+Suitcase mine 2 look up: head 0,0 torso 0,0 legs 7,3 arms 0,0 hands 0,0
+Suitcase mine 2 look down: head 0,0 torso 0,0 legs 7,3 arms 0,0 hands 0,0
+Suitcase mine 2 turn: head 0,0 torso 0,0 legs 6,0 arms 0,0 hands 0,0
+Suitcase mine 2 walk: head 0,0 torso 0,0 legs 5,6 arms 0,0 hands 0,0
+Suitcase mine 2 run: head 0,0 torso 0,0 legs 6,0 arms 0,0 hands 0,0
+Suitcase mine 2 crouch: head 0,0 torso 6,5 legs 7,1 arms 0,0 hands 0,0
+Suitcase mine 2 crouch walk: head 0,0 torso 8,1 legs 8,4 arms 0,0 hands 0,0
+Suitcase mine 2 stairs up: head 0,0 torso 0,0 legs 5,1 arms 0,0 hands 0,0
+Suitcase mine 2 stairs down: head 0,0 torso 0,0 legs 5,5 arms 0,0 hands 0,0
+Suitcase others 1 turn: head 0,0 torso 0,0 legs 3,1 arms 0,0 hands 0,0
+Suitcase others 1 crouch: head 0,0 torso 0,0 legs 4,3 arms 0,0 hands 0,0
+Suitcase others 1 crouch walk: head 0,0 torso 0,0 legs 4,5 arms 0,0 hands 0,0
+Suitcase mine 1 turn: head 0,0 torso 0,0 legs 3,1 arms 0,0 hands 0,0
+Suitcase mine 1 crouch: head 0,0 torso 0,0 legs 4,3 arms 0,0 hands 0,0
+Suitcase mine 1 crouch walk: head 0,0 torso 0,0 legs 4,5 arms 0,0 hands 0,0
+Suitcase others 3 stand: head 0,0 torso 0,0 legs 1,1 arms 0,0 hands 0,0
+Suitcase others 3 look up: head 0,0 torso 0,0 legs 1,1 arms 0,0 hands 0,0
+Suitcase others 3 look down: head 0,0 torso 0,0 legs 1,1 arms 0,0 hands 0,0
+Suitcase others 3 turn: head 0,0 torso 0,0 legs 1,3 arms 0,0 hands 0,0
+Suitcase others 3 crouch: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase others 3 crouch walk: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase mine 3 stand: head 0,0 torso 0,0 legs 1,1 arms 0,0 hands 0,0
+Suitcase mine 3 look up: head 0,0 torso 0,0 legs 1,1 arms 0,0 hands 0,0
+Suitcase mine 3 look down: head 0,0 torso 0,0 legs 1,1 arms 0,0 hands 0,0
+Suitcase mine 3 turn: head 0,0 torso 0,0 legs 1,3 arms 0,0 hands 0,0
+Suitcase mine 3 crouch: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase mine 3 crouch walk: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase others 4 stand: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase others 4 look up: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase others 4 look down: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase others 4 turn: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase others 4 walk: head 0,0 torso 0,0 legs 1,9 arms 0,0 hands 0,0
+Suitcase others 4 run: head 0,0 torso 0,0 legs 2,3 arms 0,0 hands 0,0
+Suitcase others 4 crouch: head 0,0 torso 0,0 legs 4,5 arms 0,0 hands 0,0
+Suitcase others 4 crouch walk: head 0,0 torso 1,3 legs 4,8 arms 0,0 hands 0,0
+Suitcase others 4 stairs up: head 0,0 torso 0,0 legs 3,4 arms 0,0 hands 0,0
+Suitcase others 4 stairs down: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase mine 4 stand: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase mine 4 look up: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase mine 4 look down: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase mine 4 turn: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Suitcase mine 4 walk: head 0,0 torso 0,0 legs 1,9 arms 0,0 hands 0,0
+Suitcase mine 4 run: head 0,0 torso 0,0 legs 2,3 arms 0,0 hands 0,0
+Suitcase mine 4 crouch: head 0,0 torso 0,0 legs 4,5 arms 0,0 hands 0,0
+Suitcase mine 4 crouch walk: head 0,0 torso 1,3 legs 4,8 arms 0,0 hands 0,0
+Suitcase mine 4 stairs up: head 0,0 torso 0,0 legs 3,4 arms 0,0 hands 0,0
+Suitcase mine 4 stairs down: head 0,0 torso 0,0 legs 3,5 arms 0,0 hands 0,0
+Candlestick others 2 turn: head 0,0 torso 11,4 legs 0,0 arms 0,0 hands 0,0
+Candlestick mine 2 look down: head 0,0 torso 11,8 legs 0,0 arms 0,0 hands 0,0
+Candlestick others 3 look down: head 0,0 torso 1,6 legs 0,0 arms 0,0 hands 0,0
+Candlestick others 3 turn: head 0,8 torso 6,7 legs 0,0 arms 0,0 hands 0,0
+Candlestick mine 3 look down: head 0,0 torso 1,1 legs 0,0 arms 0,0 hands 0,0
+Candlestick others 4 turn: head 0,0 torso 6,5 legs 0,0 arms 0,0 hands 0,0
+Candlestick mine 4 look down: head 0,0 torso 1,9 legs 0,0 arms 0,0 hands 0,0
+Helmet others 2 stand: head 0,0 torso 0,0 legs 0,0 arms 2,4 hands 5,5
+Helmet others 2 look up: head 0,0 torso 0,0 legs 0,0 arms 4,2 hands 8,9
+Helmet others 2 look down: head 0,0 torso 0,0 legs 0,0 arms 6,5 hands 8,7
+Helmet others 2 turn: head 0,0 torso 13,0 legs 0,0 arms 2,5 hands 5,5
+Helmet others 2 walk: head 0,0 torso 0,0 legs 0,0 arms 2,4 hands 5,5
+Helmet others 2 run: head 0,0 torso 0,0 legs 0,0 arms 2,4 hands 5,5
+Helmet others 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 2,4 hands 5,5
+Helmet others 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 2,4 hands 5,5
+Helmet others 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 2,4 hands 5,5
+Helmet others 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 2,4 hands 5,5
+Helmet mine 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,3 hands 5,5
+Helmet mine 2 look up: head 0,0 torso 0,0 legs 0,0 arms 6,6 hands 9,8
+Helmet mine 2 look down: head 0,0 torso 11,9 legs 0,0 arms 6,2 hands 9,8
+Helmet mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,5
+Helmet mine 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,5
+Helmet mine 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,5
+Helmet mine 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 2,0 hands 5,5
+Helmet mine 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 1,9 hands 5,5
+Helmet mine 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 1,8 hands 5,5
+Helmet mine 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,5 hands 5,5
+Helmet others 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,3 hands 5,6
+Helmet others 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 9,0
+Helmet others 1 look down: head 0,0 torso 0,0 legs 0,0 arms 5,8 hands 8,6
+Helmet others 1 turn: head 0,0 torso 0,0 legs 0,0 arms 1,3 hands 5,6
+Helmet others 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,3 hands 5,6
+Helmet others 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,3 hands 5,6
+Helmet others 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,3 hands 5,6
+Helmet others 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,3 hands 5,6
+Helmet others 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,3 hands 5,6
+Helmet others 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,3 hands 5,6
+Helmet mine 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 1 look up: head 0,0 torso 0,0 legs 0,0 arms 5,8 hands 9,8
+Helmet mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 5,5 hands 9,8
+Helmet mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet others 3 stand: head 0,0 torso 0,0 legs 0,0 arms 3,5 hands 5,6
+Helmet others 3 look up: head 0,0 torso 0,0 legs 0,0 arms 6,0 hands 8,5
+Helmet others 3 look down: head 0,0 torso 0,7 legs 0,0 arms 7,3 hands 9,3
+Helmet others 3 turn: head 0,0 torso 6,0 legs 0,0 arms 3,7 hands 5,6
+Helmet others 3 walk: head 0,0 torso 1,5 legs 0,0 arms 3,5 hands 5,6
+Helmet others 3 run: head 0,0 torso 1,3 legs 0,0 arms 3,5 hands 5,6
+Helmet others 3 crouch: head 0,0 torso 0,0 legs 0,0 arms 3,5 hands 5,6
+Helmet others 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 3,5 hands 5,6
+Helmet others 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 3,5 hands 5,6
+Helmet others 3 stairs down: head 0,0 torso 1,6 legs 0,0 arms 3,5 hands 5,6
+Helmet mine 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 3 look up: head 0,0 torso 0,0 legs 0,0 arms 7,2 hands 9,8
+Helmet mine 3 look down: head 0,0 torso 1,9 legs 0,0 arms 7,5 hands 9,8
+Helmet mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 3 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Helmet mine 3 crouch: head 0,0 torso 0,0 legs 0,0 arms 1,7 hands 5,6
+Helmet mine 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 1,6 hands 5,6
+Helmet mine 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 2,7 hands 5,6
+Helmet mine 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,9 hands 5,6
+Helmet others 4 stand: head 0,0 torso 0,0 legs 0,0 arms 3,0 hands 5,6
+Helmet others 4 look up: head 0,0 torso 0,0 legs 0,0 arms 4,6 hands 8,9
+Helmet others 4 look down: head 0,0 torso 0,0 legs 0,0 arms 6,7 hands 8,7
+Helmet others 4 turn: head 0,0 torso 0,0 legs 0,0 arms 3,0 hands 5,6
+Helmet others 4 walk: head 0,0 torso 0,0 legs 0,0 arms 3,0 hands 5,6
+Helmet others 4 run: head 0,0 torso 0,0 legs 0,0 arms 3,0 hands 5,6
+Helmet others 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 3,0 hands 5,6
+Helmet others 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 3,0 hands 5,6
+Helmet others 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 3,0 hands 5,6
+Helmet others 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 3,0 hands 5,6
+Helmet mine 4 stand: head 0,0 torso 0,0 legs 0,0 arms 2,3 hands 5,6
+Helmet mine 4 look up: head 0,0 torso 0,0 legs 0,0 arms 6,7 hands 9,9
+Helmet mine 4 look down: head 0,0 torso 5,6 legs 0,0 arms 7,0 hands 9,9
+Helmet mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 2,0 hands 5,6
+Helmet mine 4 walk: head 0,0 torso 0,0 legs 0,0 arms 2,2 hands 5,6
+Helmet mine 4 run: head 0,0 torso 0,0 legs 0,0 arms 1,6 hands 5,6
+Helmet mine 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 2,6 hands 5,6
+Helmet mine 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 2,5 hands 5,6
+Helmet mine 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 2,7 hands 5,6
+Helmet mine 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 2,2 hands 5,6
+Basin others 2 stand: head 0,0 torso 7,6 legs 0,0 arms 0,0 hands 0,0
+Basin others 2 look down: head 0,0 torso 8,4 legs 0,0 arms 0,0 hands 0,0
+Basin others 2 turn: head 0,0 torso 11,8 legs 2,4 arms 0,0 hands 0,0
+Basin others 2 walk: head 0,0 torso 9,8 legs 0,0 arms 0,0 hands 0,0
+Basin others 2 run: head 0,0 torso 8,9 legs 0,0 arms 0,0 hands 0,0
+Basin others 2 stairs up: head 0,0 torso 7,2 legs 0,0 arms 0,0 hands 0,0
+Basin others 2 stairs down: head 0,0 torso 9,0 legs 0,0 arms 0,0 hands 0,0
+Basin mine 2 look down: head 0,0 torso 16,4 legs 0,0 arms 0,0 hands 0,0
+Basin others 1 look down: head 0,0 torso 1,5 legs 0,0 arms 0,0 hands 0,0
+Basin others 1 turn: head 0,0 torso 5,7 legs 0,0 arms 0,0 hands 0,0
+Basin mine 1 look down: head 0,0 torso 5,2 legs 0,0 arms 0,0 hands 0,0
+Basin others 3 stand: head 0,0 torso 8,0 legs 0,0 arms 0,0 hands 0,0
+Basin others 3 look down: head 0,0 torso 10,2 legs 1,1 arms 0,0 hands 0,0
+Basin others 3 turn: head 0,0 torso 8,5 legs 4,1 arms 2,8 hands 0,0
+Basin others 3 walk: head 0,0 torso 9,0 legs 0,0 arms 0,0 hands 0,0
+Basin others 3 run: head 0,0 torso 8,1 legs 0,0 arms 0,0 hands 0,0
+Basin others 3 crouch walk: head 0,0 torso 1,4 legs 0,0 arms 0,0 hands 0,0
+Basin others 3 stairs up: head 0,0 torso 7,7 legs 0,2 arms 0,0 hands 0,0
+Basin others 3 stairs down: head 0,0 torso 8,7 legs 0,0 arms 0,0 hands 0,0
+Basin mine 3 look down: head 0,0 torso 8,6 legs 0,0 arms 0,0 hands 0,0
+Basin mine 3 turn: head 0,0 torso 1,7 legs 0,0 arms 0,0 hands 0,0
+Basin others 4 turn: head 0,0 torso 9,5 legs 0,0 arms 0,0 hands 0,0
+Basin mine 4 look down: head 0,0 torso 8,8 legs 0,0 arms 0,0 hands 0,0
+EyeJar others 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 turn: head 0,0 torso 12,7 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 look down: head 0,0 torso 12,4 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 look down: head 0,0 torso 1,2 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 turn: head 0,0 torso 5,5 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 walk: head 0,0 torso 2,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 run: head 0,0 torso 1,8 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 3 stairs down: head 0,0 torso 0,9 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar mine 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+EyeJar others 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 turn: head 0,0 torso 0,2 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar others 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+EyeJar mine 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+GoldFrame others 2 turn: head 0,0 torso 10,1 legs 0,0 arms 0,0 hands 0,0
+GoldFrame mine 2 look down: head 0,0 torso 13,0 legs 0,0 arms 0,0 hands 0,0
+GoldFrame mine 1 look down: head 0,0 torso 3,2 legs 0,0 arms 0,0 hands 0,0
+GoldFrame others 3 look down: head 0,0 torso 4,2 legs 0,0 arms 0,0 hands 0,0
+GoldFrame others 3 turn: head 0,0 torso 4,2 legs 2,2 arms 4,0 hands 0,0
+GoldFrame others 3 walk: head 0,0 torso 1,7 legs 0,0 arms 0,0 hands 0,0
+GoldFrame others 3 run: head 0,0 torso 1,7 legs 0,0 arms 0,0 hands 0,0
+GoldFrame others 3 stairs down: head 0,0 torso 1,6 legs 0,0 arms 0,0 hands 0,0
+GoldFrame mine 3 look down: head 0,0 torso 6,0 legs 0,0 arms 0,0 hands 0,0
+GoldFrame others 4 turn: head 0,0 torso 3,1 legs 0,0 arms 0,0 hands 0,0
+GoldFrame mine 4 look down: head 0,0 torso 4,5 legs 0,0 arms 0,0 hands 0,0
+Skeleton others 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,5 hands 1,9
+Skeleton others 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Skeleton others 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,7
+Skeleton others 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton mine 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,1
+Skeleton mine 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,1
+Skeleton mine 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,1
+Skeleton mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+Skeleton mine 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,1
+Skeleton mine 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,8
+Skeleton mine 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton mine 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+Skeleton others 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 1 look down: head 1,5 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+Skeleton others 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+Skeleton others 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+Skeleton others 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+Skeleton mine 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+Skeleton mine 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+Skeleton mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+Skeleton mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+Skeleton mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+Skeleton mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,8
+Skeleton mine 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton mine 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+Skeleton mine 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+Skeleton mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,8
+Skeleton others 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+Skeleton others 3 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+Skeleton others 3 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+Skeleton others 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+Skeleton others 3 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+Skeleton others 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,7
+Skeleton others 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+Skeleton others 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+Skeleton others 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+Skeleton mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,1
+Skeleton mine 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+Skeleton others 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,1 hands 1,9
+Skeleton others 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton others 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+Skeleton others 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+Skeleton others 4 stairs up: head 0,0 torso 0,0 legs 0,8 arms 0,0 hands 1,9
+Skeleton others 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton mine 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+Skeleton mine 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+Skeleton mine 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+Skeleton mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton mine 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+Skeleton mine 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+Skeleton mine 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,3
+Skeleton mine 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+Skeleton mine 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,2
+GoldChair others 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 2 look down: head 0,9 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+GoldChair others 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 2 stairs up: head 0,0 torso 0,0 legs 2,7 arms 0,0 hands 2,1
+GoldChair others 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+GoldChair mine 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+GoldChair mine 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+GoldChair mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+GoldChair mine 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+GoldChair mine 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+GoldChair mine 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 1 look down: head 4,3 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 1 walk: head 1,3 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 1 run: head 3,2 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+GoldChair others 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,8
+GoldChair others 1 stairs up: head 0,0 torso 0,0 legs 1,8 arms 0,0 hands 2,1
+GoldChair others 1 stairs down: head 1,9 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+GoldChair mine 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+GoldChair mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+GoldChair mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,2
+GoldChair mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+GoldChair mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+GoldChair mine 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,0
+GoldChair mine 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,8
+GoldChair mine 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,8
+GoldChair others 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,1
+GoldChair others 3 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+GoldChair others 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+GoldChair others 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+GoldChair others 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+GoldChair others 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,3
+GoldChair mine 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+GoldChair mine 3 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+GoldChair mine 3 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,4
+GoldChair mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+GoldChair mine 3 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+GoldChair mine 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+GoldChair mine 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+GoldChair mine 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+GoldChair others 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,6 hands 2,1
+GoldChair others 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair others 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,8
+GoldChair others 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+GoldChair others 4 stairs up: head 0,0 torso 0,0 legs 1,8 arms 0,0 hands 2,1
+GoldChair others 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,6
+GoldChair mine 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,8
+GoldChair mine 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,1
+GoldChair mine 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,9
+GoldClock others 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,7
+GoldClock others 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,7
+GoldClock others 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,7
+GoldClock others 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 10,3
+GoldClock others 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,1
+GoldClock others 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,4
+GoldClock others 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 2 stairs down: head 0,0 torso 0,0 legs 1,5 arms 0,0 hands 5,1
+GoldClock mine 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,2
+GoldClock mine 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,2
+GoldClock mine 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,2
+GoldClock mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,4
+GoldClock mine 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,5
+GoldClock mine 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+GoldClock mine 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,4
+GoldClock others 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 1 look down: head 2,4 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 1 walk: head 0,0 torso 0,0 legs 3,1 arms 0,0 hands 5,1
+GoldClock others 1 run: head 1,2 torso 0,0 legs 6,6 arms 0,0 hands 5,2
+GoldClock others 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 4,2
+GoldClock others 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,5
+GoldClock others 1 stairs up: head 0,0 torso 0,0 legs 3,4 arms 0,0 hands 5,1
+GoldClock others 1 stairs down: head 1,2 torso 0,0 legs 5,7 arms 0,0 hands 5,4
+GoldClock mine 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,5
+GoldClock mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,7
+GoldClock mine 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 4,2
+GoldClock mine 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,5
+GoldClock mine 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,3
+GoldClock mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,7
+GoldClock others 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,2
+GoldClock others 3 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,2
+GoldClock others 3 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,2
+GoldClock others 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,7
+GoldClock others 3 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,0
+GoldClock others 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 4,1
+GoldClock others 3 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,4
+GoldClock others 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,9
+GoldClock others 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,4
+GoldClock others 3 stairs down: head 0,0 torso 0,0 legs 0,2 arms 0,0 hands 5,7
+GoldClock mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 4,1
+GoldClock others 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock others 4 turn: head 0,0 torso 0,0 legs 0,0 arms 1,6 hands 5,1
+GoldClock others 4 walk: head 0,0 torso 0,0 legs 1,4 arms 0,0 hands 5,1
+GoldClock others 4 run: head 0,0 torso 0,0 legs 1,4 arms 0,0 hands 5,1
+GoldClock others 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,7
+GoldClock others 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,4
+GoldClock others 4 stairs up: head 0,0 torso 0,0 legs 4,0 arms 0,0 hands 5,1
+GoldClock others 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,9
+GoldClock mine 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,5
+GoldClock mine 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,5
+GoldClock mine 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,1
+GoldClock mine 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,3
+Bust others 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Bust others 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,0
+Bust others 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,9
+Bust others 2 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,4
+Bust others 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,1
+Bust others 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,9
+Bust others 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,9
+Bust mine 2 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,3
+Bust mine 2 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,3
+Bust mine 2 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,3
+Bust mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,5
+Bust mine 2 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,2
+Bust mine 2 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,4
+Bust mine 2 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+Bust mine 2 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,0
+Bust mine 2 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,9
+Bust others 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,0
+Bust others 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,9
+Bust others 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 1 crouch walk: head 1,7 torso 0,0 legs 0,0 arms 0,0 hands 3,0
+Bust others 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,0
+Bust others 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,1
+Bust mine 1 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,6
+Bust mine 1 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,6
+Bust mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,6
+Bust mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 4,5
+Bust mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,9
+Bust mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,0
+Bust mine 1 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,1
+Bust mine 1 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,3
+Bust mine 1 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,3
+Bust others 3 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,6
+Bust others 3 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,6
+Bust others 3 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,6
+Bust others 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 8,0
+Bust others 3 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 4,9
+Bust others 3 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,9
+Bust others 3 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,2
+Bust others 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 4,1
+Bust others 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,6
+Bust others 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,2
+Bust mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,2
+Bust mine 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,5
+Bust mine 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 1,0
+Bust others 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,0
+Bust others 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,0
+Bust others 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust others 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,0
+Bust others 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,9
+Bust others 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,9
+Bust mine 4 stand: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust mine 4 look up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust mine 4 look down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Bust mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,9
+Bust mine 4 walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,8
+Bust mine 4 run: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 3,9
+Bust mine 4 crouch: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 6,0
+Bust mine 4 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 5,0
+Bust mine 4 stairs up: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,9
+Bust mine 4 stairs down: head 0,0 torso 0,0 legs 0,0 arms 0,0 hands 2,8
+Torch others 2 turn: head 0,0 torso 12,7 legs 0,0 arms 0,0 hands 0,0
+Torch mine 2 look down: head 0,0 torso 5,3 legs 0,0 arms 0,0 hands 0,0
+Torch others 3 turn: head 0,0 torso 4,7 legs 0,0 arms 0,0 hands 0,0
+Torch mine 4 look down: head 0,0 torso 1,6 legs 0,0 arms 0,0 hands 0,0
+Dynamite others 2 turn: head 0,0 torso 12,4 legs 0,0 arms 0,0 hands 0,0
+Dynamite mine 2 look down: head 0,0 torso 11,7 legs 0,0 arms 0,0 hands 0,0
+Dynamite others 3 turn: head 0,0 torso 4,5 legs 0,0 arms 0,0 hands 0,0
+Goggles others 2 turn: head 0,0 torso 9,9 legs 0,0 arms 0,0 hands 0,0
+Goggles mine 2 look down: head 0,0 torso 5,6 legs 0,0 arms 0,0 hands 0,0
+Goggles others 3 turn: head 0,0 torso 4,2 legs 0,0 arms 0,0 hands 0,0
+Goggles others 4 turn: head 0,0 torso 1,6 legs 0,0 arms 0,0 hands 0,0
+Horn others 2 turn: head 0,0 torso 13,4 legs 0,0 arms 1,0 hands 0,0
+Horn mine 2 look down: head 0,0 torso 5,1 legs 0,0 arms 0,0 hands 0,0
+Horn mine 2 turn: head 0,0 torso 0,0 legs 0,0 arms 1,7 hands 0,0
+Horn others 3 turn: head 0,0 torso 6,7 legs 0,0 arms 0,6 hands 0,0
+Horn others 3 crouch walk: head 0,0 torso 0,0 legs 2,2 arms 0,0 hands 0,0
+Horn mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 2,1 hands 0,0
+Horn mine 3 walk: head 0,0 torso 0,0 legs 0,0 arms 1,1 hands 0,0
+Horn mine 3 crouch walk: head 0,0 torso 0,0 legs 0,0 arms 1,6 hands 0,0
+Horn mine 3 stairs up: head 0,0 torso 0,0 legs 0,0 arms 1,4 hands 0,0
+Horn mine 3 stairs down: head 0,0 torso 0,0 legs 0,0 arms 1,4 hands 0,0
+Horn others 4 turn: head 0,0 torso 0,0 legs 0,0 arms 1,3 hands 0,0
+Horn mine 4 look down: head 0,0 torso 3,5 legs 0,0 arms 0,0 hands 0,0
+Horn mine 4 turn: head 0,0 torso 0,0 legs 0,0 arms 1,4 hands 0,0
+Broom others 2 look down: head 0,0 torso 2,5 legs 0,0 arms 0,0 hands 0,0
+Broom others 2 turn: head 0,0 torso 11,1 legs 0,8 arms 0,0 hands 0,0
+Broom mine 2 stand: head 0,0 torso 1,2 legs 0,0 arms 0,0 hands 0,0
+Broom mine 2 look down: head 0,0 torso 9,7 legs 0,0 arms 0,0 hands 0,0
+Broom mine 2 turn: head 0,0 torso 13,2 legs 0,0 arms 0,0 hands 0,0
+Broom mine 2 walk: head 0,0 torso 2,4 legs 0,0 arms 0,0 hands 0,0
+Broom mine 2 run: head 0,0 torso 2,4 legs 0,0 arms 0,0 hands 0,0
+Broom mine 2 stairs down: head 0,0 torso 1,6 legs 0,0 arms 0,0 hands 0,0
+Broom others 1 look down: head 0,0 torso 1,9 legs 0,0 arms 0,0 hands 0,0
+Broom others 1 turn: head 0,0 torso 2,8 legs 0,0 arms 0,0 hands 0,0
+Broom others 1 stairs up: head 0,0 torso 0,0 legs 2,9 arms 0,0 hands 0,0
+Broom others 1 stairs down: head 0,0 torso 0,0 legs 3,4 arms 0,0 hands 0,0
+Broom mine 1 look down: head 0,0 torso 0,0 legs 0,0 arms 1,1 hands 0,0
+Broom others 3 stand: head 0,0 torso 0,0 legs 1,3 arms 0,0 hands 0,0
+Broom others 3 look down: head 0,0 torso 1,5 legs 0,0 arms 0,0 hands 0,0
+Broom others 3 turn: head 0,0 torso 4,1 legs 4,3 arms 0,0 hands 0,0
+Broom others 3 walk: head 0,0 torso 0,0 legs 1,5 arms 0,0 hands 0,0
+Broom others 3 run: head 0,0 torso 0,0 legs 1,5 arms 0,0 hands 0,0
+Broom others 3 crouch walk: head 0,0 torso 0,0 legs 1,9 arms 0,0 hands 0,0
+Broom others 3 stairs up: head 0,0 torso 0,0 legs 1,5 arms 0,0 hands 0,0
+Broom others 3 stairs down: head 0,0 torso 0,0 legs 1,5 arms 0,0 hands 0,0
+Broom mine 3 turn: head 0,0 torso 2,6 legs 0,0 arms 0,0 hands 0,0
+Broom mine 4 look down: head 0,0 torso 3,1 legs 0,0 arms 0,0 hands 0,0
+Spell others 2 turn: head 0,0 torso 12,5 legs 0,0 arms 0,0 hands 0,0
+Spell mine 2 look down: head 0,0 torso 6,5 legs 0,0 arms 0,0 hands 0,0
+Spell others 3 look down: head 0,0 torso 2,0 legs 0,0 arms 0,0 hands 0,0
+Spell others 3 turn: head 0,0 torso 6,4 legs 0,0 arms 0,0 hands 0,0
+Welder others 2 turn: head 0,0 torso 10,1 legs 0,0 arms 0,0 hands 0,0
+Welder others 2 stairs down: head 0,0 torso 0,0 legs 1,0 arms 0,0 hands 0,0
+Welder mine 2 look down: head 0,0 torso 12,3 legs 6,5 arms 3,9 hands 0,0
+Welder mine 2 turn: head 0,0 torso 1,2 legs 0,0 arms 0,0 hands 0,0
+Welder mine 1 look down: head 0,0 torso 0,8 legs 0,0 arms 3,9 hands 0,0
+Welder others 3 look down: head 0,0 torso 0,7 legs 1,9 arms 0,0 hands 0,0
+Welder others 3 turn: head 0,0 torso 3,5 legs 1,7 arms 0,0 hands 0,0
+Welder others 3 run: head 0,0 torso 0,0 legs 1,3 arms 0,0 hands 0,0
+Welder others 3 stairs up: head 0,0 torso 0,0 legs 1,8 arms 0,0 hands 0,0
+Welder others 3 stairs down: head 0,0 torso 0,0 legs 3,0 arms 0,0 hands 0,0
+Welder mine 3 look down: head 0,0 torso 2,7 legs 4,6 arms 1,6 hands 0,0
+Welder mine 4 look down: head 0,0 torso 4,2 legs 2,1 arms 3,9 hands 0,0
+Crowbar others 2 turn: head 0,0 torso 11,9 legs 0,0 arms 0,0 hands 0,0
+Crowbar mine 2 look down: head 0,0 torso 7,1 legs 0,0 arms 0,0 hands 0,0
+Crowbar mine 2 turn: head 0,0 torso 1,4 legs 0,0 arms 2,7 hands 0,0
+Crowbar mine 1 turn: head 0,0 torso 0,0 legs 0,0 arms 1,2 hands 0,0
+Crowbar mine 1 walk: head 0,0 torso 0,0 legs 0,0 arms 1,4 hands 0,0
+Crowbar mine 1 run: head 0,0 torso 0,0 legs 0,0 arms 2,1 hands 0,0
+Crowbar mine 1 stairs down: head 0,0 torso 0,0 legs 0,0 arms 1,3 hands 0,0
+Crowbar others 3 look down: head 0,0 torso 0,0 legs 0,0 arms 1,3 hands 0,0
+Crowbar others 3 turn: head 0,0 torso 3,7 legs 0,0 arms 0,0 hands 0,0
+Crowbar others 3 crouch walk: head 0,0 torso 0,0 legs 3,2 arms 0,0 hands 0,0
+Crowbar mine 3 look down: head 0,0 torso 0,0 legs 0,0 arms 1,2 hands 0,0
+Crowbar mine 3 turn: head 0,0 torso 0,0 legs 0,0 arms 1,0 hands 0,0
+Crowbar mine 4 look down: head 0,0 torso 4,7 legs 0,0 arms 0,0 hands 0,0

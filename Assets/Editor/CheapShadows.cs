@@ -47,8 +47,8 @@ public static class CheapShadows
             shape.AddComponent<MeshFilter>().sharedMesh = mesh;
             var shadow = shape.AddComponent<MeshRenderer>();
             (shadow.sharedMaterials, shadow.shadowCastingMode) = (part.sharedMaterials, ShadowCastingMode.ShadowsOnly);
-            shadow.forceMeshLod = (short)(mesh.lodCount - 1);
-            after += mesh.GetIndexCount(0, mesh.lodCount - 1) / 3;
+            shadow.forceMeshLod = (short)Slim.ShadowLevel(mesh);
+            after += mesh.GetIndexCount(0, Slim.ShadowLevel(mesh)) / 3;
         }
         return $"{root.name}: shadows of {before / 1000}k triangles now {after / 1000}k";
     }

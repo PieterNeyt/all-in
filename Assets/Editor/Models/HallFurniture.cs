@@ -217,12 +217,21 @@ public static partial class HallFurniture
     public static void Thread(Sculpt s, Vector3 from, Vector3 to, float sag, float thick, int pieces)
     {
         Vector3 along = (to - from).normalized, side = Vector3.Cross(along, Mathf.Abs(along.y) > 0.9f ? Vector3.right : Vector3.up).normalized, up = Vector3.Cross(along, side);
-        s.Sheet(Web, (t, c) =>
+        // A flat ribbon that turns a quarter on its way, so that it never quite disappears from the side.
+        int last = -1;
+        for (int i = 0; i <= pieces; i++)
         {
-            float angle = c * 2f * Mathf.PI;
-            Vector3 outward = side * Mathf.Cos(angle) + up * Mathf.Sin(angle);
-            return (Vector3.Lerp(from, to, t) + Vector3.down * (sag * 4f * t * (1f - t)) + outward * thick, outward);
-        }, pieces + 1, 4);
+            float t = i / (float)pieces, angle = t * Mathf.PI / 2f;
+            Vector3 middle = Vector3.Lerp(from, to, t) + Vector3.down * (sag * 4f * t * (1f - t)), across = (side * Mathf.Cos(angle) + up * Mathf.Sin(angle)) * (thick * 1.3f), normal = Vector3.Cross(across, along).normalized;
+            int next = s.Add(middle - across, normal, Web);
+            s.Add(middle + across, normal, Web);
+            if (last >= 0)
+            {
+                s.BothSides(last, last + 1, next + 1);
+                s.BothSides(last, next + 1, next);
+            }
+            last = next;
+        }
     }
 
     // Turned on a lathe with a smooth curve through the given radius and height, from bottom to top.
@@ -865,7 +874,7 @@ public static partial class HallFurniture
                     s.Tube(Castle.Iron, 0.0028f, 6, Pane(X(low), low, 0.002f), Pane(X((low + high) / 2f), (low + high) / 2f, 0.002f), Pane(X(high), high, 0.002f));
                 }
         }
-        model.Part("Holder", null, Vector3.zero, s);
+        model.Part("Holder", null, Vector3.zero, Spare.Rough(s));
         model.Part("Tube", null, Vector3.zero, glass);
         return model.Save();
     }

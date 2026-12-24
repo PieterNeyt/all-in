@@ -1,0 +1,34 @@
+# The models scene open, so that nothing is made in a scene that gets saved.
+UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Lineup.unity"); return "lineup";
+# loot2: the warm egg, the mask, the heart and the small coffin (with all the other loot).
+LootModels.All(); return "loot";
+# loot2: the stall with the crate, Rope, Rope strung and Bell.
+return GeraldSetup.Models();
+# turn: ribs and the dark place are in the prefab of the demon.
+return Demon.Build().name;
+# clip: the ropes on the bed. NightBegin puts them in the scene, so the bedroom stays as it is.
+Bedroom.NightThings(); return "ropes";
+# events: Thunder 1 to 4.
+return ThunderSound.Make();
+# loot2: egg, coffin, heart, mask, little bell, rope.
+return OddSound.Make();
+# crypt: bell and snore.
+return CryptSound.Make();
+# dread: breath and whispers.
+return DreadSound.Make();
+# crack: the sounds of his change, and their import.
+return TurnSound.Make("all");
+# ambience: the recordings came in together with the script that sets their import, so import them once more. Before the hall, which asks for the creaks.
+UnityEditor.AssetDatabase.ImportAsset("Assets/Sounds/Real", UnityEditor.ImportAssetOptions.ImportRecursive | UnityEditor.ImportAssetOptions.ForceUpdate); return UnityEditor.AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Sounds/Real" }).Length + " recordings, should be 45";
+# events, loot2, crypt: only the lines of Gerald that have no voice yet.
+return VoiceSound.MakeNew();
+# crypt: the only new room. Its models and the room; the other rooms stay as they are.
+return RoomMaker.Make("Crypt", true);
+# Everything above on disk before a scene is made.
+UnityEditor.AssetDatabase.SaveAssets(); return "saved";
+# ambience: the hall again, only for its creaking floor. Can be left out when time is short: then it keeps the old creaks.
+return await HallScene.Build();
+# events, crypt, tied, dread, turn, loot2, friends, mocap, ambience, seamless, warm: the night, with everything it needs. DreadSetup.Put is not needed after this.
+return NightSetup.Build();
+# Last: every mixer in every scene gets every sound. Without it the menu and the old scenes stop with an error in every frame, because they have no "Bed hall".
+return MixerSetup.Refresh();

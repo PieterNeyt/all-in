@@ -1,0 +1,46 @@
+BathHouse: 812,568 triangles in all, made in 45 s
+BathHouse         Hall      now        mean   2.5 median   0.8 light   5.9 black  66.5
+BathHouse         Hall      b          mean   5.6 median   4.2 light  11.6 black  27.7
+BathHouse         Hall      d          mean   7.9 median   6.1 light  16.2 black  17.5
+BathHouse         Hall      e          mean  10.2 median   8.6 light  20.1 black   3.1
+BathHouse         Hall      e1         mean   8.8 median   7.5 light  17.2 black   8.3
+BathHouse         Hall      elast      mean   5.1 median   4.4 light   9.7 black  25.6
+BathHouse         Hall      dlast      mean   3.3 median   2.6 light   6.5 black  41.0
+BathHouse         Previous  now        mean   1.4 median   0.7 light   3.3 black  78.4
+BathHouse         Previous  b          mean   4.6 median   3.7 light   9.6 black  25.5
+BathHouse         Previous  d          mean   6.7 median   5.5 light  13.4 black  15.7
+BathHouse         Previous  e          mean   9.1 median   8.0 light  17.4 black   2.2
+BathHouse         Previous  e1         mean   8.0 median   6.9 light  15.3 black   8.8
+BathHouse         Previous  elast      mean   5.2 median   4.3 light  10.1 black  20.3
+BathHouse         Previous  dlast      mean   3.4 median   2.6 light   6.8 black  39.3
+BathHouse         Next      now        mean   1.4 median   0.4 light   3.4 black  78.0
+BathHouse         Next      b          mean   4.3 median   3.1 light   8.7 black  31.5
+BathHouse         Next      d          mean   6.1 median   4.7 light  12.2 black  20.0
+BathHouse         Next      e          mean   8.4 median   7.1 light  15.8 black   3.5
+BathHouse         Next      e1         mean   7.4 median   6.4 light  13.6 black   9.6
+BathHouse         Next      elast      mean   4.7 median   4.2 light   8.6 black  25.0
+BathHouse         Next      dlast      mean   3.0 median   2.4 light   5.6 black  43.2
+27.3
+Dining hall: 2,251,937 triangles in all, made in 64 s
+Dining hall       Hall      now        mean   3.1 median   1.2 light   6.5 black  49.6
+Dining hall       Hall      b          mean   6.6 median   3.7 light  13.0 black  27.1
+Dining hall       Hall      d          mean   8.7 median   5.3 light  17.4 black  20.0
+Dining hall       Hall      e          mean  11.5 median   7.7 light  23.2 black   6.1
+Dining hall       Hall      e1         mean  10.4 median   7.0 light  20.8 black   8.4
+Dining hall       Hall      elast      mean   6.0 median   3.6 light  11.9 black  34.4
+Dining hall       Hall      dlast      mean   3.9 median   2.0 light   7.5 black  48.1
+Dining hall       Previous  now        mean   1.7 median   0.4 light   3.8 black  67.8
+Dining hall       Previous  b          mean   4.7 median   1.9 light  11.3 black  42.9
+6.8
+Portrait gallery  Previous  d          mean   7.1 median   4.1 light  15.7 black  10.6
+Portrait gallery  Previous  e          mean   9.5 median   6.0 light  20.7 black   4.1
+Portrait gallery  Previous  e1         mean   8.4 median   5.2 light  18.6 black   5.3
+Portrait gallery  Previous  elast      mean   5.2 median   3.0 light  12.5 black  15.0
+Portrait gallery  Previous  dlast      mean   3.4 median   1.8 light   8.3 black  45.2
+Portrait gallery  Next      now        mean   1.9 median   0.5 light   3.5 black  77.9
+Portrait gallery  Next      b          mean   5.0 median   2.7 light  11.1 black  25.9
+Portrait gallery  Next      d          mean   7.1 median   4.1 light  15.6 black  10.7
+Portrait gallery  Next      e          mean   9.5 median   6.0 light  20.3 black   3.3
+Portrait gallery  Next      e1         mean   8.3 median   5.3 light  17.8 black   4.3
+Portrait gallery  Next      elast      mean   5.3 median   3.2 light  11.8 black  14.7
+Portrait gallery  Next      dlast      mean   3.5 median   1.9 light   7.9 black  41.5

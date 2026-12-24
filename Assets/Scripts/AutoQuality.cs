@@ -1,8 +1,9 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-// Draws the picture as large as this computer can within one turn of the screen, on every quality level. The upscaler makes it as large as the screen, and everything written on the screen is always drawn at the full size.
+// Draws the picture as large as this computer can within one turn of the screen, on every quality level. When the smallest is still too slow it goes a level down, and never up again. The upscaler makes it as large as the screen, and everything written on the screen is always drawn at the full size.
 public class AutoQuality : MonoBehaviour
 {
     // Never fewer lines than this, for each quality level.
@@ -49,9 +50,29 @@ public class AutoQuality : MonoBehaviour
             return;
         }
         float gpu = FrameTimingManager.GetLatestTimings(1, last) == 1 ? (float)last[0].gpuFrameTime : 0f;
-        if (!size.Add(gpu, Time.unscaledDeltaTime * 1000f)) return;
+        bool isOther = size.Add(gpu, Time.unscaledDeltaTime * 1000f);
+        if (size.IsStuck && Settings.Quality.MayLower && !IsTense)
+        {
+            Settings.Quality.Lower();
+            size.Forget();
+            Fit();
+            Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, this, "Auto quality: gpu {0:0.0} ms, frame {1:0.0} ms, too slow, now {2}", gpu, Time.unscaledDeltaTime * 1000f, Settings.Quality.Words);
+            return;
+        }
+        if (!isOther) return;
         Show();
         Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, this, "Auto quality: gpu {0:0.0} ms, frame {1:0.0} ms, now at {2:0.00} for {3} fps", gpu, Time.unscaledDeltaTime * 1000f, size.Share, size.Pace);
+    }
+
+    // Another level holds one frame for long: not while he is there, or while the music is afraid.
+    static bool IsTense
+    {
+        get
+        {
+            if (Mixer.Here != null && Mathf.Max(Mixer.Here.Fear, Mixer.Here.Danger) > 0.3f) return true;
+            if (House.Now == null) return false;
+            return Night.Now.State.Phase == NightPhase.Stare || House.Now.Him.IsScaring || Hunter.Now.State.Mood is not (HunterMood.Away or HunterMood.Wanders);
+        }
     }
 
     // Also when the window went to another screen, or the laptop to another refresh rate.
@@ -65,6 +86,8 @@ public class AutoQuality : MonoBehaviour
     void Show()
     {
         UniversalRenderPipeline.asset.renderScale = size.Share;
+        // FSR works at the full size too, for nothing. There is no pipeline before the first frame and after another level; Fit comes back every second.
+        if (RenderPipelineManager.currentPipeline is UniversalRenderPipeline drawing) drawing.SetUpscaler(size.Share == 1f ? "unity.bilinear" : "amd.fsr1");
         QualitySettings.vSyncCount = size.Turns;
         Pace = size.Pace;
     }

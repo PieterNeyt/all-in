@@ -27,7 +27,9 @@ public class Player : MonoBehaviour
     static float JumpHeight = 0.62f, Sensitivity = 0.09f;
     const float Forgiven = 0.12f, SteepestLook = 85f, BlockedAfter = 0.3f, Ahead = 0.4f;
 
-    const float Tap = 0.35f, LeastPush = 0.5f, PushAgain = 0.4f, HandsReach = 3.5f;
+    const float DipTime = 0.19f;
+    const float Tap = 0.35f, LeastPush = 0.5f, PushAgain = 0.4f;
+    public const float HandsReach = 3.5f;
     static readonly Collider[] around = new Collider[256];
     static readonly RaycastHit[] between = new RaycastHit[32];
 
@@ -45,21 +47,30 @@ public class Player : MonoBehaviour
     [System.NonSerialized] public Shoulders Shoulders;
     // On a chair or on their back: how high the eyes are. The body walks nowhere, somebody else puts it where it belongs.
     [System.NonSerialized] public float Seated;
+    // Hands tied: looks around and touches nothing.
+    [System.NonSerialized] public bool IsTied;
     // From 0 to 1: how heavy the legs are.
     [System.NonSerialized] public float Heavy;
+    // No running and no jumping with something big in both arms.
+    [System.NonSerialized] public bool HasArmsFull;
 
     public Physique Physique => Physique.Of(Who);
     public float EyeHeight => Physique.Eye;
     public Vector3 Speed => went;
-    public float Crouched => Mathf.InverseLerp(Physique.Tall, Physique.Low, height);
+    public float Crouched => Seated > 0f ? 0f : Mathf.InverseLerp(Physique.Tall, Physique.Low, height);
     public bool InAir => sinceGround > Forgiven;
-    public BodyState State => new BodyState { Place = transform.position, Turn = transform.eulerAngles.y, Up = pitch, Crouched = Crouched, InAir = InAir, Speed = speed, Wish = wish };
+    public bool Works => isWorking || held != null && held.IsHeld;
+    public BodyState State => new BodyState { Place = transform.position, Turn = transform.eulerAngles.y, Up = pitch, Crouched = Crouched, InAir = InAir, Works = Works, Speed = speed, Wish = wish };
 
     CharacterController body;
     Vector3 speed, went, wish;
+    // Only of a body that is moved on another computer.
+    bool isWorking;
     bool isRunning, isCrouching;
-    float height, pitch, fall, stride, bob, climb, sinceGround, sinceJumpKey = 1f, dip, stumbling;
+    readonly Stride stride = new Stride();
+    float height, pitch, fall, bob, climb, sinceGround, sinceJumpKey = 1f, dip, dipSpeed, stumbling;
     float blocked;
+    int walkedAt = -1;
     string told = "";
     int toldAt = -1;
 
@@ -103,6 +114,8 @@ public class Player : MonoBehaviour
         Tune.Slider("Player/Mouse", () => Sensitivity, v => Sensitivity = v, 0.01f, 0.4f);
         Physique.AddTo("The IT nerd", Physique.Thin);
         Physique.AddTo("The big one", Physique.Big);
+        Physique.AddTo("The tiny tourist", Physique.Small);
+        Physique.AddTo("The gym bro", Physique.Broad);
     }
 
     void Update()
@@ -125,7 +138,12 @@ public class Player : MonoBehaviour
         isRunning = Keys.Latch(isRunning, Do.Run, Comforts.RunToggles.IsOn) && wish.y > 0f;
         Move(wish, isRunning, isCrouching, Time.deltaTime);
         if (Keys.Down(Do.Tug) && Chain != null) Chain.Tug(this);
-        Touch(Keys.Down(Do.Use));
+        if (IsTied || Hunter.Now != null && Hunter.Now.IsHidden((int)Who))
+        {
+            LetGo();
+            Say("");
+        }
+        else Touch(Keys.Down(Do.Use));
     }
 
     // Puts the body somewhere at once. Turn and look up are in degrees.
@@ -155,8 +173,12 @@ public class Player : MonoBehaviour
         pitch = state.Up;
         height = Mathf.Lerp(Physique.Tall, Physique.Low, state.Crouched);
         sinceGround = state.InAir ? Forgiven + 1f : 0f;
+        isWorking = state.Works;
         Pose();
     }
+
+    // How far the mouse wants to turn now, for whoever moves the head himself.
+    public static Vector2 Turning => Keys.Turn(Sensitivity, Time.deltaTime);
 
     // In degrees: x to the right, y up.
     public void Look(Vector2 turn)
@@ -166,13 +188,22 @@ public class Player : MonoBehaviour
     }
 
     // Remembered for a moment, so that a key pressed just before landing still counts.
-    public void Jump() => sinceJumpKey = 0f;
+    public void Jump()
+    {
+        if (!HasArmsFull) sinceJumpKey = 0f;
+    }
+
+    // On his own feet, and moved by this computer.
+    public bool Walks => Time.frameCount - walkedAt <= 1;
+
+    // A door that comes past.
+    public void StepAside(Vector3 step) => body.Move(step + (body.isGrounded ? Vector3.down * StepHeight : Vector3.zero));
 
     // A tug at the waist: half a step, and the knees give.
     public void Nudge(Vector3 push)
     {
         speed += push;
-        dip = 0.07f;
+        Sink(0.07f);
     }
 
     // How hard the feet hold on, while something pulls. Crouching is bracing yourself.
@@ -182,8 +213,18 @@ public class Player : MonoBehaviour
     public void Stumble()
     {
         if (stumbling > -1f) return;
-        (stumbling, dip) = (0.45f, 0.15f);
+        stumbling = 0.45f;
+        Sink(0.15f);
     }
+
+    public void Stagger(float seconds)
+    {
+        stumbling = seconds;
+        Sink(0.16f);
+    }
+
+    // So fast that it comes this deep.
+    void Sink(float deep) => dipSpeed = Mathf.Max(dipSpeed, deep * 2f * 2.718f / DipTime);
 
     // One moment of walking. The steer is x to the right and y forward, each from -1 to 1.
     public void Move(Vector2 steer, bool sprint, bool crouch, float delta)
@@ -207,8 +248,9 @@ public class Player : MonoBehaviour
             Pose();
             return;
         }
+        walkedAt = Time.frameCount;
         bool isLow = crouch || height < Physique.Tall && IsBelowSomething();
-        bool isSprinting = sprint && !isLow && steer.y > 0f;
+        bool isSprinting = sprint && !isLow && !HasArmsFull && steer.y > 0f;
         height = Mathf.MoveTowards(height, isLow ? Physique.Low : Physique.Tall, 3.2f * delta);
 
         steer = Vector2.ClampMagnitude(steer, 1f);
@@ -238,10 +280,10 @@ public class Player : MonoBehaviour
         // The knees give way for a moment after a fall.
         if (!wasGrounded && body.isGrounded && landing > 1.5f)
         {
-            dip = Mathf.Min(0.16f, landing * 0.035f);
+            Sink(Mathf.Min(0.16f, landing * 0.035f));
             Step(1f);
         }
-        dip *= Mathf.Exp(-9f * delta);
+        dip = Mathf.SmoothDamp(dip, 0f, ref dipSpeed, DipTime, 100f, delta);
 
         // The eye glides over the stairs instead of jumping up every step.
         if (wasGrounded) climb -= moved.y;
@@ -253,10 +295,8 @@ public class Player : MonoBehaviour
         if (pull != Vector3.zero && (body.collisionFlags & CollisionFlags.Sides) != 0) speed = Vector3.ClampMagnitude(speed, went.magnitude);
         bool isWalking = body.isGrounded && moved.magnitude > 0.2f * delta;
         bob = Mathf.Lerp(bob, !isWalking ? 0f : isLow ? 0.012f : isSprinting ? 0.04f : 0.02f, 1f - Mathf.Exp(-8f * delta));
-        if (bob < 0.0005f) stride = 0.5f;
-        float next = stride + moved.magnitude / (isLow ? 0.6f : isSprinting ? 1.2f : 0.8f);
-        if (body.isGrounded && Mathf.Floor(next) > Mathf.Floor(stride)) Step(isLow ? 0.3f : isSprinting ? 1f : 0.6f);
-        stride = next % 2f;
+        if (bob < 0.0005f) stride.Stand();
+        stride.Walk(isWalking ? moved.magnitude : 0f, isLow ? 0.6f : isSprinting ? 1.2f : 0.8f, delta);
         if (wayOut.Look(steer != Vector2.zero, height, delta, out Vector3 spot, out bool mustDuck))
         {
             Place(spot, transform.eulerAngles.y, pitch);
@@ -275,7 +315,9 @@ public class Player : MonoBehaviour
 
     bool IsBelowSomething() => Physics.SphereCast(transform.position + Vector3.up * (body.radius + Skin), body.radius * 0.9f, Vector3.up, out _, Physique.Tall - body.radius * 1.9f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
-    // The head is at its lowest when a foot lands, and leans from one leg to the other.
+    // How far the steps move the eye, seen from the body.
+    public Vector3 Sway => stride.Sway * (Settings.CalmCamera.IsOn ? 0f : bob * Bobbing);
+
     void Pose()
     {
         // The skin around the body counts for what it fits under.
@@ -283,12 +325,19 @@ public class Player : MonoBehaviour
         body.center = Vector3.up * (height / 2f);
         // With the whole weight against it.
         leaning = Mathf.MoveTowards(leaning, held != null && held.IsHeld ? 1f : 0f, Time.deltaTime * 4f);
-        float moving = Settings.CalmCamera.IsOn ? 0f : 1f, sway = bob * Bobbing * moving;
-        Eye.localPosition = new Vector3(Mathf.Sin(stride * Mathf.PI) * sway * 0.6f, (Seated > 0f ? Seated : EyeHeight - (Physique.Tall - height)) + climb - dip * moving - Mathf.Cos(stride * Mathf.PI * 2f) * sway - 0.07f * leaning, 0.08f * leaning);
+        float moving = Settings.CalmCamera.IsOn ? 0f : 1f;
+        Eye.localPosition = Sway + new Vector3(0f, (Seated > 0f ? Seated : EyeHeight - (Physique.Tall - height)) + climb - dip * moving - 0.07f * leaning, 0.08f * leaning);
         Eye.localRotation = Quaternion.Euler(-pitch, 0f, 0f);
     }
 
     void Step(float loudness) => Mixer.Here.Step(transform.position, loudness);
+
+    // A foot that is seen comes down, 0 is the left one. Also of a body that is moved on another computer.
+    public void Landed(int foot)
+    {
+        stride.Landed(foot);
+        Step(Crouched > 0.5f ? 0.3f : Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(0.5f, SprintSpeed, went.magnitude)));
+    }
 
     void Touch(bool isUsing)
     {
@@ -311,6 +360,7 @@ public class Player : MonoBehaviour
         IUsable found = null;
         float least = TouchRules.Wide, half = (TouchRules.Above + TouchRules.Below) / 2f;
         Vector3 feet = transform.position;
+        IUsable ahead = Physics.Raycast(Eye.position, Eye.forward, out RaycastHit hit, TouchRules.Along(Eye.forward), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? hit.collider.GetComponentInParent<IUsable>() : null;
         int count = Physics.OverlapBoxNonAlloc(feet + Vector3.up * (TouchRules.Above - half), new Vector3(TouchRules.Far, half, TouchRules.Far), around, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
@@ -318,7 +368,7 @@ public class Player : MonoBehaviour
             IUsable usable = solid.transform == transform ? null : solid.GetComponentInParent<IUsable>();
             string prompt = usable == null ? "" : usable.Prompt;
             if (prompt == "") continue;
-            float later = (Prompts.IsRefusal(prompt) ? TouchRules.Refused : 0f) - (usable == aimed ? TouchRules.Stays : 0f);
+            float later = (Prompts.IsRefusal(prompt) ? TouchRules.Refused : 0f) - (usable == ahead ? TouchRules.Ahead : usable == aimed ? TouchRules.Stays : 0f);
             Vector3 near = InView(solid);
             // Is the best of it hidden, then its middle or its nearest side.
             for (int k = 0; k < 3; k++)
@@ -414,7 +464,7 @@ public class Player : MonoBehaviour
     {
         if (Seated > 0f || InAir) return "";
         if (Crouched < 0.1f && IsOpen(Skin, Physique.Low)) return $"{Prompts.Key(Do.Crouch)}{(Comforts.CrouchToggles.IsOn ? " " : " hold: ")}Crouch";
-        return IsOpen(JumpHeight, JumpHeight + Physique.Tall) ? $"{Prompts.Key(Do.Jump)} Jump" : "";
+        return !HasArmsFull && IsOpen(JumpHeight, JumpHeight + Physique.Tall) ? $"{Prompts.Key(Do.Jump)} Jump" : "";
     }
 
     bool IsOpen(float from, float to)

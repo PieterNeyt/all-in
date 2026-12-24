@@ -15,6 +15,9 @@ public static class Ring
     // The place of the ring that each hall door opens to. Chosen so that the friends only come past the left one, at eleven.
     static readonly int[] places = { 3, -1, 5, 6 };
 
+    // For the nights: see NightRing.
+    public static int[] Deal(uint seed, int opened) => NightRing.Deal(seed, opened);
+
     static int Wrap(int place) => (place % Order.Length + Order.Length) % Order.Length;
     static int Beside(int room, int step) => Order[Wrap(Array.IndexOf(Order, room) + step)];
 

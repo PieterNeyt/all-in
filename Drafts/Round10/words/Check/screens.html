@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8>
+<!-- The screen as Hud, KeyLine, GuidePaper, Stage and NetNotice lay it out, in the size of the window. ?state=2&font=36 -->
+<style>@font-face{font-family:W;src:url(Words.ttf)}body{margin:0;background:#000;overflow:hidden}#s{position:absolute;height:720px;transform-origin:0 0;font-family:W;background-size:cover;background-position:center;overflow:hidden}
+.a{position:absolute;box-sizing:border-box;white-space:nowrap}.c{display:flex;align-items:center;justify-content:center}</style><div id=s></div><script src=data.js></script><script src=lines.js></script><script>
+const q=new URLSearchParams(location.search),FONT=+(q.get('font')||27),H=720,size=(q.get('size')||'1920x1080').split('x').map(Number),W=size[0]/size[1]*H,s=document.getElementById('s'),S=size[1]/H
+s.style.width=W+'px';s.style.transform=`scale(${S})`
+const hud=data[`hud_${W>1250?'wide':'tall'}_${FONT}`],pen=document.createElement('canvas').getContext('2d'),wide=(t,z,b)=>{pen.font=`${b?'bold ':''}${z}px W`;return pen.measureText(t).width}
+let rects=[]
+const box=(name,x,y,w,h,css,html='')=>{const d=document.createElement('div');d.className='a c';d.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}`;d.innerHTML=html;s.append(d);if(name)rects.push({name,x,y,w,h});return d}
+// Middle of the screen is 0,0 and up is up, as in Unity. Side: 0.5 in the middle, 1 grows to the left.
+function keyLine(name,parts,x,y,size,side,scale=1){const high=size+15;let w=10,out='',first=true
+ for(const p of parts){if(!first)w+=6;first=false;if(p[0]=='#'){const t=p.slice(1),cw=Math.max(size+7,wide(t,size-3,1)+12);out+=`<div class="a c" style="left:${w}px;top:4px;width:${cw}px;height:${size+7}px;background:#2a2226"><div class="a c" style="left:1.5px;top:1.5px;width:${cw-3}px;height:${size+1}px;background:#f7f3e9;color:#801c26;font:bold ${size-3}px W">${t}</div></div>`;w+=cw}else{const tw=wide(p,size);out+=`<div class="a c" style="left:${w}px;top:0;height:${high}px;font-size:${size}px;color:#2a2226">${p}</div>`;w+=tw}}
+ w+=10;const sw=w*scale,sh=high*scale,px=W/2+x-sw*side,py=H/2-y-sh/2;const d=box(name,px,py,w,high,`background:#ece2cb;transform:scale(${scale});transform-origin:0 0`,out);rects[rects.length-1].w=sw;rects[rects.length-1].h=sh;return[sw,sh]}
+function prompt(parts,tx,ty){const size=20,scale=1.25,high=(size+15)*scale;let w=10;parts.forEach((p,i)=>w+=(i?6:0)+(p[0]=='#'?Math.max(size+7,wide(p.slice(1),size-3,1)+12):wide(p,size)));w=(w+10)*scale
+ const side=Math.max(0,W/2-162-24-w/2),low=-360+3*FONT*1.2+56+6+high/2,cl=(v,a,b)=>Math.min(b,Math.max(a,v));keyLine('prompt',parts,cl(tx,-side,side),cl(ty-46,low,-44),size,.5,scale)}
+function speech(who,text){const cw=FONT;let lines=[],now='';for(const word of text.split(' ')){const t=now?now+' '+word:word;if(wide(t,FONT)>860&&now){lines.push(now);now=word}else now=t}lines.push(now)
+ const h=22+lines.length*FONT*1.2,w=Math.min(860,Math.max(...lines.map(l=>wide(l,FONT)),wide(who,18)));box('subtitle',W/2-w/2-24,H/2+346-h-12,w+48,h+12,'background:rgba(0,0,0,.6)',`<div style="text-align:center;color:#fff;font-size:${FONT}px;line-height:1.2"><div style="font-size:18px;color:#e9cf50">${who}</div>${lines.join('<br>')}</div>`);return lines.length}
+function slots(names,held){names.forEach((n,i)=>{const x=W-12-162+i*56,y=H-hud.lift-50-(i==held?5:0);box('slot '+(i+1),x,y,50,50,`background:#ece2cb;border:2px solid ${i==held?'#801c26':'#b09a74'}`,`<svg viewBox="-23 -23 46 46" width=46 height=46>${data['thing_'+n]}</svg><div class=a style="left:4px;top:0;font-size:12px;color:#7a6a60">${i+1}</div>`)})}
+function paper(plan,words){const [cw,ch,py,ps,wy,ws,kx,ky]=data.card,x=W-12-cw,y=12;box('plan',x,y,cw,ch,'background:#ece2cb;border:2px solid #b09a74',`<svg class=a style="left:-2px;top:-2px" width=${cw} height=${ch} viewBox="${-cw/2} ${-ch/2} ${cw} ${ch}"><g transform="translate(0 ${-py}) scale(${ps})">${data['plan_'+plan]}</g></svg>`)
+ if(words)box('',x+8,y+ch/2-wy-22,cw-16,44,`font-size:${ws}px;color:#2a2226;text-align:center;line-height:1.2;white-space:pre-wrap`,words);const n=rects.length;keyLine('cap',['#N'],x+cw/2+kx-W/2,H/2-(y+ch/2-ky),13,.5);rects.length=n}
+const lesson=parts=>keyLine('lesson',parts,W/2-12,-H/2+hud.rows+19,16,1,1.25)
+const notice=t=>{const w=wide(t,20)+40;box('notice',W/2-w/2,H/2-310-19,w,38,'background:#ece2cb;color:#2a2226;font-size:20px',t)}
+const long=until.reduce((a,b)=>wide(b[1],36)>wide(a[1],36)?b:a)
+const states=[
+ ()=>lesson(['#Z','#Q','#S','#D','Walk']),
+ ()=>paper('start',data.letter),
+ ()=>{paper('nine','');prompt(['#E','Open'],160,40)},
+ ()=>{paper('all','');slots(['the candle','the library book','the bucket'],1);prompt(['#E'],500,-300);speech(long[0],long[1])},
+ ()=>{slots(['the candle'],0);prompt(['#E','Take the library book'],500,-300)},
+ ()=>{slots(['the candle','the library book','the bucket'],2);notice('Your friend has left. They can knock again: 100.101.102.103:7777')},
+ ()=>{paper('midnight',data.served);slots(['the candle'],0)},
+ ()=>{slots(['the candle','the library book','the bucket'],2);lesson(['#Shift','hold: See what you can touch'])},
+ ()=>{prompt(['Not without the other one'],0,0)},
+]
+function check(){const bad=[];for(let i=0;i<rects.length;i++){const a=rects[i];if(a.x<0||a.y<0||a.x+a.w>W+.1||a.y+a.h>H+.1)bad.push(a.name+' off the screen');if(a.x<W/2+20&&a.x+a.w>W/2-20&&a.y<H/2+20&&a.y+a.h>H/2-20)bad.push(a.name+' over the middle')
+ for(let j=0;j<i;j++){const b=rects[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)bad.push(a.name+' over '+b.name)}}return bad}
+document.fonts.load('20px W').then(()=>document.fonts.load('bold 20px W')).then(()=>{
+ if(q.has('check')){const out=[];states.forEach((f,i)=>{rects=[];s.innerHTML='';f();out.push(`${i}: ${rects.map(r=>`${r.name} ${r.w|0}x${r.h|0}`).join(', ')} ${check().length?'BAD '+check().join('; '):'free'}`)});const most=Math.max(...until.map(l=>speech(l[0],l[1])));out.push(`longest line "${long[1]}", most lines of a subtitle ${most}`);document.body.innerHTML=`<pre>${out.join('\n')}</pre>`}
+ else{s.style.backgroundImage=`url("back${q.get('back')||0}.png")`;states[+q.get('state')||0]()}})
+</script>

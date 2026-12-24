@@ -30,6 +30,7 @@ public static class RoomScenery
                 case "Clock room": Clock(room, own); break;
                 case "Portrait gallery": Gallery(room, own, viewer); break;
                 case "Arched corridor": Arched(room, own); break;
+                case "Crypt": Crypt(room, own); break;
                 case "Shrinking corridor":
                     Shoes(room);
                     Ground(own, Floor.Carpet, V(0f, 0.05f, -1.4f), V(1.4f, 0.2f, 13.6f));
@@ -50,9 +51,7 @@ public static class RoomScenery
 
     static void Library(Room room, Transform own)
     {
-        Add(Box(own, "Touch the globe", V(3.2f, 1.05f, 1.9f), V(1.02f, 0.9f, 1.02f), Quaternion.identity),
-            new Curios.Curio { Prompt = "Spin the world", Sound = "Rack wheel", Pitch = 0.7f, Spins = Of(Thing(room, "Library globe"), "World") });
-        Add(Box(own, "Touch the old clock", V(0f, Up + 1.2f, 7.93f), V(0.72f, 1.7f, 0.08f), Quaternion.identity), Knocks(2));
+
         Write(Of(Thing(room, "Library lectern"), "Page"), "Last line", V(0f, 0f, -0.003f), Quaternion.identity, Drawing.Words, Written.Hand.Host, "Two guests come in. They walk to the big book. They read this line. They do not look up.", 0.0062f, 0.8f);
         Note(own, "Rules of the library", Around(180f) * V(-0.6f, Up + 1.62f, 8.02f), Around(180f), new Vector2(0.34f, 0.42f), Written.Hand.Neat, "Rules. 1: No running. 2: No eating. 3: Nobody asks who else is reading.", 0.0031f);
         Note(own, "Late book", Around(90f) * V(1.8f, Up + 1.5f, 8.02f), Around(90f), new Vector2(0.3f, 0.32f), Written.Hand.Round, "I brought the book back late. They kept me instead.", 0.003f);
@@ -60,13 +59,10 @@ public static class RoomScenery
 
     static void Bath(Room room, Transform own)
     {
-        const float deep = 1.5f, middle = -0.15f, side = 4.2f;
-        Ground(own, Floor.Water, V(0f, 0.1f - deep, middle), V(side * 2f, 0.3f, 4.6f));
-        Transform herbs = Put(RoomProps.Herbs, Thing(room, "BathHouse towel rail"), V(0.2f, -0.01f, 0.13f), Quaternion.identity);
-        Add(Box(herbs, "Touch", V(0f, -0.2f, 0f), V(0.2f, 0.4f, 0.12f), Quaternion.identity), new Curios.Curio { Prompt = "Smell", Says = "Thyme, salt and bay leaves. Like soup." });
-        Add(Solid(room, "Door 2"), Knocks(2));
-        Add(Solid(room, "Basket"), new Curios.Curio { Prompt = "Look in the basket", Says = "Eleven left socks. One of them is still warm." });
-        string[] wiped = { "Behind you", "No, the other behind you", "Better wet" };
+        foreach (RoomPlan.Loud wet in BathHouse.Plan.Louds) Ground(own, Floor.Water, wet.At, wet.Size);
+        // Everybody hides in a cubicle, and he knows.
+        foreach (HidePlace place in room.GetComponentsInChildren<HidePlace>(true)) if (place.Leaf != null && place.Leaf.name == "Door") place.OneIn = 3;
+        string[] wiped = { "Behind you", "Do not turn around", "Still wet" };
         float[] basins = { 1.3f, 2.75f, 4.2f };
         for (int i = 0; i < wiped.Length; i++)
         {
@@ -74,9 +70,7 @@ public static class RoomScenery
             GameObject words = Write(own, "In the steam", mirror + V(0f, 0f, 0.05f), Around(180f), Drawing.Words, Written.Hand.Faded, wiped[i], 0.006f, 0.42f).gameObject;
             Add(Box(own, "Touch the mirror", mirror + V(0f, 0.05f, 0.06f), V(0.5f, 0.6f, 0.03f), Quaternion.identity), new Curios.Curio { Prompt = "Wipe the mirror", Sound = "Cloth slides", Pitch = 1.3f, Shows = words });
         }
-        // The only cubicle that somebody can hide in when he comes.
-        var torn = own.gameObject.AddComponent<TornDoor>();
-        (torn.Leaf, torn.Solid) = (AllOf(Group(room, "Things"), "BathHouse cubicle door")[5], (BoxCollider)Solid(room, "Door 6"));
+
     }
 
     static void Clock(Room room, Transform own)
@@ -104,10 +98,22 @@ public static class RoomScenery
         foreach (Transform sitter in sitters.Where(s => s.localPosition.y < tooHigh).Where((_, i) => i % 5 == 0))
             Add(Box(sitter, "Touch the portrait", V(0f, -0.1f, 0.07f), V(0.8f, 1f, 0.12f), Quaternion.identity), new Curios.Curio { Prompt = "Poke it", Sound = "Breath", Pitch = 1.5f });
         foreach (Transform bench in AllOf(things, "Portrait gallery bench"))
-            Add(Box(bench, "Touch the cushion", V(0f, 0.46f, 0f), V(1.2f, 0.12f, 0.45f), Quaternion.identity), new Curios.Curio { Prompt = "Feel the cushion", Says = "Still warm. On one side." });
+            Add(Box(bench, "Touch the cushion", V(0f, 0.6f, 0f), V(1.2f, 0.12f, 0.45f), Quaternion.identity), new Curios.Curio { Prompt = "Feel the cushion", Says = "Still warm. On one side." });
         Write(Of(Thing(room, "Portrait gallery empty frame"), "Name plate"), "Reserved", V(0f, 0f, 0.014f), Around(180f), Drawing.Words, Written.Hand.Neat, "Reserved", 0.0045f, 0.3f);
         Note(own, "Do not feed", V(3.42f, 1.3f, -3.2f), Around(90f), new Vector2(0.3f, 0.36f), Written.Hand.Neat, "Please do not feed the portraits. They had a guest.", 0.0034f);
         Ground(own, Floor.Carpet, V(0f, 0.05f, 0f), V(2.2f, 0.2f, 20.6f));
+    }
+
+    static void Crypt(Room room, Transform own)
+    {
+        // On the front and the back of the desk, and on the coffin for two.
+        foreach (float side in new[] { -1f, 1f }) Write(own, "Service", V(0f, 0.675f, side * 0.512f), Around(side > 0f ? 180f : 0f), Drawing.Words, Written.Hand.Neat, "Ring for service", 0.0052f, 0.62f);
+        Write(own, "Double room", V(-6.44f, 1.93f, 4.52f), Around(270f), Drawing.Words, Written.Hand.Neat, "Double room. Shared.", 0.0042f, 0.6f);
+        Note(own, "Rules of the dormitory", V(-7.13f, 1.4f, 0.5f), Around(270f), new Vector2(0.34f, 0.44f), Written.Hand.Neat, "Quiet after ten. Do not wake the other guests. If they stop snoring, they heard him first.", 0.0031f);
+        Transform things = Group(room, "Things");
+        string[] says = { "Five more minutes, says his hand.", "He turns over. He should not be able to.", "Room 4 does not wish to be cleaned." };
+        for (int i = 0; i < says.Length; i++)
+            Add(Box(Of(things, CryptThings.SleeperName(i + 1)), "Touch the sleeper", V(0f, 0.94f, 0.32f), V(0.22f, 0.24f, 0.26f), Quaternion.identity), new Curios.Curio { Prompt = "Poke him", Says = says[i], Sound = "Breath", Pitch = 0.7f + 0.1f * i });
     }
 
     static void Arched(Room room, Transform own)

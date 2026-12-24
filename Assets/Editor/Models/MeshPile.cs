@@ -6,7 +6,6 @@ using UnityEngine.Rendering;
 // Meshes on one pile: to make one of many, or to cut a hole in what is there.
 public class MeshPile
 {
-    const int WorthLods = 600, Lods = 3;
 
     readonly List<Vector3> points = new List<Vector3>(), normals = new List<Vector3>();
     readonly List<Color> colors = new List<Color>();
@@ -127,7 +126,7 @@ public class MeshPile
         mesh.SetTriangles(triangles, 0);
         mesh.RecalculateBounds();
         MeshUtility.Optimize(mesh);
-        if (Triangles > WorthLods) MeshLodUtility.GenerateMeshLods(mesh, Lods);
+        Slim.Levels(mesh);
         return mesh;
     }
 }

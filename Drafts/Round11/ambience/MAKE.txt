@@ -1,0 +1,11 @@
+# After merging parts2 + dread + crack + turn + ambience (this order), scripts compiled, not playing, scenes saved. Each line is one eval, from top to bottom.
+# 1. sounds and models
+return DreadSound.Make();
+return TurnSound.Make("all");
+UnityEditor.AssetDatabase.ImportAsset("Assets/Sounds/Real", UnityEditor.ImportAssetOptions.ImportRecursive | UnityEditor.ImportAssetOptions.ForceUpdate); return UnityEditor.AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Sounds/Real" }).Length + " recordings, should be 45";
+return Demon.Build().name;
+# 2. scenes: the hall for its creaks, the night for its doors, the demon and dread
+return await HallScene.Build();
+return NightSetup.Build();
+# 3. once, last: every mixer in every scene gets every sound
+return MixerSetup.Refresh();

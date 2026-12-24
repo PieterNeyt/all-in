@@ -1,0 +1,63 @@
+bed: Music calm in the hall | Music calm | 0.6 | 2 | 0 | 0 | 0 | hall | flat = 0.35 | 2
+bed: Hall air | Hall air | 1 | 2 | 0 | 0 | 0 | hall | flat = 0.7 | 2
+bed: Room library | Room library | 1 | 2 | 0 | 0 | 0 | hall | flat = 0.7 | 2
+bed: Corridor draught | Corridor draught | 1 | 2 | 0 | 0 | 0 | hall | flat = 0.7 | 2
+bed: Room dining hall | Room dining hall | 1 | 2 | 0 | 0 | 0 | hall | flat = 0.7 | 2
+hall clock tick 8 m | Hall clock | 0.8 | 2 | 8 | 60 | 0 | hall | 3d
+own step stone walk | Step stone | 0.6 | 2 | 1.6 | 0 | 0 | hall | 3d
+own step stone run | Step stone | 1 | 2 | 1.6 | 0 | 0 | hall | 3d
+own step wood walk | Step wood | 0.6 | 2 | 1.6 | 0 | 0 | library | 3d
+own step crouched | Step wood | 0.3 | 2 | 1.6 | 0 | 0 | library | 3d
+friend step walk 5 m | Step wood | 0.6 | 2 | 5 | 60 | 0 | hall | 3d = 0.6 | 3
+door creak 1.5 m | Creak | 1 | 2 | 1.5 | 0 | 0 | hall | 3d = 1 | 4
+door shuts 1.5 m | Door shuts | 1 | 2 | 1.5 | 0 | 0 | hall | 3d = 1 | 4
+door creak 10 m | Creak | 1 | 2 | 10 | 60 | 0 | hall | 3d = 1 | 4
+door shuts 10 m | Door shuts | 1 | 2 | 10 | 60 | 0 | hall | 3d = 1 | 4
+loot picked up | Key picked up | 0.3 | 2 | 0.8 | 0 | 0 | library | 3d = 0.5 | 2
+loot put down | Shoe pat | 0.2 | 2 | 1.6 | 0 | 0 | library | 3d = 0.5 | 2
+loot falls clang | Loot clangs | 0.7 | 2 | 1.6 | 0 | 0 | library | 3d = 1 | 4
+loot falls thud | Loot thuds | 0.7 | 2 | 1.6 | 0 | 0 | library | 3d = 1 | 4
+porcelain breaks | Plate | 0.7 | 2 | 1.6 | 0 | 0 | library | 3d = 1 | 4 | new/Porcelain breaks
+porcelain breaks 8 m | Plate | 0.7 | 2 | 8 | 60 | 0 | dining | 3d = 1 | 4 | new/Porcelain breaks
+cutlery falls | Cutlery | 0.7 | 2 | 1.6 | 0 | 0 | library | 3d = 1 | 4
+chair falls 3 m | Chair falls | 0.8 | 2 | 3 | 30 | 0 | hall | 3d
+coins of Gerald 2 m | Coins ring | 0.7 | 2 | 2 | 0 | 0 | bedroom | 3d
+own horn | Horn blows | 1 | 2 | 0.5 | 0 | 0 | hall | 3d = 0.55 | 5
+music box carried | Music box plays | 0.35 | 2 | 1.4 | 0 | 0 | library | 3d
+clock strike hall 8 m | Clock strike | 1 | 2 | 8 | 0 | 0 | hall | clock
+clock strike hall 20 m | Clock strike | 1 | 2 | 20 | 0 | 0 | hall | clock
+clock strike elsewhere | Clock strike | 0.3 | 2 | 5 | 0 | 0 | library | 3d = 0.9 | 2
+host step d0 3 m | Host step | 0.8 | 2 | 3 | 90 | 0 | hall | 3d = 1 | 5 | new/Host step
+host step d0 8 m | Host step | 0.8 | 2 | 8 | 90 | 0 | hall | 3d = 1 | 5 | new/Host step
+host step d0 15 m | Host step | 0.8 | 2 | 15 | 90 | 0 | hall | 3d = 1 | 5 | new/Host step
+demon step d0.5 3 m | Demon step | 0.44 | 2 | 3 | 90 | 0 | hall | 3d = 0.45 | 5 | new/Demon step
+demon step d0.5 8 m | Demon step | 0.44 | 2 | 8 | 90 | 0 | hall | 3d = 0.45 | 5 | new/Demon step
+demon step d0.5 15 m | Demon step | 0.44 | 2 | 15 | 90 | 0 | hall | 3d = 0.45 | 5 | new/Demon step
+demon step d1 3 m | Demon step | 1 | 2 | 3 | 90 | 0 | hall | 3d = 0.7 | 5 | new/Demon step
+demon step d1 8 m | Demon step | 1 | 2 | 8 | 90 | 0 | hall | 3d = 0.7 | 5 | new/Demon step
+demon step d1 15 m | Demon step | 1 | 2 | 15 | 90 | 0 | hall | 3d = 0.7 | 5 | new/Demon step
+demon step d1 8 m shut door | Demon step | 1 | 2 | 8 | 90 | 1.1 | hall | 3d = 0.7 | 5 | new/Demon step
+horns come through 8 m | Demon horns | 1 | 2 | 8 | 30 | 0 | hall | 3d = 1 | 5
+growl hunt d0 8 m | Demon growls | 0.55 | 2 | 8 | 30 | 0 | hall | 3d = 0.7 | 5
+growl hunt d1 8 m | Demon growls | 1 | 2 | 8 | 30 | 0 | hall | 3d = 1 | 5
+breath d0 3 m | Demon breath | 0.35 | 2 | 3 | 30 | 0 | hall | 3d
+breath d1 3 m | Demon breath | 1 | 2 | 3 | 30 | 0 | hall | 3d = 0.7 | 2
+drag: step d0.5 1 m | Demon step | 0.44 | 2 | 1 | 180 | 0 | hall | 3d = 0.45 | 5 | new/Demon step
+drag: breath d0.5 1.5 m | Demon breath | 0.67 | 2 | 1.5 | 180 | 0 | hall | 3d = 0.53 | 2
+scream victim | Demon screams | 1 | 2 | 0 | 0 | 0 | hall | flat = 0.6 | 2
+fewer: growl victim | Demon growls | 1 | 2 | 0 | 0 | 0 | hall | flat
+scream friend same room 5 m | Demon screams | 0.94 | 15 | 5 | 0 | 0 | hall | 3d = 0.49 | 15
+scream friend next room open | Demon screams | 0.84 | 15 | 8 | 0 | 0 | hall | 3d = 0.48 | 15
+scream friend next room shut | Demon screams | 0.77 | 15 | 8 | 0 | 1 | hall | 3d = 0.94 | 15
+scream friend far 60 m 3 shut | Demon screams | 0.49 | 15 | 8 | 0 | 1 | hall | 3d = 0.735 | 15
+door banging 1.2 m | Door banging | 1 | 2 | 1.2 | 90 | 1 | corridor | 3d
+breath behind | Breath behind | 1 | 2 | 0.5 | 180 | 0 | library | 3d
+strain | Strains | 0.3 | 2 | 0.1 | 0 | 0 | library | 3d = 0.6 | 2
+great bang 6 m | Great bang | 1 | 2 | 6 | 0 | 0 | hall | 3d = 1 | 8
+friend voice 2 m | C:/Users/neytp/UnityProjects/Hotel/Drafts/Round2/sound/Listen/Voice Nerd.wav | 1 | 4 | 2 | 0 | 0 | hall | voice
+friend voice 7 m | C:/Users/neytp/UnityProjects/Hotel/Drafts/Round2/sound/Listen/Voice Nerd.wav | 1 | 4 | 7 | 0 | 0 | hall | voice
+friend voice 12 m | C:/Users/neytp/UnityProjects/Hotel/Drafts/Round2/sound/Listen/Voice Nerd.wav | 1 | 4 | 12 | 0 | 0 | hall | voice
+friend voice 8 m shut door | C:/Users/neytp/UnityProjects/Hotel/Drafts/Round2/sound/Listen/Voice Nerd.wav | 1 | 4 | 8 | 0 | 1.1 | hall | voice
+friend horn 8 m | Horn blows | 1 | 2 | 8 | 0 | 0 | hall | 3d = 0.55 | 5
+bed: Music hunted when he hunts you | Music hunted | 0.6 | 2 | 0 | 0 | 0 | hall | flat = 0.35 | 2
+drag: body 0.9 m | Body dragged | 0.8 | 2 | 0.9 | 0 | 0 | hall | 3d = 0.8 | 2

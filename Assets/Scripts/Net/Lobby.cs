@@ -7,7 +7,9 @@ using UnityEngine.UI;
 // The sheet at the gate: who opens, who knocks, and who is who. The menu shows it with Open and shuts it with Close, like the settings.
 public class Lobby : MonoBehaviour
 {
-    static readonly Vector2 Size = new Vector2(680f, 560f), Line = new Vector2(420f, 44f);
+    static readonly Vector2 Size = new Vector2(680f, 620f), Line = new Vector2(420f, 44f);
+    // Where the button is that goes on.
+    const float Low = -94f;
 
     Action closed, start;
     RectTransform sheet;
@@ -23,7 +25,7 @@ public class Lobby : MonoBehaviour
         return lobby;
     }
 
-    // Whoever goes back to the menu also leaves the other one.
+    // Whoever goes back to the menu also leaves the others.
     public void Close()
     {
         Session session = Session.Now;
@@ -82,7 +84,7 @@ public class Lobby : MonoBehaviour
     {
         foreach (Transform old in transform) Destroy(old.gameObject);
         lines.Clear();
-        sheet = Paper.Card(transform, Size, "BRING A FRIEND");
+        sheet = Paper.Card(transform, Size, "BRING YOUR FRIENDS");
         if (IsInside) WriteGuests();
         else if (IsBusy) WriteWaiting();
         else WriteGate();
@@ -90,15 +92,15 @@ public class Lobby : MonoBehaviour
 
     void WriteGate()
     {
-        if (Endings.Last != Ending.None) Say("Host (position open).", 17, 187f, Paper.Faded);
+
         Button("OPEN FOR THIS NETWORK", 150f, () => Session.Open().Host(false));
         if (Session.HasCloud) Button("OPEN WITH A CODE", 100f, () => Session.Open().Host(true));
-        else Say("Opening with a code needs Unity Cloud, and this game is not linked to it yet.\nOn the same network, or with Tailscale, an address is enough.", 17, 98f, Paper.Faded);
-        Say("Or knock at the gate of your friend, with a code or an address:", 20, 34f, Paper.Ink);
+        else Say("You get an address to give to your friends.\nNot in the same house? Then everybody first turns on Tailscale.", 17, 98f, Paper.Faded);
+        Say(Session.HasCloud ? "Or knock at the gate of your friend, with a code or an address:" : "Or knock at the gate of your friend, with the address they see:", 20, 34f, Paper.Ink);
         lines.Add(Field(-10f));
         Button("KNOCK", -65f, Knock);
         Button("BACK", -225f, Close);
-        if (Session.Now != null) Say(Session.Now.Problem, 20, -140f, Paper.Red);
+        if (Session.Now != null) Paper.Write(sheet, Session.Now.Problem, 17, new Vector2(0f, -145f), new Vector2(Size.x - 60f, 110f), TextAnchor.MiddleCenter, Paper.Red);
     }
 
     void Knock() => Session.Open().Join(typed);
@@ -106,6 +108,7 @@ public class Lobby : MonoBehaviour
     void WriteWaiting()
     {
         Say("Somebody is walking to the gate...", 24, 40f, Paper.Ink);
+        Say("This can take 20 seconds.", 17, 5f, Paper.Faded);
         Button("NEVER MIND", -60f, Session.Now.Leave);
     }
 
@@ -113,54 +116,65 @@ public class Lobby : MonoBehaviour
     {
         if (IsUnderWay)
         {
-            Say("Your friend is already inside. You are being shown in...", 24, 40f, Paper.Ink);
+            Say("Your friends are already inside. You are being shown in...", 24, 40f, Paper.Ink);
             Button("LEAVE", -225f, Close);
             return;
         }
-        NetPlayer mine = NetPlayer.Mine, friend = NetPlayer.Everybody.Find(p => p != mine);
+        NetPlayer mine = NetPlayer.Mine;
+        int count = NetPlayer.Everybody.Count;
         if (mine.IsServer)
         {
-            Say(friend == null ? "Your friend types this:" : "You are both here.", 20, 175f, Paper.Ink);
-            Say(Session.Now.Invitation, 36, 135f, Paper.Red);
+            Say(count < Crew.Most ? $"{count} of {Crew.Most} are here. Your friends type this:" : "All four of you are here.", 20, 208f, Paper.Ink);
+            WriteAddress(Session.Now);
         }
-        else Say("Your friend opened the gate.", 24, 155f, Paper.Ink);
-        Person(Speaker.Nerd, 75f);
-        Person(Speaker.Driver, 25f);
-        Say("Choose who you are. Taking your friend's place swaps you.", 17, -18f, Paper.Faded);
+        else Say($"Your friend opened the gate. {count} of {Crew.Most} are here.", 24, 180f, Paper.Ink);
+        for (int i = 0; i < Crew.Most; i++) Person((Speaker)i, 122f - i * 46f);
+        Say(mine.IsReady ? "You are ready, so you stay who you are." : "Choose who you are. Taking a friend's place swaps you, until they are ready.", 17, -52f, Paper.Faded);
 
-        if (!mine.IsServer) Button(mine.IsReady ? "NOT READY AFTER ALL" : "READY", -75f, () => mine.IsReady = !mine.IsReady);
-        else if (friend == null) Doors("GO IN ALREADY");
-        else if (friend.IsReady) Doors("START");
-        else Say("Waiting until your friend is ready.", 20, -75f, Paper.Ink);
-        if (mine.IsServer && friend == null) Say("Your friend can still come in later. Until then the computer plays the other one.", 17, -115f, Paper.Faded);
-        if (friend != null) Say(Talk.Now.Problem == "" ? Talk.Hint : Talk.Now.Problem, 17, -165f, Talk.Now.Problem == "" ? Paper.Faded : Paper.Red);
+        if (!mine.IsServer) Button(mine.IsReady ? "NOT READY AFTER ALL" : "READY", Low, () => mine.IsReady = !mine.IsReady);
+        else if (count == 1) Doors("GO IN ALONE");
+        else if (NetPlayer.Everybody.TrueForAll(p => p == mine || p.IsReady)) Doors("START");
+        else Say("Waiting until everybody is ready.", 20, Low, Paper.Ink);
+        if (mine.IsServer && count < Crew.Most) Say("Friends can still come later. They join you between two nights.", 17, -132f, Paper.Faded);
+        if (count > 1) Say(Talk.Now.Problem == "" ? Talk.Hint : Talk.Now.Problem, 17, -170f, Talk.Now.Problem == "" ? Paper.Faded : Paper.Red);
+        else Say("Windows may ask about the network: choose Allow, or nobody can come in.\nThe question can be behind the game: Alt+Tab.", 17, -174f, Paper.Ink);
         Button("LEAVE", -225f, Close);
+    }
+
+    void WriteAddress(Session session)
+    {
+        if (session.Invitation == "") Say("No network. Connect this computer, then LEAVE and open again.", 20, 172f, Paper.Red);
+        else if (session.Near == "" || session.Far == "") Say(session.Invitation, 36, 172f, Paper.Red);
+        else
+        {
+            Say($"{session.Near}  on the same Wi-Fi", 24, 184f, Paper.Red);
+            Say($"{session.Far}  from another house, with Tailscale", 24, 156f, Paper.Red);
+        }
     }
 
     // The night of the host is the one that counts.
     void Doors(string words)
     {
-        if (Chapters.Now == 0)
+        if (!NightSave.Has)
         {
-            Button(words, -75f, () => Leave(false));
+            Button(words, Low, () => Leave(false));
             return;
         }
-        lines.Add(Paper.Button(sheet, "CONTINUE", new Vector2(-107f, -75f), new Vector2(205f, Line.y), () => Leave(true)));
-        lines.Add(Paper.Button(sheet, "NEW NIGHT", new Vector2(107f, -75f), new Vector2(205f, Line.y), () => Leave(false)));
+        lines.Add(Paper.Button(sheet, "CONTINUE", new Vector2(-107f, Low), new Vector2(205f, Line.y), () => Leave(true)));
+        lines.Add(Paper.Button(sheet, "NEW NIGHT", new Vector2(107f, Low), new Vector2(205f, Line.y), () => Leave(false)));
     }
 
     // Through the gate, together.
     static void Leave(bool isGoingOn)
     {
-        if (isGoingOn) Chapters.Continue();
-        else Chapters.Choose(0);
+        NightSave.Choose(isGoingOn);
         NetWorld.Now.StartRpc();
     }
 
     void Person(Speaker who, float high)
     {
         NetPlayer player = NetPlayer.Of(who);
-        string taken = player == null ? "nobody yet" : player == NetPlayer.Mine ? "you" : player.IsReady ? "your friend, ready" : "your friend";
+        string taken = player == null ? "nobody yet" : player == NetPlayer.Mine ? "you" : player.IsReady ? "a friend, ready" : "a friend";
         Button($"{Plan.Names[(int)who]}:  {taken}", high, () => NetPlayer.Mine.ChooseRpc(who));
     }
 

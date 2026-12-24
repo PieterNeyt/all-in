@@ -13,7 +13,7 @@ public class RoomLight : MonoBehaviour
     const int Most = 8;
     // Into the wall around it, so that a doorway gets the light of both its rooms.
     const float Reach = 0.25f;
-    static readonly int Atlas = Shader.PropertyToID("_RoomLight"), Shape = Shader.PropertyToID("_RoomShape"), Count = Shader.PropertyToID("_RoomCount"), Into = Shader.PropertyToID("_RoomInto"), Half = Shader.PropertyToID("_RoomHalf"), Page = Shader.PropertyToID("_RoomPage"), PowerOf = Shader.PropertyToID("_RoomPower");
+    static readonly int Atlas = Shader.PropertyToID("_RoomLight"), Shape = Shader.PropertyToID("_RoomShape"), Count = Shader.PropertyToID("_RoomCount"), Into = Shader.PropertyToID("_RoomInto"), Half = Shader.PropertyToID("_RoomHalf"), Page = Shader.PropertyToID("_RoomPage"), PowerOf = Shader.PropertyToID("_RoomPower"), NumberOf = Shader.PropertyToID("_RoomNumber"), LeastOf = Shader.PropertyToID("_RoomLeast");
 
     // Four blocks next to each other, see RoomBounce.Pixels.
     public Texture3D Grid;
@@ -21,14 +21,20 @@ public class RoomLight : MonoBehaviour
     public float Cell;
     // Goes down together with the lamps.
     [Range(0f, 1f)] public float Power = 1f;
+    // How much stronger than it was worked out.
+    public float Gain = 1f;
+    // Linear. Reaches every corner, from above a little more than from below.
+    [ColorUsage(false, true)] public Color Least = Color.clear;
+    // Of the room, and one more, when rooms can stand in the same place (House); 0 lights everything.
+    [NonSerialized] public int Number;
 
     static readonly List<RoomLight> rooms = new List<RoomLight>();
     static readonly List<Texture3D> pages = new List<Texture3D>();
     // The first slice of each grid.
     static readonly Dictionary<Texture3D, int> first = new Dictionary<Texture3D, int>();
     static readonly Matrix4x4[] into = new Matrix4x4[Most];
-    static readonly Vector4[] half = new Vector4[Most], page = new Vector4[Most];
-    static readonly float[] power = new float[Most];
+    static readonly Vector4[] half = new Vector4[Most], page = new Vector4[Most], least = new Vector4[Most];
+    static readonly float[] power = new float[Most], number = new float[Most];
     static Texture3D atlas;
     Room room;
 
@@ -64,13 +70,17 @@ public class RoomLight : MonoBehaviour
             half[count] = (own.Size / 2f + Vector3.one * Reach) * scale;
             half[count].w = own.Cell;
             page[count] = new Vector4(own.Grid.width / 4, own.Grid.height, own.Grid.depth, first[own.Grid]);
-            power[count++] = own.Power;
+            number[count] = own.Number;
+            least[count] = own.Least * own.Power;
+            power[count++] = own.Gain * own.Power;
         }
         Shader.SetGlobalInteger(Count, count);
         Shader.SetGlobalMatrixArray(Into, into);
         Shader.SetGlobalVectorArray(Half, half);
         Shader.SetGlobalVectorArray(Page, page);
         Shader.SetGlobalFloatArray(PowerOf, power);
+        Shader.SetGlobalVectorArray(LeastOf, least);
+        Shader.SetGlobalFloatArray(NumberOf, number);
         Shader.SetGlobalTexture(Atlas, atlas);
         Shader.SetGlobalVector(Shape, new Vector4(atlas.width, atlas.height, atlas.depth, 0f));
     }

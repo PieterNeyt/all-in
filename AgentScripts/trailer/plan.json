@@ -1,775 +1,325 @@
 {
- "duration": 90,
+ "duration": 45,
  "shots": [
   {
-   "name": "01 run",
+   "name": "01 skeleton",
    "start": 0,
    "end": 2.5,
-   "set": "Castle",
+   "set": "Night",
    "room": "Arched corridor",
    "camera": {
     "from": {
-     "x": 0.25,
-     "y": 1.05,
-     "z": 5.4
+     "x": 0.3,
+     "y": 1.2,
+     "z": 2.3
     },
     "to": {
-     "x": 0,
-     "y": 1.25,
-     "z": -3
+     "x": -0.02,
+     "y": 1.15,
+     "z": -4
     },
     "fromEnd": {
-     "x": 0.1,
-     "y": 1,
-     "z": 7.2
+     "x": 0.3,
+     "y": 1.2,
+     "z": 2.3
     },
     "toEnd": {
-     "x": 0,
-     "y": 1.4,
-     "z": 0
+     "x": -0.02,
+     "y": 1.15,
+     "z": -4
     },
-    "fov": 44,
-    "fovEnd": 44,
-    "shake": 0.35,
+    "fov": 38,
+    "fovEnd": 32,
+    "shake": 0.25,
     "roll": 0,
     "eyes": "",
     "isEven": false
    },
    "cast": [
     {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "camera",
+     "who": "Driver",
+     "pose": "Stand",
+     "holds": "Skeleton",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": -0.2,
+       "y": 0.42,
+       "z": 0.59
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.17,
+       "y": 0.7,
+       "z": -0.05
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
-     "marks": [
+     "looks": [
       {
        "t": 0,
-       "x": -0.5,
-       "y": 0,
-       "z": -4.6,
-       "turn": 999
+       "to": "camera"
       },
       {
-       "t": 2.5,
-       "x": -0.5,
-       "y": 0,
-       "z": 4.5,
-       "turn": 999
+       "t": 1.5,
+       "to": "Nerd"
       }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
+     ],
      "marks": [
       {
        "t": 0,
        "x": 0.5,
        "y": 0,
-       "z": -5.3,
-       "turn": 999
+       "z": -1.5,
+       "turn": 0,
+       "turns": 0
       },
       {
        "t": 2.5,
-       "x": 0.55,
+       "x": 0.5,
        "y": 0,
-       "z": 3.8,
-       "turn": 999
+       "z": -0.4,
+       "turn": 0,
+       "turns": 2.5
       }
      ]
     },
     {
-     "who": "Host",
-     "act": "HostRun",
-     "actFrom": 0,
-     "look": "camera",
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      },
+      {
+       "t": 0.2,
+       "to": "Demon"
+      },
+      {
+       "t": 0.7,
+       "to": ""
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": 0,
+       "x": -0.45,
        "y": 0,
-       "z": -9,
-       "turn": 999
+       "z": -1.6,
+       "turn": 0,
+       "turns": 0
       },
       {
-       "t": 0.5,
+       "t": 0.7,
+       "x": -0.45,
+       "y": 0,
+       "z": -1.6,
+       "turn": 0,
+       "turns": 0.7
+      },
+      {
+       "t": 2,
+       "x": -0.85,
+       "y": 0,
+       "z": 3.9,
+       "turn": -4.2,
+       "turns": 0.25
+      }
+     ]
+    },
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
        "x": 0,
        "y": 0,
-       "z": -9,
-       "turn": 999
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Wanders",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -0.45,
+       "y": 0,
+       "z": -4.6,
+       "turn": 0,
+       "turns": 0
       },
       {
        "t": 2.5,
-       "x": 0,
+       "x": -0.45,
        "y": 0,
-       "z": 1.2,
-       "turn": 999
+       "z": -2.6,
+       "turn": 0,
+       "turns": 0.25
       }
      ]
     }
    ],
    "doors": [],
-   "joins": [],
-   "lights": [
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [
     {
-     "at": {
-      "x": 0,
-      "y": 1.9,
-      "z": 1.4
+     "low": {
+      "x": -1.08,
+      "y": -1,
+      "z": -8.4
      },
-     "power": 4,
-     "range": 7,
-     "color": {
-      "x": 1,
-      "y": 0.62,
-      "z": 0.32
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": "Host"
-    },
-    {
-     "at": {
-      "x": 0.3,
-      "y": 2.1,
-      "z": 7
-     },
-     "power": 6,
-     "range": 8,
-     "color": {
-      "x": 1,
-      "y": 0.74,
-      "z": 0.5
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
+     "high": {
+      "x": 1.08,
+      "y": 0.022,
+      "z": 7.7
+     }
     }
    ],
-   "isTied": true,
-   "lamps": 0.85,
-   "lampsEnd": 0.85,
-   "filmAt": 0
-  },
-  {
-   "name": "02 earlier",
-   "start": 2.5,
-   "end": 5,
-   "set": "Card",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "03 castle",
-   "start": 5,
-   "end": 8,
-   "set": "Arrival",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 28.2
-  },
-  {
-   "name": "04 welcome",
-   "start": 8,
-   "end": 11.5,
-   "set": "Arrival",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 43.05
-  },
-  {
-   "name": "05 never told",
-   "start": 11.5,
-   "end": 13.5,
-   "set": "Arrival",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 46.65
-  },
-  {
-   "name": "06 expected",
-   "start": 13.5,
-   "end": 16,
-   "set": "Card",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "07 hall",
-   "start": 16,
-   "end": 19,
-   "set": "Castle",
-   "room": "Hall",
-   "camera": {
-    "from": {
-     "x": -7.8,
-     "y": 6.7,
-     "z": 0.9
-    },
-    "to": {
-     "x": 1.2,
-     "y": 1.2,
-     "z": 12
-    },
-    "fromEnd": {
-     "x": -4.8,
-     "y": 7.2,
-     "z": 0.9
-    },
-    "toEnd": {
-     "x": 0.6,
-     "y": 2.2,
-     "z": 13
-    },
-    "fov": 58,
-    "fovEnd": 58,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Host",
-     "act": "Offer",
-     "actFrom": 0,
-     "look": "Driver",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 0,
-       "z": 10.6,
-       "turn": 180
-      }
-     ]
-    },
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "up",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.7,
-       "y": 0,
-       "z": 4.6,
-       "turn": 999
-      },
-      {
-       "t": 3,
-       "x": -0.6,
-       "y": 0,
-       "z": 8.8,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "up",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.7,
-       "y": 0,
-       "z": 4.1,
-       "turn": 999
-      },
-      {
-       "t": 3,
-       "x": 0.6,
-       "y": 0,
-       "z": 8.3,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Tourist",
-     "act": "",
-     "actFrom": 0,
-     "look": "up",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -1.7,
-       "y": 0,
-       "z": 4.2,
-       "turn": 999
-      },
-      {
-       "t": 3,
-       "x": -1.7,
-       "y": 0,
-       "z": 7.7,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Bro",
-     "act": "",
-     "actFrom": 0,
-     "look": "Host",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 1.7,
-       "y": 0,
-       "z": 3.8,
-       "turn": 999
-      },
-      {
-       "t": 3,
-       "x": 1.7,
-       "y": 0,
-       "z": 7.4,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "08 wrists",
-   "start": 19,
-   "end": 21.5,
-   "set": "Castle",
-   "room": "Bedroom",
-   "camera": {
-    "from": {
-     "x": 2.6,
-     "y": 1.5,
-     "z": -3.4
-    },
-    "to": {
-     "x": 0.2,
-     "y": 1.25,
-     "z": -0.3
-    },
-    "fromEnd": {
-     "x": 2.35,
-     "y": 1.45,
-     "z": -3.1
-    },
-    "toEnd": {
-     "x": 0.2,
-     "y": 1.25,
-     "z": -0.3
-    },
-    "fov": 36,
-    "fovEnd": 36,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Host",
-     "act": "Offer",
-     "actFrom": 0,
-     "look": "Driver",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.9,
-       "y": 0,
-       "z": 0.4,
-       "turn": 236
-      }
-     ]
-    },
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "Host",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.7,
-       "y": 0,
-       "z": 0,
-       "turn": 76
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Host",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.7,
-       "y": 0,
-       "z": -1.1,
-       "turn": 47
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": 1,
-      "y": 2.2,
-      "z": -1.9
-     },
-     "power": 4,
-     "range": 7,
-     "color": {
-      "x": 1,
-      "y": 0.74,
-      "z": 0.5
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
-    }
-   ],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "09 tied",
-   "start": 21.5,
-   "end": 25,
-   "set": "Castle",
-   "room": "Bedroom",
-   "camera": {
-    "from": {
-     "x": 0.1,
-     "y": 0.95,
-     "z": -0.3
-    },
-    "to": {
-     "x": 0.2,
-     "y": 0.78,
-     "z": -1.6
-    },
-    "fromEnd": {
-     "x": 0.15,
-     "y": 1.4,
-     "z": 1.2
-    },
-    "toEnd": {
-     "x": 0.18,
-     "y": 1.3,
-     "z": -1.6
-    },
-    "fov": 30,
-    "fovEnd": 42,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "Driver",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.35,
-       "y": 0,
-       "z": -1.6,
-       "turn": 15
-      },
-      {
-       "t": 0.5,
-       "x": -0.35,
-       "y": 0,
-       "z": -1.6,
-       "turn": 15
-      },
-      {
-       "t": 0.8,
-       "x": -0.5,
-       "y": 0,
-       "z": -1.65,
-       "turn": 15
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.7,
-       "y": 0,
-       "z": -1.6,
-       "turn": 345
-      },
-      {
-       "t": 0.5,
-       "x": 0.7,
-       "y": 0,
-       "z": -1.6,
-       "turn": 345
-      },
-      {
-       "t": 0.8,
-       "x": 0.8,
-       "y": 0,
-       "z": -1.65,
-       "turn": 345
-      }
-     ]
-    },
-    {
-     "who": "Host",
-     "act": "",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.15,
-       "y": 0,
-       "z": -3,
-       "turn": 0
-      }
-     ]
-    }
-   ],
-   "doors": [],
    "joins": [],
    "lights": [
     {
      "at": {
       "x": 0.2,
       "y": 2.2,
-      "z": 0.4
+      "z": 1.6
      },
-     "power": 4,
-     "range": 7,
+     "power": 5,
+     "range": 6,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": -0.4,
+      "y": 2.3,
+      "z": -2.4
+     },
+     "power": 3,
+     "range": 4,
      "color": {
       "x": 1,
       "y": 0.74,
@@ -780,323 +330,64 @@
      "hangsOn": ""
     }
    ],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "10 one chain",
-   "start": 25,
-   "end": 27.5,
-   "set": "Card",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "11 host leaves",
-   "start": 27.5,
-   "end": 30,
-   "set": "Castle",
-   "room": "Entrance corridor",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 1.5,
-     "z": -4.3
-    },
-    "to": {
-     "x": 0,
-     "y": 1.45,
-     "z": 4
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 1.5,
-     "z": -3.9
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.45,
-     "z": 4
-    },
-    "fov": 52,
-    "fovEnd": 52,
-    "shake": 0.12,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
+   "hides": [],
+   "shows": [],
+   "lamps": [
     {
-     "who": "Host",
-     "act": "HostBack",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 0,
-       "z": -2.3,
-       "turn": 180
-      },
-      {
-       "t": 0.5,
-       "x": 0,
-       "y": 0,
-       "z": -2.3,
-       "turn": 180
-      },
-      {
-       "t": 1.4,
-       "x": 0,
-       "y": 0,
-       "z": 4.4,
-       "turn": 180
-      },
-      {
-       "t": 2.05,
-       "x": 0,
-       "y": 0,
-       "z": 9.4,
-       "turn": 180
-      },
-      {
-       "t": 2.5,
-       "x": 0,
-       "y": 0,
-       "z": 9.4,
-       "turn": 180
-      }
-     ]
+     "t": 0,
+     "level": 0.8
     }
    ],
-   "doors": [
-    {
-     "room": "Entrance corridor",
-     "name": "Next",
-     "opens": 0.95,
-     "shuts": 1.95,
-     "takes": 0.16,
-     "wide": -84
-    },
-    {
-     "room": "Library",
-     "name": "Hall",
-     "opens": 0.95,
-     "shuts": 1.95,
-     "takes": 0.16,
-     "wide": 84
-    }
-   ],
-   "joins": [
-    {
-     "room": "Library",
-     "port": "Hall",
-     "to": "Next"
-    }
-   ],
-   "lights": [],
-   "isTied": false,
-   "lamps": 0.7,
-   "lampsEnd": 0.7,
-   "filmAt": 0
-  },
-  {
-   "name": "12 door library",
-   "start": 30,
-   "end": 32,
-   "set": "Castle",
-   "room": "Entrance corridor",
-   "camera": {
-    "from": {
-     "x": 0.3,
-     "y": 1.55,
-     "z": 0.5
-    },
-    "to": {
-     "x": 0,
-     "y": 1.5,
-     "z": 6
-    },
-    "fromEnd": {
-     "x": 0.2,
-     "y": 1.55,
-     "z": 1.5
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.5,
-     "z": 6
-    },
-    "fov": 50,
-    "fovEnd": 50,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.55,
-       "y": 0,
-       "z": 3,
-       "turn": 999
-      },
-      {
-       "t": 0.7,
-       "x": -0.55,
-       "y": 0,
-       "z": 3.4,
-       "turn": 999
-      },
-      {
-       "t": 2,
-       "x": -0.5,
-       "y": 0,
-       "z": 6.2,
-       "turn": 999
-      }
-     ]
-    },
+   "basket": [],
+   "watch": [
     {
      "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.55,
-       "y": 0,
-       "z": 2.6,
-       "turn": 999
-      },
-      {
-       "t": 0.7,
-       "x": 0.5,
-       "y": 0,
-       "z": 3,
-       "turn": 999
-      },
-      {
-       "t": 2,
-       "x": 0.5,
-       "y": 0,
-       "z": 5.6,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [
-    {
-     "room": "Entrance corridor",
-     "name": "Next",
-     "opens": 0.1,
-     "shuts": 99,
-     "takes": 0.45,
-     "wide": -84
+     "from": 0,
+     "to": 2.5
     },
     {
-     "room": "Library",
-     "name": "Hall",
-     "opens": 0.1,
-     "shuts": 99,
-     "takes": 0.45,
-     "wide": 84
-    }
-   ],
-   "joins": [
+     "who": "Nerd",
+     "from": 0,
+     "to": 1.1
+    },
     {
-     "room": "Library",
-     "port": "Hall",
-     "to": "Next"
+     "who": "Demon",
+     "from": 1.7,
+     "to": 2.5
     }
    ],
-   "lights": [],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "runsOut": "the hook stops hard while he is still coming",
+   "darkFrom": 99,
+   "faces": 4
   },
   {
-   "name": "13 they look",
-   "start": 32,
-   "end": 33,
-   "set": "Castle",
-   "room": "Library",
+   "name": "03 stare",
+   "start": 2.5,
+   "end": 4,
+   "set": "Night",
+   "room": "Hall",
    "camera": {
     "from": {
-     "x": 0.2,
-     "y": 1.35,
-     "z": -3.6
+     "x": -8.9,
+     "y": 1.85,
+     "z": 8
     },
     "to": {
-     "x": 0,
-     "y": 1.45,
-     "z": -7
+     "x": 5,
+     "y": 1.2,
+     "z": 8.05
     },
     "fromEnd": {
-     "x": 0.15,
-     "y": 1.35,
-     "z": -4
+     "x": -8.6,
+     "y": 1.82,
+     "z": 8
     },
     "toEnd": {
-     "x": 0,
-     "y": 1.45,
-     "z": -7
+     "x": 5,
+     "y": 1.2,
+     "z": 8.05
     },
-    "fov": 38,
+    "fov": 42,
     "fovEnd": 38,
     "shake": 0,
     "roll": 0,
@@ -1105,109 +396,439 @@
    },
    "cast": [
     {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "up",
+     "who": "Driver",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": 0.5,
+       "x": -4.5,
        "y": 0,
-       "z": -7,
-       "turn": 350
-      },
-      {
-       "t": 1,
-       "x": 0.45,
-       "y": 0,
-       "z": -6.5,
-       "turn": 355
+       "z": 6.2,
+       "turn": 90,
+       "turns": 0
       }
      ]
     },
     {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": -0.6,
+       "x": -4.5,
        "y": 0,
-       "z": -7.1,
-       "turn": 10
+       "z": 7.3,
+       "turn": 90,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
       },
-      {
-       "t": 1,
-       "x": -0.5,
+      "turned": {
+       "x": 0,
        "y": 0,
-       "z": -6.6,
-       "turn": 5
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -4.5,
+       "y": 0,
+       "z": 8.7,
+       "turn": 90,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -4.5,
+       "y": 0,
+       "z": 9.8,
+       "turn": 90,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 5,
+       "y": 0,
+       "z": 8.1,
+       "turn": 270,
+       "turns": 0
       }
      ]
     }
    ],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
    "joins": [],
    "lights": [
     {
      "at": {
-      "x": 0.3,
-      "y": 2.2,
-      "z": -4.3
+      "x": 3.6,
+      "y": 2.9,
+      "z": 8.1
      },
-     "power": 6,
-     "range": 8,
+     "power": 3,
+     "range": 6,
      "color": {
       "x": 1,
-      "y": 0.78,
-      "z": 0.55
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": -6.4,
+      "y": 2.6,
+      "z": 8
+     },
+     "power": 1.6,
+     "range": 5,
+     "color": {
+      "x": 0.55,
+      "y": 0.68,
+      "z": 1
      },
      "on": 0,
      "off": 99,
      "hangsOn": ""
     }
    ],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Driver",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Nerd",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Demon",
+     "from": 0,
+     "to": 1.5
+    }
+   ],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 1.5
   },
   {
-   "name": "14 door baths",
-   "start": 33,
-   "end": 34.5,
-   "set": "Castle",
-   "room": "Entrance corridor",
+   "name": "04 smile",
+   "start": 4,
+   "end": 5.5,
+   "set": "Night",
+   "room": "Hall",
    "camera": {
     "from": {
-     "x": 0.2,
-     "y": 1.55,
-     "z": 1.5
+     "x": 1.3,
+     "y": 1.75,
+     "z": 7.95
     },
     "to": {
-     "x": 0,
-     "y": 1.5,
-     "z": 6
+     "x": 5,
+     "y": 1.82,
+     "z": 8.1
     },
     "fromEnd": {
-     "x": 0.1,
-     "y": 1.55,
-     "z": 2.6
+     "x": 1.3,
+     "y": 1.75,
+     "z": 7.95
     },
     "toEnd": {
-     "x": 0,
-     "y": 1.5,
-     "z": 6
+     "x": 5,
+     "y": 1.82,
+     "z": 8.1
     },
-    "fov": 50,
-    "fovEnd": 50,
+    "fov": 12.5,
+    "fovEnd": 11,
     "shake": 0,
     "roll": 0,
     "eyes": "",
@@ -1215,96 +836,121 @@
    },
    "cast": [
     {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "ahead",
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": -0.55,
+       "x": 5,
        "y": 0,
-       "z": 3.6,
-       "turn": 999
-      },
-      {
-       "t": 0.5,
-       "x": -0.55,
-       "y": 0,
-       "z": 3.7,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": -0.55,
-       "y": 0,
-       "z": 4.1,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.55,
-       "y": 0,
-       "z": 3.4,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": 0.55,
-       "y": 0,
-       "z": 3.8,
-       "turn": 999
+       "z": 8.1,
+       "turn": 270,
+       "turns": 0
       }
      ]
     }
    ],
-   "doors": [
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [
     {
-     "room": "Entrance corridor",
-     "name": "Next",
-     "opens": 0.05,
-     "shuts": 99,
-     "takes": 0.3,
-     "wide": -84
-    },
-    {
-     "room": "BathHouse",
-     "name": "Previous",
-     "opens": 0.05,
-     "shuts": 99,
-     "takes": 0.3,
-     "wide": 84
+     "at": {
+      "x": 3.4,
+      "y": 2.5,
+      "z": 8.6
+     },
+     "power": 1,
+     "range": 5,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
     }
    ],
-   "joins": [
+   "hides": [],
+   "shows": [],
+   "lamps": [
     {
-     "room": "BathHouse",
-     "port": "Previous",
-     "to": "Next"
+     "t": 0,
+     "level": 1
     }
    ],
-   "lights": [],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "basket": [],
+   "watch": [
+    {
+     "who": "Demon",
+     "from": 0,
+     "to": 1.5
+    }
+   ],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 4
   },
   {
-   "name": "15 walking",
-   "start": 34.5,
-   "end": 36,
+   "name": "05 loot",
+   "start": 5.5,
+   "end": 7,
    "set": "Card",
    "room": "",
    "camera": {
@@ -1337,39 +983,54 @@
    },
    "cast": [],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
    "joins": [],
    "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 4
   },
   {
-   "name": "16 library",
-   "start": 36,
-   "end": 38,
-   "set": "Castle",
+   "name": "07 parade",
+   "start": 7,
+   "end": 8.5,
+   "set": "Night",
    "room": "Library",
    "camera": {
     "from": {
-     "x": 5.6,
-     "y": 7,
-     "z": 4.2
+     "x": -2.4,
+     "y": 1.2,
+     "z": 4
     },
     "to": {
-     "x": -2,
-     "y": 1,
-     "z": -3.2
+     "x": 0.6,
+     "y": 0.95,
+     "z": 2.6
     },
     "fromEnd": {
-     "x": 5,
-     "y": 7.3,
-     "z": 4.6
+     "x": -2.4,
+     "y": 1.2,
+     "z": 4
     },
     "toEnd": {
-     "x": -1.2,
-     "y": 1.2,
-     "z": -2.8
+     "x": 0.05,
+     "y": 0.95,
+     "z": 2.6
     },
     "fov": 44,
     "fovEnd": 44,
@@ -1380,198 +1041,490 @@
    },
    "cast": [
     {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "up",
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "Bust of the host",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.6,
+       "z": 0.45
+      },
+      "turned": {
+       "x": 0,
+       "y": 180,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.17,
+       "y": 0.22,
+       "z": 0.03
+      },
+      "wraps": 14,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": -1.6,
+       "x": 0.1,
        "y": 0,
-       "z": -4.6,
-       "turn": 999
+       "z": 2.6,
+       "turn": -90,
+       "turns": 0
       },
       {
-       "t": 2,
-       "x": 0.6,
+       "t": 1.5,
+       "x": -0.75,
        "y": 0,
-       "z": -3.2,
-       "turn": 999
+       "z": 2.6,
+       "turn": -90,
+       "turns": 0.25
       }
      ]
     },
     {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "Golden chair",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.4,
+       "z": 0.6
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.225,
+       "y": 0.8,
+       "z": -0.26
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": -2.8,
+       "x": 1.75,
        "y": 0,
-       "z": -4.4,
-       "turn": 999
+       "z": 2.6,
+       "turn": -90,
+       "turns": 0
       },
       {
-       "t": 2,
-       "x": -0.6,
+       "t": 1.5,
+       "x": 0.9,
        "y": 0,
-       "z": -3.6,
-       "turn": 999
+       "z": 2.6,
+       "turn": -90,
+       "turns": 0.25
       }
      ]
     }
    ],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
    "joins": [],
    "lights": [
     {
      "at": {
-      "x": 0,
-      "y": 5,
-      "z": 0
+      "x": 0.3,
+      "y": 2.6,
+      "z": 4.2
      },
-     "power": 22,
-     "range": 16,
+     "power": 6,
+     "range": 7,
      "color": {
       "x": 1,
-      "y": 0.8,
-      "z": 0.58
+      "y": 0.74,
+      "z": 0.5
      },
      "on": 0,
      "off": 99,
      "hangsOn": ""
     }
    ],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 1.5
+    }
+   ],
+   "runsOut": "they walk on",
+   "darkFrom": 99,
+   "faces": 3
   },
   {
-   "name": "17 eyes baths",
-   "start": 38,
-   "end": 39.5,
-   "set": "Castle",
-   "room": "BathHouse",
+   "name": "06 weld",
+   "start": 8.5,
+   "end": 10.5,
+   "set": "Night",
+   "room": "Library",
    "camera": {
     "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
+     "x": 1.75,
+     "y": 1.45,
+     "z": -7.2
     },
     "to": {
-     "x": 1.6,
-     "y": 0.7,
-     "z": -3.4
+     "x": -0.8,
+     "y": 1.2,
+     "z": -7.35
     },
     "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
+     "x": 1.55,
+     "y": 1.45,
+     "z": -7.2
     },
     "toEnd": {
-     "x": 1.9,
-     "y": 0.9,
-     "z": -3.4
+     "x": -0.8,
+     "y": 1.2,
+     "z": -7.35
     },
-    "fov": 66,
-    "fovEnd": 66,
-    "shake": 0,
+    "fov": 42,
+    "fovEnd": 42,
+    "shake": 0.1,
     "roll": 0,
-    "eyes": "Nerd",
+    "eyes": "",
     "isEven": false
    },
    "cast": [
     {
      "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
+     "pose": "Stand",
+     "holds": "Welder",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.95,
+       "z": 0.42
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.115,
+       "y": 0.17,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
-     "marks": [
+     "looks": [
       {
        "t": 0,
-       "x": -2.2,
-       "y": 0,
-       "z": -4.3,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": -0.2,
-       "y": 0,
-       "z": -4.25,
-       "turn": 999
+       "to": ""
       }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
-     "crouch": 0,
-     "seat": "",
+     ],
      "marks": [
       {
        "t": 0,
        "x": -0.8,
        "y": 0,
-       "z": -4.5,
-       "turn": 999
+       "z": -7.6,
+       "turn": 180,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "far"
       },
       {
-       "t": 1.5,
-       "x": 1.25,
+       "t": 1.2,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -1,
        "y": 0,
-       "z": -4.4,
-       "turn": 999
+       "z": -6.55,
+       "turn": 60,
+       "turns": 0
       }
      ]
     }
    ],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [
+    {
+     "at": {
+      "x": -0.8,
+      "y": 1.2,
+      "z": -8.2
+     },
+     "atEnd": {
+      "x": -0.8,
+      "y": 1.35,
+      "z": -8.2
+     },
+     "way": {
+      "x": 0,
+      "y": 0.2,
+      "z": 1
+     },
+     "speed": 2.4,
+     "lasts": 0.5,
+     "count": 40,
+     "on": 0,
+     "off": 99
+    }
+   ],
+   "welds": [
+    "Hall"
+   ],
+   "cords": [],
+   "grounds": [],
    "joins": [],
-   "lights": [],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "lights": [
+    {
+     "at": {
+      "x": -0.75,
+      "y": 1.3,
+      "z": -8
+     },
+     "power": 3,
+     "range": 4,
+     "color": {
+      "x": 0.75,
+      "y": 0.86,
+      "z": 1
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": 0.6,
+      "y": 2.4,
+      "z": -6.4
+     },
+     "power": 2.5,
+     "range": 5,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0.7
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Nerd",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 2
+    }
+   ],
+   "runsOut": "the sparks fly on",
+   "darkFrom": 99,
+   "faces": 2
   },
   {
-   "name": "18 chairs",
-   "start": 39.5,
-   "end": 41,
-   "set": "Castle",
-   "room": "Chair room",
+   "name": "06 clock",
+   "start": 10.5,
+   "end": 12,
+   "set": "Night",
+   "room": "Dining hall",
    "camera": {
     "from": {
-     "x": 3.6,
-     "y": 1.9,
-     "z": 3.4
+     "x": 4.6,
+     "y": 1.3,
+     "z": -1.6
     },
     "to": {
-     "x": -0.4,
-     "y": 0.9,
-     "z": -3.6
+     "x": 2.7,
+     "y": 1.05,
+     "z": 1.6
     },
     "fromEnd": {
-     "x": 3,
-     "y": 1.7,
-     "z": 2.8
+     "x": 4.6,
+     "y": 1.3,
+     "z": -1.6
     },
     "toEnd": {
-     "x": -0.4,
-     "y": 0.9,
-     "z": -3.6
+     "x": 2.7,
+     "y": 1.05,
+     "z": 1.6
     },
     "fov": 46,
     "fovEnd": 46,
@@ -1583,90 +1536,856 @@
    "cast": [
     {
      "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "up",
+     "pose": "Stand",
+     "holds": "Golden clock",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.3,
+       "z": 0.5
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.17,
+       "y": 1,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
-     "marks": [
+     "looks": [
       {
        "t": 0,
-       "x": -0.9,
-       "y": 0,
-       "z": -4.4,
-       "turn": 30
-      },
-      {
-       "t": 1.5,
-       "x": -0.7,
-       "y": 0,
-       "z": -3.9,
-       "turn": 30
+       "to": ""
       }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
-     "crouch": 0,
-     "seat": "",
+     ],
      "marks": [
       {
        "t": 0,
-       "x": 0.3,
+       "x": 3.4,
        "y": 0,
-       "z": -4.6,
-       "turn": 0
+       "z": 2.2,
+       "turn": 180,
+       "turns": 0
       },
       {
        "t": 1.5,
-       "x": 0.4,
+       "x": 3.4,
        "y": 0,
-       "z": -4.2,
-       "turn": 0
+       "z": 1.3,
+       "turn": 180,
+       "turns": 0.25
       }
      ]
     }
    ],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
    "joins": [],
-   "lights": [],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "lights": [
+    {
+     "at": {
+      "x": 3.6,
+      "y": 2.6,
+      "z": 0.4
+     },
+     "power": 7,
+     "range": 8,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Nerd",
+     "from": 0,
+     "to": 1.5
+    }
+   ],
+   "runsOut": "he walks on",
+   "darkFrom": 99,
+   "faces": 2
   },
   {
-   "name": "19 clocks",
-   "start": 41,
-   "end": 42.5,
-   "set": "Castle",
-   "room": "Clock room",
+   "name": "08 gerald",
+   "start": 12,
+   "end": 14.5,
+   "set": "Night",
+   "room": "Bedroom",
    "camera": {
     "from": {
-     "x": 0.6,
-     "y": 0.7,
-     "z": -6
+     "x": -3.6,
+     "y": 1.7,
+     "z": 2.78
     },
     "to": {
-     "x": 0,
-     "y": 3.4,
-     "z": 3
+     "x": -5.57,
+     "y": 1.5,
+     "z": 3.56
     },
     "fromEnd": {
-     "x": -0.6,
-     "y": 0.6,
-     "z": -5.8
+     "x": -3.7,
+     "y": 1.7,
+     "z": 2.84
     },
     "toEnd": {
-     "x": 0,
-     "y": 3.4,
-     "z": 3
+     "x": -5.57,
+     "y": 1.5,
+     "z": 3.56
+    },
+    "fov": 55,
+    "fovEnd": 55,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [
+    {
+     "model": "Skeleton",
+     "at": {
+      "x": 0,
+      "y": 0.02,
+      "z": 0
+     },
+     "turn": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": "Gerald basket",
+     "big": 0.49
+    }
+   ],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": -4.2,
+      "y": 2.2,
+      "z": 3.4
+     },
+     "power": 3,
+     "range": 4,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [
+    {
+     "t": 0.1,
+     "height": 0
+    },
+    {
+     "t": 1.1,
+     "height": 1
+    }
+   ],
+   "watch": [
+    {
+     "who": "Gerald",
+     "from": 0,
+     "to": 2.5
+    }
+   ],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "11 cupboard",
+   "start": 14.5,
+   "end": 19,
+   "set": "Night",
+   "room": "Arched corridor",
+   "camera": {
+    "from": {
+     "x": -1.6,
+     "y": 1.5,
+     "z": 5.525
+    },
+    "to": {
+     "x": 1.4,
+     "y": 1.42,
+     "z": 5.53
+    },
+    "fromEnd": {
+     "x": -1.6,
+     "y": 1.5,
+     "z": 5.525
+    },
+    "toEnd": {
+     "x": 1.4,
+     "y": 1.5,
+     "z": 5.53
     },
     "fov": 62,
     "fovEnd": 62,
+    "shake": 0.06,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "Golden chair",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.4,
+       "z": 0.6
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.225,
+       "y": 0.8,
+       "z": -0.26
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      },
+      {
+       "t": 3.1,
+       "to": "Demon"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.3,
+       "y": 0,
+       "z": 5.6,
+       "turn": 270,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Wanders",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 1,
+       "y": 0,
+       "z": 0.9,
+       "turn": -11.3,
+       "turns": 0
+      },
+      {
+       "t": 1.1,
+       "x": 0.9,
+       "y": 0,
+       "z": 1.4,
+       "turn": -11.3,
+       "turns": 0.25
+      },
+      {
+       "t": 2.7,
+       "x": 0.95,
+       "y": 0,
+       "z": 4.6,
+       "turn": 0.9,
+       "turns": 0.25
+      },
+      {
+       "t": 3.1,
+       "x": 1.2,
+       "y": 0,
+       "z": 5.1,
+       "turn": 26.6,
+       "turns": 0.25
+      },
+      {
+       "t": 3.3,
+       "x": 1.2,
+       "y": 0,
+       "z": 5.1,
+       "turn": 285,
+       "turns": 0.19999999999999973
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [
+    {
+     "name": "Leaf",
+     "near": {
+      "x": -1.12,
+      "y": 0.08,
+      "z": 5.95
+     },
+     "marks": [
+      {
+       "t": 3.75,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 62,
+        "z": 0
+       }
+      },
+      {
+       "t": 4.25,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       }
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [
+    {
+     "low": {
+      "x": -1.08,
+      "y": -1,
+      "z": -8.4
+     },
+     "high": {
+      "x": 1.08,
+      "y": 0.022,
+      "z": 7.7
+     }
+    }
+   ],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": -0.4,
+      "y": 2.3,
+      "z": 5
+     },
+     "power": 2.4,
+     "range": 4,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 1.85,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": -0.6,
+      "y": 1.9,
+      "z": 5.4
+     },
+     "power": 0.35,
+     "range": 3,
+     "color": {
+      "x": 0.55,
+      "y": 0.68,
+      "z": 1
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0.8
+    },
+    {
+     "t": 1.8,
+     "level": 0.8
+    },
+    {
+     "t": 1.9,
+     "level": 0.3
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Bro",
+     "from": 0.1,
+     "to": 3.5
+    }
+   ],
+   "runsOut": "",
+   "darkFrom": 4,
+   "faces": 3
+  },
+  {
+   "name": "12 dragged",
+   "start": 19,
+   "end": 20.5,
+   "set": "Night",
+   "room": "Arched corridor",
+   "camera": {
+    "from": {
+     "x": 0.35,
+     "y": 1.2,
+     "z": 8.3
+    },
+    "to": {
+     "x": 0,
+     "y": 0.95,
+     "z": 3.2
+    },
+    "fromEnd": {
+     "x": 0.35,
+     "y": 1.2,
+     "z": 8.3
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 0.95,
+     "z": 3.2
+    },
+    "fov": 34,
+    "fovEnd": 34,
+    "shake": 0.1,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Drags",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.66,
+       "y": 0,
+       "z": 2.8,
+       "turn": -178.5,
+       "turns": 0
+      },
+      {
+       "t": 1.5,
+       "x": 0.61,
+       "y": 0,
+       "z": 0.85,
+       "turn": -178.5,
+       "turns": 0.25
+      }
+     ]
+    },
+    {
+     "who": "Bro",
+     "pose": "Dragged",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "turn": 0,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [
+    {
+     "model": "Golden chair",
+     "at": {
+      "x": -0.68,
+      "y": 0.33,
+      "z": 3.4
+     },
+     "turn": {
+      "x": 0,
+      "y": 150,
+      "z": 90
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": "",
+     "big": 1
+    }
+   ],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [
+    {
+     "low": {
+      "x": -1.08,
+      "y": -1,
+      "z": -8.4
+     },
+     "high": {
+      "x": 1.08,
+      "y": 0.022,
+      "z": 7.7
+     }
+    }
+   ],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 1.2,
+      "y": 2.3,
+      "z": 6.2
+     },
+     "power": 5,
+     "range": 7,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": 0.4,
+      "y": 2.4,
+      "z": 2.4
+     },
+     "power": 2.5,
+     "range": 6,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0.8
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Demon",
+     "from": 0,
+     "to": 1.5
+    }
+   ],
+   "runsOut": "he is dragged on",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "15 tied",
+   "start": 20.5,
+   "end": 22.5,
+   "set": "Night",
+   "room": "Bedroom",
+   "camera": {
+    "from": {
+     "x": -0.55,
+     "y": 1.95,
+     "z": 1.75
+    },
+    "to": {
+     "x": 1.15,
+     "y": 1.2,
+     "z": 3.4
+    },
+    "fromEnd": {
+     "x": -0.45,
+     "y": 1.9,
+     "z": 1.85
+    },
+    "toEnd": {
+     "x": 1.15,
+     "y": 1.2,
+     "z": 3.4
+    },
+    "fov": 42,
+    "fovEnd": 42,
     "shake": 0,
     "roll": 0,
     "eyes": "",
@@ -1674,62 +2393,773 @@
    },
    "cast": [
     {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
+     "who": "Bro",
+     "pose": "Bed",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      },
+      {
+       "t": 0.7,
+       "to": "Nerd"
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": 2.2,
-       "y": 0,
-       "z": -2.6,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": -3,
-       "y": 0,
-       "z": -2.9,
-       "turn": 999
+       "x": 0.92,
+       "y": 0.9,
+       "z": 3.9,
+       "turn": 180,
+       "turns": 0
       }
      ]
     },
     {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "Night ropes 3",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [
+      {
+       "x": 0.02,
+       "y": 0.32,
+       "z": 0.2
+      },
+      {
+       "x": -0.12,
+       "y": 0.31,
+       "z": 0.06
+      }
+     ],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": 3.4,
+       "x": 1.62,
        "y": 0,
-       "z": -2.7,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": -1.8,
-       "y": 0,
-       "z": -2.9,
-       "turn": 999
+       "z": 2.95,
+       "turn": 285,
+       "turns": 0
       }
      ]
     }
    ],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [
+    {
+     "points": [
+      {
+       "x": 1.34,
+       "y": 0.82,
+       "z": 3.661
+      },
+      {
+       "x": 1.323,
+       "y": 0.987,
+       "z": 3.66
+      },
+      {
+       "x": 1.302,
+       "y": 1.087,
+       "z": 3.6590000000000003
+      },
+      {
+       "x": 1.222,
+       "y": 1.143,
+       "z": 3.6550000000000002
+      },
+      {
+       "x": 1.122,
+       "y": 1.1680000000000001,
+       "z": 3.6500000000000004
+      },
+      {
+       "x": 1.0210000000000001,
+       "y": 1.187,
+       "z": 3.645
+      },
+      {
+       "x": 0.918,
+       "y": 1.193,
+       "z": 3.64
+      },
+      {
+       "x": 0.8150000000000001,
+       "y": 1.198,
+       "z": 3.6350000000000002
+      },
+      {
+       "x": 0.7160000000000001,
+       "y": 1.1760000000000002,
+       "z": 3.6300000000000003
+      },
+      {
+       "x": 0.6180000000000001,
+       "y": 1.145,
+       "z": 3.625
+      },
+      {
+       "x": 0.537,
+       "y": 1.087,
+       "z": 3.621
+      },
+      {
+       "x": 0.517,
+       "y": 0.986,
+       "z": 3.62
+      },
+      {
+       "x": 0.49900000000000005,
+       "y": 0.82,
+       "z": 3.619
+      }
+     ]
+    },
+    {
+     "points": [
+      {
+       "x": 1.34,
+       "y": 0.82,
+       "z": 3.6350000000000002
+      },
+      {
+       "x": 1.323,
+       "y": 0.987,
+       "z": 3.6340000000000003
+      },
+      {
+       "x": 1.302,
+       "y": 1.087,
+       "z": 3.6330000000000005
+      },
+      {
+       "x": 1.222,
+       "y": 1.143,
+       "z": 3.6290000000000004
+      },
+      {
+       "x": 1.122,
+       "y": 1.1680000000000001,
+       "z": 3.6240000000000006
+      },
+      {
+       "x": 1.0210000000000001,
+       "y": 1.187,
+       "z": 3.619
+      },
+      {
+       "x": 0.918,
+       "y": 1.193,
+       "z": 3.6140000000000003
+      },
+      {
+       "x": 0.8150000000000001,
+       "y": 1.198,
+       "z": 3.6090000000000004
+      },
+      {
+       "x": 0.7160000000000001,
+       "y": 1.1760000000000002,
+       "z": 3.6040000000000005
+      },
+      {
+       "x": 0.6180000000000001,
+       "y": 1.145,
+       "z": 3.599
+      },
+      {
+       "x": 0.537,
+       "y": 1.087,
+       "z": 3.595
+      },
+      {
+       "x": 0.517,
+       "y": 0.986,
+       "z": 3.5940000000000003
+      },
+      {
+       "x": 0.49900000000000005,
+       "y": 0.82,
+       "z": 3.5930000000000004
+      }
+     ]
+    },
+    {
+     "points": [
+      {
+       "x": 1.399,
+       "y": 0.82,
+       "z": 3.321
+      },
+      {
+       "x": 1.371,
+       "y": 0.983,
+       "z": 3.3230000000000004
+      },
+      {
+       "x": 1.308,
+       "y": 1.052,
+       "z": 3.327
+      },
+      {
+       "x": 1.21,
+       "y": 1.081,
+       "z": 3.333
+      },
+      {
+       "x": 1.113,
+       "y": 1.11,
+       "z": 3.338
+      },
+      {
+       "x": 1.0150000000000001,
+       "y": 1.139,
+       "z": 3.3440000000000003
+      },
+      {
+       "x": 0.916,
+       "y": 1.155,
+       "z": 3.35
+      },
+      {
+       "x": 0.8160000000000001,
+       "y": 1.138,
+       "z": 3.3560000000000003
+      },
+      {
+       "x": 0.718,
+       "y": 1.111,
+       "z": 3.362
+      },
+      {
+       "x": 0.6200000000000001,
+       "y": 1.083,
+       "z": 3.3680000000000003
+      },
+      {
+       "x": 0.522,
+       "y": 1.055,
+       "z": 3.374
+      },
+      {
+       "x": 0.461,
+       "y": 0.983,
+       "z": 3.378
+      },
+      {
+       "x": 0.43600000000000005,
+       "y": 0.82,
+       "z": 3.379
+      }
+     ]
+    },
+    {
+     "points": [
+      {
+       "x": 1.399,
+       "y": 0.82,
+       "z": 3.2950000000000004
+      },
+      {
+       "x": 1.371,
+       "y": 0.983,
+       "z": 3.2970000000000006
+      },
+      {
+       "x": 1.308,
+       "y": 1.052,
+       "z": 3.301
+      },
+      {
+       "x": 1.21,
+       "y": 1.081,
+       "z": 3.3070000000000004
+      },
+      {
+       "x": 1.113,
+       "y": 1.11,
+       "z": 3.3120000000000003
+      },
+      {
+       "x": 1.0150000000000001,
+       "y": 1.139,
+       "z": 3.3180000000000005
+      },
+      {
+       "x": 0.916,
+       "y": 1.155,
+       "z": 3.3240000000000003
+      },
+      {
+       "x": 0.8160000000000001,
+       "y": 1.138,
+       "z": 3.3300000000000005
+      },
+      {
+       "x": 0.718,
+       "y": 1.111,
+       "z": 3.3360000000000003
+      },
+      {
+       "x": 0.6200000000000001,
+       "y": 1.083,
+       "z": 3.3420000000000005
+      },
+      {
+       "x": 0.522,
+       "y": 1.055,
+       "z": 3.3480000000000003
+      },
+      {
+       "x": 0.461,
+       "y": 0.983,
+       "z": 3.3520000000000003
+      },
+      {
+       "x": 0.43600000000000005,
+       "y": 0.82,
+       "z": 3.353
+      }
+     ]
+    },
+    {
+     "points": [
+      {
+       "x": 1.275,
+       "y": 0.82,
+       "z": 2.975
+      },
+      {
+       "x": 1.252,
+       "y": 0.9530000000000001,
+       "z": 2.9730000000000003
+      },
+      {
+       "x": 1.207,
+       "y": 1.002,
+       "z": 2.97
+      },
+      {
+       "x": 1.141,
+       "y": 1.03,
+       "z": 2.9650000000000003
+      },
+      {
+       "x": 1.075,
+       "y": 1.059,
+       "z": 2.9610000000000003
+      },
+      {
+       "x": 1.0050000000000001,
+       "y": 1.069,
+       "z": 2.9560000000000004
+      },
+      {
+       "x": 0.933,
+       "y": 1.069,
+       "z": 2.951
+      },
+      {
+       "x": 0.861,
+       "y": 1.069,
+       "z": 2.946
+      },
+      {
+       "x": 0.79,
+       "y": 1.068,
+       "z": 2.9410000000000003
+      },
+      {
+       "x": 0.726,
+       "y": 1.0350000000000001,
+       "z": 2.936
+      },
+      {
+       "x": 0.663,
+       "y": 1,
+       "z": 2.9320000000000004
+      },
+      {
+       "x": 0.615,
+       "y": 0.9520000000000001,
+       "z": 2.9290000000000003
+      },
+      {
+       "x": 0.589,
+       "y": 0.82,
+       "z": 2.927
+      }
+     ]
+    },
+    {
+     "points": [
+      {
+       "x": 1.125,
+       "y": 0.82,
+       "z": 2.56
+      },
+      {
+       "x": 1.111,
+       "y": 0.933,
+       "z": 2.56
+      },
+      {
+       "x": 1.097,
+       "y": 0.982,
+       "z": 2.561
+      },
+      {
+       "x": 1.069,
+       "y": 1.018,
+       "z": 2.563
+      },
+      {
+       "x": 1.0190000000000001,
+       "y": 1.0190000000000001,
+       "z": 2.5650000000000004
+      },
+      {
+       "x": 0.9690000000000001,
+       "y": 1.02,
+       "z": 2.568
+      },
+      {
+       "x": 0.919,
+       "y": 1.02,
+       "z": 2.5700000000000003
+      },
+      {
+       "x": 0.868,
+       "y": 1.021,
+       "z": 2.5730000000000004
+      },
+      {
+       "x": 0.8180000000000001,
+       "y": 1.022,
+       "z": 2.575
+      },
+      {
+       "x": 0.768,
+       "y": 1.022,
+       "z": 2.5780000000000003
+      },
+      {
+       "x": 0.7430000000000001,
+       "y": 0.982,
+       "z": 2.579
+      },
+      {
+       "x": 0.73,
+       "y": 0.934,
+       "z": 2.58
+      },
+      {
+       "x": 0.7170000000000001,
+       "y": 0.82,
+       "z": 2.58
+      }
+     ]
+    }
+   ],
+   "grounds": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 0.2,
+      "y": 2.3,
+      "z": 2.4
+     },
+     "power": 2,
+     "range": 5,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "who": "Nerd",
+     "from": 0,
+     "to": 2
+    }
+   ],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 2
+  },
+  {
+   "name": "09 twelve",
+   "start": 22.5,
+   "end": 24.5,
+   "set": "Card",
+   "room": "",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fov": 0,
+    "fovEnd": 0,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "10 strike",
+   "start": 24.5,
+   "end": 25.5,
+   "set": "Night",
+   "room": "Hall",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 8.7,
+     "z": 17.4
+    },
+    "to": {
+     "x": 0,
+     "y": 9.4,
+     "z": 27
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 8.7,
+     "z": 17.4
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 9.4,
+     "z": 27
+    },
+    "fov": 36,
+    "fovEnd": 33,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [
+    {
+     "name": "Minute hand",
+     "near": {
+      "x": 0,
+      "y": 9.4,
+      "z": 25
+     },
+     "marks": [
+      {
+       "t": 0,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": -354
+       }
+      },
+      {
+       "t": 0.3,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": -354
+       }
+      },
+      {
+       "t": 0.42,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": -360
+       }
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
    "joins": [],
    "lights": [
     {
      "at": {
       "x": 0,
-      "y": 2.4,
-      "z": -5.2
+      "y": 8.4,
+      "z": 22
      },
      "power": 7,
      "range": 9,
@@ -1743,1348 +3173,46 @@
      "hangsOn": ""
     }
    ],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "20 separate",
-   "start": 42.5,
-   "end": 44,
-   "set": "Card",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "21 eyes corridor",
-   "start": 44,
-   "end": 45.5,
-   "set": "Castle",
-   "room": "Shrinking corridor",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 1,
-     "z": 8
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1,
-     "z": 8
-    },
-    "fov": 68,
-    "fovEnd": 68,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "Nerd",
-    "isEven": false
-   },
-   "cast": [
+   "hides": [],
+   "shows": [],
+   "lamps": [
     {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0.15,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.2,
-       "y": 0,
-       "z": -5.2,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": -0.2,
-       "y": 0,
-       "z": -0.6,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.15,
-       "y": 0,
-       "z": -3.8,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": 0.15,
-       "y": 0,
-       "z": 0.7,
-       "turn": 999
-      }
-     ]
+     "t": 0,
+     "level": 0.6
     }
    ],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 4
   },
   {
-   "name": "22 gallery",
-   "start": 45.5,
-   "end": 47,
-   "set": "Castle",
-   "room": "Portrait gallery",
-   "camera": {
-    "from": {
-     "x": 1.5,
-     "y": 1.3,
-     "z": -1.2
-    },
-    "to": {
-     "x": -1.6,
-     "y": 1.7,
-     "z": -4.4
-    },
-    "fromEnd": {
-     "x": 1.5,
-     "y": 1.35,
-     "z": -0.4
-    },
-    "toEnd": {
-     "x": -1.6,
-     "y": 1.7,
-     "z": -3.6
-    },
-    "fov": 46,
-    "fovEnd": 46,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "wall",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.7,
-       "y": 0,
-       "z": -5.2,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": -0.7,
-       "y": 0,
-       "z": -3,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.5,
-       "y": 0,
-       "z": -5.6,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": 0.5,
-       "y": 0,
-       "z": -3.4,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "23 bro",
-   "start": 47,
-   "end": 49.5,
-   "set": "Castle",
-   "room": "Hall",
-   "camera": {
-    "from": {
-     "x": -3.9,
-     "y": 0.95,
-     "z": 7.6
-    },
-    "to": {
-     "x": -6,
-     "y": 1.25,
-     "z": 5.2
-    },
-    "fromEnd": {
-     "x": -4.2,
-     "y": 0.9,
-     "z": 7.3
-    },
-    "toEnd": {
-     "x": -6,
-     "y": 1.25,
-     "z": 5.2
-    },
-    "fov": 38,
-    "fovEnd": 38,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Bro",
-     "act": "Flex",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -6,
-       "y": 0,
-       "z": 5.2,
-       "turn": 45
-      }
-     ]
-    },
-    {
-     "who": "Tourist",
-     "act": "",
-     "actFrom": 0,
-     "look": "Bro",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -7,
-       "y": 0,
-       "z": 5.7,
-       "turn": 60
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "24 pip",
-   "start": 49.5,
-   "end": 51,
-   "set": "Castle",
-   "room": "Hall",
-   "camera": {
-    "from": {
-     "x": 7.3,
-     "y": 1.5,
-     "z": 6.6
-    },
-    "to": {
-     "x": 5.9,
-     "y": 1.05,
-     "z": 8.4
-    },
-    "fromEnd": {
-     "x": 7.1,
-     "y": 1.45,
-     "z": 6.9
-    },
-    "toEnd": {
-     "x": 5.9,
-     "y": 1.05,
-     "z": 8.4
-    },
-    "fov": 42,
-    "fovEnd": 42,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Tourist",
-     "act": "Photo",
-     "actFrom": 0.7,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 5.9,
-       "y": 0,
-       "z": 8.4,
-       "turn": 140
-      }
-     ]
-    },
-    {
-     "who": "Bro",
-     "act": "Hips",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 4.95,
-       "y": 0,
-       "z": 8.3,
-       "turn": 130
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": 6.2,
-      "y": 1.2,
-      "z": 8
-     },
-     "power": 60,
-     "range": 9,
-     "color": {
-      "x": 0.86,
-      "y": 0.93,
-      "z": 1
-     },
-     "on": 0.8,
-     "off": 0.92,
-     "hangsOn": ""
-    }
-   ],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "25 midnight",
-   "start": 51,
-   "end": 53,
-   "set": "Card",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "26 from behind",
-   "start": 53,
-   "end": 54,
-   "set": "Castle",
+   "name": "16 still",
+   "start": 25.5,
+   "end": 26.5,
+   "set": "Night",
    "room": "Portrait gallery",
    "camera": {
     "from": {
      "x": 0,
-     "y": 1.35,
-     "z": 1.6
-    },
-    "to": {
-     "x": 0,
-     "y": 1.2,
-     "z": 9
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 1.35,
-     "z": 5.4
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.2,
-     "z": 12
-    },
-    "fov": 60,
-    "fovEnd": 60,
-    "shake": 0.3,
-    "roll": 0,
-    "eyes": "",
-    "isEven": true
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.6,
-       "y": 0,
-       "z": 3.6,
-       "turn": 999
-      },
-      {
-       "t": 1,
-       "x": -0.55,
-       "y": 0,
-       "z": 7.9,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.55,
-       "y": 0,
-       "z": 3.2,
-       "turn": 999
-      },
-      {
-       "t": 1,
-       "x": 0.55,
-       "y": 0,
-       "z": 7.5,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": true,
-   "lamps": 0.7,
-   "lampsEnd": 0.7,
-   "filmAt": 0
-  },
-  {
-   "name": "27 red doors",
-   "start": 54,
-   "end": 55,
-   "set": "Castle",
-   "room": "Hall",
-   "camera": {
-    "from": {
-     "x": 5.6,
-     "y": 1.1,
-     "z": 8
-    },
-    "to": {
-     "x": 13,
-     "y": 1.7,
-     "z": 8
-    },
-    "fromEnd": {
-     "x": 7.6,
-     "y": 1.1,
-     "z": 8
-    },
-    "toEnd": {
-     "x": 13,
-     "y": 1.7,
-     "z": 8
-    },
-    "fov": 50,
-    "fovEnd": 50,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": true
-   },
-   "cast": [],
-   "doors": [
-    {
-     "room": "Hall",
-     "name": "Side door R",
-     "opens": 0.25,
-     "shuts": 99,
-     "takes": 0.4,
-     "wide": 84
-    },
-    {
-     "room": "Dining hall",
-     "name": "Hall",
-     "opens": 0.1,
-     "shuts": 99,
-     "takes": 0.4,
-     "wide": 84
-    }
-   ],
-   "joins": [
-    {
-     "room": "Dining hall",
-     "port": "Hall",
-     "to": "Right"
-    }
-   ],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "28 table",
-   "start": 55,
-   "end": 56,
-   "set": "Dinner",
-   "room": "Dining hall",
-   "camera": {
-    "from": {
-     "x": 0.8,
-     "y": 2.7,
-     "z": -8.4
-    },
-    "to": {
-     "x": 0,
-     "y": 1.5,
-     "z": 11.2
-    },
-    "fromEnd": {
-     "x": 0.75,
-     "y": 2.45,
-     "z": -2.6
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.5,
-     "z": 11.2
-    },
-    "fov": 30,
-    "fovEnd": 30,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": true
-   },
-   "cast": [
-    {
-     "who": "Host",
-     "act": "Sit",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "Dining hall host chair",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 0,
-       "z": 11.2,
-       "turn": 180
-      }
-     ]
-    },
-    {
-     "who": "Bro",
-     "act": "Sit",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "Seat 12",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 0,
-       "z": 0,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Tourist",
-     "act": "Sit",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "Seat 11",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 0,
-       "z": 0,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "29 candle",
-   "start": 56,
-   "end": 56.75,
-   "set": "Castle",
-   "room": "Arched corridor",
-   "camera": {
-    "from": {
-     "x": 0.4,
-     "y": 1.5,
-     "z": -5
+     "y": 1.4,
+     "z": 3
     },
     "to": {
      "x": 0,
      "y": 1.4,
-     "z": 8
-    },
-    "fromEnd": {
-     "x": 0.3,
-     "y": 1.5,
-     "z": -4.6
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.4,
-     "z": 8
-    },
-    "fov": 26,
-    "fovEnd": 26,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Host",
-     "act": "HostStand",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 0,
-       "z": 7.6,
-       "turn": 180
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": 0.1,
-      "y": 1.45,
-      "z": 0.45
-     },
-     "power": 5,
-     "range": 6,
-     "color": {
-      "x": 1,
-      "y": 0.62,
-      "z": 0.32
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": "Host"
-    }
-   ],
-   "isTied": false,
-   "lamps": 0.12,
-   "lampsEnd": 0.12,
-   "filmAt": 0
-  },
-  {
-   "name": "30 dragged",
-   "start": 56.75,
-   "end": 57.5,
-   "set": "Castle",
-   "room": "Bent corridor",
-   "camera": {
-    "from": {
-     "x": -2.6,
-     "y": 0.7,
-     "z": -0.6
-    },
-    "to": {
-     "x": -4.3,
-     "y": 0.85,
-     "z": -4.2
-    },
-    "fromEnd": {
-     "x": -3.2,
-     "y": 0.75,
-     "z": 0.6
-    },
-    "toEnd": {
-     "x": -3.8,
-     "y": 0.95,
-     "z": -2.2
-    },
-    "fov": 58,
-    "fovEnd": 58,
-    "shake": 0.3,
-    "roll": 7,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -4.2,
-       "y": 0,
-       "z": -4.2,
-       "turn": 999
-      },
-      {
-       "t": 0.75,
-       "x": -3.7,
-       "y": 0,
-       "z": -1.1,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -4.8,
-       "y": 0,
-       "z": -5.4,
-       "turn": 999
-      },
-      {
-       "t": 0.75,
-       "x": -4.55,
-       "y": 0,
-       "z": -2.3,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "31 clock face",
-   "start": 57.5,
-   "end": 58,
-   "set": "Castle",
-   "room": "Hall",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 9.4,
-     "z": 22.6
-    },
-    "to": {
-     "x": 0,
-     "y": 9.5,
-     "z": 27
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 9.4,
-     "z": 23.6
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 9.5,
-     "z": 27
-    },
-    "fov": 44,
-    "fovEnd": 44,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": true
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "32 water",
-   "start": 58,
-   "end": 58.5,
-   "set": "Castle",
-   "room": "BathHouse",
-   "camera": {
-    "from": {
-     "x": 5.6,
-     "y": 0.5,
-     "z": 3.6
-    },
-    "to": {
-     "x": -3,
-     "y": 0.8,
-     "z": -2
-    },
-    "fromEnd": {
-     "x": 5.2,
-     "y": 0.5,
-     "z": 3.2
-    },
-    "toEnd": {
-     "x": -3,
-     "y": 0.8,
-     "z": -2
-    },
-    "fov": 60,
-    "fovEnd": 60,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": true
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -2,
-       "y": 0,
-       "z": -3.9,
-       "turn": 999
-      },
-      {
-       "t": 0.5,
-       "x": 0.1,
-       "y": 0,
-       "z": -3.9,
-       "turn": 999
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -3.3,
-       "y": 0,
-       "z": -3.9,
-       "turn": 999
-      },
-      {
-       "t": 0.5,
-       "x": -1.2,
-       "y": 0,
-       "z": -3.9,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "33 hands",
-   "start": 58.5,
-   "end": 59,
-   "set": "Castle",
-   "room": "Clock room",
-   "camera": {
-    "from": {
-     "x": -0.7,
-     "y": 1.2,
-     "z": -5.3
-    },
-    "to": {
-     "x": -2.15,
-     "y": 1.2,
-     "z": -3
-    },
-    "fromEnd": {
-     "x": -0.8,
-     "y": 1.2,
-     "z": -5.1
-    },
-    "toEnd": {
-     "x": -2.15,
-     "y": 1.2,
-     "z": -3
-    },
-    "fov": 44,
-    "fovEnd": 44,
-    "shake": 0.4,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "Driver",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -2.7,
-       "y": 0,
-       "z": -3.2,
-       "turn": 135
-      },
-      {
-       "t": 0.5,
-       "x": -2.85,
-       "y": 0,
-       "z": -3.2,
-       "turn": 135
-      }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -1.6,
-       "y": 0,
-       "z": -2.8,
-       "turn": 200
-      },
-      {
-       "t": 0.5,
-       "x": -1.35,
-       "y": 0,
-       "z": -2.75,
-       "turn": 200
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": -1.4,
-      "y": 2.1,
-      "z": -4.9
-     },
-     "power": 4,
-     "range": 7,
-     "color": {
-      "x": 1,
-      "y": 0.74,
-      "z": 0.5
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
-    }
-   ],
-   "isTied": true,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "34 eyes back",
-   "start": 59,
-   "end": 59.5,
-   "set": "Castle",
-   "room": "Portrait gallery",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
      "z": 0
     },
-    "to": {
-     "x": 0,
-     "y": 1.5,
-     "z": -11
-    },
     "fromEnd": {
      "x": 0,
-     "y": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 1.4,
      "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.5,
-     "z": -11
-    },
-    "fov": 62,
-    "fovEnd": 62,
-    "shake": 0.5,
-    "roll": 0,
-    "eyes": "Nerd",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.8,
-       "y": 0,
-       "z": 6,
-       "turn": 180
-      },
-      {
-       "t": 0.5,
-       "x": 0.8,
-       "y": 0,
-       "z": 7.6,
-       "turn": 180
-      }
-     ]
-    },
-    {
-     "who": "Host",
-     "act": "HostRun",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.8,
-       "y": 0,
-       "z": -3.5,
-       "turn": 999
-      },
-      {
-       "t": 0.5,
-       "x": -0.6,
-       "y": 0,
-       "z": 1,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": 0,
-      "y": 1.9,
-      "z": 1.4
-     },
-     "power": 4,
-     "range": 7,
-     "color": {
-      "x": 1,
-      "y": 0.62,
-      "z": 0.32
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": "Host"
-    }
-   ],
-   "isTied": false,
-   "lamps": 0.35,
-   "lampsEnd": 0.35,
-   "filmAt": 0
-  },
-  {
-   "name": "35 slam",
-   "start": 59.5,
-   "end": 60,
-   "set": "Castle",
-   "room": "Bedroom",
-   "camera": {
-    "from": {
-     "x": 2.9,
-     "y": 1.4,
-     "z": -1
-    },
-    "to": {
-     "x": 5.4,
-     "y": 1.5,
-     "z": -0.5
-    },
-    "fromEnd": {
-     "x": 2.9,
-     "y": 1.4,
-     "z": -1
-    },
-    "toEnd": {
-     "x": 5.4,
-     "y": 1.5,
-     "z": -0.5
-    },
-    "fov": 50,
-    "fovEnd": 50,
-    "shake": 0.6,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Host",
-     "act": "",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 6.3,
-       "y": 0,
-       "z": -0.55,
-       "turn": 270
-      }
-     ]
-    }
-   ],
-   "doors": [
-    {
-     "room": "Bedroom",
-     "name": "Next",
-     "opens": -1,
-     "shuts": 0.12,
-     "takes": 0.13,
-     "wide": 84
-    }
-   ],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": 0,
-      "y": 1.8,
-      "z": 1
-     },
-     "power": 2.2,
-     "range": 4,
-     "color": {
-      "x": 1,
-      "y": 0.62,
-      "z": 0.32
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": "Host"
-    }
-   ],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 0,
-   "filmAt": 0
-  },
-  {
-   "name": "36 silence",
-   "start": 60,
-   "end": 64.5,
-   "set": "Castle",
-   "room": "Hall",
-   "camera": {
-    "from": {
-     "x": 0.15,
-     "y": 1.45,
-     "z": 3.3
-    },
-    "to": {
-     "x": 0,
-     "y": 1.4,
-     "z": 6.4
-    },
-    "fromEnd": {
-     "x": 0.1,
-     "y": 1.5,
-     "z": 4
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.4,
-     "z": 6.4
     },
     "fov": 40,
     "fovEnd": 40,
@@ -3095,556 +3223,1743 @@
    },
    "cast": [
     {
-     "who": "Nerd",
-     "act": "",
-     "actFrom": 0,
-     "look": "left",
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0.28,
+      "speed": 1
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
-     "marks": [
+     "looks": [
       {
        "t": 0,
-       "x": -0.55,
-       "y": 0,
-       "z": 6.4,
-       "turn": 172
+       "to": ""
       }
-     ]
-    },
-    {
-     "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "Nerd",
-     "crouch": 0,
-     "seat": "",
+     ],
      "marks": [
       {
        "t": 0,
-       "x": 0.55,
+       "x": 0,
        "y": 0,
-       "z": 6.5,
-       "turn": 190
-      }
-     ]
-    },
-    {
-     "who": "Host",
-     "act": "HostStand",
-     "actFrom": 2.6,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.02,
-       "y": 0,
-       "z": 9.2,
-       "turn": 180
+       "z": 0,
+       "turn": 0,
+       "turns": 0
       }
      ]
     }
    ],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
    "joins": [],
-   "lights": [
+   "lights": [],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap",
+    "Skylights"
+   ],
+   "shows": [],
+   "lamps": [
     {
-     "at": {
-      "x": 0,
-      "y": 1,
-      "z": 5
-     },
-     "power": 3.4,
-     "range": 5,
-     "color": {
-      "x": 1,
-      "y": 0.62,
-      "z": 0.32
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
-    },
-    {
-     "at": {
-      "x": 0.1,
-      "y": 1.4,
-      "z": 8.8
-     },
-     "power": 1.6,
-     "range": 3,
-     "color": {
-      "x": 1,
-      "y": 0.62,
-      "z": 0.32
-     },
-     "on": 2.6,
-     "off": 99,
-     "hangsOn": ""
+     "t": 0,
+     "level": 0
     }
    ],
-   "isTied": true,
-   "lamps": 0.1,
-   "lampsEnd": 0.1,
-   "filmAt": 0
+   "basket": [],
+   "watch": [],
+   "runsOut": "he goes on breaking",
+   "darkFrom": 99,
+   "faces": 4
   },
   {
-   "name": "37 he comes",
-   "start": 64.5,
-   "end": 66,
-   "set": "Castle",
-   "room": "Arched corridor",
+   "name": "16 neck",
+   "start": 26.5,
+   "end": 27.5,
+   "set": "Night",
+   "room": "Portrait gallery",
    "camera": {
     "from": {
      "x": 0,
-     "y": 1.55,
-     "z": 7.6
+     "y": 1.4,
+     "z": 3
     },
     "to": {
      "x": 0,
-     "y": 1.5,
-     "z": -6
+     "y": 1.4,
+     "z": 0
     },
     "fromEnd": {
      "x": 0,
-     "y": 1.55,
-     "z": 7.6
+     "y": 1.4,
+     "z": 3
     },
     "toEnd": {
      "x": 0,
-     "y": 1.5,
-     "z": -6
+     "y": 1.4,
+     "z": 0
     },
-    "fov": 52,
-    "fovEnd": 52,
-    "shake": 0.25,
+    "fov": 40,
+    "fovEnd": 40,
+    "shake": 0,
     "roll": 0,
     "eyes": "",
     "isEven": false
    },
    "cast": [
     {
-     "who": "Host",
-     "act": "HostRun",
-     "actFrom": 1.05,
-     "look": "camera",
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 1.32,
+      "speed": 1
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
      "marks": [
       {
        "t": 0,
        "x": 0,
        "y": 0,
-       "z": -3.5,
-       "turn": 999
-      },
-      {
-       "t": 1.05,
-       "x": 0,
-       "y": 0,
-       "z": 6.35,
-       "turn": 999
-      },
-      {
-       "t": 1.5,
-       "x": 0,
-       "y": 0,
-       "z": 6.6,
-       "turn": 999
+       "z": 0,
+       "turn": 0,
+       "turns": 0
       }
      ]
     }
    ],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap",
+    "Skylights"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "he goes on breaking",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "16 ribs",
+   "start": 27.5,
+   "end": 28.5,
+   "set": "Night",
+   "room": "Portrait gallery",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "to": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fov": 40,
+    "fovEnd": 40,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 2.4,
+      "speed": 1
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "turn": 0,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap",
+    "Skylights"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "he goes on breaking",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "16 snap",
+   "start": 28.5,
+   "end": 29,
+   "set": "Night",
+   "room": "Portrait gallery",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "to": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fov": 40,
+    "fovEnd": 40,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 3.47,
+      "speed": 1
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "turn": 0,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap",
+    "Skylights"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "he goes on breaking",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "17 jaw",
+   "start": 29,
+   "end": 30,
+   "set": "Night",
+   "room": "Portrait gallery",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "to": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fov": 40,
+    "fovEnd": 40,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 5.1,
+      "speed": 1
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "turn": 0,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap",
+    "Skylights"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "he goes on breaking",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "17 falls",
+   "start": 30,
+   "end": 30.5,
+   "set": "Night",
+   "room": "Portrait gallery",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "to": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fov": 40,
+    "fovEnd": 40,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 6.25,
+      "speed": 1
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "turn": 0,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap",
+    "Skylights"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "he goes on breaking",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "17 back",
+   "start": 30.5,
+   "end": 31.5,
+   "set": "Night",
+   "room": "Portrait gallery",
+   "camera": {
+    "from": {
+     "x": 0.95,
+     "y": 1.45,
+     "z": 1.6
+    },
+    "to": {
+     "x": 0.1,
+     "y": 0.8,
+     "z": -3
+    },
+    "fromEnd": {
+     "x": 0.95,
+     "y": 1.5,
+     "z": 4.8
+    },
+    "toEnd": {
+     "x": 0.1,
+     "y": 0.8,
+     "z": 1.1
+    },
+    "fov": 56,
+    "fovEnd": 56,
+    "shake": 0.9,
+    "roll": 0,
+    "eyes": "",
+    "isEven": true
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 1,
+     "mood": "Hunts",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.1,
+       "y": 0,
+       "z": -2.9,
+       "turn": 0,
+       "turns": 0
+      },
+      {
+       "t": 1,
+       "x": 0.1,
+       "y": 0,
+       "z": 2,
+       "turn": 0,
+       "turns": 0.25
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [
+    {
+     "low": {
+      "x": -1.13,
+      "y": -1,
+      "z": -10.3
+     },
+     "high": {
+      "x": 1.13,
+      "y": 0.022,
+      "z": 10.3
+     }
+    }
+   ],
    "joins": [],
    "lights": [
     {
      "at": {
-      "x": 0,
-      "y": 1.9,
-      "z": 1.4
+      "x": 0.6,
+      "y": 2.2,
+      "z": 0.2
      },
-     "power": 4.5,
+     "power": 14,
      "range": 7,
      "color": {
       "x": 1,
-      "y": 0.62,
-      "z": 0.32
+      "y": 0.36,
+      "z": 0.2
      },
      "on": 0,
      "off": 99,
-     "hangsOn": "Host"
-    }
-   ],
-   "isTied": false,
-   "lamps": 0.22,
-   "lampsEnd": 0.22,
-   "filmAt": 0
-  },
-  {
-   "name": "38 black",
-   "start": 66,
-   "end": 67.5,
-   "set": "Card",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
+     "hangsOn": ""
     },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "39 sauce",
-   "start": 67.5,
-   "end": 71,
-   "set": "Dinner",
-   "room": "Dining hall",
-   "camera": {
-    "from": {
-     "x": 0.55,
-     "y": 1.55,
-     "z": 7.9
-    },
-    "to": {
-     "x": 0,
-     "y": 1.45,
-     "z": 11.2
-    },
-    "fromEnd": {
-     "x": 0.4,
-     "y": 1.5,
-     "z": 8.3
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.45,
-     "z": 11.2
-    },
-    "fov": 34,
-    "fovEnd": 34,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Host",
-     "act": "Sit",
-     "actFrom": 0,
-     "look": "camera",
-     "crouch": 0,
-     "seat": "Dining hall host chair",
-     "marks": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 0,
-       "z": 0,
-       "turn": 999
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "joins": [],
-   "lights": [
     {
      "at": {
-      "x": 0.4,
+      "x": 0.5,
       "y": 2,
-      "z": 9.3
+      "z": 3.6
      },
-     "power": 4,
-     "range": 6,
+     "power": 8,
+     "range": 5,
      "color": {
       "x": 1,
-      "y": 0.78,
-      "z": 0.55
+      "y": 0.4,
+      "z": 0.24
      },
      "on": 0,
      "off": 99,
      "hangsOn": ""
     }
    ],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0.5
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Demon",
+     "from": 0,
+     "to": 1
+    }
+   ],
+   "runsOut": "on the run",
+   "darkFrom": 99,
+   "faces": 4
   },
   {
-   "name": "40 salt",
-   "start": 71,
-   "end": 73,
-   "set": "Dinner",
-   "room": "Dining hall",
+   "name": "18 run",
+   "start": 31.5,
+   "end": 33,
+   "set": "Night",
+   "room": "Portrait gallery",
    "camera": {
     "from": {
-     "x": 0.45,
-     "y": 1.5,
-     "z": 0.5
+     "x": 0.1,
+     "y": 1.05,
+     "z": 5.9
     },
     "to": {
-     "x": -1.55,
-     "y": 1.25,
-     "z": -0.1
+     "x": 0,
+     "y": 1.1,
+     "z": 0
     },
     "fromEnd": {
-     "x": 0.35,
-     "y": 1.48,
-     "z": 0.45
+     "x": 0.1,
+     "y": 1.05,
+     "z": 8.6
     },
     "toEnd": {
-     "x": -1.55,
-     "y": 1.25,
-     "z": -0.1
+     "x": 0,
+     "y": 1.1,
+     "z": 2.4
     },
-    "fov": 36,
-    "fovEnd": 36,
-    "shake": 0,
+    "fov": 44,
+    "fovEnd": 44,
+    "shake": 0.6,
     "roll": 0,
     "eyes": "",
-    "isEven": false
+    "isEven": true
    },
    "cast": [
     {
-     "who": "Driver",
-     "act": "Sit",
-     "actFrom": 0,
-     "look": "camera",
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "Seat 7",
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
      "marks": [
       {
        "t": 0,
+       "x": -0.68,
+       "y": 0,
+       "z": -1.7,
+       "turn": 0,
+       "turns": 0
+      },
+      {
+       "t": 1.5,
+       "x": -0.68,
+       "y": 0,
+       "z": 5,
+       "turn": 0,
+       "turns": 0.25
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
        "x": 0,
        "y": 0,
-       "z": 0,
-       "turn": 999
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      },
+      {
+       "t": 0.6,
+       "to": "Demon"
+      },
+      {
+       "t": 1.1,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.8,
+       "y": 0,
+       "z": -1.2,
+       "turn": 0,
+       "turns": 0
+      },
+      {
+       "t": 1.5,
+       "x": 0.8,
+       "y": 0,
+       "z": 5.3,
+       "turn": 0,
+       "turns": 0.25
+      }
+     ]
+    },
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 1,
+     "mood": "Hunts",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.05,
+       "y": 0,
+       "z": -6.5,
+       "turn": 0,
+       "turns": 0
+      },
+      {
+       "t": 1.5,
+       "x": 0.05,
+       "y": 0,
+       "z": 2.4,
+       "turn": 0,
+       "turns": 0.25
       }
      ]
     }
    ],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [
+    {
+     "low": {
+      "x": -1.13,
+      "y": -1,
+      "z": -10.3
+     },
+     "high": {
+      "x": 1.13,
+      "y": 0.022,
+      "z": 10.3
+     }
+    }
+   ],
    "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "lights": [
+    {
+     "at": {
+      "x": 0.6,
+      "y": 2.2,
+      "z": 2
+     },
+     "power": 9,
+     "range": 9,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": "Nerd"
+    },
+    {
+     "at": {
+      "x": 0.4,
+      "y": 2.2,
+      "z": 1.2
+     },
+     "power": 9,
+     "range": 6,
+     "color": {
+      "x": 1,
+      "y": 0.36,
+      "z": 0.2
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": "Demon"
+    }
+   ],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0.9
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Nerd",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 1.5
+    }
+   ],
+   "runsOut": "on the run",
+   "darkFrom": 99,
+   "faces": 4
   },
   {
-   "name": "41 title",
-   "start": 73,
-   "end": 79.5,
-   "set": "Card",
-   "room": "",
+   "name": "19 door",
+   "start": 33,
+   "end": 36,
+   "set": "Night",
+   "room": "Bedroom",
    "camera": {
     "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
+     "x": 0.55,
+     "y": 1.4,
+     "z": 1.5
     },
     "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
+     "x": 0.35,
+     "y": 0.92,
+     "z": -5.5
     },
     "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
+     "x": 0.5,
+     "y": 1.4,
+     "z": 1.3
     },
     "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
+     "x": 0.35,
+     "y": 0.92,
+     "z": -5.5
     },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
+    "fov": 43,
+    "fovEnd": 43,
+    "shake": 0.2,
     "roll": 0,
     "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "joins": [],
-   "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
-  },
-  {
-   "name": "42 occupied",
-   "start": 79.5,
-   "end": 82.5,
-   "set": "Castle",
-   "room": "Entrance corridor",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0.75,
-     "y": 1.62,
-     "z": 6.2
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0.95,
-     "y": 1.68,
-     "z": 6.4
-    },
-    "fov": 58,
-    "fovEnd": 58,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "Driver",
     "isEven": false
    },
    "cast": [
     {
      "who": "Driver",
-     "act": "",
-     "actFrom": 0,
-     "look": "",
+     "pose": "Stand",
+     "holds": "Skeleton",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": -0.2,
+       "y": 0.42,
+       "z": 0.59
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.17,
+       "y": 0.7,
+       "z": -0.05
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": 0.6,
+       "x": 0.5,
        "y": 0,
-       "z": 3.2,
-       "turn": 0
+       "z": -5.4,
+       "turn": -2.4,
+       "turns": 0
       },
       {
-       "t": 0.8,
-       "x": 0.6,
+       "t": 1.5,
+       "x": 0.35,
        "y": 0,
-       "z": 3.75,
-       "turn": 0
+       "z": -1.85,
+       "turn": -2.4,
+       "turns": 0.25
       },
       {
-       "t": 3,
-       "x": 0.6,
+       "t": 1.8,
+       "x": 0.35,
        "y": 0,
-       "z": 3.75,
-       "turn": 0
+       "z": -1.6,
+       "turn": 0,
+       "turns": 0.30000000000000004
       }
      ]
     },
     {
-     "who": "Host",
-     "act": "",
-     "actFrom": 0,
-     "look": "camera",
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
      "crouch": 0,
-     "seat": "",
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      },
+      {
+       "t": 1.75,
+       "to": "Driver"
+      }
+     ],
      "marks": [
       {
        "t": 0,
-       "x": 1,
+       "x": -1,
        "y": 0,
-       "z": 7.15,
-       "turn": 185
+       "z": -3.1,
+       "turn": 150,
+       "turns": 0
+      },
+      {
+       "t": 0.95,
+       "x": -1,
+       "y": 0,
+       "z": -3.1,
+       "turn": 150,
+       "turns": 0.95
+      },
+      {
+       "t": 1.5,
+       "x": -0.95,
+       "y": 0,
+       "z": -2.75,
+       "turn": 120,
+       "turns": 0.55
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      },
+      {
+       "t": 1.75,
+       "to": "Driver"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 1.75,
+       "y": 0,
+       "z": -1.35,
+       "turn": 215,
+       "turns": 0
+      },
+      {
+       "t": 0.95,
+       "x": 1.75,
+       "y": 0,
+       "z": -1.35,
+       "turn": 215,
+       "turns": 0.95
+      },
+      {
+       "t": 1.4,
+       "x": 1.85,
+       "y": 0,
+       "z": -1,
+       "turn": 215,
+       "turns": 0.44999999999999996
+      }
+     ]
+    },
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 1,
+     "mood": "Hunts",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Driver"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 1.6,
+       "y": 0,
+       "z": -16,
+       "turn": -4.4,
+       "turns": 0
+      },
+      {
+       "t": 1.6,
+       "x": 0.95,
+       "y": 0,
+       "z": -7.55,
+       "turn": -4.4,
+       "turns": 0.25
       }
      ]
     }
    ],
    "doors": [
     {
-     "room": "Entrance corridor",
-     "name": "Next",
-     "opens": 0.8,
-     "shuts": 2.35,
-     "takes": 0.5,
-     "wide": -36
+     "room": "Hall",
+     "name": "Left",
+     "opens": -2,
+     "shuts": 1.7,
+     "takes": 0.3,
+     "wide": 84
     },
     {
-     "room": "Portrait gallery",
-     "name": "Previous",
-     "opens": -1,
-     "shuts": 99,
-     "takes": 0.1,
+     "room": "Bedroom",
+     "name": "Hall",
+     "opens": -2,
+     "shuts": 1.7,
+     "takes": 0.3,
      "wide": 84
+    }
+   ],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [
+    {
+     "low": {
+      "x": -0.88,
+      "y": -1,
+      "z": -5
+     },
+     "high": {
+      "x": 1.95,
+      "y": 0.045,
+      "z": -3.54
+     }
     }
    ],
    "joins": [
     {
-     "room": "Portrait gallery",
-     "port": "Previous",
-     "to": "Next"
+     "room": "Hall",
+     "port": "Left",
+     "to": "Hall"
     }
    ],
    "lights": [
     {
      "at": {
-      "x": 0,
-      "y": 1.7,
-      "z": 0.6
+      "x": 0.5,
+      "y": 2.4,
+      "z": -2.2
      },
-     "power": 2.5,
-     "range": 3,
+     "power": 2,
+     "range": 5,
      "color": {
       "x": 1,
-      "y": 0.72,
-      "z": 0.42
+      "y": 0.74,
+      "z": 0.5
      },
      "on": 0,
      "off": 99,
-     "hangsOn": "Host"
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": 0.2,
+      "y": 2.6,
+      "z": -8.5
+     },
+     "power": 5,
+     "range": 7,
+     "color": {
+      "x": 1,
+      "y": 0.45,
+      "z": 0.25
+     },
+     "on": 0,
+     "off": 1.9,
+     "hangsOn": ""
     }
    ],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Driver",
+     "from": 0.2,
+     "to": 3
+    },
+    {
+     "who": "Nerd",
+     "from": 0,
+     "to": 3
+    },
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 3
+    }
+   ],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 1.5
   },
   {
-   "name": "43 end",
-   "start": 82.5,
-   "end": 90,
+   "name": "20 black",
+   "start": 36,
+   "end": 36.75,
    "set": "Card",
    "room": "",
    "camera": {
@@ -3677,580 +4992,547 @@
    },
    "cast": [],
    "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
    "joins": [],
    "lights": [],
-   "isTied": false,
-   "lamps": 1,
-   "lampsEnd": 1,
-   "filmAt": 0
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "20 scream",
+   "start": 36.75,
+   "end": 37.5,
+   "set": "Night",
+   "room": "Portrait gallery",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "to": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 3
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 1.4,
+     "z": 0
+    },
+    "fov": 40,
+    "fovEnd": 40,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 7.32,
+      "speed": 1
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "turn": 0,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap",
+    "Skylights"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "he goes on breaking",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "21 title",
+   "start": 37.5,
+   "end": 41,
+   "set": "Card",
+   "room": "",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fov": 0,
+    "fovEnd": 0,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "22 dynamite",
+   "start": 41,
+   "end": 44,
+   "set": "Night",
+   "room": "Hall",
+   "camera": {
+    "from": {
+     "x": 1.12,
+     "y": 1.42,
+     "z": 1.02
+    },
+    "to": {
+     "x": -1.2,
+     "y": 1.3,
+     "z": 0.8
+    },
+    "fromEnd": {
+     "x": 1.12,
+     "y": 1.42,
+     "z": 1.02
+    },
+    "toEnd": {
+     "x": -1.2,
+     "y": 1.3,
+     "z": 0.8
+    },
+    "fov": 48,
+    "fovEnd": 48,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "Golden chair",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.4,
+       "z": 0.6
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.225,
+       "y": 0.8,
+       "z": -0.26
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      },
+      {
+       "t": 0.6,
+       "to": "camera"
+      },
+      {
+       "t": 2.2,
+       "to": "up"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -1.55,
+       "y": 0,
+       "z": 1.45,
+       "turn": 185,
+       "turns": 0
+      },
+      {
+       "t": 0.3,
+       "x": -1.55,
+       "y": 0,
+       "z": 1.45,
+       "turn": 185,
+       "turns": 0.3
+      },
+      {
+       "t": 0.75,
+       "x": -1.55,
+       "y": 0,
+       "z": 1.45,
+       "turn": 88,
+       "turns": 0.45
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [
+    {
+     "at": {
+      "x": 0.34,
+      "y": 1.23,
+      "z": 0.47
+     },
+     "atEnd": {
+      "x": 0.34,
+      "y": 1.23,
+      "z": 0.47
+     },
+     "way": {
+      "x": 0.5,
+      "y": 0.6,
+      "z": 0.6
+     },
+     "speed": 0.9,
+     "lasts": 0.3,
+     "count": 16,
+     "on": 0,
+     "off": 99
+    }
+   ],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 0.45,
+      "y": 1.35,
+      "z": 0.8
+     },
+     "power": 2.5,
+     "range": 2.5,
+     "color": {
+      "x": 1,
+      "y": 0.6,
+      "z": 0.25
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": -0.3,
+      "y": 2.3,
+      "z": 2.6
+     },
+     "power": 3,
+     "range": 5,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": 0,
+      "y": 1.6,
+      "z": 0.9
+     },
+     "power": 40,
+     "range": 26,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.42
+     },
+     "on": 2.9,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [
+    "Great door bundle"
+   ],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0.6
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Bro",
+     "from": 0.75,
+     "to": 3
+    }
+   ],
+   "runsOut": "the fuse burns, and the cut is the bang",
+   "darkFrom": 99,
+   "faces": 2
+  },
+  {
+   "name": "23 end",
+   "start": 44,
+   "end": 45,
+   "set": "Card",
+   "room": "",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fov": 0,
+    "fovEnd": 0,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "cords": [],
+   "grounds": [],
+   "joins": [],
+   "lights": [],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "darkFrom": 99,
+   "faces": 4
   }
  ],
  "lines": [
   {
-   "start": 8.25,
-   "who": "Host",
-   "text": "Welcome, welcome! You are exactly on time.",
-   "clip": ""
+   "shot": "08 gerald",
+   "start": 12.2,
+   "who": "Gerald",
+   "text": "I know whose this was.",
+   "stays": 2
   },
   {
-   "start": 11.65,
-   "who": "Nerd",
-   "text": "We never told you a time.",
-   "clip": ""
-  },
-  {
-   "start": 19.5,
-   "who": "Host",
-   "text": "Wrists, please.",
-   "clip": "tie.1 0"
-  },
-  {
-   "start": 21.9,
-   "who": "Host",
-   "text": "There. Now you can only get lost together.",
-   "clip": "tight.1 0"
-  },
-  {
-   "start": 47.15,
+   "shot": "11 cupboard",
+   "start": 15,
    "who": "Bro",
-   "text": "Does the library have my biography?",
-   "clip": ""
+   "text": "Room for two?",
+   "stays": 1.5
   },
   {
-   "start": 49.6,
-   "who": "Tourist",
-   "text": "Yes! It is very thin.",
-   "clip": ""
-  },
-  {
-   "start": 61.1,
-   "who": "Driver",
-   "text": "I think he is gone.",
-   "clip": ""
-  },
-  {
-   "start": 67.7,
-   "who": "Host",
-   "text": "There you are. I was worried about the sauce.",
-   "clip": "dinner.late.1 0"
-  },
-  {
-   "start": 71.35,
-   "who": "Driver",
-   "text": "It needs salt.",
-   "clip": "dinner.salt.1 0"
-  },
-  {
-   "start": 80.75,
-   "who": "Host",
-   "text": "Occupied.",
-   "clip": "castle.occupied.1 0"
-  },
-  {
-   "start": 86.6,
-   "who": "Host",
-   "text": "Do bring a friend.",
-   "clip": ""
+   "shot": "22 dynamite",
+   "start": 41.9,
+   "who": "Bro",
+   "text": "Guys?",
+   "stays": 1.5
   }
  ],
- "sounds": [
+ "cards": [
   {
-   "at": 0.1,
-   "clip": "Step stone 1",
-   "loud": 0.7,
-   "side": -0.3
+   "name": "05 loot",
+   "rows": [
+    "Loot everything."
+   ]
   },
   {
-   "at": 0.26,
-   "clip": "Step stone 3",
-   "loud": 0.7,
-   "side": 0.3
+   "name": "09 twelve",
+   "rows": [
+    "Back by",
+    "midnight."
+   ]
   },
   {
-   "at": 0.42,
-   "clip": "Step stone 2",
-   "loud": 0.7,
-   "side": -0.3
-  },
-  {
-   "at": 0.58,
-   "clip": "Step stone 4",
-   "loud": 0.7,
-   "side": 0.3
-  },
-  {
-   "at": 0.75,
-   "clip": "Step stone 3",
-   "loud": 0.7,
-   "side": -0.3
-  },
-  {
-   "at": 0.91,
-   "clip": "Step stone 1",
-   "loud": 0.7,
-   "side": 0.3
-  },
-  {
-   "at": 1.08,
-   "clip": "Step stone 4",
-   "loud": 0.7,
-   "side": -0.3
-  },
-  {
-   "at": 1.24,
-   "clip": "Step stone 2",
-   "loud": 0.7,
-   "side": 0.3
-  },
-  {
-   "at": 1.4,
-   "clip": "Step stone 1",
-   "loud": 0.7,
-   "side": -0.3
-  },
-  {
-   "at": 1.56,
-   "clip": "Step stone 3",
-   "loud": 0.7,
-   "side": 0.3
-  },
-  {
-   "at": 1.72,
-   "clip": "Step stone 2",
-   "loud": 0.7,
-   "side": -0.3
-  },
-  {
-   "at": 1.88,
-   "clip": "Step stone 4",
-   "loud": 0.7,
-   "side": 0.3
-  },
-  {
-   "at": 2.04,
-   "clip": "Step stone 3",
-   "loud": 0.7,
-   "side": -0.3
-  },
-  {
-   "at": 2.2,
-   "clip": "Step stone 1",
-   "loud": 0.7,
-   "side": 0.3
-  },
-  {
-   "at": 0.2,
-   "clip": "Chain clink 1",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 0.7,
-   "clip": "Chain clink 2",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 1.25,
-   "clip": "Chain clink 3",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 1.8,
-   "clip": "Chain clink 4",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 0.45,
-   "clip": "He comes",
-   "loud": 0.55,
-   "side": 0
-  },
-  {
-   "at": 2.95,
-   "clip": "Pen scratches 1",
-   "loud": 0.2,
-   "side": 0.1
-  },
-  {
-   "at": 3.3,
-   "clip": "Pen scratches 2",
-   "loud": 0.2,
-   "side": 0.1
-  },
-  {
-   "at": 3.7,
-   "clip": "Pen scratches 3",
-   "loud": 0.2,
-   "side": 0.1
-  },
-  {
-   "at": 4.05,
-   "clip": "Pen scratches 4",
-   "loud": 0.2,
-   "side": 0.1
-  },
-  {
-   "at": 5.6,
-   "clip": "Crow",
-   "loud": 0.25,
-   "side": -0.6
-  },
-  {
-   "at": 13.8,
-   "clip": "Pen scratches 1",
-   "loud": 0.2,
-   "side": 0
-  },
-  {
-   "at": 14.15,
-   "clip": "Pen scratches 2",
-   "loud": 0.2,
-   "side": 0
-  },
-  {
-   "at": 14.5,
-   "clip": "Pen scratches 3",
-   "loud": 0.2,
-   "side": 0
-  },
-  {
-   "at": 15.25,
-   "clip": "Slab sinks 1",
-   "loud": 0.7,
-   "side": 0
-  },
-  {
-   "at": 16,
-   "clip": "Hall door",
-   "loud": 0.35,
-   "side": 0
-  },
-  {
-   "at": 21.95,
-   "clip": "Chain tied",
-   "loud": 0.9,
-   "side": 0
-  },
-  {
-   "at": 22.35,
-   "clip": "Chain tightens 2",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 25.25,
-   "clip": "Chain clink 1",
-   "loud": 0.75,
-   "side": -0.5
-  },
-  {
-   "at": 25.5,
-   "clip": "Chain clink 2",
-   "loud": 0.75,
-   "side": -0.30000000000000004
-  },
-  {
-   "at": 25.75,
-   "clip": "Chain clink 3",
-   "loud": 0.75,
-   "side": -0.1
-  },
-  {
-   "at": 26,
-   "clip": "Chain clink 4",
-   "loud": 0.75,
-   "side": 0.1
-  },
-  {
-   "at": 26.25,
-   "clip": "Chain clink 1",
-   "loud": 0.75,
-   "side": 0.30000000000000004
-  },
-  {
-   "at": 26.5,
-   "clip": "Chain clink 2",
-   "loud": 0.75,
-   "side": 0.5
-  },
-  {
-   "at": 26.6,
-   "clip": "Chain tightens 1",
-   "loud": 0.8,
-   "side": 0
-  },
-  {
-   "at": 28.05,
-   "clip": "He runs",
-   "loud": 0.5,
-   "side": 0
-  },
-  {
-   "at": 28.45,
-   "clip": "Door flies open",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 29.6,
-   "clip": "Hall door slams",
-   "loud": 0.9,
-   "side": 0
-  },
-  {
-   "at": 30.1,
-   "clip": "Creak 1",
-   "loud": 0.4,
-   "side": 0
-  },
-  {
-   "at": 33,
-   "clip": "Creak 2",
-   "loud": 0.4,
-   "side": 0
-  },
-  {
-   "at": 34.6,
-   "clip": "Castle moves",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 38,
-   "clip": "Water rises",
-   "loud": 0.18,
-   "side": 0.2
-  },
-  {
-   "at": 42.6,
-   "clip": "Paper rustles 2",
-   "loud": 0.7,
-   "side": 0
-  },
-  {
-   "at": 43.3,
-   "clip": "Slab sinks 2",
-   "loud": 0.8,
-   "side": 0
-  },
-  {
-   "at": 50.3,
-   "clip": "Camera flash",
-   "loud": 0.7,
-   "side": 0
-  },
-  {
-   "at": 51.05,
-   "clip": "Clock gears",
-   "loud": 0.5,
-   "side": 0
-  },
-  {
-   "at": 52.5,
-   "clip": "Clock strike",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 54.25,
-   "clip": "Door flies open",
-   "loud": 0.55,
-   "side": 0.3
-  },
-  {
-   "at": 56.8,
-   "clip": "Chain tightens 3",
-   "loud": 0.9,
-   "side": 0
-  },
-  {
-   "at": 57,
-   "clip": "Body dragged",
-   "loud": 0.5,
-   "side": 0
-  },
-  {
-   "at": 57.5,
-   "clip": "Clock strike",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 58.5,
-   "clip": "Chain tightens 4",
-   "loud": 0.9,
-   "side": 0
-  },
-  {
-   "at": 59,
-   "clip": "He comes",
-   "loud": 0.35,
-   "side": 0
-  },
-  {
-   "at": 59.62,
-   "clip": "Hall door slams",
-   "loud": 1,
-   "side": 0
-  },
-  {
-   "at": 60.6,
-   "clip": "Breath scared",
-   "loud": 0.22,
-   "side": -0.2
-  },
-  {
-   "at": 63,
-   "clip": "Polite cough",
-   "loud": 0.9,
-   "side": 0
-  },
-  {
-   "at": 64.5,
-   "clip": "He comes",
-   "loud": 0.9,
-   "side": 0
-  },
-  {
-   "at": 65.55,
-   "clip": "He has you",
-   "loud": 1,
-   "side": 0
-  },
-  {
-   "at": 64.5,
-   "clip": "Host hammers 1",
-   "loud": 0.8,
-   "side": 0
-  },
-  {
-   "at": 64.67,
-   "clip": "Host hammers 2",
-   "loud": 0.8,
-   "side": 0
-  },
-  {
-   "at": 64.84,
-   "clip": "Host hammers 3",
-   "loud": 0.8,
-   "side": 0
-  },
-  {
-   "at": 65.01,
-   "clip": "Host hammers 4",
-   "loud": 0.8,
-   "side": 0
-  },
-  {
-   "at": 65.18,
-   "clip": "Host hammers 1",
-   "loud": 0.8,
-   "side": 0
-  },
-  {
-   "at": 65.35,
-   "clip": "Host hammers 2",
-   "loud": 0.8,
-   "side": 0
-  },
-  {
-   "at": 67.6,
-   "clip": "Dinner murmur",
-   "loud": 0.25,
-   "side": 0
-  },
-  {
-   "at": 67.75,
-   "clip": "Dome lifted",
-   "loud": 0.3,
-   "side": 0.2
-  },
-  {
-   "at": 71.05,
-   "clip": "Cutlery 2",
-   "loud": 0.5,
-   "side": -0.1
-  },
-  {
-   "at": 72.55,
-   "clip": "Plate 1",
-   "loud": 0.3,
-   "side": 0.1
-  },
-  {
-   "at": 73.6,
-   "clip": "Chain clink 1",
-   "loud": 0.6,
-   "side": -0.5
-  },
-  {
-   "at": 73.85,
-   "clip": "Chain clink 2",
-   "loud": 0.6,
-   "side": -0.25
-  },
-  {
-   "at": 74.1,
-   "clip": "Chain clink 3",
-   "loud": 0.6,
-   "side": 0
-  },
-  {
-   "at": 74.35,
-   "clip": "Chain clink 4",
-   "loud": 0.6,
-   "side": 0.25
-  },
-  {
-   "at": 74.6,
-   "clip": "Chain clink 1",
-   "loud": 0.6,
-   "side": 0.5
-  },
-  {
-   "at": 79.7,
-   "clip": "Hall air",
-   "loud": 0.3,
-   "side": 0
-  },
-  {
-   "at": 80.3,
-   "clip": "Creak 3",
-   "loud": 0.7,
-   "side": 0
-  },
-  {
-   "at": 80.6,
-   "clip": "Door chain",
-   "loud": 0.7,
-   "side": 0
-  },
-  {
-   "at": 81.9,
-   "clip": "Door shuts",
-   "loud": 0.9,
-   "side": 0
-  },
-  {
-   "at": 83.4,
-   "clip": "Pen scratches 1",
-   "loud": 0.2,
-   "side": 0
-  },
-  {
-   "at": 83.7,
-   "clip": "Pen scratches 2",
-   "loud": 0.2,
-   "side": 0
-  },
-  {
-   "at": 85.1,
-   "clip": "Slab sinks 3",
-   "loud": 0.8,
-   "side": 0
+   "name": "21 title",
+   "rows": [
+    "Co-op horror",
+    "1 to 4 players"
+   ]
   }
- ]
+ ],
+ "sounds": []
 }

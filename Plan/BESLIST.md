@@ -13,3 +13,7 @@ Dit wint van `MASTERPLAN.md` waar het botst. **[TEAM]** = door Pieter gezegd, **
 - **[VOORSTEL]** De eetzaal valt buiten de ring, vast achter de rode deuren rechts in de hal. De andere 5 kamers wisselen. Elke open kamer blijft bereikbaar zonder door een slot te moeten.
 - **[VOORSTEL]** De spelerskamer zit achter de deur links in de hal; de twee deuren boven leiden naar de ring.
 - **[VOORSTEL]** De eetzaal moet echt de rijkste kamer zijn en de Chair room moet meer dan 3 soorten loot krijgen. Voorstel van de lootagent, nog door het team te bekijken.
+- **[TEAM, 24-12]** Gerald is dezelfde persoon als in de introfilm, die de review achterliet. Uiterlijk en teksten moeten daarmee kloppen.
+- **[VOORSTEL, 24-12]** Na het uur is hij bijna niet te ontlopen: 6,6 m/s in plaats van 5,0, sleept 4 s in plaats van 8, geen pauze na een vangst, en hij doorzoekt elke schuilplaats. Simulatie: alleen raakt 15% nog thuis, met 2 28%, met 4 47% per speler. Vóór het uur blijft alles gelijk.
+- **[TEAM, 24-12]** Nieuwe trailer voor de nieuwe spelloop: 1080p, echt trailerformaat, muziek die bij het genre past, zo lang als goed aanvoelt.
+- **[TEAM, 24-12]** De vorige trailer was te lang, tekst paste niet goed en beelden werden afgeknapt. De nieuwe moet duidelijk korter, elke tekst en elke knip nagekeken.

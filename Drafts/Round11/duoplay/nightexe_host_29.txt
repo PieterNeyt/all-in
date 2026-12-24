@@ -1,0 +1,59 @@
+phase Out night 2 key True
+money 7
+clock 272.4
+rooms 6 5 3 9 2 opened 580
+tied 2
+doors x1000241
+places x
+Driver at 0 -11.44 0.00 7.92
+Nerd at 1 -0.22 0.87 3.90
+thing 51 RoomKeys of -1 slot 0 2 1.59 0.73 -5.53
+thing 52 Receiver of -1 slot 0 2 -2.12 1.00 -5.45
+thing 53 PocketWatch of -1 slot 0 2 1.67 0.90 -5.53
+thing 54 RoomKeys of -1 slot 0 2 -1.40 0.01 1.50
+thing 55 Receiver of -1 slot 0 2 1.24 0.01 6.98
+thing 56 Receiver of -1 slot 0 2 1.05 0.02 8.30
+thing 57 PocketWatch of -1 slot 0 2 2.13 1.00 -6.79
+thing 58 Crow of -1 slot 0 3 7.02 0.13 3.91
+thing 59 PocketWatch of -1 slot 0 3 0.00 5.28 8.20
+thing 60 PocketWatch of -1 slot 0 3 -8.30 1.48 -2.47
+thing 61 Candlestick of -1 slot 0 3 -7.29 0.00 -6.07
+thing 62 PocketWatch of -1 slot 0 3 7.70 4.70 -0.40
+thing 63 Crow of -1 slot 0 3 -2.43 1.09 -2.43
+thing 64 PocketWatch of -1 slot 0 3 -2.49 0.00 -2.49
+thing 65 GoldClock of -1 slot 0 3 4.92 0.00 5.91
+thing 66 Candlestick of -1 slot 0 3 -7.70 4.70 0.00
+thing 67 Dentures of -1 slot 0 5 2.85 -1.48 1.45
+thing 68 Dentures of -1 slot 0 5 -5.30 0.01 1.55
+thing 69 Dentures of -1 slot 0 5 7.15 0.13 -2.21
+thing 70 Dentures of -1 slot 0 5 -7.63 1.14 1.99
+thing 71 Basin of -1 slot 0 5 0.60 0.01 -3.15
+thing 72 PocketWatch of -1 slot 0 5 -0.49 0.01 5.16
+thing 73 Dentures of -1 slot 0 5 -0.80 -1.48 0.10
+thing 74 Dentures of -1 slot 0 5 2.75 0.01 -4.50
+thing 75 Suitcase of -1 slot 0 6 -3.56 0.64 5.29
+thing 76 PocketWatch of -1 slot 0 6 4.78 0.73 -7.11
+thing 77 Doll of -1 slot 0 6 -0.37 1.10 4.95
+thing 78 PocketWatch of -1 slot 0 6 2.45 0.17 -0.95
+thing 79 MusicBox of -1 slot 0 6 -0.15 1.56 7.17
+thing 80 Doll of -1 slot 0 6 0.50 0.76 0.85
+thing 81 Suitcase of -1 slot 0 6 6.13 0.27 0.27
+thing 82 Doll of -1 slot 0 6 -2.55 0.81 1.59
+thing 83 PocketWatch of -1 slot 0 9 3.00 0.30 6.35
+thing 84 PocketWatch of -1 slot 0 9 -3.08 0.73 -7.10
+thing 85 MusicBox of -1 slot 0 9 -3.12 1.01 -3.10
+thing 86 PocketWatch of -1 slot 0 9 2.60 0.86 -9.55
+thing 87 PocketWatch of -1 slot 0 9 2.55 0.01 9.42
+thing 88 PocketWatch of -1 slot 0 9 0.00 0.67 3.80
+thing 89 PocketWatch of -1 slot 0 9 3.72 0.48 0.00
+thing 90 MusicBox of -1 slot 0 9 2.95 0.01 8.75
+thing 91 Helmet of -1 slot 0 12 0.95 0.00 -1.15
+thing 92 RoomKeys of -1 slot 0 12 -7.89 0.75 1.00
+thing 93 Candlestick of -1 slot 0 12 -2.20 0.00 13.50
+thing 94 Cutlery of -1 slot 0 12 -0.95 0.00 7.45
+thing 95 GoldFrame of -1 slot 0 12 8.11 0.90 0.85
+thing 96 Helmet of -1 slot 0 12 0.00 1.00 8.55
+thing 97 Teapot of -1 slot 0 12 -0.55 1.00 7.45
+thing 98 PocketWatch of -1 slot 0 12 3.00 0.00 -14.90
+thing 99 Helmet of -1 slot 0 12 0.00 1.00 -6.35
+thing 100 GoldFrame of -1 slot 0 12 -8.07 0.20 0.29

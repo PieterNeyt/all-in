@@ -102,12 +102,13 @@ function tree(file) {
         }
     }
     for (const p of all.values()) {
-        if (p.type !== 33 && p.type !== 23) continue;
+        if (p.type !== 33 && p.type !== 23 && p.type !== 108) continue;
         const text = p.text;
         if (p.stripped) continue;
         const n = objects.get(ref(text, 'm_GameObject')?.id);
         if (!n) continue;
-        if (p.type === 33) { const m = ref(text, 'm_Mesh'); n.mesh = m && { id: m.id, file: m.guid ? guids.get(m.guid) : file }; }
+        if (p.type === 108) { const v = key => +new RegExp(`m_${key}: ([-\\d.e]+)`).exec(text)[1]; if (/m_Enabled: 1/.test(text) && v('Type') !== 1) n.light = { power: v('Intensity'), range: v('Range'), color: num(text, 'm_Color', 'rgb'), spot: v('Type') === 0 }; }
+        else if (p.type === 33) { const m = ref(text, 'm_Mesh'); n.mesh = m && { id: m.id, file: m.guid ? guids.get(m.guid) : file }; }
         else n.shown = /m_Enabled: 1/.test(text) && !/m_CastShadows: 3/.test(text);
     }
     const hang = (n, up) => { if (up) { n.up = up; up.kids.push(n); } else roots.push(n); };
@@ -123,6 +124,7 @@ export const matrixOf = n => n.up ? times(matrixOf(n.up), matrix(n.t, n.r, n.s))
 
 const meshes = new Map(), sizes = [4, 2, 1, 1, 2, 2, 1, 1, 2, 2, 4, 4];
 export function meshOf(m) {
+    if (m.place) return m;
     const key = m.file + m.id;
     if (meshes.has(key)) return meshes.get(key);
     const p = m.file && parts(m.file).get(m.id);
@@ -139,7 +141,9 @@ export function meshOf(m) {
         place[i * 3 + k] = data.readFloatLE(starts[ps] + strides[ps] * i + po + k * 4);
         if (cd & 15) { const q = starts[cs] + strides[cs] * i + co; color[i * 3 + k] = cf === 0 ? data.readFloatLE(q + k * 4) : cf === 2 ? data[q + k] / 255 : cf === 1 ? half(data.readUInt16LE(q + k * 2)) : 0.6; }
     }
-    const tri = wide ? new Uint32Array(index.buffer, index.byteOffset, index.length >> 2) : new Uint16Array(index.buffer, index.byteOffset, index.length >> 1);
+    // Only the finest of its levels.
+    const whole = wide ? new Uint32Array(index.buffer, index.byteOffset, index.length >> 2) : new Uint16Array(index.buffer, index.byteOffset, index.length >> 1), finest = /m_IndexStart: (\d+)\s+m_IndexCount: (\d+)/.exec(text);
+    const tri = +finest?.[2] ? whole.subarray(+finest[1], +finest[1] + +finest[2]) : whole;
     const made = { place, color, tri };
     meshes.set(key, made);
     return made;
@@ -221,10 +225,14 @@ export function sheet(pictures, wide, file) {
     fs.writeFileSync(file, png(w * wide, h * rows, out));
 }
 
-function png(w, h, rgb) {
+export function png(w, h, rgb) {
     const raw = Buffer.alloc((w * 3 + 1) * h);
     for (let y = 0; y < h; y++) raw.set(rgb.subarray(y * w * 3, (y + 1) * w * 3), y * (w * 3 + 1) + 1);
     const chunk = (name, data) => { const b = Buffer.alloc(12 + data.length); b.writeUInt32BE(data.length); b.write(name, 4, 'latin1'); data.copy(b, 8); b.writeUInt32BE(zlib.crc32(b.subarray(4, 8 + data.length)), 8 + data.length); return b; };
     const head = Buffer.alloc(13); head.writeUInt32BE(w); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
     return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
+
+export const partsOf = file => parts(path.join(project, file));
+export const treeOf = file => tree(path.join(project, file));
+export const fileOf = guid => guids.get(guid);

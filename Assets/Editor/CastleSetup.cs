@@ -122,9 +122,11 @@ public static class CastleSetup
 
     // ---- The hall
 
-    static void PrepareHall(Transform hall)
+    public static void PrepareHall(Transform hall, string lightPath = LightPath)
     {
         foreach (Transform part in hall.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
+        // The leaves of a prefab cannot move to their Door.
+        PrefabUtility.UnpackPrefabInstance(Named(hall, DiningDoors.Name).gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
         // On the gallery he would be a second host, but Unease wants one.
         var nobody = new GameObject("No figure", typeof(MeshFilter), typeof(MeshRenderer));
         nobody.transform.SetParent(hall, false);
@@ -137,7 +139,7 @@ public static class CastleSetup
         foreach (string port in new[] { "Left", "Right", "UpperLeft" }) OpenWall(blocks, room.At(port));
         // Mixer knows its floor by the place in the world, and the hall has none any more.
         blocks.gameObject.AddComponent<Ground>().Floor = Floor.Wood;
-        Bounce(hall, room);
+        Bounce(hall, room, lightPath);
     }
 
     // A hole in the wall of boxes behind a port, with sides and a threshold. As wide and high as the one upstairs that was already open.
@@ -177,7 +179,7 @@ public static class CastleSetup
     }
 
     // The light of the hall is baked for where it stands. This one goes along, like that of the rooms.
-    static void Bounce(Transform hall, Room room)
+    static void Bounce(Transform hall, Room room, string lightPath)
     {
         RoomRays rays = RoomRays.Of(hall);
         var light = hall.gameObject.AddComponent<RoomLight>();
@@ -194,15 +196,15 @@ public static class CastleSetup
         var grid = new Texture3D(bounce.Count.x * 4, bounce.Count.y, bounce.Count.z, TextureFormat.RGBAHalf, false) { name = "Hall light" };
         grid.SetPixels(bounce.Pixels());
         grid.Apply(false);
-        AssetDatabase.DeleteAsset(LightPath);
-        AssetDatabase.CreateAsset(grid, LightPath);
+        AssetDatabase.DeleteAsset(lightPath);
+        AssetDatabase.CreateAsset(grid, lightPath);
         (light.Grid, light.Cell) = (grid, bounce.Cell);
         report.Add($"Light of the hall: {bounce.Good} of {bounce.Count.x} x {bounce.Count.y} x {bounce.Count.z} points of {bounce.Cell:F2} m");
     }
 
     // ---- Rooms and doors
 
-    static Room Load(string name)
+    public static Room Load(string name)
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Rooms/{name}.prefab");
         if (prefab == null) throw new FileNotFoundException($"There is no room {name}.");
@@ -212,7 +214,7 @@ public static class CastleSetup
         return room.GetComponent<Room>();
     }
 
-    static Moving.RoomDoor NewDoor(Room room, int number, int port)
+    public static Moving.RoomDoor NewDoor(Room room, int number, int port)
     {
         bool isHall = number == Ring.Hall, isDining = isHall && port == (int)Ring.HallDoor.Right;
         Transform at = room.At(Moving.PortName(number, port));
@@ -222,8 +224,8 @@ public static class CastleSetup
         (door.Opening, door.ShutsAfter, door.IsOneWay, door.Decides) = (isDining ? new Vector2(2f * DiningPortal.Half - 0.1f, DiningPortal.High) : isHall ? new Vector2(1.8f, 2.9f) : new Vector2(2.4f, 3f), 0f, true, false);
         // Nobody waits for a door. Only the big ones of the dining hall take their time: they open by themselves.
         if (!isDining) door.SwingTime = DoorTime;
-        door.Voice = Sound(door.gameObject, 2f);
-        door.Creaks = Enumerable.Range(1, 3).Select(i => Clip($"Creak {i}")).ToArray();
+        door.Voice = Sound(door.gameObject, 4f);
+        door.Creaks = Enumerable.Range(1, 3).Select(i => Clip($"Real/Old door creaks {i}")).ToArray();
         (door.Thud, door.Rattle) = (Clip("Door shuts"), Clip("Door handle"));
         door.Leaves = isHall ? Named(room.transform, HallDoors[port]).GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Leaf ")).ToArray() : new[] { Named(at, "Leaf") };
         foreach (Transform leaf in door.Leaves)
@@ -486,9 +488,9 @@ public static class CastleSetup
 
     // ---- Small things
 
-    static Transform Named(Component root, string name) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name) ?? throw new InvalidOperationException($"{root.name} has no {name}.");
+    public static Transform Named(Component root, string name) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name) ?? throw new InvalidOperationException($"{root.name} has no {name}.");
 
-    static Transform Put(string model, Transform parent)
+    public static Transform Put(string model, Transform parent)
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Model.Folder}/{model}.prefab");
         if (prefab == null) throw new FileNotFoundException($"There is no model {model}.");

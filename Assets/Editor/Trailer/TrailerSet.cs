@@ -11,7 +11,7 @@ public static class TrailerSet
 {
     public const string Eye = "Trailer eye";
     const string Key = "Trailer set is open";
-    static readonly HashSet<Type> Kept = new HashSet<Type> { typeof(Room), typeof(RoomLight), typeof(Air), typeof(Flicker), typeof(Ground), typeof(Glass), typeof(Written), typeof(Leaves), typeof(TornSeam) };
+    static readonly HashSet<Type> Kept = new HashSet<Type> { typeof(Room), typeof(RoomLight), typeof(Air), typeof(Flicker), typeof(Ground), typeof(Glass), typeof(Written), typeof(Leaves), typeof(TornSeam), typeof(Prisoner), typeof(Face) };
 
     public static bool IsOpen => SessionState.GetBool(Key, false);
 
@@ -21,8 +21,6 @@ public static class TrailerSet
         if (!IsOpen && EditorSceneManager.GetActiveScene().isDirty) throw new InvalidOperationException("The open scene has changes. Save it first.");
         SessionState.SetBool(Key, true);
         EditorSceneManager.OpenScene($"Assets/Scenes/{set}.unity");
-        // The opening film poses everything by itself.
-        if (set == "Arrival") return set;
 
         Camera seen = All<Camera>().FirstOrDefault(c => c.CompareTag("MainCamera"));
         if (seen == null) throw new InvalidOperationException($"{set} has no main camera.");
@@ -33,9 +31,7 @@ public static class TrailerSet
 
         foreach (Unease hall in All<Unease>()) hall.Figure.SetActive(false);
         foreach (DiningDoors doors in All<DiningDoors>()) doors.Show(false);
-        foreach (Component gone in All<Gait>().Cast<Component>().Concat(All<Player>()).Concat(All<Canvas>())) gone.gameObject.SetActive(false);
-        // The spare walls of the castle wait in the middle of the bedroom until a door needs one.
-        foreach (Transform spare in All<Transform>().Where(o => o.name == "Nook" || o.name == "Wall with a vent" || o.name == "Wall" && o.Find("Castle bare wall") != null)) spare.gameObject.SetActive(false);
+        foreach (Component gone in All<Gait>().Cast<Component>().Concat(All<Player>()).Concat(All<DemonLook>()).Concat(All<Canvas>())) gone.gameObject.SetActive(false);
         foreach (AudioSource sound in All<AudioSource>()) sound.enabled = false;
 
         // What another script needs can only go after that one.
@@ -53,7 +49,7 @@ public static class TrailerSet
     public static string Close()
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play Mode first.");
-        if (IsOpen) EditorSceneManager.OpenScene("Assets/Scenes/Castle.unity");
+        if (IsOpen) EditorSceneManager.OpenScene("Assets/Scenes/Night.unity");
         SessionState.SetBool(Key, false);
         return "closed";
     }

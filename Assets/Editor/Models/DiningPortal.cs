@@ -28,14 +28,14 @@ public static class DiningPortal
         // The leaves turn on their front edge, into the great hall.
         foreach (float side in Sides) model.Part(side < 0f ? "Leaf L" : "Leaf R", null, V(side * Half, 0f, LeafIn), Leaf(side));
         // Embers until it is time, and then the whole hall burns.
-        model.Part("Light waiting", null, Vector3.zero, Window("#d45a16", 0.55f, "#4a0e05"));
+        model.Part("Light waiting", null, Vector3.zero, Window("#d45a16", 0.24f, "#4a0e05"));
         Sculpt served = Window("#ff9a38", 1.7f, "#b03a0c");
         Face(served);
         model.Part("Light served", null, Vector3.zero, served);
 
         Transform gap = model.Joint("Gap", null, V(0f, 0f, LeafIn + 0.02f));
         var under = new Sculpt();
-        under.Box(Paint.Of("#ff7a26", 0.1f, 0f, 3f), V(0f, LeafLow / 2f, 0f), V(Half - 0.01f, LeafLow / 2f, 0.004f), 0.001f, null, 1);
+        under.Box(Paint.Of("#ff7a26", 0.1f, 0f, 1.2f), V(0f, LeafLow / 2f, 0f), V(Half - 0.01f, LeafLow / 2f, 0.004f), 0.001f, null, 1);
         model.Part("Under the door", gap, Vector3.zero, under);
         var seam = new Sculpt();
         Paint fire = Paint.Of("#ff9a38", 0.1f, 0f, 5f);

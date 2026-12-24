@@ -1,0 +1,15 @@
+KAN JE NIET MEEDOEN? Loop dit af.
+
+1. Pak de zip helemaal uit. Start All In.exe niet vanuit de zip.
+2. Iedereen heeft dezelfde versie nodig. Twijfel je? Download opnieuw.
+3. Een iemand kiest OPEN FOR THIS NETWORK. De rest kiest KNOCK.
+4. Vraagt Windows bij de host iets over het netwerk? Kies Toestaan.
+   Niets gezien? Druk op Alt+Tab, de vraag kan achter het spel zitten.
+5. Weggeklikt? De host zoekt in Windows op "Een app via Windows Firewall
+   toestaan" en zet bij All In beide vinkjes aan (Privé en Openbaar).
+6. Zelfde wifi: typ het adres dat meestal met 192.168 begint.
+7. Ander huis: zet allebei Tailscale aan en typ het adres dat met 100 begint.
+   De host moet zijn computer in Tailscale met jou gedeeld hebben.
+8. Lukt het nog niet? Laat iemand anders de host zijn.
+9. Geen geluid van je stem? Zet in Windows bij Privacy de microfoon aan.
+10. Stuur een foto van de rode tekst en van het adres bij de host.

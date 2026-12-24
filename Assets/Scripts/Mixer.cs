@@ -19,12 +19,18 @@ public class Mixer : MonoBehaviour
     {
         ("Dining", "Room dining hall", Floor.Stone, 2f, 0.4f, 0.3f), ("edroom", "Room bedroom", Floor.Wood, 0.5f, 0.75f, 0.15f), ("Library", "Room library", Floor.Wood, 0.45f, 1f, 0.1f),
         ("Bath", "Room bath house", Floor.Tiles, 3.4f, 0.05f, 0.45f), ("Chair", "Room chairs", Floor.Wood, 0.9f, 0.5f, 0.2f), ("Clock", "Room clock", Floor.Stone, 1.6f, 0.3f, 0.3f),
-        ("gallery", "Room gallery", Floor.Wood, 1.3f, 0.5f, 0.25f), ("Cellar", "Room cellar", Floor.Stone, 1.4f, 0.8f, 0.35f), ("orridor", "Corridor draught", Floor.Stone, 0f, 0.4f, 0.3f), ("orture", "Room torture", Floor.Stone, 1.5f, 0.6f, 0.35f),
+        ("gallery", "Room gallery", Floor.Wood, 1.3f, 0.5f, 0.25f), ("Cellar", "Room cellar", Floor.Stone, 1.4f, 0.8f, 0.35f), ("Crypt", "Room cellar", Floor.Stone, 1.4f, 0.8f, 0.35f), ("orridor", "Corridor draught", Floor.Stone, 0f, 0.4f, 0.3f), ("orture", "Room torture", Floor.Stone, 1.5f, 0.6f, 0.35f),
         ("itchen", "Room kitchen", Floor.Tiles, 1.1f, 0.3f, 0.25f), ("Yard", "Air yard", Floor.Stone, 1.3f, 0.6f, 0.08f), ("Van", "Air van", Floor.Wood, 0.25f, 1f, 0.05f)
     };
-    static readonly string[] FarNames = { "Far door", "Far steps", "Far laugh", "Far dragging", "Far pipes", "Muffled scream" };
+    static readonly string[] FarNames = { "Far door", "Far steps", "Far laugh", "Far dragging", "Far pipes", "Muffled scream", "Real door slams", "Far creaks", "Far chains", "Rats", "Real heels", "Stone drips" };
     // A laugh and a scream are only strange while they are rare.
-    static readonly float[] FarOften = { 1f, 1.2f, 0.35f, 0.8f, 1f, 0.25f };
+    static readonly float[] FarOften = { 0.5f, 0.6f, 0.35f, 0.8f, 0.6f, 0.25f, 0.8f, 1.1f, 0.5f, 0.6f, 0.5f, 0.5f };
+    // A recording below the air, by the word of Rooms; the same name with "dread" behind it takes its place. The bedroom has none: there you are safe.
+    static readonly Dictionary<string, string> Beds = new Dictionary<string, string>
+    {
+        ["Dining"] = "Bed hall", ["gallery"] = "Bed hall", ["Library"] = "Bed library", ["Chair"] = "Bed library", ["Bath"] = "Bed bath", ["orridor"] = "Bed corridor", ["Crypt"] = "Bed corridor"
+    };
+    const string HallBed = "Bed hall";
     static readonly Speaker[] Speakers = (Speaker[])Enum.GetValues(typeof(Speaker));
 
     const string HallAir = "Hall air";
@@ -34,7 +40,7 @@ public class Mixer : MonoBehaviour
     const int Rays = 4, Located = 12;
     const float KeepPace = 2.5f;
     static readonly Vector2 RingMiddle = new Vector2(0f, 9f);
-    static float MusicLoud = 0.6f, AirLoud = 1f, FarShortest = 18f, FarLongest = 50f, UnderVoices = 0.4f, WallLoud = 0.45f;
+    static float MusicLoud = 0.35f, AirLoud = 0.7f, BedLoud = 0.5f, FarShortest = 18f, FarLongest = 50f, UnderVoices = 0.4f, WallLoud = 0.45f;
 
     class Sound
     {
@@ -71,6 +77,8 @@ public class Mixer : MonoBehaviour
 
     // 0 is a holiday, 1 is somebody right behind you. Set it as often as you like: the music takes its time, more to calm down than to get scared.
     [NonSerialized] public float Danger;
+    // No music. The air stays: when that is gone too, he is near (DreadRules).
+    [NonSerialized] public bool IsQuiet;
     // The clock, the wind: what belongs to the castle itself and dies away with the rest in Hold.
     [NonSerialized] public AudioSource[] Airs = new AudioSource[0];
 
@@ -80,7 +88,7 @@ public class Mixer : MonoBehaviour
     readonly List<Kept> keeps = new List<Kept>();
     readonly Collider[] under = new Collider[16];
     AudioSource[] layers;
-    AudioSource piece, sting, air, oldAir, breath;
+    AudioSource piece, sting, air, oldAir, breath, bed, dreadBed;
     readonly List<Sound> near = new List<Sound>();
     Room[] rooms;
     Fixed castle;
@@ -88,14 +96,14 @@ public class Mixer : MonoBehaviour
     AudioListener ears;
     Echoes echoes;
     int here = -1, turn, set = -1;
-    float danger, music = 1f, still = 1f, stillUntil, dying = 1f, stingUntil, talk = 1f, untilFar, untilLook;
+    float danger, music = 1f, still = 1f, stillUntil, dying = 1f, frightLoud, rest = 1f, stingUntil, talk = 1f, untilFar, untilLook;
     string wantedPiece = "", frightClip;
     Vector3 frightPlace;
     bool isFrightPlaced;
     int lastFar = -1;
 
     // For Ringing: what is not at a place, and how far the music has gone.
-    public AudioSource[] Everywhere => layers.Concat(new[] { piece, sting, air, oldAir, breath }).ToArray();
+    public AudioSource[] Everywhere => layers.Concat(new[] { piece, sting, air, oldAir, breath, bed, dreadBed }).ToArray();
     public float Fear { get => danger; set => danger = value; }
 
     // Where the air of the room is, in seconds. The pendulum and the walls of the cellar follow it (RoomSound.PendulumSwing, CellarBreath).
@@ -110,6 +118,7 @@ public class Mixer : MonoBehaviour
         foreach (var group in Clips.GroupBy(c => c.name.TrimEnd(' ', '1', '2', '3', '4'))) groups[group.Key] = group.ToArray();
         layers = Array.ConvertAll(LayerNames, name => Flat(name));
         (piece, sting, air, oldAir, breath) = (Flat(null), Flat(null), Flat(null), Flat(null), Flat("Breath scared"));
+        (bed, dreadBed) = (Flat(null), Flat(null));
         // Nobody else turns it up.
         (sting.loop, sting.volume) = (false, 1f);
         breath.Play();
@@ -135,6 +144,7 @@ public class Mixer : MonoBehaviour
         Tune.Slider("Sound/Danger", () => Danger, v => Danger = v, 0f, 1f, this, false);
         Tune.Slider("Sound/Music", () => MusicLoud, v => MusicLoud = v, 0f, 1f);
         Tune.Slider("Sound/Air", () => AirLoud, v => AirLoud = v, 0f, 1f);
+        Tune.Slider("Sound/Real beds", () => BedLoud, v => BedLoud = v, 0f, 1f);
         Tune.Slider("Sound/Under voices", () => UnderVoices, v => UnderVoices = v, 0f, 1f);
         Tune.Slider("Sound/Behind a wall", () => WallLoud, v => WallLoud = v, 0f, 1f);
         Tune.Slider("Sound/Far, soonest (s)", () => FarShortest, v => FarShortest = v, 1f, 120f);
@@ -173,7 +183,9 @@ public class Mixer : MonoBehaviour
     // The same, but asked for in every frame: it comes and goes without a click, and may change all the time.
     public void Keep(string name, Transform on, float loudness, float pitch = 1f)
     {
-        Kept kept = keeps.Find(k => k.Name == name && k.Sound.On == on);
+        Kept kept = null;
+        // A loop and no Find: every frame, and this leaves no garbage.
+        foreach (Kept one in keeps) if (one.Name == name && one.Sound.On == on) kept = one;
         if (kept == null)
         {
             AudioSource source = Loop(name, on, 0f);
@@ -205,7 +217,7 @@ public class Mixer : MonoBehaviour
     // "Music won", "Music lost", "Music caught" or "He runs". The music makes room for it.
     public void Sting(string name)
     {
-        (sting.clip, sting.loop) = (Pick(name), false);
+        (sting.clip, sting.loop, sting.volume) = (Pick(name), false, 1f);
         sting.Play();
         stingUntil = Time.time + sting.clip.length;
     }
@@ -218,10 +230,11 @@ public class Mixer : MonoBehaviour
     }
 
     // Everything falls away, the silence lasts, and only then it comes. Without a place it is everywhere.
-    public void Frighten(string name, float silence = 1.4f, Vector3? place = null)
+    public void Frighten(string name, float silence = 1.4f, Vector3? place = null, float loudness = 1f)
     {
+        frightLoud = loudness;
         (frightClip, frightPlace, isFrightPlaced) = (name, place ?? Vector3.zero, place != null);
-        (stillUntil, dying) = (Time.time + silence, 4f);
+        (stillUntil, dying) = (Time.time + silence, 20f);
     }
 
     // Real silence: music, wind, clock and the air of the room are gone within a second, and only come back slowly after this time.
@@ -232,11 +245,17 @@ public class Mixer : MonoBehaviour
         stillUntil = Mathf.Max(stillUntil, Time.time + seconds);
     }
 
+    // The end of a Hold, all at once. A fright that is on its way keeps its silence.
+    public void Wake()
+    {
+        if (frightClip == null) (still, stillUntil) = (1f, Time.time);
+    }
+
     // The one place for steps: of the players and of the friends. Loudness as in Player.Step, from 0 to 1.
     public void Step(Vector3 feet, float loudness)
     {
         AudioSource source = Play("Step " + FloorAt(feet).ToString().ToLowerInvariant(), feet, loudness * Random.Range(0.9f, 1.1f));
-        source.pitch = Random.Range(0.92f, 1.08f);
+        (source.pitch, source.minDistance) = (Random.Range(0.92f, 1.08f), 3f);
     }
 
     public Floor FloorAt(Vector3 feet)
@@ -265,7 +284,8 @@ public class Mixer : MonoBehaviour
         if (!isStill && frightClip != null) Come();
         still = Mathf.MoveTowards(still, isStill ? 0f : 1f, delta * (isStill ? dying : 0.15f));
         talk = Mathf.MoveTowards(talk, IsTalking() || Voice.IsFriendTalking ? UnderVoices : 1f, delta * 2f);
-        danger = Mathf.MoveTowards(danger, Mathf.Clamp01(Danger), delta * (Danger > danger ? 0.5f : 0.1f));
+        danger = Mathf.MoveTowards(danger, Mathf.Clamp01(Danger), delta * (Danger > danger ? 0.5f : 0.2f));
+        rest = Mathf.MoveTowards(rest, IsQuiet ? 0f : 1f, delta / (IsQuiet ? 4f : 1.5f));
 
         MixMusic(delta);
         MixAir(delta);
@@ -284,7 +304,7 @@ public class Mixer : MonoBehaviour
             piece.Play();
         }
         bool isRight = isOther && piece.clip != null && piece.clip.name == wantedPiece;
-        float room = still * talk * (Time.time < stingUntil ? 0.15f : 1f) * MusicLoud * Ringing.Share;
+        float room = still * rest * talk * (Time.time < stingUntil ? 0.15f : 1f) * MusicLoud * Ringing.Share;
         music = Mathf.MoveTowards(music, isOther ? 0f : 1f, delta / 2.5f);
         piece.volume = Mathf.MoveTowards(piece.volume, isRight ? room : 0f, delta / 2.5f);
         if (!isOther && piece.volume == 0f && piece.isPlaying) piece.Stop();
@@ -321,9 +341,31 @@ public class Mixer : MonoBehaviour
             air.Play();
         }
         float loud = still * Mathf.Lerp(talk, 1f, 0.5f) * AirLoud;
-        air.volume = Mathf.MoveTowards(air.volume, loud, delta / (still < 1f ? 0.25f : 1.5f));
+        air.volume = Mathf.MoveTowards(air.volume, loud, delta / (still < 1f ? 0.05f : 1.5f));
         oldAir.volume = Mathf.MoveTowards(oldAir.volume, 0f, delta / 1.5f);
         if (oldAir.volume == 0f && oldAir.isPlaying) oldAir.Stop();
+        string under = kind < 0 ? HallBed : Beds.TryGetValue(Rooms[kind].word, out string found) ? found : null;
+        // In the evening it is only when he is near, at the end of the night always.
+        bool isOut = Night.Now != null && Night.Now.State.Phase is (NightPhase.Out or NightPhase.Demon);
+        float dread = Mathf.Max(Mathf.InverseLerp(0.1f, 0.6f, danger), isOut ? Night.Now.Danger * 0.8f : 0f);
+        float loudest = loud / AirLoud * BedLoud;
+        MixBed(bed, under, loudest * Mathf.Sqrt(1f - dread), delta);
+        MixBed(dreadBed, under == null ? null : under + " dread", loudest * Mathf.Sqrt(dread), delta);
+    }
+
+    // Another place: first silent, then the new one from anywhere in the middle, so that a room never begins the same.
+    void MixBed(AudioSource source, string name, float loud, float delta)
+    {
+        bool isRight = source.clip != null && source.clip.name == name;
+        if (!isRight && name != null && source.volume == 0f)
+        {
+            source.clip = Pick(name);
+            source.time = Random.Range(0f, source.clip.length * 0.9f);
+            isRight = true;
+        }
+        source.volume = Mathf.MoveTowards(source.volume, isRight ? loud : 0f, delta / (still < 1f ? 0.05f : 1.5f));
+        if (source.volume == 0f) source.Pause();
+        else if (!source.isPlaying) source.Play();
     }
 
     void MixEcho()
@@ -389,7 +431,8 @@ public class Mixer : MonoBehaviour
     // Everything that belongs to the moment, ten times a second: the doors, who is gone, and which sounds are near.
     void Tidy()
     {
-        for (int i = 0; i < gaps.Length; i++)
+        if (House.Now != null) gaps = House.Now.Gaps(rooms);
+        else for (int i = 0; i < gaps.Length; i++)
         {
             Fixed.Link link = castle.Links[i];
             Transform port = link.A.At(link.PortA);
@@ -420,6 +463,9 @@ public class Mixer : MonoBehaviour
         // From far away you hear more of the room than of the thing.
         sound.WetWanted = sound.IsFar ? FarWet : EchoOf(KindAt(place), RoomAt(place)).wet * Mathf.Min(2.5f, 1f + sound.Way.Length / 8f);
     }
+
+    // From the ears of whoever plays here, straight.
+    public float Far(Vector3 place) => FindEars() ? (place - ears.transform.position).magnitude : float.PositiveInfinity;
 
     // How a sound gets from a place to an ear, whoever that belongs to.
     public Ways.Way Way(Vector3 ear, Vector3 place) => IsBehindWall(ear, place)
@@ -489,10 +535,10 @@ public class Mixer : MonoBehaviour
 
     void Come()
     {
-        if (isFrightPlaced) Play(frightClip, frightPlace);
+        if (isFrightPlaced) Play(frightClip, frightPlace, frightLoud);
         else
         {
-            sting.clip = Pick(frightClip);
+            (sting.clip, sting.volume) = (Pick(frightClip), frightLoud);
             sting.Play();
             stingUntil = Time.time + sting.clip.length;
         }
@@ -520,6 +566,7 @@ public class Mixer : MonoBehaviour
 
     public Room RoomAt(Vector3 place)
     {
+        if (House.Now != null) return House.Now.Rooms[House.Now.RoomAt(place)];
         foreach (Room room in rooms)
             if (room.Bounds.Contains(room.transform.InverseTransformPoint(place))) return room;
         return null;
@@ -534,7 +581,11 @@ public class Mixer : MonoBehaviour
         return room == null ? -1 : KindOf(room);
     }
 
-    static int KindOf(Room room) => Array.FindIndex(Rooms, r => room.Name.Contains(r.word));
+    static int KindOf(Room room)
+    {
+        for (int i = 0; i < Rooms.Length; i++) if (room.Name.Contains(Rooms[i].word)) return i;
+        return -1;
+    }
 
     AudioClip Pick(string name)
     {

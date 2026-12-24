@@ -18,12 +18,14 @@ public class KeysTab : MonoBehaviour
     public static void Write(Transform sheet, Do first, Do last, float top)
     {
         var tab = sheet.gameObject.AddComponent<KeysTab>();
+        var rows = new List<Do>();
+        for (Do what = first; what <= last; what++) if (Keys.IsUsed(what)) rows.Add(what);
         // Down to the note.
-        float rowHigh = Mathf.Min(Highest, (top - 14f - Under - 24f) / (last - first + 1));
+        float rowHigh = Mathf.Min(Highest, (top - 14f - Under - 24f) / rows.Count);
         for (int slot = 0; slot < Keys.Slots; slot++) Paper.Write(sheet, new[] { "key", "or", "gamepad" }[slot], 16, new Vector2(X(slot), top + 14f), new Vector2(CellWide, 24f), TextAnchor.MiddleCenter, Paper.Faded);
-        for (Do what = first; what <= last; what++)
+        foreach (Do what in rows)
         {
-            float high = top - 14f - (what - first) * rowHigh;
+            float high = top - 14f - rows.IndexOf(what) * rowHigh;
             Paper.Write(sheet, Keys.NameOf(what), Mathf.RoundToInt(rowHigh * 0.66f), new Vector2(-205f, high), new Vector2(230f, rowHigh), TextAnchor.MiddleLeft, Paper.Ink);
             for (int slot = 0; slot < Keys.Slots; slot++)
             {

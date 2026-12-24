@@ -5,7 +5,7 @@ using UnityEngine;
 using static Stonework;
 
 // The dining hall: a ship turned upside down on stone walls, with one very long table. Along z; the great hall lies at -z, the host sits at +z.
-public static class DiningHall
+public static partial class DiningHall
 {
     // Inner faces of the walls. The corners are cut off, and behind the host is a round niche.
     const float SideX = 8.5f, FrontZ = -15.5f, FrontX = 5f, FrontCut = -12f, BackZ = 12.6f, BackX = 4.5f, BackCut = 8.6f;
@@ -20,10 +20,10 @@ public static class DiningHall
     static readonly float SlantFront = new Vector2(SideX - FrontX, FrontCut - FrontZ).magnitude, SlantBack = new Vector2(SideX - BackX, BackZ - BackCut).magnitude;
 
     static readonly Paint Ashlar = Weathered("#77707a", "#4d4751"), Trim = Weathered("#938a8e", "#655d62"), Deep = Weathered("#544e58", "#343038"), Joint = Paint.Of("#2b272d", 0.08f), Filling = Paint.Of("#77707a", 0.16f).With(Pattern.Masonry, "#2b272d", 1.08f), Flag = Weathered("#5f5859", "#3e393c", 0.28f), Slate = Weathered("#37343c", "#242129", 0.35f),
-        Moon = Paint.Of("#6f8fc4", 0.3f, 0f, 0.8f), Iron = Castle.Iron, Brass = Paint.Of("#8d6e34", 0.5f, 0.75f).With(Pattern.Metal, "#3f3318", 1.5f), Pewter = Paint.Of("#8d8a82", 0.55f, 0.8f).With(Pattern.Metal, "#48453f", 2f),
-        Red = Paint.Of("#76131f", 0.14f).With(Pattern.Cloth, "#38070f", 1f), Gold = Paint.Of("#9a7734", 0.3f, 0.3f).With(Pattern.Cloth, "#54401c", 1.5f), Faded = Paint.Of("#5f1d22", 0.08f).With(Pattern.Cloth, "#2d0d11", 1f),
+        Moon = Paint.Of("#5f7694", 0.2f, 0f, 0.35f), Iron = Castle.Iron, Brass = Paint.Of("#5a4726", 0.25f, 0.6f).With(Pattern.Metal, "#3f3318", 1.5f), Pewter = Paint.Of("#55524c", 0.25f, 0.6f).With(Pattern.Metal, "#48453f", 2f),
+        Red = Paint.Of("#3d1114", 0.05f).With(Pattern.Cloth, "#1a0608", 1f), Gold = Paint.Of("#4a3a20", 0.08f).With(Pattern.Cloth, "#241b0d", 1.5f), Faded = Paint.Of("#34191a", 0.04f).With(Pattern.Cloth, "#170a0a", 1f),
         Bone = Paint.Of("#c9b88e", 0.35f), Cut = Paint.Of("#c2a06a", 0.15f), Ink = Paint.Of("#17120f", 0.2f), Bark = Paint.Of("#3a2d24", 0.08f),
-        ShieldRed = Paint.Of("#6a1a20", 0.2f).With(Pattern.Wood, "#2c0a0d", 1f), ShieldPale = Paint.Of("#a59a80", 0.2f).With(Pattern.Wood, "#5c523f", 1f), ShieldGreen = Paint.Of("#2c4a4a", 0.2f).With(Pattern.Wood, "#122022", 1f);
+        ShieldRed = Paint.Of("#3c1316", 0.06f).With(Pattern.Wood, "#2c0a0d", 1f), ShieldPale = Paint.Of("#5f5745", 0.06f).With(Pattern.Wood, "#5c523f", 1f), ShieldGreen = Paint.Of("#1d2b29", 0.06f).With(Pattern.Wood, "#122022", 1f);
 
     // The same wood standing and lying, because the shader has to know which way the grain runs.
     readonly struct Timbers
@@ -43,7 +43,7 @@ public static class DiningHall
         }
     }
 
-    static readonly Timbers Oak = new Timbers("#4b3324", "#1c110b", 0.6f), Hull = new Timbers("#3b291f", "#160d09", 0.5f), Fine = new Timbers("#4a2a1b", "#1a0e09", 1f, 0.34f), Raw = new Timbers("#7a6248", "#3d2d1f", 0.8f, 0.1f);
+    static readonly Timbers Oak = new Timbers("#33241b", "#140c08", 0.6f, 0.1f), Hull = new Timbers("#241a14", "#0e0906", 0.5f, 0.06f), Fine = new Timbers("#331f16", "#120a07", 1f, 0.12f), Raw = new Timbers("#54453a", "#2a2018", 0.8f, 0.05f);
 
     // ---- The walls as places to build on
 
@@ -112,20 +112,20 @@ public static class DiningHall
         Solid = Solids().ToArray(),
         Lamps = new[]
         {
-            new RoomPlan.Lamp("Chandelier", "#ffb066", V(0f, 4.75f, TableZ), 17f, 90f, true),
-            new RoomPlan.Lamp("Moon behind the host", "#7f9fe0", V(0f, 4.6f, 14.6f), 13f, 24f, true, 130f, V(0f, 0.8f, 6f)),
-            new RoomPlan.Lamp("Fire 1", "#ff7a2e", V(-4.25f, 1.35f, -10f), 7.5f, 22f),
-            new RoomPlan.Lamp("Fire 2", "#ff7a2e", V(4.25f, 1.35f, -10f), 7.5f, 22f),
-            new RoomPlan.Lamp("Fire 3", "#ff7a2e", V(-4.25f, 1.35f, 7.6f), 7.5f, 22f),
-            new RoomPlan.Lamp("Fire 4", "#ff7a2e", V(4.25f, 1.35f, 7.6f), 7.5f, 22f),
-            new RoomPlan.Lamp("Moon left", "#6f8fd0", V(-7.3f, 5f, 1f), 9f, 10f),
-            new RoomPlan.Lamp("Moon right", "#6f8fd0", V(7.3f, 5f, -3.4f), 9f, 10f),
-            new RoomPlan.Lamp("Clock window", "#7f9fe0", V(0f, 7.6f, -14.2f), 11f, 16f),
-            new RoomPlan.Lamp("Bounce", "#8a5a3c", V(0f, 8.2f, -3f), 26f, 9f),
+            new RoomPlan.Lamp("Chandelier", "#d98a4a", V(0f, 4.75f, TableZ), 15f, 44f),
+            new RoomPlan.Lamp("Moon behind the host", "#8098bc", V(0f, 4.6f, 14.6f), 13f, 26f, true, 110f, V(0f, 0.8f, 6f)),
+            new RoomPlan.Lamp("Fire 1", "#e2491a", V(-4.25f, 1.35f, -10f), 7.5f, 19f),
+            new RoomPlan.Lamp("Fire 2", "#e2491a", V(4.25f, 1.35f, -10f), 7.5f, 19f),
+            new RoomPlan.Lamp("Fire 3", "#e2491a", V(-4.25f, 1.35f, 7.6f), 7.5f, 19f),
+            new RoomPlan.Lamp("Fire 4", "#e2491a", V(4.25f, 1.35f, 7.6f), 7.5f, 19f),
+            new RoomPlan.Lamp("Moon left", "#7288a8", V(-6.7f, 4.2f, 1f), 9f, 12f),
+            new RoomPlan.Lamp("Moon right", "#7288a8", V(6.7f, 4.2f, -2.2f), 9f, 12f),
         },
         Spots = Meanings().ToArray(),
         Things = Places().ToArray(),
-    };
+        Loots = Stashes().ToArray(),
+        Hides = HidingPlaces().ToArray(),
+    }.With(Furniture());
 
     static IEnumerable<RoomPlan.Box> Solids()
     {
@@ -157,6 +157,7 @@ public static class DiningHall
             foreach (float side in Sides) yield return new RoomPlan.Box("Fire basket", V(side * 4.25f, 0.8f, z), V(0.7f, 1.6f, 0.7f));
         WallFace corner = FrontCorner(-1f);
         yield return new RoomPlan.Box("Wood pile", corner.At(SlantFront / 2f, 0.5f, 0.45f), V(1.9f, 1f, 0.7f), V(0f, corner.Turn, 0f));
+        foreach (RoomPlan.Box box in FurnitureSolids()) yield return box;
     }
 
     static RoomPlan.Box SolidPiece(string name, WallFace f, float u0, float u1, float v0, float v1) =>
@@ -232,27 +233,23 @@ public static class DiningHall
         yield return At("Dining hall host chair", 0f, 0f, HostZ, 180f);
         yield return At("Dining hall chandelier", 0f, Keel, TableZ);
         yield return At("Dining hall sideboard", -8.05f, 0f, SideboardZ, 90f);
-        yield return SideWall(-1f).Spot("Puzzle bell cord", U(SideboardZ), 1.8f, -0.2f);
+
 
         for (int i = 0; i < Chairs; i++)
         {
             float side = i % 2 == 0 ? -1f : 1f, z = TableZ + (i / 2 - 3.5f) * ChairStep;
-            yield return At("Dining hall chair", side * ChairX, 0f, z, side * -90f);
-            // Sits below the seat: same place and turn as its chair, and turns along with it.
-            yield return At("Dining hall sign " + (i + 1), side * ChairX, 0f, z, side * -90f);
-            yield return At("Place setting", side * (TableWide - 0.27f), TableHigh, z, side * 90f);
-            yield return At("Name card", side * (TableWide - 0.52f), TableHigh, z, side * 90f);
+            yield return ChairAt(i);
+            yield return At(i == EmptyPlate ? "Dining hall dirty plate" : "Dining hall old place", side * (TableWide - 0.27f), TableHigh, z, side * 90f);
         }
-        yield return At("Place setting", 0f, TableHigh, TableZ + TableHalf - 0.27f, 0f);
-        yield return At("Name card", 0f, TableHigh, TableZ + TableHalf - 0.52f, 0f);
-        foreach (float z in new[] { -4.3f, -1.5f, 1.5f, 4.3f }) yield return At("Dome", 0f, TableHigh, TableZ + z);
+        yield return At("Dining hall old place", 0f, TableHigh, TableZ + TableHalf - 0.27f, 0f);
+        foreach (float z in Covers) yield return At("Dining hall cover", 0f, TableHigh, z);
         foreach (float z in new[] { -6.4f, 0f, 6.4f }) yield return At("Dining hall candlestick", 0f, TableHigh, TableZ + z, z * 40f);
 
         string[] knights = { "Armour sword", "Armour axe" };
         int knight = 0;
         foreach (float side in Sides)
         {
-            foreach (float z in ArmourPlaces(side)) yield return SideWall(side).Spot(knights[knight++ % 2], U(z), 0f, -0.05f);
+            foreach (float z in ArmourPlaces(side)) yield return z == WalkedOff ? Walker(knights[knight++ % 2]) : SideWall(side).Spot(knights[knight++ % 2], U(z), 0f, -0.05f);
             yield return BackCorner(side).Spot(knights[knight++ % 2], CornerArmour, 0f, -0.05f);
         }
         yield return VentCorner.Spot("Vent", CornerVent, VentHigh);
@@ -272,6 +269,7 @@ public static class DiningHall
         yield return SideWall(1f).Spot("Dining hall trophy", U(1f), 2.35f, 0.02f);
         yield return FrontCorner(-1f).Spot("Dining hall wood pile", SlantFront / 2f, 0f, 0.45f);
         foreach ((int frame, float side) in new[] { (0, 1f), (1, -1f), (2, 1f), (3, -1f), (4, 1f), (5, -1f) }) yield return At("Dining hall cobweb", side * PostX, HammerHigh, Frames[frame], side > 0f ? 180f : 0f);
+        foreach (RoomPlan.Spot spot in Hanging()) yield return spot;
     }
 
     // ---- The shell
@@ -281,12 +279,12 @@ public static class DiningHall
         Seed(41);
         var model = new Model("Dining hall");
         model.Part("Floor", null, Vector3.zero, Ground());
-        model.Part("Walls", null, Vector3.zero, Walls());
+        model.Spread("Walls", null, Vector3.zero, Walls());
         model.Part("Niche", null, Vector3.zero, HostNiche());
         model.Part("Windows", null, Vector3.zero, Windows());
         model.Part("Vents", null, Vector3.zero, Vents());
         model.Part("Hull", null, Vector3.zero, Roof());
-        model.Part("Frames", null, Vector3.zero, Trusses());
+        model.Spread("Frames", null, Vector3.zero, Trusses());
         Transform post = model.Part("Post", null, V(PostX, 0f, Frames[0]), Post());
         foreach (float side in Sides)
         {
@@ -297,15 +295,19 @@ public static class DiningHall
                 if (i > 0 || side < 0f) model.Copy(post, V(side * PostX, 0f, Frames[i]));
             }
         }
+        model.Part("Dirt", null, Vector3.zero, Dirt());
+        model.Part("Rug", null, Vector3.zero, Carpet());
+        Filth.Over(model, Neglected);
         return model.Save();
     }
 
     public static GameObject[] Things()
     {
         Seed(42);
-        var things = new List<GameObject> { Table(), Chair(), HostChair(), Chandelier(), Sideboard(), Shield(), Trophy(), LongBanner(), WornBanner(), Cobweb(), Candlestick(), WoodPile() };
+        var things = new List<GameObject> { Table(), Chair(), HostChair(), Chandelier(), Sideboard(), Shield(), Trophy(), LongBanner(), WornBanner(), Cobweb(), Candlestick(), WoodPile(), Cover(), DirtyPlate(), OldPlace(), Buffet(), HungShield() };
         for (int i = 0; i < Chairs; i++) things.Add(Sign(i));
         for (int i = 0; i < Chairs; i++) things.Add(LitSign(i));
+        things.AddRange(Dread());
         return things.ToArray();
     }
 
@@ -781,11 +783,11 @@ public static class DiningHall
         {
             float way = band < 2 ? 1f : -1f, start = band % 2 * Mathf.PI;
             foreach (float edge in new[] { -0.07f, 0f, 0.07f })
-                s.Tube(Oak.Standing.Times(edge == 0f ? 1.1f : 1.35f), Enumerable.Range(0, 25).Select(i =>
+                Spare.Welt(s, Oak.Standing.Times(edge == 0f ? 1.1f : 1.35f), Enumerable.Range(0, 25).Select(i =>
                 {
                     float y = Mathf.Lerp(low + 0.06f, high - 0.06f, i / 24f), turn = (i / 24f) * 2f * Mathf.PI;
                     return Round(start + way * turn, y + edge, radius - 0.012f + 0.013f * way * Mathf.Cos(turn * 2f) + (edge == 0f ? -0.012f : 0f));
-                }).ToArray(), t => edge == 0f ? 0.045f : 0.024f, 5);
+                }).ToArray(), i => Round(start + way * (i / 24f) * 2f * Mathf.PI, 0f, 1f), t => edge == 0f ? 0.045f : 0.024f);
         }
         HallFurniture.Soft(s, Oak.Standing, 7, 21, (r, c) =>
         {
@@ -856,6 +858,8 @@ public static class DiningHall
         model.Part("Wood", null, Vector3.zero, TableWood());
         model.Part("Below", null, Vector3.zero, BelowTable());
         model.Part("Cloth", null, Vector3.zero, TableCloth());
+        model.Part("Spilt", null, Vector3.zero, Spilt());
+        Filth.Over(model, Soaked);
         return model.Save();
     }
 
@@ -993,7 +997,7 @@ public static class DiningHall
         for (int i = 0; i < pieces; i++)
         {
             float from = step * i;
-            foreach ((float t0, float t1, int rows, Paint paint, bool isIn) in new[] { (0f, 0.16f, 3, Red, false), (0.16f, 0.8f, 4, Red, false), (0.8f, 0.87f, 2, Gold, false), (0.87f, 0.965f, 2, Red, false), (0.965f, 1f, 2, Gold, false), (0.02f, 1f, 3, Faded, true) })
+            foreach ((float t0, float t1, int rows, Paint paint, bool isIn) in new[] { (0f, 0.16f, 3, Linen, false), (0.16f, 1f, 6, Linen, false), (0.02f, 1f, 3, Linen.Times(0.5f), true) })
             {
                 // Walked the other way round, the good side looks in.
                 float Along(float c) => from + (isIn ? c : 1f - c) * step;
@@ -1001,7 +1005,7 @@ public static class DiningHall
             }
         }
         // The top is flat for the plates.
-        Flat(s, Red.Times(1.08f), Vector3.up, Enumerable.Range(0, pieces * fine).Select(i => Hang(step * i / fine, 0f, 0f)).ToArray());
+        Flat(s, Linen, Vector3.up, Enumerable.Range(0, pieces * fine).Select(i => Hang(step * i / fine, 0f, 0f)).ToArray());
         // Wax of a hundred dinners.
         for (int i = 0; i < 26; i++) s.Lathe(Castle.Wax.Times(R(0.7f, 1f)), V(R(-0.4f, 0.4f), TableHigh - 0.005f, R(-8.3f, 8.3f)), Vector3.up, 9, H(R(0.012f, 0.035f), 0f), H(0.01f, 0.007f), H(0f, 0.008f));
         return s;
@@ -1026,7 +1030,7 @@ public static class DiningHall
             s.Tube(Fine.Lying, 0.021f, 7, V(x, 0.13f, deep - 0.05f), V(x, 0.13f, -deep));
             s.Box(Fine.Lying, V(side * (half - 0.03f), seat - 0.075f, 0f), V(0.028f, 0.05f, deep - 0.04f), 0.01f, null, 1);
         }
-        s.Tube(Fine.Lying, 0.021f, 7, V(-half + 0.05f, 0.13f, 0.02f), V(half - 0.05f, 0.13f, 0.02f));
+
         foreach (float z in new[] { deep - 0.03f, -deep + 0.05f }) s.Box(Fine.Lying, V(0f, seat - 0.075f, z), V(half - 0.06f, 0.05f, 0.026f), 0.01f, null, 1);
         // A small pointed arch below the front.
         s.Tube(Fine.Lying.Times(1.15f), Enumerable.Range(0, 11).Select(i => { float t = Mathf.Abs(i / 5f - 1f); return V((i / 5f - 1f) * (half - 0.09f), seat - 0.13f - 0.07f * Mathf.Pow(t, 1.7f), deep - 0.03f); }).ToArray(), t => 0.013f, 6);
@@ -1073,6 +1077,7 @@ public static class DiningHall
         var s = new Sculpt();
         WallFace f = Seat(s, 0.39f, 0.36f, 0.54f, new Arch(0f, 0.33f, 0.6f, 1.5f, 2.02f), 0.13f);
         Dial(s, f, 0f, 1.12f, 0.12f, 0.04f);
+        s.Tube(Fine.Lying, 0.021f, 7, V(-0.34f, 0.13f, 0.02f), V(0.34f, 0.13f, 0.02f));
         Finial(s, f.At(0f, 1.5f), 0.04f);
         model.Part("Chair", null, Vector3.zero, s);
         return model.Save();
@@ -1112,6 +1117,7 @@ public static class DiningHall
             Vector2 from = curve[i], way = i == 8 ? H(0f, 1f) : (H(-(curve[i + 1] - curve[i - 1]).y, (curve[i + 1] - curve[i - 1]).x)).normalized;
             float reach = i % 4 == 0 ? 0.36f : 0.25f;
             s.Tube(Brass, new[] { f.At(from.x, from.y - seat), f.At(from.x + way.x * reach * 0.5f, from.y - seat + way.y * reach * 0.5f), f.At(from.x + way.x * reach, from.y - seat + way.y * reach) }, k => Mathf.Lerp(0.03f, 0.004f, k), 8);
+            RayCandle(model, s, f.At(from.x + way.x * reach, from.y - seat + way.y * reach));
         }
         model.Part("Chair", null, Vector3.zero, s);
         return model.Save();
@@ -1277,25 +1283,7 @@ public static class DiningHall
         for (int k = 1; k < 7; k++) HallFurniture.Thread(s, Vector3.Lerp(On(1.5f, 0.28f, 4.85f), On(1.5f, RingRadius, 7.24f), k / 7f), Vector3.Lerp(On(4.5f, 0.28f, 4.85f), On(4.5f, RingRadius, 7.24f), k / 7f), 0.03f + 0.03f * k, 0.0022f, 8);
         model.Part("Frame", null, Vector3.zero, s);
 
-        // Every guest twice, so that both sides of the table can read it: who, and the sign of the seat.
-        for (int i = 0; i < 8; i++)
-        {
 
-            var plate = new Sculpt();
-            Vector2[] shape = { H(-0.45f, -0.54f), H(0.45f, -0.54f), H(0.49f, -0.08f), H(0.45f, 0f), H(-0.45f, 0f), H(-0.49f, -0.08f) };
-            Stone(plate, Oak.Standing.Times(0.75f), new WallFace(Vector3.zero, Vector3.left, Vector3.forward), 0f, 0.02f, 0.012f, shape);
-            Stone(plate, Oak.Standing.Times(0.6f), new WallFace(Vector3.zero, Vector3.right, Vector3.back), 0f, 0.02f, 0.012f, shape);
-
-            foreach (float side in Sides)
-            {
-                WallFace face = OnBoard(side);
-                Draw(plate, Lit, Guests[i % 4], face, -0.225f, -0.27f, 0.165f, 0.0095f);
-                plate.Tube(Iron, 0.006f, 5, face.At(0f, -0.09f), face.At(0f, -0.45f));
-                plate.Tube(Iron, 0.011f, 6, V(side * 0.33f, -0.03f, 0f), V(side * 0.33f, 0.05f, -0.02f));
-            }
-            float angle = 22.5f + i * 45f;
-            model.Part("Guest " + (i + 1), null, On(angle / 30f, RingRadius + 0.03f, RingLow + 0.03f), plate, Quaternion.Euler(5f, angle, 0f));
-        }
         return model.Save();
     }
 
@@ -1307,7 +1295,9 @@ public static class DiningHall
         var model = new Model("Dining hall sideboard");
         var s = new Sculpt();
         var f = new WallFace(V(0f, 0f, deep), Vector3.right, Vector3.forward);
-        s.Box(Fine.Lying.Times(0.8f), V(0f, 0.56f, -0.01f), V(half - 0.03f, 0.44f, deep - 0.03f), 0.01f, null, 1);
+        SideboardBody(s);
+        var door = new Sculpt();
+        Vector3 hinge = V(0.4f, 0.2f, deep);
         Block(s, Fine.Lying, f, -half, half, 0.06f, 0.17f, -2f * deep, 0.015f, 0.03f);
         s.Box(Fine.Lying.Times(1.1f), V(0f, top - 0.04f, 0.01f), V(half + 0.03f, 0.035f, deep + 0.03f), 0.02f, null, 2);
         s.Box(Fine.Lying, V(0f, top - 0.1f, 0.005f), V(half, 0.028f, deep + 0.005f), 0.012f, null, 1);
@@ -1317,14 +1307,17 @@ public static class DiningHall
         for (int i = -1; i <= 1; i++)
         {
             float u = i * 0.7f;
-            Block(s, Fine.Standing, f, u - 0.3f, u + 0.3f, 0.2f, 0.94f, -0.05f, -0.002f, 0.012f);
+            if (i == 0) continue;
+            Sculpt on = i > 0 ? door : s;
+            WallFace g = i > 0 ? new WallFace(f.Origin - hinge, f.Right, f.Out) : f;
+            Block(on, Fine.Standing, g, u - 0.3f, u + 0.3f, 0.2f, 0.94f, -0.05f, -0.002f, 0.012f);
             var arch = new Arch(u, 0.2f, 0.27f, 0.6f, 0.87f);
             var ring = arch.Curve(16).Prepend(H(u - 0.2f, 0.27f)).Append(H(u + 0.2f, 0.27f)).ToArray();
-            Stone(s, Fine.Standing.Times(1.25f), f, -0.01f, 0.016f, 0.03f, ring.Select(p => H(u + (p.x - u) * 0.86f, 0.55f + (p.y - 0.55f) * 0.88f)).ToArray());
-            s.Tube(Fine.Standing.Times(1.1f), ring.Append(ring[0]).Select(p => f.At(p.x, p.y, 0.004f)).ToArray(), t => 0.016f, 7);
-            s.Tube(Iron, Enumerable.Range(0, 13).Select(k => f.At(u + 0.245f + Mathf.Sin(k * Mathf.PI / 6f) * 0.024f, 0.53f + Mathf.Cos(k * Mathf.PI / 6f) * 0.024f, 0.02f)).ToArray(), t => 0.005f, 5);
-            s.Lathe(Iron, f.At(u + 0.245f, 0.555f, -0.002f), Vector3.forward, 8, H(0.016f, 0f), H(0.012f, 0.014f), H(0f, 0.02f));
-            foreach (float v in new[] { 0.32f, 0.82f }) s.Box(Iron, f.At(u - 0.24f, v, 0.002f), V(0.055f, 0.013f, 0.005f), 0.004f, null, 1);
+            Stone(on, Fine.Standing.Times(1.25f), g, -0.01f, 0.016f, 0.03f, ring.Select(p => H(u + (p.x - u) * 0.86f, 0.55f + (p.y - 0.55f) * 0.88f)).ToArray());
+            on.Tube(Fine.Standing.Times(1.1f), ring.Append(ring[0]).Select(p => g.At(p.x, p.y, 0.004f)).ToArray(), t => 0.016f, 7);
+            on.Tube(Iron, Enumerable.Range(0, 13).Select(k => g.At(u + 0.245f + Mathf.Sin(k * Mathf.PI / 6f) * 0.024f, 0.53f + Mathf.Cos(k * Mathf.PI / 6f) * 0.024f, 0.02f)).ToArray(), t => 0.005f, 5);
+            on.Lathe(Iron, g.At(u + 0.245f, 0.555f, -0.002f), Vector3.forward, 8, H(0.016f, 0f), H(0.012f, 0.014f), H(0f, 0.02f));
+            foreach (float v in new[] { 0.32f, 0.82f }) on.Box(Iron, g.At(u - 0.24f, v, 0.002f), V(0.055f, 0.013f, 0.005f), 0.004f, null, 1);
         }
         foreach (float u in new[] { -1.04f, -0.35f, 0.35f, 1.04f })
             Turned(s, Fine.Standing.Times(1.1f), f.At(u, 0.18f, -0.005f), 18, 10, H(0.042f, 0f), H(0.042f, 0.04f), H(0.024f, 0.08f), H(0.036f, 0.2f), H(0.024f, 0.34f), H(0.036f, 0.5f), H(0.024f, 0.66f), H(0.042f, 0.72f), H(0.042f, 0.77f));
@@ -1339,14 +1332,16 @@ public static class DiningHall
         // Pewter of the house; one plate of the top row is gone.
         void Plate(float x, float y, float size) => s.Lathe(Pewter, V(x, y + size, -deep + 0.085f), V(0f, 0.22f, 1f), 20, H(0f, 0f), H(size * 0.6f, 0f), H(size, 0.018f), H(size, 0.026f), H(size * 0.94f, 0.028f), H(size * 0.64f, 0.012f), H(0f, 0.012f));
         foreach (float x in new[] { -0.78f, -0.39f, 0.39f, 0.78f }) Plate(x, 1.62f, 0.16f);
-        foreach (float x in new[] { -0.7f, 0.02f, 0.42f }) Plate(x, 1.085f, 0.2f);
-        foreach ((float x, float size) in new[] { (-0.28f, 1f), (0.82f, 1.25f) })
+        foreach (float x in new[] { -0.7f, 0.02f }) Plate(x, 1.085f, 0.2f);
+        foreach ((float x, float size) in new[] { (-0.28f, 1f) })
         {
             Vector3 foot = V(x, top - 0.006f, 0.02f);
             Turned(s, Pewter, foot, 16, 14, H(0.05f * size, 0f), H(0.055f * size, 0.02f), H(0.03f * size, 0.04f), H(0.075f * size, 0.11f * size), H(0.065f * size, 0.17f * size), H(0.035f * size, 0.22f * size), H(0.045f * size, 0.27f * size), H(0.036f * size, 0.27f * size));
             s.Tube(Pewter, Enumerable.Range(0, 11).Select(i => foot + V((0.05f + 0.06f * Mathf.Sin(i * Mathf.PI / 10f)) * size, (0.09f + 0.15f * i / 10f) * size, 0f)).ToArray(), t => 0.008f, 6);
         }
         model.Part("Sideboard", null, Vector3.zero, s);
+        model.Part("Sideboard door", null, hinge, door);
+        model.Part("Sideboard drawer", null, V(0f, 0.74f, -0.2f), SideboardDrawer());
         return model.Save();
     }
 

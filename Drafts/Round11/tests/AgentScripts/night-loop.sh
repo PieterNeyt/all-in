@@ -1,0 +1,19 @@
+#!/bin/bash
+# Plays the scene Night in Play Mode, alone. Needs the open editor. Every step is a line with OK or WRONG, also in Temp/Shots/night_loop.txt.
+#   night-loop.sh           the whole evening, from the key to CONTINUE; without the hunter
+#   night-loop.sh rooms     every room and door, with all locks taken away
+#   night-loop.sh hunter    he takes the player; only with the real hunter
+# Pictures: Temp/Shots/night_*.png. Stops by itself within ten minutes. Ends with 0 only when everything is right.
+cd "$(dirname "$0")/.." || exit 1
+case "$1" in
+"") entry=Run; pictures='night_[0-9]*' ;;
+rooms) entry=Rooms; pictures='night_all_*' ;;
+hunter) entry=Hunted; pictures='night_hunter_*' ;;
+*) sed -n 2,6p "$0"; exit 1 ;;
+esac
+log=Temp/Shots/night_loop.txt; mkdir -p Temp/Shots; rm -f "$log"
+find Temp/Shots -maxdepth 1 -name "$pictures.png" -delete
+said=$(bash AgentScripts/trial.sh Night TryNightLoop "TryNightLoop.$entry" "[540]" 580 2>&1)
+if [ -s "$log" ]; then cat "$log"; else echo "it did not begin:"; echo "$said" | head -20; exit 1; fi
+echo "$said" | grep -E '"(message|stackTrace)":' | head -6
+tail -1 "$log" | grep -q "^NIGHT OK"

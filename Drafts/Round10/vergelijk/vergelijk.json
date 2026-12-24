@@ -1,0 +1,2135 @@
+{
+ "games": [
+  {
+   "naam": "We Were Here Forever",
+   "kern": {
+    "tekst": "Twee spelers zitten meestal gescheiden in een kasteel en geven elkaar aanwijzingen om samen verder te raken.",
+    "soort": "feit",
+    "bronnen": [
+     "ww-tsa",
+     "ww-steam"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Praten gaat met een walkietalkie. Zenden en ontvangen kan niet tegelijk.",
+     "soort": "feit",
+     "bronnen": [
+      "ww-tsa"
+     ]
+    },
+    {
+     "tekst": "Spelers openen ook deuren voor elkaar.",
+     "soort": "feit",
+     "bronnen": [
+      "ww-tsa"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "Een nar zorgt voor puzzels en gevaren. In één puzzel moet de ene speler geluiden omschrijven. Dat geeft vragen als: is dat een blije of een droevige walvis?",
+     "soort": "feit",
+     "bronnen": [
+      "ww-xbh"
+     ]
+    },
+    {
+     "tekst": "De humor komt uit slecht uitleggen aan elkaar, niet uit geschreven grappen.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Beide spelers worden wakker als gevangenen, diep in de kerkers van het kasteel.",
+     "soort": "feit",
+     "bronnen": [
+      "ww-steam"
+     ]
+    },
+    {
+     "tekst": "De uitleg in het begin is kort en legt de basis redelijk goed uit.",
+     "soort": "feit",
+     "bronnen": [
+      "ww-xbh"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Een speler schrijft dat tussenfilms niet meer over te slaan waren. Daardoor werd een tweede keer spelen traag en zwaar.",
+     "soort": "feit",
+     "bronnen": [
+      "ww-neg"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "In sommige puzzels zit één speler met de duimen te draaien.",
+     "soort": "feit",
+     "bronnen": [
+      "ww-xbh",
+      "ww-skin"
+     ]
+    },
+    {
+     "tekst": "De hints zijn heel eenvoudig en helpen weinig.",
+     "soort": "feit",
+     "bronnen": [
+      "ww-tsa",
+      "ww-xbh"
+     ]
+    },
+    {
+     "tekst": "Er wordt te weinig bewaard en er is te veel opvulling tussen de kamers.",
+     "soort": "feit",
+     "bronnen": [
+      "ww-tsa",
+      "ww-xbh"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Dit spel lijkt het meest op het onze. De grootste klacht is dezelfde als die van onze testers: één speler die moet wachten.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Escape Simulator",
+   "kern": {
+    "tekst": "Zoek de uitweg uit een kamer waarin bijna alles op te pakken is. Er loopt een klok van 15 minuten, maar verder spelen mag.",
+    "soort": "feit",
+    "bronnen": [
+     "es-steam",
+     "es-rant"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Alle kamers zijn online samen te spelen. De makers raden voor hun eigen kamers hoogstens drie spelers aan.",
+     "soort": "feit",
+     "bronnen": [
+      "es-steam"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "Voorwerpen zijn te slepen, te draaien en dwars door de kamer te gooien.",
+     "soort": "feit",
+     "bronnen": [
+      "es-ag"
+     ]
+    },
+    {
+     "tekst": "Het is geen horror. De humor zit in rommelen terwijl de andere speler ernstig probeert te denken.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Spelers mogen in elk thema meteen elke kamer kiezen.",
+     "soort": "feit",
+     "bronnen": [
+      "es-rant"
+     ]
+    },
+    {
+     "tekst": "Er is dus bijna geen aanloop. De eerste kamer moet zichzelf uitleggen.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Er zijn verstopte dingen om te verzamelen en kamers van andere spelers.",
+     "soort": "feit",
+     "bronnen": [
+      "es-rant",
+      "es-steam"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Hints zeggen soms alleen wat al duidelijk is.",
+     "soort": "feit",
+     "bronnen": [
+      "es-ag"
+     ]
+    },
+    {
+     "tekst": "Een puzzel gaf geen teken dat de speler te ver zat.",
+     "soort": "feit",
+     "bronnen": [
+      "es-ag"
+     ]
+    },
+    {
+     "tekst": "Dingen vastnemen kan lastig zijn en er zit geen voicechat in.",
+     "soort": "feit",
+     "bronnen": [
+      "es-ag",
+      "es-rant"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Iedereen kan alles aanraken. Dat is precies wat onze eetzaal nodig heeft. Een fout moet ook tonen wat er fout aan is.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Escape the Backrooms",
+   "kern": {
+    "tekst": "Een tot vier spelers verkennen vreemde plekken, ontwijken wezens en zoeken samen de uitgang.",
+    "soort": "feit",
+    "bronnen": [
+     "eb-steam"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Elke speler moet de uitgang levend bereiken.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-steam"
+     ]
+    },
+    {
+     "tekst": "Stemmen echoën en passen zich aan de ruimte aan.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-push"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "De recensent vindt het tegelijk hilarisch en gruwelijk. Er was altijd wel iets dat iemand in de groep deed schrikken.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-push"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Het spel begint in het gele level 0. De opdracht is de uitgang vinden.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-wiki"
+     ]
+    },
+    {
+     "tekst": "Verdwalen is daar zelf de eerste opdracht. Er is geen lange uitleg nodig.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "De vele verschillende plekken houden elke sessie fris.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-push"
+     ]
+    },
+    {
+     "tekst": "Een speler klaagt dat de levels altijd in dezelfde volgorde komen.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-neg"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Spelers blijven in smalle ruimtes aan elkaar hangen.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-push"
+     ]
+    },
+    {
+     "tekst": "GameSpot noemt de kern mager en gaf 6 op 10.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-wiki"
+     ]
+    },
+    {
+     "tekst": "Spelers noemen puzzels slecht uitgelegd en missen geluiden die voor gevaar waarschuwen.",
+     "soort": "feit",
+     "bronnen": [
+      "eb-neg"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Rondlopen kan boeien als elke plek anders is. Kleine kamertjes moeten wel breed genoeg zijn voor twee spelers aan een ketting.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Lethal Company",
+   "kern": {
+    "tekst": "Een ploeg zoekt schroot op verlaten manen en moet telkens een hoger bedrag halen, tot het misloopt en alles opnieuw begint.",
+    "soort": "feit",
+    "bronnen": [
+     "lc-wiki"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "De voicechat zit in het spel en werkt gewoonlijk alleen dichtbij. Wie wil blijven praten, moet bij de anderen blijven.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-ptt"
+     ]
+    },
+    {
+     "tekst": "Een speler kan vanuit het schip vallen doorgeven en deuren openen.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-steam"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "De maker noemt het een spel over lachen met de dood.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-ptt"
+     ]
+    },
+    {
+     "tekst": "De wezens zijn volgens een voorbeschouwing tegelijk eng en grappig.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-gosu"
+     ]
+    },
+    {
+     "tekst": "Teamgenoten in het donker horen roepen is angstaanjagend.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-gosu"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Het spel houdt niemand bij de hand. Leren gaat met vallen en opstaan.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-gosu"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Volgens een analyse maakt het spel zelf verhalen die mensen willen doorvertellen. Bouwen voor streamers was een bewuste keuze.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-ptt"
+     ]
+    },
+    {
+     "tekst": "De gebouwen worden telkens anders samengesteld.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-wiki"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Spelers klagen over binnenruimtes die op elkaar lijken en over steeds hogere moeilijkheid.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-neg"
+     ]
+    },
+    {
+     "tekst": "Niet iedereen houdt van leren door te mislukken.",
+     "soort": "feit",
+     "bronnen": [
+      "lc-gosu"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "De beste momenten zijn verhalen van de spelers zelf. Wij moeten dus momenten maken die beide spelers net anders beleven.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "R.E.P.O.",
+   "kern": {
+    "tekst": "Tot zes spelers zoeken waardevolle, breekbare dingen en dragen die samen naar buiten.",
+    "soort": "feit",
+    "bronnen": [
+     "re-steam"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Samen dragen helpt om zware en kwetsbare dingen heel over te brengen.",
+     "soort": "feit",
+     "bronnen": [
+      "re-steam"
+     ]
+    },
+    {
+     "tekst": "Monsters horen de stemmen van spelers ook.",
+     "soort": "feit",
+     "bronnen": [
+      "re-cult",
+      "re-vg"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "De mond van de robot beweegt mee als een speler praat. Recensenten vinden dat erg grappig.",
+     "soort": "feit",
+     "bronnen": [
+      "re-cult",
+      "re-vice"
+     ]
+    },
+    {
+     "tekst": "Ook monsters volgen de natuurkunde van het spel.",
+     "soort": "feit",
+     "bronnen": [
+      "re-steam"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Er is eerst een korte uitleg. Die zegt wat er komt, maar niet hoe een ronde zal lopen.",
+     "soort": "feit",
+     "bronnen": [
+      "re-vice"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "De recensent van Vice wil meteen opnieuw en noemt een mislukte ronde een van de grappigste ervaringen ooit.",
+     "soort": "feit",
+     "bronnen": [
+      "re-vice"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Spelers noemen een grote sprong in moeilijkheid bij ronde 3 en lang wachten na een dood.",
+     "soort": "feit",
+     "bronnen": [
+      "re-neg"
+     ]
+    },
+    {
+     "tekst": "Een recensent vindt alleen spelen saai en de kamers te donker.",
+     "soort": "feit",
+     "bronnen": [
+      "re-cult"
+     ]
+    },
+    {
+     "tekst": "Spelers klagen over een wiebelende camera en over een ontbrekende instelling voor het beeldveld.",
+     "soort": "feit",
+     "bronnen": [
+      "re-neg"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Een stem die zichtbaar iets doet in de wereld is grappig en goedkoop. Donkerder maken mag, maar wie niets ziet haakt af.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Content Warning",
+   "kern": {
+    "tekst": "Vrienden dalen af met een camera, filmen enge dingen en proberen daarmee kijkers te halen.",
+    "soort": "feit",
+    "bronnen": [
+     "cw-steam"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Stemmen dichtbij zijn helder, verre stemmen worden gefluister.",
+     "soort": "feit",
+     "bronnen": [
+      "cw-exp"
+     ]
+    },
+    {
+     "tekst": "Na een tocht kijkt de groep samen naar de eigen beelden.",
+     "soort": "feit",
+     "bronnen": [
+      "cw-steam"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "De recensent lachte en raakte in paniek bij elk monster.",
+     "soort": "feit",
+     "bronnen": [
+      "cw-exp"
+     ]
+    },
+    {
+     "tekst": "Een ander vond het niet zo eng, onder meer omdat je in groep bent.",
+     "soort": "feit",
+     "bronnen": [
+      "cw-gn"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Spelers passen hun gezicht aan, kopen spullen en dalen met een duikklok af.",
+     "soort": "feit",
+     "bronnen": [
+      "cw-steam"
+     ]
+    },
+    {
+     "tekst": "Beginners kunnen in het begin te snel sterven.",
+     "soort": "feit",
+     "bronnen": [
+      "cw-exp"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Onvoorspelbare plaatsen van monsters maken een nieuwe tocht anders.",
+     "soort": "feit",
+     "bronnen": [
+      "cw-gn"
+     ]
+    },
+    {
+     "tekst": "Samen terugkijken geeft een tweede lach over hetzelfde moment. Het is ook een kant en klaar fragment om te delen.",
+     "soort": "inschatting",
+     "bronnen": [
+      "cw-steam"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Een recensent vindt het snel eentonig door de ene kaart.",
+     "soort": "feit",
+     "bronnen": [
+      "cw-exp"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Eindig de avond met foto’s van de eigen avond. Er zit al een album in onze code, maar het staat alleen in de hal.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Phasmophobia",
+   "kern": {
+    "tekst": "Tot vier spelers zoeken met meetspullen uit welk soort geest er in een huis zit.",
+    "soort": "feit",
+    "bronnen": [
+     "ph-wiki",
+     "ph-steam"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Spelers verdelen de taken en het gereedschap.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-shack"
+     ]
+    },
+    {
+     "tekst": "Praten tijdens een jacht verraadt de plek van de speler aan de geest.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-wiki"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "De spanning komt van zoeken terwijl het geduld van de geest opraakt.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-shack"
+     ]
+    },
+    {
+     "tekst": "Volgens PC Gamer kruipt het spel in het hoofd en blijft het na het spelen hangen.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-pcg"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Een nieuwe speler was helemaal de weg kwijt en vond de uitleg veel te vol met tekst.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-grin"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "De soort geest wordt elke keer willekeurig gekozen.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-wiki"
+     ]
+    },
+    {
+     "tekst": "Het spel groeide in oktober 2020 snel op Twitch.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-wiki"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Na verloop van tijd zakt de angst weg en gaat het vooral om snel en slim werken.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-shack"
+     ]
+    },
+    {
+     "tekst": "Gereedschap werkt soms onhandig.",
+     "soort": "feit",
+     "bronnen": [
+      "ph-shack"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Een taak maakt angst na een tijd gewoon. Onze wandeling zonder taak is dus een goede keuze. Laat de host wel echt horen wie luid praat.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Split Fiction en It Takes Two",
+   "kern": {
+    "tekst": "Twee spelers lopen samen door werelden die steeds een nieuwe manier van spelen geven.",
+    "soort": "feit",
+    "bronnen": [
+     "sf-steam",
+     "sf-vgc"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Beide spelers delen een basis: springen, een snelle sprong en een grijper.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-vgc",
+      "sf-shack"
+     ]
+    },
+    {
+     "tekst": "Daarbovenop heeft elke figuur eigen krachten.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-shack"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "In een grappige puzzel verstopt de ene speler zich in een draagbaar toilet, dat de andere rondgooit.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-shack"
+     ]
+    },
+    {
+     "tekst": "Josef Fares wil dat er altijd iets om de hoek zit dat verrast en plezier geeft.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-xbox"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Het verhaal begint met twee schrijvers die vastzitten in een machine die ideeën steelt.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-steam"
+     ]
+    },
+    {
+     "tekst": "Over de precieze eerste tien minuten vond ik geen goede bron.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Eén aankoop is genoeg om online met twee te spelen.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-vgc"
+     ]
+    },
+    {
+     "tekst": "Fares zegt over It Takes Two dat het verhaal ook op de zetel gebeurt, tussen de spelers zelf.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-av"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Het verhaal raakt niet iedereen en er is geen hulp voor minder ervaren spelers.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-vgc"
+     ]
+    },
+    {
+     "tekst": "Alleen spelen kan niet.",
+     "soort": "feit",
+     "bronnen": [
+      "sf-shack"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Geef beide spelers eerst dezelfde basis. Een eigen talent mag iets sneller of grappiger maken, maar nooit de enige sleutel zijn.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Chained Together",
+   "kern": {
+    "tekst": "Een tot vier spelers klimmen uit de hel, met een ketting aan elkaar.",
+    "soort": "feit",
+    "bronnen": [
+     "ct-steam"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "De ketting beperkt iedereen en dwingt tot samenwerken.",
+     "soort": "feit",
+     "bronnen": [
+      "ct-dex"
+     ]
+    },
+    {
+     "tekst": "Volgens de makers slaat de ketting echt om platforms heen.",
+     "soort": "feit",
+     "bronnen": [
+      "ct-steam"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "Een recensent beschrijft veel gekibbel en noemt het de hel op een zilveren schaal.",
+     "soort": "feit",
+     "bronnen": [
+      "ct-gn"
+     ]
+    },
+    {
+     "tekst": "De grap is dat de fout van de ene altijd het probleem van de andere wordt.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "De ketting is meteen de hele uitleg. Eén stap te ver en iedereen begrijpt het.",
+     "soort": "inschatting",
+     "bronnen": [
+      "ct-dex"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Streamers sprongen er snel op en het spel won in 2024 een prijs als streamspel van het jaar.",
+     "soort": "feit",
+     "bronnen": [
+      "ct-dex",
+      "ct-wiki"
+     ]
+    },
+    {
+     "tekst": "Er is een makkelijke stand met bewaarpunten en een zware met stijgende lava.",
+     "soort": "feit",
+     "bronnen": [
+      "ct-wiki"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Een kleine fout kan alles kosten en dat stelt het geduld op de proef.",
+     "soort": "feit",
+     "bronnen": [
+      "ct-gn"
+     ]
+    },
+    {
+     "tekst": "Een speler miste een knop om te duwen.",
+     "soort": "feit",
+     "bronnen": [
+      "ct-neg"
+     ]
+    },
+    {
+     "tekst": "Een speler vond het erg dat de ketting door dingen heen ging.",
+     "soort": "feit",
+     "bronnen": [
+      "ct-neg"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "De ketting is ons sterkste beeld. Gebruik ze voor grappen en twijfel, niet als straf.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Layers of Fear (2016)",
+   "kern": {
+    "tekst": "Een schilder dwaalt door een huis dat verandert zodra je wegkijkt, om een schilderij af te maken.",
+    "soort": "feit",
+    "bronnen": [
+     "lf-steam"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Het is een spel voor één speler. Met twee werkt dit idee vooral als elke speler iets anders ziet.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "Deuren verdwijnen terwijl je omgedraaid staat. Meubels hangen aan het plafond.",
+     "soort": "feit",
+     "bronnen": [
+      "lf-pcw"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Het begint met een leeg doek en de zoektocht naar inspiratie en materiaal.",
+     "soort": "feit",
+     "bronnen": [
+      "lf-rant"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Door de korte duur is een tweede keer makkelijk te doen en is er gemist verhaal te vinden.",
+     "soort": "feit",
+     "bronnen": [
+      "lf-rant"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Er zijn zoveel schrikmomenten dat ze hun kracht verliezen.",
+     "soort": "feit",
+     "bronnen": [
+      "lf-pcw"
+     ]
+    },
+    {
+     "tekst": "Dezelfde soort schrik in gang na gang wordt goedkoop en bekend.",
+     "soort": "feit",
+     "bronnen": [
+      "lf-rant"
+     ]
+    },
+    {
+     "tekst": "Een andere recensent mist opbouw voor de schrikmomenten.",
+     "soort": "feit",
+     "bronnen": [
+      "lf-gi"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Dit is de duidelijkste waarschuwing voor onze wandeling. Vaker is niet enger.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "P.T.",
+   "kern": {
+    "tekst": "Loop steeds opnieuw door dezelfde gang, die telkens een beetje anders is.",
+    "soort": "feit",
+    "bronnen": [
+     "pt-kill",
+     "pt-wiki"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Het is een spel voor één speler. Het samen doen gebeurde erbuiten: fans zochten online naar de betekenis.",
+     "soort": "inschatting",
+     "bronnen": [
+      "pt-wiki"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "De hoek in de gang is het hart van het ontwerp. Je weet nooit wat erachter zit.",
+     "soort": "feit",
+     "bronnen": [
+      "pt-kill"
+     ]
+    },
+    {
+     "tekst": "Als de gang niet veranderd is, moet er iets anders veranderd zijn.",
+     "soort": "feit",
+     "bronnen": [
+      "pt-kill"
+     ]
+    },
+    {
+     "tekst": "Kojima zocht een diepe, doordringende angst en vermeed grof geweld.",
+     "soort": "feit",
+     "bronnen": [
+      "pt-wiki"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Je wordt wakker in een vuile, donkere kamer en een deur gaat vanzelf open. Het huis erachter ziet er gewoon en goed verlicht uit.",
+     "soort": "feit",
+     "bronnen": [
+      "pt-gd"
+     ]
+    },
+    {
+     "tekst": "Bij de eerste keer door de gang hoor je een radiobericht.",
+     "soort": "feit",
+     "bronnen": [
+      "pt-wiki"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Het spel werd een stadslegende en fans bleven over de betekenis praten.",
+     "soort": "feit",
+     "bronnen": [
+      "pt-wiki"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Recensenten noemden de puzzels, vooral de laatste, een bron van frustratie.",
+     "soort": "feit",
+     "bronnen": [
+      "pt-wiki"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Toon eerst het gewone. Daarna is één kleine fout genoeg. Een vage puzzel haalt de angst weg.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Superliminal",
+   "kern": {
+    "tekst": "Ontsnap uit een droom door dingen groter of kleiner te maken met je blik.",
+    "soort": "feit",
+    "bronnen": [
+     "su-steam",
+     "su-tech"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Er kwam later een proef waarin tot twaalf spelers om het snelst door kamers liepen.",
+     "soort": "feit",
+     "bronnen": [
+      "su-wiki"
+     ]
+    },
+    {
+     "tekst": "De gewone kern is voor één speler.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "Een ontwerper vond een idee goed als testers grinnikten of het hoofd schudden.",
+     "soort": "feit",
+     "bronnen": [
+      "su-digi"
+     ]
+    },
+    {
+     "tekst": "De sfeer is tegelijk gastvrij en dreigend.",
+     "soort": "feit",
+     "bronnen": [
+      "su-gt"
+     ]
+    },
+    {
+     "tekst": "In één donker deel verwacht de recensent bij elke bocht een schrik.",
+     "soort": "feit",
+     "bronnen": [
+      "su-tech"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Je begint in een kale kamer met een tafel en een formulier.",
+     "soort": "feit",
+     "bronnen": [
+      "su-tech"
+     ]
+    },
+    {
+     "tekst": "De regels zijn in enkele ogenblikken te begrijpen, onder meer door één helder geluid.",
+     "soort": "feit",
+     "bronnen": [
+      "su-pcg"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Een recensent ziet weinig reden om het nog eens te spelen.",
+     "soort": "feit",
+     "bronnen": [
+      "su-gt"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Critici vonden het verhaal zwak en het spel kort.",
+     "soort": "feit",
+     "bronnen": [
+      "su-wiki"
+     ]
+    },
+    {
+     "tekst": "Eén recensent noemt het een uitleg van twee uur voor een spel dat niet bestaat.",
+     "soort": "feit",
+     "bronnen": [
+      "su-gt"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Gastvrij en dreigend tegelijk is precies onze host. Eén grap per kamer die iedereen meteen snapt is genoeg.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "The Exit 8",
+   "kern": {
+    "tekst": "Loop door dezelfde gang. Klopt alles, ga dan verder. Is er iets vreemds, keer dan om.",
+    "soort": "feit",
+    "bronnen": [
+     "e8-steam"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Het is een spel voor één speler, maar kijkers zoeken vanzelf mee. Met twee wordt dat: zag jij dat ook?",
+     "soort": "inschatting",
+     "bronnen": [
+      "e8-wiki"
+     ]
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "De maker wilde op de grens van horror blijven en vooral een onrustig gevoel geven.",
+     "soort": "feit",
+     "bronnen": [
+      "e8-wiki"
+     ]
+    },
+    {
+     "tekst": "Een recensent schrijft dat het onmogelijk is om niet achterdochtig te worden.",
+     "soort": "feit",
+     "bronnen": [
+      "e8-wiki"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Volgens spelers zijn de eerste gangen altijd gewoon, zodat iedereen leert hoe het hoort.",
+     "soort": "feit",
+     "bronnen": [
+      "e8-disc"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "Een Japanse recensent noemt het heel geschikt voor live commentaar en streams.",
+     "soort": "feit",
+     "bronnen": [
+      "e8-wiki"
+     ]
+    },
+    {
+     "tekst": "Er zijn 36 afwijkingen in de vernieuwde versie. Wie het volledige einde wil, moet ze allemaal vinden.",
+     "soort": "feit",
+     "bronnen": [
+      "e8-spew"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Wie alles gezien heeft, heeft weinig reden om terug te komen.",
+     "soort": "feit",
+     "bronnen": [
+      "e8-wiki",
+      "e8-xbh"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Een grote voorraad kleine afwijkingen is goedkoper dan nieuwe kamers en geeft een reden voor een tweede avond.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  },
+  {
+   "naam": "Inscryption",
+   "kern": {
+    "tekst": "Je zit vast in een hut en speelt kaarten tegen iemand die in het donker zit.",
+    "soort": "feit",
+    "bronnen": [
+     "in-pcg",
+     "in-rea"
+    ]
+   },
+   "voorTwee": [
+    {
+     "tekst": "Het is een spel voor één speler. Voor ons telt vooral de gastheer aan de tafel.",
+     "soort": "inschatting",
+     "bronnen": []
+    }
+   ],
+   "angstOfHumor": [
+    {
+     "tekst": "Van de tegenspeler zie je vooral starende ogen en lange vingers.",
+     "soort": "feit",
+     "bronnen": [
+      "in-pcg"
+     ]
+    },
+    {
+     "tekst": "De maker denkt dat veel van de aantrekking buiten de spelregels zit: de vreemde tegenspeler en de dingen in de hut.",
+     "soort": "feit",
+     "bronnen": [
+      "in-gd"
+     ]
+    }
+   ],
+   "eersteTienMinuten": [
+    {
+     "tekst": "Pas na een tijd mag je van tafel opstaan en de hut verkennen.",
+     "soort": "feit",
+     "bronnen": [
+      "in-tr"
+     ]
+    },
+    {
+     "tekst": "In de hut staan een schedel, een kluis en een koekoeksklok. Dat zijn puzzels.",
+     "soort": "feit",
+     "bronnen": [
+      "in-pcg"
+     ]
+    }
+   ],
+   "opnieuwOfStreamen": [
+    {
+     "tekst": "De puzzels in de hut geven een gevoel van vooruitgang over verschillende pogingen heen.",
+     "soort": "feit",
+     "bronnen": [
+      "in-gd"
+     ]
+    }
+   ],
+   "klachten": [
+    {
+     "tekst": "Een recensent vond het niet leuk om in het ene deel vast te zitten omdat het andere eerst moest.",
+     "soort": "feit",
+     "bronnen": [
+      "in-pcg"
+     ]
+    },
+    {
+     "tekst": "Sommige delen kregen geen uitleg.",
+     "soort": "feit",
+     "bronnen": [
+      "in-rea"
+     ]
+    }
+   ],
+   "lesVoorOns": {
+    "tekst": "Eerst zitten, dan pas mogen opstaan. Dat is ons diner. De host aan het hoofd van de tafel is sterker dan elke puzzel.",
+    "soort": "inschatting",
+    "bronnen": []
+   }
+  }
+ ],
+ "loop": [
+  {
+   "tijd": "de kern",
+   "titel": "Kijken, twijfelen, elkaar meetrekken",
+   "spelers": "Eén speler ziet iets vreemds, roept de andere en trekt aan de ketting. Samen kijken ze nog eens.",
+   "kasteel": "Het is weg, het is anders, of het staat dichterbij. Het kasteel ontkent alles beleefd.",
+   "gevoel": "Samen lachen om iets dat niet grappig is.",
+   "status": "voorstel"
+  },
+  {
+   "tijd": "0:00 tot 1:10",
+   "titel": "Openingsfilm",
+   "spelers": "Kijken of overslaan.",
+   "kasteel": "De film duurt nu ongeveer 68 seconden.",
+   "gevoel": "Vrolijk, met een klein vermoeden.",
+   "status": "bestaat"
+  },
+  {
+   "tijd": "1:10 tot 1:45",
+   "titel": "De hal",
+   "spelers": "Rondkijken, bellen, de deur proberen.",
+   "kasteel": "De host verschijnt nu na 45 seconden, of vanaf 25 seconden als iemand belt of de trap op gaat. Voorstel: altijd binnen 35 seconden.",
+   "gevoel": "Dit is nog gewoon een raar hotel.",
+   "status": "bestaat, korter is een voorstel"
+  },
+  {
+   "tijd": "1:45 tot 3:15",
+   "titel": "Rondleiding en ketting",
+   "spelers": "De host volgen.",
+   "kasteel": "De host wijst de rode deuren van de eetzaal aan en noemt één regel: wees op tijd. In de slaapkamer gaat de ketting vast. Voorstel: hoogstens 90 seconden van hal tot ketting.",
+   "gevoel": "Ongemakkelijk beleefd.",
+   "status": "bestaat, de duur is een voorstel"
+  },
+  {
+   "tijd": "3:15 tot 3:45",
+   "titel": "Eerst gewoon",
+   "spelers": "De eerste gang en één klein kamertje bekijken. Alles klopt.",
+   "kasteel": "Geen schrik en geen host. De deuren gaan meteen open.",
+   "gevoel": "Even ademen. Zo hoort het dus.",
+   "status": "voorstel"
+  },
+  {
+   "tijd": "3:45 tot 4:30",
+   "titel": "Kleine fouten",
+   "spelers": "Vrij rondlopen. Hier en daar gaat iets open: een kast, een kamertje, een doek voor een schilderij.",
+   "kasteel": "Er klopt telkens één ding niet. De host zit ergens ver weg en kijkt.",
+   "gevoel": "Zag jij dat ook?",
+   "status": "ronde 10, de opbouw is een voorstel"
+  },
+  {
+   "tijd": "4:30 tot 5:15",
+   "titel": "Zelfde plek, anders",
+   "spelers": "Terugkomen in een gang die al bekend is.",
+   "kasteel": "Iets kleins is verplaatst. De host zit nu waar de spelers net waren. Eén speler ziet iets dat de andere niet ziet.",
+   "gevoel": "Twijfel aan de ander en aan zichzelf.",
+   "status": "voorstel"
+  },
+  {
+   "tijd": "5:15 tot 5:45",
+   "titel": "Eén echte schrik en dan stilte",
+   "spelers": "Schrikken, lachen, weglopen.",
+   "kasteel": "Hoogstens één groot moment. Daarna zwijgt alles tien seconden. Dan begint de klok te slaan.",
+   "gevoel": "De lach stokt.",
+   "status": "voorstel"
+  },
+  {
+   "tijd": "5:45 tot 6:05",
+   "titel": "Middernacht",
+   "spelers": "Naar de rode deuren gaan. De weg is nu duidelijk verlicht.",
+   "kasteel": "Vanaf de eerste slag is er ongeveer 20 seconden om aan tafel te komen. Elke deur naar de hal komt uit in de grote hal. Wie te laat is, wordt gehaald.",
+   "gevoel": "Haast, met een ketting eraan.",
+   "status": "bestaat"
+  },
+  {
+   "tijd": "6:05 tot 7:45",
+   "titel": "Aan tafel",
+   "spelers": "Zitten, eten, praten. Opstaan mag.",
+   "kasteel": "De host telt de gasten en eet zelf niet. Minstens 34 seconden eten, dan een toast. Dan worden de borden gestapeld en klikken de sloten.",
+   "gevoel": "Gezellig, tot het te lang duurt.",
+   "status": "bestaat, de totale duur is een schatting"
+  },
+  {
+   "tijd": "7:45 tot 8:15",
+   "titel": "Opgesloten",
+   "spelers": "Kijken hoe de host langs de tafel naar de deur gaat.",
+   "kasteel": "De host lacht en slaat de deur dicht.",
+   "gevoel": "Nu weten ze het.",
+   "status": "bestaat"
+  },
+  {
+   "tijd": "8:15 tot 9:30",
+   "titel": "Eerste kleine winst",
+   "spelers": "Samen deksels optillen. Iedereen vindt iets.",
+   "kasteel": "Onder een deksel ligt een kaart, onder één deksel snurkt iets. De eerste goede kaart is snel te leggen.",
+   "gevoel": "Dit kunnen wij.",
+   "status": "bestaat, de snelle eerste winst is een voorstel"
+  },
+  {
+   "tijd": "9:30 tot 14:00",
+   "titel": "Twee sporen tegelijk",
+   "spelers": "Elk kiest zelf: stoelen kantelen of bordjes boven de tafel schoonmaken. Wisselen mag altijd. Samen passen de stukken in elkaar.",
+   "kasteel": "Goed geeft een belletje, een kaars en een stoel die aanschuift. Fout toont wat er niet klopt en de lach komt dichterbij.",
+   "gevoel": "Druk praten. Niemand wacht.",
+   "status": "ronde 10 laat iedereen alles doen, de rest is een voorstel en de duur een schatting"
+  },
+  {
+   "tijd": "14:00 tot 15:30",
+   "titel": "De vijfde plaats",
+   "spelers": "Eén speler houdt het dressoir weg, de andere trekt aan het koord. Wie wat doet is vrij.",
+   "kasteel": "Alle lege stoelen draaien. De host zit er plots weer.",
+   "gevoel": "Dit is het enige moment dat echt twee mensen vraagt.",
+   "status": "bestaat, vrije rollen horen bij ronde 10"
+  },
+  {
+   "tijd": "15:30 tot 16:30",
+   "titel": "Sleutel en album",
+   "spelers": "De sleutel nemen, de deur openen en samen de drempel over.",
+   "kasteel": "Voor de woorden TO BE CONTINUED komen zes foto’s van deze avond. Op de laatste staat de host, vlak achter de twee.",
+   "gevoel": "Een laatste lach en dan een koude rug.",
+   "status": "de sleutel bestaat, het album op het einde is een voorstel"
+  },
+  {
+   "tijd": "tweede avond",
+   "titel": "Sneller binnen",
+   "spelers": "Beginnen bij de ketting. De host zegt dat jullie de weg kennen.",
+   "kasteel": "De film en de rondleiding vallen weg.",
+   "gevoel": "Welkom terug. Dat klinkt niet goed.",
+   "status": "voorstel"
+  },
+  {
+   "tijd": "tweede avond",
+   "titel": "Andere fouten",
+   "spelers": "Dezelfde grote kamers bekijken, met andere kleine kamertjes en andere afwijkingen.",
+   "kasteel": "Het spel kiest eerst wat deze twee nog niet zagen.",
+   "gevoel": "Wie dacht het kasteel te kennen, heeft ongelijk.",
+   "status": "voorstel"
+  },
+  {
+   "tijd": "tweede avond",
+   "titel": "Andere stoelen",
+   "spelers": "Hetzelfde diner, een andere oplossing.",
+   "kasteel": "Gasten en tekens zijn opnieuw verdeeld. Nu zijn de juiste stoelen altijd dezelfde.",
+   "gevoel": "Weten hoe het werkt helpt. Het antwoord onthouden niet.",
+   "status": "voorstel"
+  },
+  {
+   "tijd": "tweede avond",
+   "titel": "De host onthoudt",
+   "spelers": "Van lichaam wisselen en anders spelen.",
+   "kasteel": "De host noemt één feit van de vorige keer, zoals: You were late last time. I kept your plate.",
+   "gevoel": "Dit kasteel kent ons.",
+   "status": "voorstel"
+  }
+ ],
+ "verbeteringen": [
+  {
+   "rang": 1,
+   "titel": "Eerst gewoon, dan pas fout",
+   "wat": "Laat de eerste halve minuut van de wandeling helemaal kloppen. Verander daarna telkens één ding op een plek die de spelers al kennen.",
+   "waarom": "Wie niet weet hoe het hoort, merkt ook niet dat het fout is. P.T. en The Exit 8 tonen eerst een gewone gang.",
+   "toontHet": [
+    "P.T.",
+    "The Exit 8"
+   ],
+   "bronnen": [
+    "pt-gd",
+    "pt-kill",
+    "e8-disc"
+   ],
+   "hoe": "De eerste gang en het eerste kamertje na de slaapkamer krijgen 30 seconden geen host en geen afwijking. Komen de spelers terug, dan is één ding anders: een schilderij kijkt de andere kant op, een stoel staat voor de deur, een jas is weg. Verander alleen wat niemand op dat moment ziet.",
+   "grootte": "klein",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Er is niets op te lossen. Het blijft kijken en ontdekken."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 2,
+   "titel": "Een fout legt zichzelf uit",
+   "wat": "Toon na een verkeerde kaart wat er niet klopte.",
+   "waarom": "Onze testers vonden de puzzels verwarrend. Een bekende lijst regels voor escaperooms zegt dat de reden van een fout altijd duidelijk moet zijn. Escape Simulator kreeg kritiek waar dat ontbrak.",
+   "toontHet": [
+    "Escape Simulator"
+   ],
+   "bronnen": [
+    "er-codex",
+    "es-ag"
+   ],
+   "hoe": "Nu schudt de stoel, dooft een kandelaar en zegt een tekst bij de eerste fout dat de kaart terug onder het deksel ligt. Voeg toe: het teken van die stoel licht 3 seconden op. Is het bordje van de gast al schoon, dan zwaait dat bordje boven de tafel mee. Zo zien beide spelers dat de twee tekens verschillen. Zonder extra tekst.",
+   "grootte": "klein",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Raakt niets dat geweigerd is."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 3,
+   "titel": "Elke avond andere stoelen",
+   "wat": "Verdeel bij elk diner opnieuw welke gast bij welk teken hoort.",
+   "waarom": "Nu zijn de juiste stoelen altijd dezelfde. Wie het antwoord kent, slaat de hele puzzel over. Phasmophobia kiest elke keer een andere geest.",
+   "toontHet": [
+    "Phasmophobia",
+    "The Exit 8"
+   ],
+   "bronnen": [
+    "ph-wiki",
+    "e8-xbh"
+   ],
+   "hoe": "In DinnerRules.cs staan de stoelen vast (RightChair). Kies vier vrije stoelen met hetzelfde toevalsgetal dat de kaarten al schudt. De bordjes boven de tafel moeten dan het gekozen teken tonen. De stoelen van de twee vrienden blijven bezet. Bewaar de keuze in de toestand die beide computers delen. Kijk ook na of een hint of een zin nog naar een vaste stoel verwijst.",
+   "grootte": "klein",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Raakt niets dat geweigerd is."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 4,
+   "titel": "Het album als slot",
+   "wat": "Eindig met zes foto’s van deze ene avond.",
+   "waarom": "In Content Warning kijkt de groep samen naar de eigen beelden. Dat geeft een tweede lach en iets om te delen.",
+   "toontHet": [
+    "Content Warning"
+   ],
+   "bronnen": [
+    "cw-steam"
+   ],
+   "hoe": "Het album bestaat al: het spel kiest momenten, maakt kleine foto’s en kan ze als bestand bewaren. Nu wordt het alleen in de hal gebouwd. Laat het ook werken in het kasteel en bij het diner en neem de foto’s mee van scène naar scène. Toon ze na de stap over de drempel, vlak voor TO BE CONTINUED. Op de laatste foto staat de host achter de twee.",
+   "grootte": "middel",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Het is een beeld op het einde van de eetzaal. Er wordt geen nieuwe ruimte gebouwd."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 5,
+   "titel": "Twee sporen die altijd tegelijk open zijn",
+   "wat": "Geef elke speler op elk moment zinvol werk, zonder vaste rol.",
+   "waarom": "Bij We Were Here Forever is wachten op de ander een vaste klacht. Split Fiction geeft beide spelers eerst dezelfde basis. Ontwerpers van escaperooms willen dat iedereen eens de held is.",
+   "toontHet": [
+    "We Were Here Forever",
+    "Split Fiction"
+   ],
+   "bronnen": [
+    "ww-xbh",
+    "ww-neg",
+    "sf-vgc",
+    "er-sher"
+   ],
+   "hoe": "Ronde 10 laat iedereen alles doen. Ga een stap verder: stoelen en bordjes zijn vanaf de eerste seconde allebei bruikbaar en elk spoor helpt apart. Een gevonden teken blijft zichtbaar voor beide spelers. De grote kantelt sneller en de lange veegt sneller, maar allebei kunnen ze beide. Alleen bij de vijfde plaats zijn twee mensen samen nodig.",
+   "grootte": "middel",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Raakt niets dat geweigerd is."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 6,
+   "titel": "Hoogstens één grote schrik",
+   "wat": "Eén groot moment per wandeling. De rest is van ver, stil en kort.",
+   "waarom": "Bij Layers of Fear verliezen de vele schrikmomenten hun kracht.",
+   "toontHet": [
+    "Layers of Fear",
+    "P.T."
+   ],
+   "bronnen": [
+    "lf-pcw",
+    "lf-rant",
+    "pt-wiki"
+   ],
+   "hoe": "In het huidige concept voor de host (Watching.cs) zit 4 tot 21 seconden lopen tussen twee plekken. In 2,5 minuut kan dat vaak worden. Begrens het op drie of vier keer echt gezien. Begin ver en eindig dichterbij. Laat ook één keer een lege stoel zien waar de host net nog zat. Een plek waar niemand keek telt niet mee.",
+   "grootte": "klein",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "De spelers vroegen de host op meer plekken. Dat blijft zo: veel mogelijke plekken, maar weinig per avond."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 7,
+   "titel": "Donker, maar leesbaar",
+   "wat": "Maak alles somberder en houd gezichten, handen, deuren en de ketting altijd zichtbaar.",
+   "waarom": "Bij R.E.P.O. klagen mensen over te donkere kamers en over een wiebelende camera.",
+   "toontHet": [
+    "R.E.P.O."
+   ],
+   "bronnen": [
+    "re-cult",
+    "re-neg"
+   ],
+   "hoe": "Toon bij de eerste start één beeld met de host in een donkere hoek en de vraag: kun je de host net zien? Dat zet de helderheid goed. Die instelling bestaat al, net als het beeldveld en een rustige camera. Controleer daarna elke kamer op één regel: vanaf de deur zijn de volgende deur en de andere speler te vinden.",
+   "grootte": "klein",
+   "effect": "middel",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Het past bij de vraag naar donkerder en matter. De eigen stijl blijft."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 8,
+   "titel": "Een pot vol afwijkingen",
+   "wat": "Maak 25 tot 30 kleine vreemde dingen en trek er elke avond zes tot acht uit.",
+   "waarom": "The Exit 8 leeft van een lange lijst kleine verschillen in één gang. Bij Escape the Backrooms klaagt een speler over de vaste volgorde.",
+   "toontHet": [
+    "The Exit 8",
+    "Escape the Backrooms"
+   ],
+   "bronnen": [
+    "e8-spew",
+    "eb-neg"
+   ],
+   "hoe": "Elke afwijking is klein: een portret met jouw jas, natte voetstappen naar een muur, een bel die een kamer verder antwoordt, een tafeltje voor twee met jullie namen. Kies eerst wat deze spelers nog niet zagen. Gebruik ook de kleine kamertjes. Begin met tien en voeg er later toe. De aantallen zijn een voorstel.",
+   "grootte": "middel",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Er zit geen code of opdracht in. Ze geven ook geen beloning, anders voelt het toch als een puzzel."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 9,
+   "titel": "Eén ziet het, de ander niet",
+   "wat": "Laat één of twee keer per avond elke speler iets anders zien.",
+   "waarom": "Lethal Company leeft van verhalen die spelers zelf maken en doorvertellen. Een verschil tussen wat twee mensen zien maakt vanzelf zo een verhaal.",
+   "toontHet": [
+    "Lethal Company",
+    "We Were Here Forever"
+   ],
+   "bronnen": [
+    "lc-ptt",
+    "ww-tsa"
+   ],
+   "hoe": "Beide spelers staan aan hetzelfde schilderij. Bij de ene lacht het, bij de andere niet. Of de host zit in een stoel, maar alleen op één scherm. Elke computer tekent zelf, dus het spel moet alleen kiezen wie het ziet. Doe het nooit in de eetzaal, want daar moeten de aanwijzingen voor beide gelijk zijn.",
+   "grootte": "middel",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Raakt niets dat geweigerd is."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 10,
+   "titel": "Vraag hulp aan de host",
+   "wat": "Zet een belletje op de eettafel. Wie belt, krijgt een beleefde hint door de deur.",
+   "waarom": "Zwakke hints zijn een klacht bij We Were Here Forever en Escape Simulator.",
+   "toontHet": [
+    "We Were Here Forever",
+    "Escape Simulator"
+   ],
+   "bronnen": [
+    "ww-xbh",
+    "ww-tsa",
+    "es-ag"
+   ],
+   "hoe": "Nu komen hints vanzelf na 15, 40 en 75 seconden. Houd die, maar laat spelers ook zelf vragen. De eerste keer wijst de host naar het juiste deel, de tweede keer naar het ding, de derde keer doet de host het half zelf en klinkt daar heel trots bij. Hulp kost niets.",
+   "grootte": "klein",
+   "effect": "middel",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Geen stem van AI. De host brabbelt zoals nu en de ondertitel zegt wat het betekent."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 11,
+   "titel": "Jullie kennen de weg",
+   "wat": "Laat terugkerende spelers meteen bij de ketting beginnen.",
+   "waarom": "Bij We Were Here Forever maakten films die niet over te slaan waren de tweede keer zwaar. Onze testers vinden het begin nu al te traag.",
+   "toontHet": [
+    "We Were Here Forever"
+   ],
+   "bronnen": [
+    "ww-neg"
+   ],
+   "hoe": "De film is al over te slaan en in het menu is een bereikt deel te kiezen. Voeg één duidelijke keuze toe: Another evening. Die begint in de slaapkamer met de klik van de ketting en één zin van de host. Toon die keuze pas na een eerste diner.",
+   "grootte": "klein",
+   "effect": "middel",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Raakt niets dat geweigerd is."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 12,
+   "titel": "De ketting als plaaggeest",
+   "wat": "Geef de ketting drie kleine grappen tijdens de wandeling.",
+   "waarom": "Chained Together haalt humor en gekibbel uit één simpele band.",
+   "toontHet": [
+    "Chained Together"
+   ],
+   "bronnen": [
+    "ct-gn",
+    "ct-dex"
+   ],
+   "hoe": "Eén: soms voelt een speler een ruk die niet van de ander kwam. Dat zat in de Bent corridor, die nu wegvalt. Twee: lopen de spelers elk langs een andere kant van een pilaar, dan rinkelt de ketting luid en kijkt een portret op. Drie: staan ze lang stil, dan ligt er even een derde polsband aan de ketting. Nooit vallen of straf.",
+   "grootte": "klein",
+   "effect": "middel",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "De valse ruk is hier geen raadsel meer. Er volgt geen opdracht op."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 13,
+   "titel": "Verdergaan na een breuk",
+   "wat": "Bewaar het diner per goede kaart en laat een weggevallen vriend terugkomen.",
+   "waarom": "Slecht bewaren is een harde klacht bij We Were Here Forever.",
+   "toontHet": [
+    "We Were Here Forever"
+   ],
+   "bronnen": [
+    "ww-tsa",
+    "ww-xbh",
+    "ww-neg"
+   ],
+   "hoe": "Volgens de blauwdruk begint het diner na stoppen van voren af aan. Bewaar gelegde kaarten, gevonden tekens en het dressoir. Valt de verbinding weg, dan neemt de computer het lichaam over en blijft de avond open met dezelfde code. Laat TO BE CONTINUED pas komen als beide spelers over de drempel zijn.",
+   "grootte": "middel",
+   "effect": "middel",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Raakt niets dat geweigerd is."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 14,
+   "titel": "De host luistert echt",
+   "wat": "Laat de host in het kasteel en bij het diner reageren op luid praten.",
+   "waarom": "In Phasmophobia en R.E.P.O. kan een stem gevaar brengen. Daardoor gaan mensen fluisteren, en dan toch gillen.",
+   "toontHet": [
+    "Phasmophobia",
+    "R.E.P.O."
+   ],
+   "bronnen": [
+    "ph-wiki",
+    "re-cult"
+   ],
+   "hoe": "Het spel meet al hoe luid iemand praat en er is al een instelling: The host hears you. Alleen de rondleiding gebruikt het nu. Laat de host in de verte traag het hoofd draaien na een gil. Tijdens de puzzel klopt de host één keer op de deur: Is everything all right? Alleen het volume telt. Er wordt niets opgenomen of verstaan.",
+   "grootte": "middel",
+   "effect": "middel",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Alleen gebrabbel en ondertitels. Geen stem van AI."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  },
+  {
+   "rang": 15,
+   "titel": "Een vaste grens per kamer voor de computer",
+   "wat": "Meet per kamer hoe lang één beeld duurt en stel een grens die geen kamer overschrijdt.",
+   "waarom": "Eén van jullie haalt vaak maar 30 beelden per seconde en wil er minstens 120. Slechte prestaties zijn ook een klacht bij We Were Here Forever.",
+   "toontHet": [
+    "We Were Here Forever"
+   ],
+   "bronnen": [
+    "ww-neg"
+   ],
+   "hoe": "Voor 120 beelden per seconde is er 8,3 milliseconden per beeld. Meet elke kamer op de pc die traag loopt, met twee spelers en de host in beeld. Los de duurste kamer eerst op en meet opnieuw. Doe dit na de nieuwe oppervlakken van ronde 10, want die veranderen het resultaat. Voor dit onderzoek is niets gemeten.",
+   "grootte": "groot",
+   "effect": "groot",
+   "raaktGeweigerd": {
+    "antwoord": "nee",
+    "uitleg": "Raakt niets dat geweigerd is."
+   },
+   "soort": "inschatting op basis van de bronnen"
+  }
+ ],
+ "vragen": [
+  {
+   "vraag": "Mag ook de rondleiding korter, tot hoogstens 90 seconden van hal tot ketting?",
+   "waarom": "De 2 tot 3 minuten gaan over het vrije rondlopen. De film, de hal en de rondleiding komen daar nog voor.",
+   "advies": "Ja. Behoud de rode deuren, één regel en de ketting."
+  },
+  {
+   "vraag": "Moet te laat aan tafel komen iets kosten?",
+   "waarom": "Nu geeft te laat komen alleen een extra scène. Daarna is alles gelijk.",
+   "advies": "Nee, geen straf. Laat de host er de hele avond beleefd op terugkomen."
+  },
+  {
+   "vraag": "Mag er in de eetzaal één moment zijn dat echt twee mensen nodig heeft?",
+   "waarom": "Niemand mag uitgesloten worden, maar samen iets doen is ook de kern van het spel.",
+   "advies": "Ja, alleen het dressoir met het koord. Beide taken zijn voor iedereen en de computer helpt wie alleen speelt."
+  },
+  {
+   "vraag": "Mogen de twee spelers soms iets anders zien?",
+   "waarom": "Het geeft sterke gesprekken, maar het kan ook lijken op een fout in het spel.",
+   "advies": "Ja, hoogstens twee keer per avond en alleen voor het diner."
+  },
+  {
+   "vraag": "Moet het album de foto’s vanzelf bewaren op de computer?",
+   "waarom": "Zo kunnen spelers ze delen. Niet iedereen wil ongevraagd bestanden.",
+   "advies": "Nee, toon één knop. Bewaren kan het album al."
+  },
+  {
+   "vraag": "Mag het oude plan uit GAME.md weg?",
+   "waarom": "Daar staan nog 2 tot 4 spelers, gokken en verloren lichaamsdelen. Dat botst met wat jullie nu willen.",
+   "advies": "Ja. Schrijf er twee spelers in en haal gokken en lichaamsdelen eruit."
+  }
+ ],
+ "bronnen": [
+  {
+   "id": "ww-steam",
+   "titel": "Steam winkelpagina: We Were Here Forever",
+   "url": "https://store.steampowered.com/app/1341290/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "ww-neg",
+   "titel": "Steam: kritische spelersreviews van We Were Here Forever",
+   "url": "https://steamcommunity.com/app/1341290/negativereviews/?browsefilter=toprated&filterLanguage=english",
+   "gelezen": "pagina, meningen van losse spelers"
+  },
+  {
+   "id": "ww-tsa",
+   "titel": "TheSixthAxis: We Were Here Forever Review",
+   "url": "https://www.thesixthaxis.com/2023/02/08/we-were-here-forever-review/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "ww-xbh",
+   "titel": "TheXboxHub: We Were Here Forever Review",
+   "url": "https://www.thexboxhub.com/we-were-here-forever-review/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "ww-skin",
+   "titel": "GameSkinny: We Were Here Forever Review",
+   "url": "https://www.gameskinny.com/reviews/we-were-here-forever-review-a-head-scratcher/",
+   "gelezen": "alleen een fragment uit de zoekresultaten"
+  },
+  {
+   "id": "es-steam",
+   "titel": "Steam winkelpagina: Escape Simulator",
+   "url": "https://store.steampowered.com/app/1435790/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "es-rant",
+   "titel": "Screen Rant: Escape Simulator Review",
+   "url": "https://screenrant.com/escape-simulator-game-review/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "es-ag",
+   "titel": "Adventure Gamers: Escape Simulator",
+   "url": "https://adventuregamers.com/?p=187356",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "eb-steam",
+   "titel": "Steam winkelpagina: Escape the Backrooms",
+   "url": "https://store.steampowered.com/app/1943950/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "eb-neg",
+   "titel": "Steam: kritische spelersreviews van Escape the Backrooms",
+   "url": "https://steamcommunity.com/app/1943950/negativereviews/?browsefilter=toprated&filterLanguage=english",
+   "gelezen": "pagina, meningen van losse spelers"
+  },
+  {
+   "id": "eb-push",
+   "titel": "Push Square: Escape the Backrooms",
+   "url": "https://www.pushsquare.com/reviews/ps5/escape-the-backrooms",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "eb-wiki",
+   "titel": "Wikipedia: Escape the Backrooms",
+   "url": "https://en.wikipedia.org/wiki/Escape_the_Backrooms",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "lc-steam",
+   "titel": "Steam winkelpagina: Lethal Company",
+   "url": "https://store.steampowered.com/app/1966720/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "lc-neg",
+   "titel": "Steam: kritische spelersreviews van Lethal Company",
+   "url": "https://steamcommunity.com/app/1966720/negativereviews/?browsefilter=toprated&filterLanguage=english",
+   "gelezen": "pagina, meningen van losse spelers"
+  },
+  {
+   "id": "lc-ptt",
+   "titel": "Push to Talk: The 10-Year Journey Behind Lethal Company’s Success",
+   "url": "https://www.pushtotalk.gg/p/how-lethal-company-sold-10-million-copies",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "lc-gosu",
+   "titel": "GosuNoob: Lethal Company Preview",
+   "url": "https://gosunoob.com/previews/lethal-company-preview-looter-screamer/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "lc-wiki",
+   "titel": "Wikipedia: Lethal Company",
+   "url": "https://en.wikipedia.org/wiki/Lethal_Company",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "re-steam",
+   "titel": "Steam winkelpagina: R.E.P.O.",
+   "url": "https://store.steampowered.com/app/3241660/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "re-neg",
+   "titel": "Steam: kritische spelersreviews van R.E.P.O.",
+   "url": "https://steamcommunity.com/app/3241660/negativereviews/?browsefilter=toprated&filterLanguage=english",
+   "gelezen": "pagina, meningen van losse spelers"
+  },
+  {
+   "id": "re-vice",
+   "titel": "Vice: R.E.P.O. is 6-player chaos",
+   "url": "https://www.vice.com/en/article/r-e-p-o-is-6-player-chaos-in-the-greatest-way-possible-and-i-cant-get-enough",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "re-cult",
+   "titel": "Culture Slate: R.E.P.O. Spoiler-Free Review",
+   "url": "https://www.cultureslate.com/gaming-reviews/repo-spoiler-free-review",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "re-vg",
+   "titel": "VGTimes: R.E.P.O. Preview",
+   "url": "https://vgtimes.com/articles/123261-repo-preview-why-garbage-collection-is-fun.html",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "cw-steam",
+   "titel": "Steam winkelpagina: Content Warning",
+   "url": "https://store.steampowered.com/app/2881650/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "cw-exp",
+   "titel": "eXputer: Content Warning Review",
+   "url": "https://exputer.com/reviews/content-warning/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "cw-gn",
+   "titel": "Gaming.net: Content Warning Review",
+   "url": "https://www.gaming.net/reviews/content-warning-review-pc/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "ph-steam",
+   "titel": "Steam winkelpagina: Phasmophobia",
+   "url": "https://store.steampowered.com/app/739630/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "ph-shack",
+   "titel": "Shacknews: Phasmophobia review",
+   "url": "https://shacknews.com/article/141986/phasmophobia-review-score",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "ph-grin",
+   "titel": "GameGrin: So I Tried Phasmophobia",
+   "url": "https://www.gamegrin.com/articles/so-i-tried-phasmophobia",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "ph-pcg",
+   "titel": "PC Gamer: Phasmophobia is the best ghost game ever made",
+   "url": "https://www.pcgamer.com/phasmophobia-is-the-best-ghost-game-ever-made",
+   "gelezen": "pagina, alleen het begin was leesbaar"
+  },
+  {
+   "id": "ph-wiki",
+   "titel": "Wikipedia: Phasmophobia",
+   "url": "https://en.wikipedia.org/wiki/Phasmophobia_(video_game)",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "sf-steam",
+   "titel": "Steam winkelpagina: Split Fiction",
+   "url": "https://store.steampowered.com/app/2001120/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "sf-xbox",
+   "titel": "Xbox Wire: interview met Josef Fares over Split Fiction",
+   "url": "https://news.xbox.com/en-us/2025/03/05/split-fiction-josef-fares-interview/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "sf-av",
+   "titel": "AV Club: interview met Josef Fares over It Takes Two",
+   "url": "https://www.avclub.com/josef-fares-it-takes-two-interview",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "sf-vgc",
+   "titel": "VGC: Split Fiction review",
+   "url": "https://www.videogameschronicle.com/review/split-fiction-review/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "sf-shack",
+   "titel": "Shacknews: Split Fiction review",
+   "url": "https://shacknews.com/article/143312/split-fiction-review-score",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "ct-steam",
+   "titel": "Steam winkelpagina: Chained Together",
+   "url": "https://store.steampowered.com/app/2567870/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "ct-neg",
+   "titel": "Steam: kritische spelersreviews van Chained Together",
+   "url": "https://steamcommunity.com/app/2567870/negativereviews/?browsefilter=toprated&filterLanguage=english",
+   "gelezen": "pagina, meningen van losse spelers"
+  },
+  {
+   "id": "ct-gn",
+   "titel": "Gaming.net: Chained Together Review",
+   "url": "https://www.gaming.net/reviews/chained-together-review-pc/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "ct-dex",
+   "titel": "Dexerto: What is Chained Together?",
+   "url": "https://www.dexerto.com/gaming/what-is-chained-together-new-only-up-style-co-op-game-quickly-takes-over-twitch-2787791/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "ct-wiki",
+   "titel": "Wikipedia: Chained Together",
+   "url": "https://en.wikipedia.org/wiki/Chained_Together",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "lf-steam",
+   "titel": "Steam winkelpagina: Layers of Fear (2016)",
+   "url": "https://store.steampowered.com/app/391720/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "lf-pcw",
+   "titel": "PCWorld: Layers of Fear review",
+   "url": "https://www.pcworld.com/article/3035541/layers-of-fear-review-an-unsettling-subversion-of-expectations.html",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "lf-rant",
+   "titel": "Game Rant: Layers of Fear Review",
+   "url": "https://gamerant.com/layers-of-fear-review/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "lf-gi",
+   "titel": "Game Informer: Layers of Fear Review",
+   "url": "https://gameinformer.com/games/layers_of_fear/b/pc/archive/2016/02/19/layers-of-fear-review-gameinformer.aspx",
+   "gelezen": "alleen een fragment uit de zoekresultaten"
+  },
+  {
+   "id": "pt-kill",
+   "titel": "Kill Screen: The corridor and the corner",
+   "url": "https://killscreen.com/pt-turns-corner-horror",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "pt-gd",
+   "titel": "Game Developer: P.T. game analysis",
+   "url": "https://www.gamedeveloper.com/design/p-t-silent-hills-teaser-game-analysis",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "pt-wiki",
+   "titel": "Wikipedia: P.T.",
+   "url": "https://en.wikipedia.org/wiki/P.T._(video_game)",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "su-steam",
+   "titel": "Steam winkelpagina: Superliminal",
+   "url": "https://store.steampowered.com/app/1049410/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "su-digi",
+   "titel": "DigiPen: interview met ontwerper Logan Fieth",
+   "url": "https://digipen.edu/showcase/news/digipen-alumni-logan-fieth-bends-minds-with-viral-puzzler-superliminal",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "su-pcg",
+   "titel": "PC Gamer: Size is ruled by perspective in Superliminal",
+   "url": "https://www.pcgamer.com/size-is-ruled-by-perspective-in-the-bizarre-dreamworld-of-superliminal",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "su-tech",
+   "titel": "The Tech: Superliminal review",
+   "url": "https://thetech.com/2021/01/20/superliminal-review",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "su-gt",
+   "titel": "GamingTrend: Superliminal Review",
+   "url": "https://gamingtrend.com/reviews/eye-of-the-beholder-superliminal-review/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "su-wiki",
+   "titel": "Wikipedia: Superliminal",
+   "url": "https://en.wikipedia.org/wiki/Superliminal_(video_game)",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "e8-steam",
+   "titel": "Steam winkelpagina: The Exit 8",
+   "url": "https://store.steampowered.com/app/2653790/",
+   "gelezen": "winkeltekst van de makers"
+  },
+  {
+   "id": "e8-wiki",
+   "titel": "Wikipedia: The Exit 8",
+   "url": "https://en.wikipedia.org/wiki/The_Exit_8",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "e8-disc",
+   "titel": "Steam-forum: spelers over de eerste gangen van The Exit 8",
+   "url": "https://steamcommunity.com/app/2653790/discussions/0/4035851881538765319",
+   "gelezen": "pagina, uitleg van spelers en niet van de maker"
+  },
+  {
+   "id": "e8-spew",
+   "titel": "GameSpew: The Exit 8 Walkthrough",
+   "url": "https://www.gamespew.com/2025/08/the-exit-8-walkthrough/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "e8-xbh",
+   "titel": "TheXboxHub: The Exit 8 Review",
+   "url": "https://www.thexboxhub.com/the-exit-8-review/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "in-gd",
+   "titel": "Game Developer: How a game jam on sacrifices became Inscryption",
+   "url": "https://www.gamedeveloper.com/design/how-game-jam-sacrifices-became-inscryption",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "in-pcg",
+   "titel": "PC Gamer: Inscryption review",
+   "url": "https://www.pcgamer.com/inscryption-review/",
+   "gelezen": "pagina, alleen het begin was leesbaar"
+  },
+  {
+   "id": "in-rea",
+   "titel": "Room Escape Artist: Inscryption Review",
+   "url": "https://roomescapeartist.com/2022/04/20/inscryption-review/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "in-tr",
+   "titel": "TechRaptor: Inscryption Makes A Game of Cards Creepy",
+   "url": "https://techraptor.net/gaming/previews/inscryption-makes-game-of-cards-creepy",
+   "gelezen": "alleen een fragment uit de zoekresultaten"
+  },
+  {
+   "id": "er-codex",
+   "titel": "The Codex: 13 Rules for Escape Room Puzzle Design",
+   "url": "https://thecodex.ca/13-rules-for-escape-room-puzzle-design/",
+   "gelezen": "pagina"
+  },
+  {
+   "id": "er-sher",
+   "titel": "Sherlocked: Player focused escape room puzzle design",
+   "url": "https://www.sherlocked.nl/blog/player-focused-escape-room-puzzle-design",
+   "gelezen": "pagina"
+  }
+ ]
+}

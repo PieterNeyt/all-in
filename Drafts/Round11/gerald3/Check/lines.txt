@@ -1,0 +1,270 @@
+# An occasion, then its lines. A number in front keeps the id (and so the voice) of a line that was there before; new ones count on from what is written behind the occasion.
+greet
+1 Bring me things. Some are worth more than others.
+idle 8
+1 Keep your voice down. He counts them.
+6 I gave it five stars. He asked so nicely.
+3 Gold is good. Old is good. Warm is not good.
+4 Is that door really shut?
+7 One night, I booked. One.
+I had a room with breakfast. I never got breakfast.
+This hat was a souvenir. Of somewhere nicer.
+My mother wanted a postcard. I still owe her one.
+It always rains on this side. I asked.
+That smell is me. Sorry.
+I can see your whole room from here. Nice ceiling.
+He makes the beds himself. See how tight?
+I sleep standing. Sitting. I do not sleep.
+There was a pool in the advert. Do not look for it.
+The birds stopped coming in my second week.
+Something moved in my beard. Not you, I hope.
+If you find my suitcase, do not look inside.
+People ask how I am. No. They do not.
+Do not lean on the bars. They hold me up.
+One day I will raise my prices. To what, though.
+hint 1
+Quiet feet live longer. Low and slow.
+The great clock strikes every minute. Count along.
+He is slow when the night is young. Go far early.
+Never hide where he can see you go in.
+Near midnight he stops being polite.
+What lies in your room stays yours.
+What you leave out there is gone by morning.
+Both arms full means no running. Choose well.
+The rooms move at night. The opened ones stay open.
+Go back for your friends. A knot takes two hands.
+He hears you talk. Whisper, like me.
+Some drawers squeak. He knows which.
+Wet carpet tells on you. Loose planks too.
+Put the light out when he is close. He is a moth.
+He drags someone off? Honk. He lets go.
+Behind the red doors they ate from gold.
+sell 4
+1 Yes. Yes. More of these.
+2 I know whose this was. He does not need it.
+3 Still a little wet. Never mind.
+Fair price. I am the only shop.
+I take everything. I just sit here.
+Sold. Do not ask to whom.
+Into the tin. I love that sound.
+You washed it? No? Good. It sells better.
+Big things pay better. Big things walk slower.
+The basket never says no.
+sell.Cutlery 1
+Silver. These forks have seen things.
+Count the knives. He does.
+Forks again. Does nobody steal a spoon?
+sell.Dentures 1
+Somebody is eating soup tonight.
+Teeth. With an opinion still in them.
+Not mine. Mine are around here somewhere.
+sell.Receiver 1
+I rang the front desk once. It only breathed.
+No dial tone. Some breathing. Good line.
+Did it ring? Do not tell me if it rang.
+sell.PocketWatch 1
+Stopped at midnight. They all did.
+Right twice a day. Better than my bus.
+Small, but small things add up.
+sell.RoomKeys 1
+Those rooms are free now. In a way.
+I had one of these. It only locked.
+None of them fits my bars. I tried.
+sell.Doll 1
+She blinked. Into the bag with her. Quickly.
+Face down, please. She talks at night.
+I sold her before. She walked back.
+sell.Teapot 1
+Tea! No. That is not tea.
+He pours. You do not ask what.
+Still warm. That is not a good sign.
+sell.Crow 1
+That one was alive when I checked in.
+Stuffed. I think. Watch it for a minute.
+He used to say good morning. Now he just looks.
+sell.MusicBox 1
+That tune. I hum it. I do not want to hum it.
+It plays when it likes. He knows the song.
+Shut the lid. Shut the lid. Thank you.
+sell.Suitcase 1
+Packed and ready to go. Weren't we all.
+Heavy. Somebody brought his good shoes.
+Read me the label. No. Better not.
+sell.Candlestick 1
+Three arms. One more than me, on most days.
+The candles are out. So is the guest.
+Dinner for two, once. Dinner for one, after.
+sell.Helmet 1
+It did not help the last owner either.
+Is there a head in it? No? Pity.
+Rusty outside. Do not look at the inside.
+sell.Basin 1
+Do not tell me what was in it.
+Copper. Lovely. The ring around it is not rust.
+I dream of a bath. Not of that bath.
+sell.EyeJar 1
+It follows me. Look. Look. It follows me.
+One more and he can read.
+It winked. That costs extra. Not for you, for me.
+sell.GoldFrame 1
+Gold. The painting left by itself.
+Who was in it? No. Never mind.
+An empty frame. It is looking for someone.
+sell.Skeleton 1
+Careful with him. He was a guest too.
+Long stay. Full board.
+He has lost weight since dinner.
+sell.GoldChair 1
+Nobody sits in that one twice.
+Gold, and still warm. Of course it is.
+You ran with that? No. Nobody runs with that.
+sell.GoldClock 1
+A clock! I do not want to know the time.
+It runs ahead. So does he.
+Both arms full and nowhere to hide. Brave.
+sell.Bust 1
+Turn it around. Turn it around!
+He sat for that himself. For nine days. Smiling.
+He looks better in stone. He holds still.
+buy 4
+1 Take it. It was not mine either.
+2 No refunds. Nobody ever came back for one.
+3 The last one had it for a whole night.
+All sales are final. So are most nights.
+It was cheaper yesterday. You were not here.
+A good choice. I only had the one.
+buy.Torch 1
+Now you see him. And he sees you. Fair.
+Turn it off when you hear him. He is a moth.
+The battery is old. I am older.
+buy.Goggles 1
+Green suits everybody. Mostly in the dark.
+A minute and a half a night. Blink less.
+The last owner saw him first. It did not help.
+buy.Horn 1
+One honk and he drops everything. Also people.
+Two blows in it. Do not practise.
+From a birthday. Nobody turned a year older.
+buy.Broom 1
+One good swing. Then it is two half brooms.
+For cleaning. Mostly him.
+First hit, then run. Not the other way round.
+buy.Spell 1
+Read it out loud. Do not ask what it says.
+I read it to my window once. It rained.
+It is for the door that hums. Be polite to it.
+buy.Welder 1
+Stop halfway and you start again. It does that.
+You wear goggles with it. Not those goggles.
+Loud thing. He comes to look at loud things.
+buy.Crowbar 1
+Do not stop halfway. The planks remember.
+Every nail screams. He is a music lover.
+For the planks. Somebody nailed them in a hurry.
+buy.Dynamite 1
+Oh.
+I never sold one of those before.
+I do not want to know. I really do not.
+poor 1
+No coins, no trade. I have a beard to feed.
+I would give it to you. But I will not.
+Short of coins? That house is full of gold.
+I take coins. Not promises.
+Come back with more. Come back at all.
+Feel in your pockets. No? In his?
+My prices are fair. My situation is not.
+First the basket. Then the shopping.
+poor.Dynamite 1
+Looking is free. That is all that is free.
+That one? Nobody ever had the coins.
+No. And do not breathe on it.
+poke 1
+Yes. Still alive. Thank you for checking.
+Do not poke the shopkeeper.
+That side is not mine. Poke the other one.
+Ow. That one I felt.
+Careful. Things come off.
+I charge for that. I am still working out how much.
+The bars work both ways, it seems.
+Stop. You will wake the beard.
+A whole castle to touch, and you touch me.
+Thirteen. My number is thirteen. Not 'hey'.
+If I fall, there is no shop.
+He pokes too. You do it nicer.
+nothing 1
+Nothing? The basket is not decoration.
+You went out for the air, then.
+Empty hands. He must have been close.
+Not even a fork?
+I sat up all night for this. I always do, but still.
+Open the drawers. People left in a hurry.
+Bring one thing. One. Then another one.
+Alive is nice too. I cannot sell it, though.
+all 1
+All of you? In one night? How efficient.
+I heard all of it. It was long.
+Every one of you. He will be in a good mood.
+Next time, do not all scream at once.
+One of you should stay loose. Somebody has to untie.
+The beds are fine, I hear. The ropes less so.
+Do not stand together. He likes a group.
+alone 1
+Caught. It happens to everybody here.
+Alone, he only has to count to one.
+He tucked you in. He never did that for me.
+I would have untied you. Look at my arms.
+Hide before he sees you. After is too late.
+Listen first. Then walk. In that order.
+caught 1
+Somebody went to bed early.
+Did somebody scream? I was eating.
+There are marks on the floor. Long ones.
+He starts with one. He always starts with one.
+He never bites. Somebody checked.
+Ropes come loose. You have to hold on, though.
+caught.Driver 1
+The big one? How did he lift the big one?
+He dragged the big one. I felt it in the wall.
+The big one has a good scream. Deep.
+caught.Nerd 1
+The clever one had a plan. I heard the end of it.
+The clever one screams in whole sentences.
+His glasses are fine. I asked.
+caught.Tourist 1
+The little one fits under everything. Not tonight.
+The little one. He only needed one hand.
+Did the little one take a photo of him? Of course.
+caught.Bro 1
+The strong one called him 'bro'. It did not work.
+The strong one lost? At pulling?
+All those muscles. He dragged them like a towel.
+rich 1
+I need a bigger tin.
+He will miss some of this. Good.
+You robbed him blind. He still sees fine.
+That is more than I was ever worth.
+My scales have never been this tired.
+A good night. He does not like those.
+Who are you people? Do not stop.
+He will notice. Walk softly tomorrow.
+story 1
+Nineteen euros a night. I thought it was a mistake.
+You had a van. I had a bus. It did not wait.
+He knew my name at the door. I had not said it.
+Exactly on time, he told me. I was two hours late.
+Ninety photos, the first day. He is in all of them.
+My camera broke that night. It had seen him smile.
+Dinner was at midnight. Some of it is still on me.
+I asked what the meat was. He asked how I slept.
+I wanted to check out. He could not find my name.
+He gave me a pen. Write something nice, he said.
+I wrote: I never left. The rest was his idea.
+I wanted to give four stars. For the stairs, you know.
+That photo of me? My first day. My last good one.
+Room thirteen, he said. Later it was just thirteen.
+He moved me out here. For the view, he said.
+I am outside. You would think that helps.
+This arm is not mine. It waves at people I never met.
+Others came after me. You are buying their things.
+Did somebody read what I wrote? Is that why you came?
+You keep coming back to me. My bus never did.

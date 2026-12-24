@@ -79,7 +79,7 @@ public static class Host
     }
 
     // Face and mask have the same shape, the mask lies just over it.
-    static Volume Shape()
+    public static Volume Shape()
     {
         var head = new Volume()
             .Ball(V(0f, 0.225f, 0f), V(0.108f, 0.128f, 0.122f))
@@ -93,26 +93,38 @@ public static class Host
         return head;
     }
 
-    static void Head(Model model, Transform joint)
+    public static Volume HairShape() => new Volume().Ball(V(0f, 0.232f, -0.012f), V(0.115f, 0.13f, 0.122f)).Fold(p => 0.003f * (0.5f - Needle.Round(p.x * 210f + p.z * 25f))).CarveBall(V(0f, 0.17f, 0.12f), V(0.12f, 0.13f, 0.1f), 0.02f).CarveBall(V(0f, 0.06f, 0.02f), V(0.2f, 0.09f, 0.14f), 0.02f);
+
+    public static Volume MaskShape() => MaskShape(out _);
+
+    static Volume MaskShape(out Vector3[][] slots)
     {
-        Volume own = Shape(), mask = Shape();
+        Volume mask = Shape();
         mask.Limb(V(0f, 0.212f, 0.11f), V(0f, 0.14f, 0.142f), 0.0095f, 0.015f, 0.012f);
         foreach (float side in Sides)
         {
-            own.CarveBall(V(side * 0.045f, 0.2f, 0.125f), V(0.04f, 0.036f, 0.04f), 0.012f);
-            own.Ball(V(side * 0.116f, 0.175f, -0.012f), V(0.014f, 0.042f, 0.028f), 0.012f, Quaternion.Euler(0f, side * 28f, side * -8f));
-            own.CarveBall(V(side * 0.128f, 0.178f, -0.002f), V(0.008f, 0.026f, 0.014f), 0.006f, Quaternion.Euler(0f, side * 28f, side * -8f));
             // A carved smile line and the slots of a jaw that can move.
             mask.CarveBall(V(side * 0.045f, 0.202f, 0.138f), V(0.038f, 0.028f, 0.02f), 0.016f);
             mask.Crease(0.006f, 0.0045f, mask.Front(side * 0.019f, 0.15f, side * 0.044f, 0.133f, side * 0.066f, 0.108f));
         }
         mask.Fold(_ => -0.0045f);
-        var slots = new Vector3[2][];
+        slots = new Vector3[2][];
         for (int k = 0; k < 2; k++) slots[k] = mask.Front(Sides[k] * 0.034f, 0.06f, Sides[k] * 0.031f, 0.035f, Sides[k] * 0.026f, 0.01f, Sides[k] * 0.021f, -0.012f);
         foreach (Vector3[] slot in slots) mask.Crease(0.0042f, 0.007f, slot);
         // Holes for the eyes, cut a little too large.
         foreach (float side in Sides) mask.CarveBall(V(side * 0.045f, 0.2f, 0.12f), V(0.029f, 0.0225f, 0.06f), 0.004f, Quaternion.Euler(0f, 0f, side * 9f));
-        mask.Cut(V(0f, 0.15f, 0.022f), V(0f, 0.16f, -1f), 0.003f);
+        return mask.Cut(V(0f, 0.15f, 0.022f), V(0f, 0.16f, -1f), 0.003f);
+    }
+
+    static void Head(Model model, Transform joint)
+    {
+        Volume own = Shape(), mask = MaskShape(out Vector3[][] slots);
+        foreach (float side in Sides)
+        {
+            own.CarveBall(V(side * 0.045f, 0.2f, 0.125f), V(0.04f, 0.036f, 0.04f), 0.012f);
+            own.Ball(V(side * 0.116f, 0.175f, -0.012f), V(0.014f, 0.042f, 0.028f), 0.012f, Quaternion.Euler(0f, side * 28f, side * -8f));
+            own.CarveBall(V(side * 0.128f, 0.178f, -0.002f), V(0.008f, 0.026f, 0.014f), 0.006f, Quaternion.Euler(0f, side * 28f, side * -8f));
+        }
 
         var skin = new Sculpt();
         own.Dress(skin, Own, Fine * 1.1f);
@@ -160,7 +172,7 @@ public static class Host
             skin.Tube(Hair, mask.Front(brow), t => Mathf.Lerp(0.0045f, 0.0012f, Mathf.Abs(t * 1.6f - 0.6f)), 5);
         }
         // Oiled hair under the hat, combed in straight lines.
-        new Volume().Ball(V(0f, 0.232f, -0.012f), V(0.115f, 0.13f, 0.122f)).Fold(p => 0.003f * (0.5f - Needle.Round(p.x * 210f + p.z * 25f))).CarveBall(V(0f, 0.17f, 0.12f), V(0.12f, 0.13f, 0.1f), 0.02f).CarveBall(V(0f, 0.06f, 0.02f), V(0.2f, 0.09f, 0.14f), 0.02f).Dress(skin, Hair, Fine);
+        HairShape().Dress(skin, Hair, Fine);
         Visitor.Hat(skin);
         Ribbon(skin);
         model.Living("Face", joint, skin, skin, ("Open", skin.Bent(jawed, Model.Jaw(0.068f))), ("Brows", skin.Bent(skin.Count, Model.Brows(0.26f))));

@@ -14,7 +14,7 @@ public class SettingsPage : Sheet
     // By name, so that whoever adds a setting to Settings.All need not know this page: a name that is not here comes under PLAYING.
     static readonly Dictionary<string, int> tabOf = new Dictionary<string, int>
     {
-        ["Volume"] = 3, ["Headphones"] = 3, ["Voice chat"] = 3, ["Friend's voice"] = 3, ["Characters talking"] = 3, ["Microphone"] = 3, ["The host hears you"] = 3, ["Subtitles"] = 3, ["Subtitle size"] = 3,
+        ["Volume"] = 3, ["Headphones"] = 3, ["Voice chat"] = 3, ["Friends' voices"] = 3, ["Characters talking"] = 3, ["Microphone"] = 3, ["The host hears you"] = 3, ["Subtitles"] = 3, ["Subtitle size"] = 3,
         ["Brightness"] = 4, ["Field of view"] = 4, ["Quality"] = 4, ["Full screen"] = 4, ["Gore"] = 4,
     };
     static int tab;

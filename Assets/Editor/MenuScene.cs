@@ -14,7 +14,7 @@ using Random = System.Random;
 public static class MenuScene
 {
     const string ScenePath = "Assets/Scenes/Menu.unity", Look = "Assets/Settings/Menu.asset", SkyPath = "Assets/Settings/Menu sky.mat";
-    const float Turned = -13f, Lifted = 9f, FieldOfView = 50f, SignAway = 7f, SignTurn = -32f, HighestBoard = 2.46f;
+    const float Turned = -13f, Lifted = 9f, FieldOfView = 50f, SignAway = 8.2f, SignTurn = -32f, HighestBoard = 2.46f;
 
     static readonly Paint Wood = Paint.Of("#6b4a2c", 0.12f).With(Pattern.Wood, "#2e1c10", 1f), Post = Paint.Of("#4a3220", 0.1f).With(Pattern.Wood, "#20130b", 1f), Iron = Castle.Iron, White = Paint.Of("#efe6d0", 0.15f), Pale = Paint.Of("#a08b70", 0.1f), Red = Paint.Of("#a02430", 0.15f),
         TitleGold = Paint.Of("#d9a03a", 0.55f, 0.35f, 0.25f), Feather = Paint.Of("#15151b", 0.45f), Beak = Paint.Of("#3a3630", 0.5f), Bead = Paint.Of("#d8c48a", 0.9f, 0f, 0.6f);
@@ -60,7 +60,6 @@ public static class MenuScene
         Transform sign = new GameObject("Signpost").transform;
         sign.SetPositionAndRotation(V(at.x, Land.Height(at.x, at.z), at.z), Quaternion.Euler(0f, SignTurn + 6f, 0f));
         Signpost(sign);
-        EndingAdvert.Hang(sign);
         (menu.Eye, menu.Windows, menu.Highest) = (eye, house, V(0f, HighestBoard, -0.1f));
         menu.Gates = new[] { Limb(castle, "Gate L"), Limb(castle, "Gate R") };
         menu.Planks = Boards(sign);
@@ -166,6 +165,8 @@ public static class MenuScene
         var data = eye.GetUniversalAdditionalCameraData();
         data.renderPostProcessing = true;
         (data.antialiasing, data.antialiasingQuality) = (AntialiasingMode.TemporalAntiAliasing, AntialiasingQuality.High);
+        // As strong as FSR does it, for when that is off (AutoQuality).
+        data.taaSettings.contrastAdaptiveSharpening = 0.92f;
         return eye;
     }
 
@@ -260,7 +261,7 @@ public static class MenuScene
         }
         Board("CONTINUE", Choice.Continue);
         Board("NEW NIGHT", Choice.Play);
-        Board("WITH A FRIEND", Choice.Friend);
+        Board("WITH FRIENDS", Choice.Friend);
         Board("HOW TO PLAY", Choice.HowTo);
         Board("SETTINGS", Choice.Settings);
         Board("QUIT", Choice.Quit);

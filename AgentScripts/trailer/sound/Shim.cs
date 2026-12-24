@@ -51,6 +51,6 @@ namespace UnityEngine
     public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
     public static class JsonUtility { public static T FromJson<T>(string text) => JsonSerializer.Deserialize<T>(text, new JsonSerializerOptions { IncludeFields = true }); }
 }
-public static class Start { public static void Main(string[] a) => Console.WriteLine(TrailerSound.Make(a[0], a[1], a[2])); }
+public static class Start { public static void Main(string[] a) => Console.WriteLine(TrailerSound.Make(a[0], a[1], a[2], a[3])); }
 public struct Walk { public Speaker Who; public float Start, Go, Speed, Stride, Stop, TurnsAround; public UnityEngine.Vector2[] Path; }
 public static class Unpacking { public const float Pace = 1.45f, Gate = 0.45f; }

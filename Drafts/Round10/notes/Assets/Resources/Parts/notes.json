@@ -1,0 +1,27 @@
+{
+  "lines": [
+    {"id":"notes.private.1","speaker":"Host","scene":"castle","trigger":"","text":"That was private.","variants":["I wrote that for one pair of eyes.","And I had folded it so nicely.","Now I have to write another one."]},
+    {"id":"notes.shown.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you showed a paper to the other. I am not angry. I have made a note of it.","variants":["Somebody at this table cannot keep a secret. It is not the armour."]},
+    {"id":"slip.room.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you wanted so much to stay in a room. It was my idea of a compliment.","variants":[]},
+    {"id":"slip.wall.1","speaker":"Host","scene":"dining","trigger":"","text":"The wall says thank you. One of you knows which wall.","variants":[]},
+    {"id":"slip.painting.1","speaker":"Host","scene":"dining","trigger":"","text":"Somebody was chosen in the gallery tonight. He has moved closer to the frame.","variants":[]},
+    {"id":"slip.sight.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you was watched all evening. Not only by me.","variants":[]},
+    {"id":"slip.race.1","speaker":"Host","scene":"dining","trigger":"","text":"Such a hurry at the doors. One of you had been told that something was waiting.","variants":[]},
+    {"id":"slip.afteryou.1","speaker":"Host","scene":"dining","trigger":"","text":"So polite at the doors. For one of you it was only politeness.","variants":[]},
+    {"id":"slip.slack.1","speaker":"Host","scene":"dining","trigger":"","text":"The chain slept badly. One of you had promised me.","variants":[]},
+    {"id":"slip.crouch.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you took such an interest in the knees of the other.","variants":[]},
+    {"id":"slip.jump.1","speaker":"Host","scene":"dining","trigger":"","text":"The floor heard that somebody had to make somebody jump. It is hurt.","variants":[]},
+    {"id":"slip.eyes.1","speaker":"Host","scene":"dining","trigger":"","text":"There is nothing on anybody's face. I only wrote that there was.","variants":[]},
+    {"id":"slip.pace.1","speaker":"Host","scene":"dining","trigger":"","text":"Somebody was finally asleep down there. One of you knew that.","variants":[]},
+    {"id":"slip.near.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you was asked to keep a distance. I only mention it.","variants":[]},
+    {"id":"slip.tug.1","speaker":"Host","scene":"dining","trigger":"","text":"That was not the chain, by the way. I have it in writing.","variants":[]},
+    {"id":"slip.agree.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you said yes all evening, and one of you no. It was the same question.","variants":[]},
+    {"id":"slip.circle.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you walked such a nice round circle. We used to do that with candles.","variants":[]},
+    {"id":"slip.ceiling.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you did not dare to look up. That was wise. The other one was seen.","variants":[]},
+    {"id":"slip.shoulder.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you kept looking over a shoulder. It was a great help.","variants":[]},
+    {"id":"slip.doors.1","speaker":"Host","scene":"dining","trigger":"","text":"The doors had a complaint about one of you. I passed it on in writing.","variants":[]},
+    {"id":"slip.host.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you was so kind not to look at me. I was not dressed.","variants":[]},
+    {"id":"slip.small.1","speaker":"Host","scene":"dining","trigger":"","text":"Somebody was in one of my small rooms. I heard no apology. Or I heard it twice.","variants":[]},
+    {"id":"slip.back.1","speaker":"Host","scene":"dining","trigger":"","text":"One of you turned a back on the other. On request. It was lovely.","variants":[]}
+  ]
+}

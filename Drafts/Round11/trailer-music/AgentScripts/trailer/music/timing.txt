@@ -1,0 +1,57 @@
+# When the music does what, from Drafts/Round11/trailer/TIMING.md version 1.
+# After a change: bash AgentScripts/trailer/music.sh <folder>. It measures itself against this table.
+#
+# length  <seconds>
+# part    <kind> <from> <to> <beats> <loudness in dB>
+# hit     <at> <stop low clock door cut name> <loudness>
+# rise    <from> <to> <loudness>         air that is drawn in
+# hush    <from> <to>                    what already sounds dies out in this time, what starts later is untouched
+# room    <from> <to> <dB>               softer here, for speech and coins
+# still   <from> <to>                    changes nothing: here it must be silent, and that is measured
+
+length 52
+
+# 1 Hook
+part behind    0     3.5    7   -21
+part ticks     0     3.5    3.5 -30
+hit  3.5   stop  -17
+hush 3.5   4.3
+# 2 The stare
+part ticks     4     6      2   -34
+hit  5.5   low   -19
+part stare     5.5   8      5   -29
+hush 7.7   8.1
+still 8.1  9
+# 3 Greedy
+part waltz     9    18     18   -21
+room 15.4 17.3  -8
+# 4 The clock
+part rundown  18    20      4   -22
+hit 20     clock -15
+hush 19.99 20.3
+# 5 The cupboard
+part under    23    26.8    8   -30
+hit 26.8   door  -16
+hush 26.85 27.2
+# 6 Left behind
+part drag     27    29      4   -28
+part solemn   29    31      4   -22
+part tired    31    34      6   -25
+part warm     34    36      4   -23
+rise 34.6 36    -25
+# 7 Before twelve
+part run      36    42.5   13   -17
+hit 36     cut   -17
+hit 37.5   cut   -16
+hit 38.5   cut   -15
+hit 40     cut   -14
+hit 42.5   door  -12
+hush 42.5 43.2
+# 8 Nothing
+still 43.4 44.5
+# 9 Title
+hit 44.5   name  -5
+part name     45.5  47.5    4   -26
+hush 47.6 48.3
+# 10 One more
+still 48.3 52

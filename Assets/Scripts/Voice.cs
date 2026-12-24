@@ -10,6 +10,8 @@ public class Voice : MonoBehaviour
 
     // Of the volume at 100%, because a source cannot go above 1. And what is left while a friend talks.
     const float Ordinary = 0.5f, UnderFriend = 0.35f;
+    // Degrees, for whoever shouts.
+    const float Nods = 11f;
 
     public Speaker Who;
     public Face Face;
@@ -17,13 +19,21 @@ public class Voice : MonoBehaviour
 
     // How loud the person talks who plays this body, 0 to 1 (TalkVoice).
     [NonSerialized] public float Talking;
+    // And whether that can be heard where you are.
+    [NonSerialized] public bool IsHeard;
+    // How high the brows are while he speaks, 0 to 1.
+    [NonSerialized] public float Brows;
 
     List<Plan.Syllable> syllables;
     float since, stops, ends, volume, open, room = 1f;
 
-    public static Voice Of(Speaker who) => Everybody.Find(v => v.Who == who);
+    public static Voice Of(Speaker who)
+    {
+        foreach (Voice voice in Everybody) if (voice.Who == who) return voice;
+        return null;
+    }
 
-    public static bool IsFriendTalking => Everybody.Exists(v => v.Talking > 0.15f);
+    public static bool IsFriendTalking => Everybody.Exists(v => v.IsHeard);
 
     float Loud => volume * Ordinary * room * Settings.Characters.Value / 10f;
 
@@ -44,6 +54,8 @@ public class Voice : MonoBehaviour
         Source.Play();
     }
 
+    public void Hush() => ends = Mathf.Min(ends, since + 0.05f);
+
     void LateUpdate()
     {
         // Out of the way at once, and not back in every breath of the friend.
@@ -61,7 +73,7 @@ public class Voice : MonoBehaviour
         float round;
         (open, round) = since > stops ? (0f, 0f) : Plan.MouthOf(syllables, since);
         Face.Mouth.Show(open, round);
-        Face.Skin.Show(open, 0f);
+        Face.Skin.Show(open, isOver ? 0f : Brows);
         if (!isOver) return;
         Source.Stop();
         syllables = null;
@@ -74,5 +86,7 @@ public class Voice : MonoBehaviour
         open = Mathf.MoveTowards(open, Talking, Time.deltaTime * (Talking > open ? 14f : 7f));
         Face.Mouth.Show(open, 0f);
         Face.Skin.Show(open, 0f);
+        // It hangs on the head, and Gait puts that back every frame.
+        transform.parent.localRotation *= Quaternion.Euler(-Nods * open, 0f, Nods * 0.4f * open * Mathf.Sin(Time.time * 4f));
     }
 }

@@ -1,0 +1,13 @@
+// Per room: every lamp with a shadow as it was, against the one all around and the two spots that LampShadows lets through. The castle already let only two through; there the two dearest are counted.
+import { load } from './tree.mjs'; import { drawn, level } from './count.mjs'; import { keeps } from './after.mjs';
+const aim = (at, to) => { const d = to.map((k, i) => k - at[i]), n = Math.hypot(...d), f = d.map(k => k / n), w = 1 + f[2], q = [-f[1], f[0], 0, w], m = Math.hypot(...q); return q.map(k => k / m); };
+const spots = { 'Moon shaft': [130, [0, 0, 0]], 'Moon 1': [140, [0, 0, -5.5]], 'Moon 2': [140, [0, 0, 5.5]], Skylight: [140, [0, 0, 0]], 'Bedroom/Moon': [130, [0, .6, .8]], 'Moon behind the host': [130, [0, .8, 6]] };
+const now = l => level(l, l.force >= 0 ? l.force : 0), then = l => level(l, 9), k = n => (n / 1000).toFixed(0) + 'k';
+function tell(name, looks, dark, own, two) {
+    const a = dark.map(d => drawn(d, looks, now)).sort((x, y) => y.triangles - x.triangles).slice(0, two ? 2 : 9), kept = looks.filter(keeps);
+    const b = dark.map(d => { const s = spots[own + '/' + d.name] ?? spots[d.name]; const at = d.local ?? d.p, to = s && s[1].map((v, i) => v + (d.p[i] - at[i])); return s ? { ...d, type: 0, angle: s[0], q: aim(d.p, to) } : d; }).map(d => ({ d, r: drawn(d, kept, then) }));
+    const c = [...b.filter(x => x.d.type).sort((x, y) => y.r.triangles - x.r.triangles).slice(0, 1), ...b.filter(x => !x.d.type)].map(x => x.r), sum = (r, f) => r.reduce((s, x) => s + x[f], 0);
+    console.log(`${name.padEnd(22)} faces ${sum(a, 'faces')} -> ${sum(c, 'faces')}   triangles ${k(sum(a, 'triangles'))} -> ${k(sum(c, 'triangles'))}   draws ${sum(a, 'draws')} -> ${sum(c, 'draws')}`);
+}
+for (const [scene, own] of [['Hall', 'Hall'], ['Dinner', 'Dining hall']]) { const s = load(`Scenes/${scene}.unity`), off = ['Hall', 'Dining hall', 'Entrance corridor', 'Arched corridor', 'Bedroom', 'Bedroom of the friends'].filter(r => r !== own); tell(scene + ' (with people)', s.looks.filter(l => l.active && !off.includes(l.path.split('/')[0])), s.lamps.filter(l => l.shadow && l.type !== 1 && l.path.startsWith(own + '/')), own); }
+const c = load('Scenes/Castle.unity'); for (const r of new Set(c.lamps.filter(l => l.shadow && l.type !== 1).map(l => l.path.split('/')[0]))) { if (/Bent|Chair/.test(r)) continue; const room = c.looks.filter(l => l.path.startsWith(r + '/') && l.on), dark = c.lamps.filter(l => l.shadow && l.path.startsWith(r + '/')); const o = r === 'Bedroom' ? 0 : Math.round(Math.min(...dark.map(d => d.p[1])) / 100) * 100; for (const d of dark) d.local = [d.p[0], d.p[1] - o, d.p[2]]; tell(r, room, dark, r, true); }

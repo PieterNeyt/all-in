@@ -1,0 +1,81 @@
+1600x900, Medium, last minute = 20 s left, brightness of the player 0 (has to be 0)
+                  place     when        mean median light middle black% blown% cpu ms gpu ms  triangles draws lamps shadow
+Hall              door      start       15,5   12,2  32,2   21,9    4,6   0,00   41,1   17,7  1 009 861   539    36      3  << SLOW
+Hall              middle    start       22,4   17,6  43,9   24,8    1,6   0,00   40,6   16,7    900 457   362    36      3  << SLOW
+Hall              far door  start       15,8   12,2  34,5   26,8    7,6   0,00   36,9   18,5  1 055 638   547    36      3  << SLOW
+   lamps start: Dining light 1,4, Dining light 1, Lamp light 16, Fire light 22, Lamp light 16, Clock light 5, Wall light 5, Wall light 5, Wall light 5, Wall light 6, Window light 22, Wall light 5, Wall light 6, Window light 22, Cloak light 24, Shelf light 4, Great clock light 12, Candle light 4, Candle light 4, Lantern light 3, Candle light 4, Candle light 4, Lantern light 3, Lamp light 6, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon 190 shadow, Moon 190 shadow, Chandelier light 150 shadow, Way light 12, Way light 12
+Hall              door      last        11,0    8,6  23,5   15,7   20,5   0,00   42,6   22,0  1 009 247   535    22      3  << SLOW
+Hall              middle    last        15,1   11,8  33,3    9,2    8,5   0,00   39,8   18,1    899 839   356    22      3  << SLOW
+Hall              far door  last        11,5    8,6  24,7   16,4   16,5   0,00   43,2   21,7  1 054 964   541    22      3  << SLOW
+   lamps last: Dining light 1,3, Dining light 1, Lamp light 0, Fire light 0, Lamp light 0, Clock light 0, Wall light 0, Wall light 0, Wall light 0, Wall light 6, Window light 22, Wall light 0, Wall light 6, Window light 22, Cloak light 24, Shelf light 4, Great clock light 12, Candle light 0, Candle light 0, Lantern light 0, Candle light 0, Candle light 0, Lantern light 0, Lamp light 6, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon 190 shadow, Moon 190 shadow, Chandelier light 150 shadow, Way light 12, Way light 12
+Bedroom           door      start       16,4   10,2  39,2   14,2   14,2   0,00   34,3   21,7    408 228   316     7      2  << SLOW
+Bedroom           middle    start        6,8    3,5  12,9    8,6   16,5   0,00   34,2   15,2    351 594   268     7      2  << TOO DARK, NOTHING LIT, SLOW
+Bedroom           far door  start       15,2   12,2  32,2   28,1    4,3   0,00   30,7   22,0    454 153   248     7      2  << SLOW
+   lamps start: Moon 26 shadow, Desk 5, Fire 14 shadow, Lantern 22, Candle 4, Washing 9
+Bedroom           door      last        16,2   10,2  39,2   14,2   14,9   0,00   41,7   16,4    408 512   317     7      2  << SLOW
+Bedroom           middle    last         6,8    3,5  12,9    8,6   16,5   0,00   38,7   18,1    351 712   268     7      2  << SLOW
+Bedroom           far door  last        15,3   12,2  32,2   28,2    4,3   0,00   35,7   18,9    454 153   248     7      2  << TOO BRIGHT, SLOW
+   lamps last: Moon 26 shadow, Desk 5, Fire 14 shadow, Lantern 22, Candle 4, Washing 9
+Arched corridor   door      start       10,0    6,3  22,4   23,5   11,4   0,00   35,7   13,2    269 061    84     6      1  << SLOW
+Arched corridor   middle    start        8,6    6,3  18,4   15,9   17,3   0,00   29,3   13,7    331 118   124     6      1  << SLOW
+Arched corridor   hide      start        6,9    5,5  13,3    6,2   15,1   0,00   29,7   11,7    408 457   122     6      1  << NOTHING LIT, SLOW
+   lamps start: Wall light 1 4,2, Wall light 2 4,2, Wall light 3 4,2, Candle light 1 1,5, Candle light 2 1,5, Moon 10 shadow
+Arched corridor   door      last         4,2    2,4   9,4    5,4   40,0   0,00   14,7   13,3    269 061    84     1      1  << NOTHING LIT
+Arched corridor   middle    last         5,6    3,5  11,8   12,8   31,2   0,00   15,4   14,0    331 118   124     1      1  
+Arched corridor   hide      last         3,8    2,7   8,2    3,3   29,5   0,00   13,1   10,8    408 457   122     1      1  << NOTHING LIT
+   lamps last: Wall light 1 0, Wall light 2 0, Wall light 3 0, Candle light 1 0, Candle light 2 0, Moon 10 shadow
+Library           door      start       14,4   11,0  26,7   23,3    1,7   0,00   16,4   13,9    649 199   631     6      2  
+Library           middle    start       14,6   10,2  32,9   14,7    8,6   0,00   16,8   15,5    502 762   434     6      2  << SLOW
+Library           hide      start       13,3   10,2  27,8   11,9   11,6   0,00   16,7   14,2    244 381   167     6      2  
+   lamps start: Moon shaft 520 shadow, Table light right 13, Table light left 6, Nook candle 9 shadow, Shelf light 9, Gallery light 11
+Library           door      last         7,5    5,9  13,7   12,8    8,8   0,00   13,0   11,3    415 323   383     1      0  
+Library           middle    last         6,1    4,7  13,3    8,7   23,4   0,00   12,9   11,7    304 905   255     1      0  
+Library           hide      last         5,5    3,9  11,8    7,8   30,7   0,00   14,2   12,4    178 611    99     1      0  
+   lamps last: Moon shaft 0, Table light right 0, Table light left 0, Nook candle 0, Shelf light 0, Gallery light 11
+BathHouse         door      start       10,3    8,6  18,4   11,7    4,6   0,00   18,0   15,2    403 672   142     3      1  << SLOW
+BathHouse         middle    start       11,8    9,8  20,8   11,7    3,4   0,00   16,6   14,8    393 099   121     3      1  
+BathHouse         hide      start        8,7    9,0  14,5   13,8   13,4   0,00   14,7   12,7    305 917    92     3      1  << NOTHING LIT
+   lamps start: Skylight 52 shadow, Lantern 9, Fire 1,5
+BathHouse         door      last         5,3    4,7   9,4    6,8   16,9   0,00   16,5   13,8    318 325   109     0      0  << NOTHING LIT
+BathHouse         middle    last         6,0    5,1  10,2    7,5   14,9   0,00   15,9   12,7    319 283    93     0      0  
+BathHouse         hide      last         4,5    4,3   8,6    7,0   26,9   0,00   11,7    9,9    224 467    69     0      0  << NOTHING LIT
+   lamps last: Skylight 0, Lantern 0, Fire 0
+Chair room        door      start        8,9    7,1  16,9   14,7    4,5   0,00   16,8   14,2    348 333   183     3      2  << NOTHING LIT, SLOW
+Chair room        middle    start       10,1    8,6  17,3   12,7    3,5   0,00   16,7   13,9    528 437   152     3      2  << NOTHING LIT
+Chair room        hide      start        7,6    7,1  12,9    8,7   12,4   0,00   16,1   13,0    365 977   125     3      2  << NOTHING LIT
+   lamps start: Bare lamp 24 shadow, Clean chair spot 90 shadow, Window 12
+Chair room        door      last         4,5    3,5   8,2    7,2   18,5   0,00   10,5    8,9    287 799   135     0      0  << NOTHING LIT
+Chair room        middle    last         5,6    4,7   9,8    8,1   11,4   0,00   11,3    9,6    394 817   115     0      0  << NOTHING LIT
+Chair room        hide      last         4,7    3,9   8,6    5,5   24,6   0,00   12,1   10,0    316 255    97     0      0  << NOTHING LIT
+   lamps last: Bare lamp 0, Clean chair spot 0, Window 0
+Portrait gallery  door      start       12,0    9,0  23,1   19,1    2,6   0,00   15,5   12,9    295 084   213     8      2  
+Portrait gallery  middle    start       11,2    9,0  21,6   16,4    4,4   0,00   14,8   14,0    434 642   251     8      2  
+Portrait gallery  hide      start        9,0    7,5  17,3    9,8   12,3   0,00   18,0   15,1    329 271   142     8      2  << NOTHING LIT, SLOW
+   lamps start: Moon 1 20 shadow, Moon 2 20 shadow, Frame light 4,5, Wall light 1 4, Wall light 2 4, Wall light 3 4, Wall light 4 4, Candle light 2,2
+Portrait gallery  door      last         6,2    4,7  11,8    7,4   12,0   0,00   16,0   13,2    219 913   167     2      0  
+Portrait gallery  middle    last         7,2    5,1  13,7   11,9   13,0   0,00   15,9   14,0    343 171   207     2      0  
+Portrait gallery  hide      last         5,1    3,9   9,0    6,2   23,6   0,00   15,7   12,7    230 493   101     2      0  << NOTHING LIT
+   lamps last: Moon 1 0, Moon 2 0, Frame light 0, Wall light 1 0, Wall light 2 0, Wall light 3 0, Wall light 4 4, Candle light 2,2
+Dining hall       door      start       18,8   17,6  32,2   21,5    0,3   0,00   19,0   16,3  1 035 349   564     8      1  << SLOW
+Dining hall       middle    start       16,5   13,3  31,4   24,1    0,7   0,00   18,8   15,5    773 573   304     8      1  << SLOW
+Dining hall       hide      start       16,1   15,3  27,5   15,1    1,7   0,00   16,5   14,5    494 709   128     8      1  
+   lamps start: Chandelier 44, Moon behind the host 26 shadow, Fire 1 19, Fire 2 19, Fire 3 19, Fire 4 19, Moon left 12, Moon right 12
+Dining hall       door      last        11,7   10,2  21,2   14,3    3,1   0,00   13,8   13,1    920 919   475     2      0  
+Dining hall       middle    last         9,6    7,5  19,2   15,9    4,1   0,00   35,1   12,5    676 529   243     2      0  << SLOW
+Dining hall       hide      last        10,7    9,8  19,6    9,7    6,0   0,00   33,9   12,8    423 139    93     2      0  << SLOW
+   lamps last: Chandelier 0, Moon behind the host 0, Fire 1 0, Fire 2 0, Fire 3 0, Fire 4 0, Moon left 12, Moon right 12
+Shop              1,3 m     start       11,3    7,1  24,7   25,9   17,0   0,00   31,5   13,6    121 865   149     7      2  << SLOW
+Shop              2,6 m     start       10,0    4,7  29,0   16,1   17,8   0,00   43,1   13,2    159 398   161     7      2  << SLOW
+Demon             0,0       start light   8,5    6,3  18,4   16,8   17,5   0,00   32,2   13,4    405 393   187     7      1  
+Demon             0,5       start light   8,4    6,3  18,0   15,6   17,5   0,00   38,7   13,5    405 393   187     7      1  
+Demon             0,8       start light   8,4    5,9  18,0   15,1   17,7   0,00   39,3   13,5    404 858   184     7      1  
+Demon             1,0       start light   8,4    5,9  18,0   14,8   17,6   0,00   37,0   13,2    404 858   184     7      1  
+Demon             0,0       real light   8,5    6,3  18,4   16,7   17,5   0,00   17,3   11,1    405 393   187     7      1  
+Demon             0,5       real light   8,4    6,3  18,0   15,6   17,6   0,00   24,8   12,0    405 393   187     7      1  
+Demon             0,8       real light   8,4    5,9  18,0   15,0   17,7   0,00   38,0   14,0    404 858   184     6      1  
+Demon             1,0       real light   3,4    2,0   7,8    7,2   43,3   0,00   35,4   13,1    223 769   117     1      0  << HE IS TOO DARK
+Scare             0,3 s     scare        9,1    6,7  18,8   23,2   15,1   0,00      -      -    398 757   175     8      1  
+Scare             0,8 s     scare        9,2    6,7  18,8   23,5   15,1   0,00      -      -    398 757   175     8      1  
+Scare             1,3 s     scare       16,5   11,4  39,6   37,3   12,6   0,00      -      -    402 590   178     8      1  
+Scare             1,8 s     scare        0,0    0,0   0,0    0,0  100,0   0,00      -      -         34    30     8      1  
+LOOK DONE

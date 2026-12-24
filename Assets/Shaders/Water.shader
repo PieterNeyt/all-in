@@ -37,6 +37,7 @@ Shader "All In/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "Assets/Shaders/Air.hlsl"
+            #include "Assets/Shaders/Doorway.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             float4 _Deep, _Absorb, _Glass, _GlassPlace, _RoomLow, _RoomHigh, _Drip;
@@ -54,6 +55,7 @@ Shader "All In/Water"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 rest : TEXCOORD1;
+                DoorwayCut cut;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -63,6 +65,7 @@ Shader "All In/Water"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 output.positionWS = TransformObjectToWorld(input.position.xyz);
+                output.cut = CutByDoorway(output.positionWS);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.rest = input.position.xyz;
                 return output;

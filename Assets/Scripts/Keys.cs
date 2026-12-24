@@ -37,12 +37,12 @@ public static class Keys
         new Deed("Tug the chain", "Keyboard/r", "", "Gamepad/rightShoulder"),
         new Deed("Talk", "Keyboard/v", "", "Gamepad/leftShoulder"),
         new Deed("Point", "Mouse/middleButton", "Keyboard/t", "Gamepad/rightStickPress"),
-        new Deed("Put down, throw", "Keyboard/g", "", "Gamepad/rightTrigger"),
+        new Deed("Put down", "Keyboard/g", "", "Gamepad/rightTrigger"),
         new Deed("Suitcase", "Keyboard/x", "", "Gamepad/dpad/up"),
         new Deed("Guest book", "Keyboard/b", "", "Gamepad/buttonNorth"),
         new Deed("Your note", "Keyboard/n", "", "Gamepad/dpad/down"),
-        new Deed("Next page", "Keyboard/pageDown", "", "Gamepad/dpad/right"),
-        new Deed("Page before", "Keyboard/pageUp", "", "Gamepad/dpad/left"),
+        new Deed("Next slot", "Keyboard/pageDown", "", "Gamepad/dpad/right"),
+        new Deed("Slot before", "Keyboard/pageUp", "", "Gamepad/dpad/left"),
         new Deed("Other body, alone", "Keyboard/tab", "", "Gamepad/select"),
         new Deed("Slot 1", "Keyboard/1", "", ""),
         new Deed("Slot 2", "Keyboard/2", "", ""),
@@ -169,6 +169,9 @@ public static class Keys
 
     public static string NameOf(Do what) => deeds[(int)what].Name;
 
+    // The others belong to the evening before the nights.
+    public static bool IsUsed(Do what) => !(what is Do.Focus or Do.Tug or Do.Point or Do.Case or Do.Book or Do.Note or Do.Body);
+
     // The key for this on what the player holds in the hands now. A dash when there is none.
     public static string Cap(Do what)
     {
@@ -244,8 +247,8 @@ public static class Keys
     {
         string path = deeds[(int)what].Paths[slot];
         if (path == "") return null;
-        foreach (Deed deed in deeds)
-            if (deed != deeds[(int)what] && Array.IndexOf(deed.Paths, path) >= 0) return deed.Name;
+        for (Do other = 0; (int)other < Count; other++)
+            if (other != what && IsUsed(other) && Array.IndexOf(deeds[(int)other].Paths, path) >= 0) return NameOf(other);
         return null;
     }
 }

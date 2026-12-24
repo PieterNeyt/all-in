@@ -1,0 +1,94 @@
+RATES
+  48000 Hz: pieces/s 49,97, 100 Hz -2,2 dB, 300 -0,4, 1000 -0,2, 3000 -0,1, 10.5 kHz folds to -56
+  44100 Hz: pieces/s 49,97, 100 Hz -2,2 dB, 300 -0,4, 1000 -0,2, 3000 -0,1, 10.5 kHz folds to -58
+  32000 Hz: pieces/s 49,98, 100 Hz -2,2 dB, 300 -0,4, 1000 -0,2, 3000 -0,1, 10.5 kHz folds to -56
+  22050 Hz: pieces/s 49,98, 100 Hz -2,2 dB, 300 -0,4, 1000 -0,2, 3000 -0,1
+  16000 Hz: pieces/s 49,95, 100 Hz -2,2 dB, 300 -0,4, 1000 -0,2, 3000 -0,1
+  11025 Hz: pieces/s 49,96, 100 Hz -2,2 dB, 300 -0,4, 1000 -0,2, 3000 -0,2, mirror of 3 kHz at -66
+   8000 Hz: pieces/s 49,98, 100 Hz -2,2 dB, 300 -0,4, 1000 -0,2, 3000 -0,4, mirror of 3 kHz at -73
+CODEC packet 165 bytes, 66 kbit/s bare
+  speech at -19: signal to noise 19,3 dB
+  speech at -19: signal to noise 23,4 dB
+  speech at -32: signal to noise 19,4 dB
+  speech at -32: signal to noise 23,6 dB
+  speech at -45: signal to noise 19,6 dB
+  speech at -45: signal to noise 23,8 dB
+WIRE loss 0% jitter 20 ms clocks 0 ppm 5 min 60 fps: too late 0,0%, holes 0,0%, delay 93 ms (95% 94, most 97), 30 of it the line; speed 0,999-1,002
+WIRE loss 0% jitter 50 ms clocks 0 ppm 5 min 60 fps: too late 0,0%, holes 0,0%, delay 123 ms (95% 125, most 125), 30 of it the line; speed 0,998-1,002
+WIRE loss 0% jitter 80 ms clocks 0 ppm 5 min 60 fps: too late 0,1%, holes 0,0%, delay 153 ms (95% 155, most 157), 30 of it the line; speed 0,998-1,003
+WIRE loss 1% jitter 20 ms clocks 0 ppm 5 min 60 fps: too late 0,0%, holes 0,8%, delay 94 ms (95% 94, most 96), 30 of it the line; speed 0,999-1,001
+WIRE loss 1% jitter 50 ms clocks 0 ppm 5 min 60 fps: too late 0,0%, holes 0,9%, delay 123 ms (95% 125, most 125), 30 of it the line; speed 0,999-1,002
+WIRE loss 1% jitter 80 ms clocks 0 ppm 5 min 60 fps: too late 0,1%, holes 1,1%, delay 152 ms (95% 154, most 155), 30 of it the line; speed 0,998-1,003
+WIRE loss 3% jitter 20 ms clocks 0 ppm 5 min 60 fps: too late 0,0%, holes 2,5%, delay 93 ms (95% 94, most 96), 30 of it the line; speed 0,999-1,001
+WIRE loss 3% jitter 50 ms clocks 0 ppm 5 min 60 fps: too late 0,0%, holes 2,9%, delay 123 ms (95% 124, most 125), 30 of it the line; speed 0,998-1,002
+WIRE loss 3% jitter 80 ms clocks 0 ppm 5 min 60 fps: too late 0,1%, holes 3,1%, delay 152 ms (95% 154, most 156), 30 of it the line; speed 0,998-1,003
+WIRE loss 5% jitter 20 ms clocks 0 ppm 5 min 60 fps: too late 0,0%, holes 3,7%, delay 93 ms (95% 94, most 96), 30 of it the line; speed 0,999-1,001
+WIRE loss 5% jitter 50 ms clocks 0 ppm 5 min 60 fps: too late 0,0%, holes 4,4%, delay 123 ms (95% 125, most 125), 30 of it the line; speed 0,998-1,002
+WIRE loss 5% jitter 80 ms clocks 0 ppm 5 min 60 fps: too late 0,1%, holes 4,7%, delay 152 ms (95% 154, most 157), 30 of it the line; speed 0,997-1,003
+WIRE loss 1% jitter 50 ms clocks 300 ppm 20 min 60 fps: too late 0,0%, holes 1,0%, delay 122 ms (95% 124, most 125), 30 of it the line; speed 0,998-1,002
+WIRE loss 1% jitter 50 ms clocks -300 ppm 20 min 60 fps: too late 0,0%, holes 1,0%, delay 125 ms (95% 126, most 135), 30 of it the line; speed 0,999-1,003
+WIRE loss 1% jitter 50 ms clocks 0 ppm 5 min 25 fps: too late 0,2%, holes 1,0%, delay 134 ms (95% 148, most 150), 30 of it the line; speed 0,995-1,004
+SENTENCES of 2 s, 50 ms jitter: too late 0,0%, holes inside 0,0%
+HITCH 0,1 s: after it the delay is at most 89 ms, above 250 ms for 0,0 s, 4 pieces too late
+HITCH 0,3 s: after it the delay is at most 273 ms, above 250 ms for 0,1 s, 0 pieces too late
+HITCH 0,6 s: after it the delay is at most 251 ms, above 250 ms for 0,1 s, 0 pieces too late
+HITCH 1,5 s: after it the delay is at most 369 ms, above 250 ms for 0,0 s, 0 pieces too late
+CLICKS begin, stop and one lost in a tone: largest step 1,1 times that of the tone itself
+OPEN MICROPHONE
+  room -70, voice -20: 0,0% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -70, voice -30: 0,0% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -70, voice -38: 0,1% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -70, voice -45: 0,7% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -60, voice -20: 0,0% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -60, voice -30: 0,0% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -60, voice -38: 0,1% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -60, voice -45: 1,1% of the speech not sent, 0,3% of the loud part, open in silence 0,0%
+  room -50, voice -20: 0,0% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -50, voice -30: 0,2% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -50, voice -38: 1,5% of the speech not sent, 0,6% of the loud part, open in silence 0,0%
+  room -50, voice -45: 91,7% of the speech not sent, 75,0% of the loud part, open in silence 0,0%
+  room -42, voice -20: 0,1% of the speech not sent, 0,0% of the loud part, open in silence 0,0%
+  room -42, voice -30: 1,5% of the speech not sent, 0,6% of the loud part, open in silence 0,0%
+  room -42, voice -38: 95,7% of the speech not sent, 78,6% of the loud part, open in silence 0,0%
+  room -42, voice -45: 100,0% of the speech not sent, 82,2% of the loud part, open in silence 0,0%
+  keyboard, clicks of -6 dB, two a second: sent 0% of the time
+  keyboard, clicks of -20 dB, two a second: sent 0% of the time
+  keyboard, clicks of -30 dB, two a second: sent 0% of the time
+LOUDNESS between friends (usual level after the gain of TalkVoice, wanted -19)
+  microphone at -10: 3 after 1 s, 3 after 5 s, -10 after 20 s, -10 after 60 s; largest jump 13,0 dB
+  microphone at -19: -6 after 1 s, -6 after 5 s, -19 after 20 s, -19 after 60 s; largest jump 12,5 dB
+  microphone at -28: -15 after 1 s, -15 after 5 s, -19 after 20 s, -19 after 60 s; largest jump 3,5 dB
+  microphone at -37: -24 after 1 s, -24 after 5 s, -19 after 20 s, -19 after 60 s; largest jump 5,1 dB
+  microphone at -46: -33 after 1 s, -33 after 5 s, -28 after 20 s, -28 after 60 s; largest jump 5,1 dB
+DEMON hears (metres; plan: voice 6, whisper 2)
+  ordinary, first 3 s: half of the time 4,0, one in ten 6,2, most 6,9; level known -32
+  ordinary, next 40 s: half of the time 2,0, one in ten 6,0, most 7,9; level known -26
+  whisper (-15 dB): half of the time 0,0, one in ten 0,0, most 2,0; level known -26
+  shout (+14 dB): half of the time 7,5, one in ten 10,9, most 11,0; level known -26
+  whisper for 5 min (-15 dB): half of the time 0,0, one in ten 2,0, most 3,8; level known -32
+  ordinary after that: half of the time 3,9, one in ten 8,5, most 10,5; level known -32
+  ordinary, first 3 s: half of the time 3,0, one in ten 5,9, most 6,3; level known -32
+  ordinary, next 40 s: half of the time 2,0, one in ten 5,6, most 6,9; level known -26
+  whisper (-15 dB): half of the time 0,0, one in ten 0,0, most 2,0; level known -26
+  shout (+14 dB): half of the time 7,3, one in ten 10,9, most 11,0; level known -26
+  whisper for 5 min (-15 dB): half of the time 0,0, one in ten 2,0, most 2,9; level known -32
+  ordinary after that: half of the time 4,2, one in ten 8,4, most 9,3; level known -32
+TOGETHER (in one ear; above 0 dB the card cuts it)
+  1 at -19, slider 100%: peak -7,4 dB, 0 samples cut of 400000
+  2 at -19, slider 100%: peak -3,3 dB, 0 samples cut of 400000
+  3 at -19, slider 100%: peak -2,2 dB, 0 samples cut of 400000
+  1 at -19, slider 200%: peak -7,4 dB, 0 samples cut of 400000
+  2 at -19, slider 200%: peak -1,7 dB, 0 samples cut of 400000
+  3 at -19, slider 200%: peak -0,9 dB, 0 samples cut of 400000
+  1 at -19, slider 300%: peak -7,4 dB, 0 samples cut of 400000
+  2 at -19, slider 300%: peak -1,6 dB, 0 samples cut of 400000
+  3 at -19, slider 300%: peak -0,3 dB, 0 samples cut of 400000
+  1 at -30, slider 100%: peak -7,4 dB, 0 samples cut of 400000
+  2 at -30, slider 100%: peak -3,3 dB, 0 samples cut of 400000
+  3 at -30, slider 100%: peak -2,2 dB, 0 samples cut of 400000
+  1 at -30, slider 200%: peak -7,4 dB, 0 samples cut of 400000
+  2 at -30, slider 200%: peak -1,7 dB, 0 samples cut of 400000
+  3 at -30, slider 200%: peak -0,9 dB, 0 samples cut of 400000
+  1 at -30, slider 300%: peak -7,4 dB, 0 samples cut of 400000
+  2 at -30, slider 300%: peak -1,6 dB, 0 samples cut of 400000
+  3 at -30, slider 300%: peak -0,3 dB, 0 samples cut of 400000

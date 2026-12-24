@@ -1,0 +1,6 @@
+const S=require('./scene');
+const names=["Silver cutlery","False teeth","Telephone receiver","Pocket watch","Room keys","Porcelain doll","Silver teapot","Stuffed crow","Music box","Guest suitcase","Candelabrum","Rusty helmet","Copper basin","Jar with an eye","Golden frame","Skeleton","Golden chair","Golden clock","Bust of the host","Warm egg","Mask on a stick","Heart of the host","Small coffin"];
+module.exports=names.map(n=>{const L=S.parts(S.A+'/Models/'+n+'.prefab').filter(x=>x.on);const v=L.flatMap(x=>x.mesh.p.map(p=>S.put(x.m,p)));
+ const own=L.map(x=>[0,1,2].map(k=>[Math.min(...x.mesh.p.map(p=>p[k])),Math.max(...x.mesh.p.map(p=>p[k]))]));const wrong=[0,1,2].map(k=>[Math.min(...own.map(o=>o[k][0])),Math.max(...own.map(o=>o[k][1]))]);
+ const b=[0,1,2].map(k=>{let a=9,c=-9;for(const p of v){a=Math.min(a,p[k]);c=Math.max(c,p[k])}return[a,c]});return{n,v,b,wrong,parts:L.length,L}});
+if(require.main===module)for(const l of module.exports)console.log(l.n.padEnd(20),'parts',l.parts,'size',l.b.map(q=>(q[1]-q[0]).toFixed(2)).join(' x '),'from',l.b.map(q=>q[0].toFixed(2)).join(' '),JSON.stringify(l.b)===JSON.stringify(l.wrong)?'':'BOUNDS OFF '+l.wrong.map(q=>(q[1]-q[0]).toFixed(2)).join(' x '));

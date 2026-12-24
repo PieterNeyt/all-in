@@ -1,0 +1,22 @@
+OK    begin: Driver in Bedroom, door locked, order 6 3 2 9 5, 50 pieces of loot, vsync 0, hunter off
+OK    the six places of the key: 0 Open, 1 Open, 2 Open, 3 Lift, 4 Pull out, 5 Open, 
+OK    the key: it lay in place 2
+OK    door open and the stare: took 5,0 s, he stands at (-4.5, 0.0, 6.2) in Hall, 300 s left
+OK    in Hall: 54 fps, worst frame 28 ms
+OK    door Hall UpperLeft to Chair room: 59 fps, worst frame 24 ms
+OK    door Hall UpperRight to Arched corridor: 58 fps, worst frame 27 ms
+OK    door Arched corridor Next to Portrait gallery: 63 fps, worst frame 20 ms
+OK    loot in sight: Pocket watch from place 13 (Open) in Portrait gallery, has PocketWatch
+OK    loot that is shut in: Pocket watch from place 18 (Inside) in Portrait gallery, has PocketWatch, PocketWatch
+OK    something large: Bust of the host, laid there by the trial in Portrait gallery, 35% slower
+WRONG home with it: waited 3 s for the leaves to turn
+OK    the door shut: night 1 over, order 6 3 2 9 5 became 2 5 3 9 6
+OK    sell: Bust of the host for 20, Pocket watch for 2, Pocket watch for 2, 24 coins
+OK    buy a torch: "Buy the torch for 5. Light. He sees it too.", 19 coins left; a game that stops now goes on with 19
+OK    the next night: night 2, 299 s left, 50 new pieces of loot
+OK    a room of the new order: Arched corridor, 48 fps, worst frame 27 ms
+OK    caught, alone: without the hunter, in Arched corridor, night 2 over, 19 coins
+OK    to the menu: there
+OK    continue: night 2, 19 coins, 1 things of Gerald
+OK    and the night after: night 3
+NIGHT NOT OK: 1 wrong

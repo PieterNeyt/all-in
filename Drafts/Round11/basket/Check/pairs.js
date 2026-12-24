@@ -1,0 +1,8 @@
+// Several pieces at once: how deep they are in each other, and through side and ropes. Before and after.
+const{make,out,old,all}=require('./pile');const m=make(.16,.4,.012,90),by=n=>all.find(l=>l.n===n);
+const into=(a,b)=>{const g={};for(const p of a){const k=Math.round(p[0]*80)+','+Math.round(p[2]*80);const q=g[k]??=[9,-9];q[0]=Math.min(q[0],p[1]);q[1]=Math.max(q[1],p[1])}let d=0;for(const p of b){const q=g[Math.round(p[0]*80)+','+Math.round(p[2]*80)];if(q)d=Math.max(d,Math.min(p[1]-q[0],q[1]-p[1]))}return d};
+const row=(L)=>{const o=L.map(old),n=m(L).map(x=>x.pts);const w=P=>{let deep=0;for(let i=0;i<P.length;i++)for(let j=0;j<i;j++)deep=Math.max(deep,into(P[j],P[i]));const e=P.map(out);return[deep,Math.max(...e.map(x=>x[0])),Math.max(...e.map(x=>x[1]))].map(x=>(x*100).toFixed(1).padStart(5)).join(' ')};return[w(o),w(n)]};
+for(const L of[['Room keys','Pocket watch'],['Silver teapot','Stuffed crow'],['Guest suitcase','Copper basin'],['Small coffin','Golden chair'],['Skeleton','Bust of the host','Golden clock'],['Silver cutlery','Rusty helmet','Golden frame','Small coffin'],['Porcelain doll','Music box','Jar with an eye','Warm egg','Candelabrum','Room keys']]){const[a,b]=row(L.map(by));console.log(L.join(' + ').padEnd(95),'before',a,'  after',b)}
+let s=1;const rnd=()=>(s=s*48271%2147483647)/2147483647;let wa=[0,0,0],wb=[0,0,0];
+for(let i=0;i<60;i++){const[a,b]=row(Array.from({length:2+Math.floor(rnd()*4)},()=>all[Math.floor(rnd()*all.length)]));a.trim().split(/\s+/).forEach((x,k)=>wa[k]=Math.max(wa[k],+x));b.trim().split(/\s+/).forEach((x,k)=>wb[k]=Math.max(wb[k],+x))}
+console.log('60 random loads of 2 to 5, worst in each other / side / ropes in cm: before',wa,'after',wb);

@@ -42,7 +42,7 @@ public static class NightSound
         batch.Four("Cold door shuts", 0.54f, () => InRoom(ColdDoorShuts(), 2.6f, 1.8f, 0.3f));
         batch.Four("Let loose", 0.42f, () => InRoom(LetLoose(), 2.2f, 1.6f, 0.25f));
         batch.Short("Steps come down", 0.3f, () => InRoom(StepsComeDown(), 7f, 3f, 0.6f));
-        batch.Four("Host step", 0.24f, () => InRoom(HostStep(), 0.8f, 1f, 0.2f));
+        batch.Four("Host step", 0.4f, () => InRoom(HostStep(), 0.8f, 1f, 0.2f));
         batch.Four("Chalk writes", 0.1f, () => InRoom(Chalk(), 1.4f, 1f, 0.2f));
 
         batch.Short("Book shuts", 0.32f, () => InRoom(BookShuts(), 1.8f, 1.6f, 0.3f));

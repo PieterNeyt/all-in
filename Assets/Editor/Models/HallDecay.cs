@@ -13,21 +13,21 @@ public static class HallDecay
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
     static Vector2 H(float x, float y) => new Vector2(x, y);
 
-    public static GameObject[] All() => new[] { CobwebCorner(), CobwebWide(), CobwebStrands(), DustSheet(), CandleCluster(), TornBanner(), Spider() };
+    public static GameObject[] All() => new[] { CobwebCorner(), CobwebWide(), CobwebStrands(), DustSheet(), CandleCluster(), TornBanner(), HalfBanner(), Spider(), StairCandles.Build() };
 
     static Vector3 OnSpoke(Vector3 hub, Vector3 anchor, float t, float sag) => Vector3.Lerp(hub, anchor, t) + Vector3.down * (sag * 2.4f * t * (1f - t));
 
     // Spokes from the hub to every anchor, and rings that hang through between them. The last anchor meets the first one again.
     static void Orb(Sculpt s, Vector3 hub, Vector3[] anchors, int rings, float sag, float thick, Func<int, int, bool> isGone)
     {
-        foreach (Vector3 anchor in anchors) HallFurniture.Thread(s, hub, anchor, sag * 0.6f, thick * 1.3f, 12);
+        foreach (Vector3 anchor in anchors) HallFurniture.Thread(s, hub, anchor, sag * 0.6f, thick * 1.3f, 5);
         for (int i = 0; i < anchors.Length; i++)
             for (int ring = 1; ring <= rings; ring++)
             {
                 if (isGone(i, ring)) continue;
                 // A spiral: every ring ends where the next one begins.
                 Vector3 On(int spoke, float turns) => OnSpoke(hub, anchors[spoke % anchors.Length], turns / (rings + 1.4f), sag);
-                HallFurniture.Thread(s, On(i, ring + i / (float)anchors.Length), On(i + 1, ring + (i + 1f) / anchors.Length), sag * (0.15f + 0.45f * ring / rings) * (1f + 0.6f * Mathf.Sin(i * 2.3f + ring * 1.7f)), thick, 6);
+                HallFurniture.Thread(s, On(i, ring + i / (float)anchors.Length), On(i + 1, ring + (i + 1f) / anchors.Length), sag * (0.15f + 0.45f * ring / rings) * (1f + 0.6f * Mathf.Sin(i * 2.3f + ring * 1.7f)), thick, 2);
             }
     }
 
@@ -47,8 +47,8 @@ public static class HallDecay
         }
         Vector3 hub = V(0.36f, -0.4f, 0.38f);
         Vector3[] large = Around(1.4f);
-        Orb(s, hub, large, 17, 0.05f, 0.0012f, (spoke, ring) => (spoke * 7 + ring * 5) % 23 == 0 || (spoke == 13 || spoke == 14) && ring > 10 || spoke == 4 && ring > 13);
-        Orb(s, V(0.15f, -0.17f, 0.14f), Around(0.62f), 11, 0.025f, 0.001f, (spoke, ring) => (spoke * 5 + ring * 3) % 13 == 0 || spoke == 8 && ring > 6);
+        Orb(s, hub, large, 12, 0.05f, 0.0014f, (spoke, ring) => (spoke * 7 + ring * 5) % 23 == 0 || (spoke == 13 || spoke == 14) && ring > 7 || spoke == 4 && ring > 9);
+        Orb(s, V(0.15f, -0.17f, 0.14f), Around(0.62f), 7, 0.025f, 0.0012f, (spoke, ring) => (spoke * 5 + ring * 3) % 13 == 0 || spoke == 8 && ring > 4);
         for (int i = 0; i < 9; i++)
         {
             Vector3 top = OnSpoke(hub, large[i], 0.25f + i % 3 * 0.25f, 0.05f), end = top + V(0.02f * Mathf.Sin(i * 2f), -0.12f - 0.07f * (i * 4 % 7), 0.015f * Mathf.Sin(i));
@@ -56,7 +56,7 @@ public static class HallDecay
             if (i % 2 == 0) Tuft(s, end, 0.6f + 0.1f * i);
         }
         // Loose ends that caught on the wall and on each other.
-        for (int i = 0; i < 14; i++) HallFurniture.Thread(s, OnSpoke(hub, large[i], 0.4f + 0.04f * (i * 3 % 7), 0.05f), OnSpoke(hub, large[i + 4], 0.55f + 0.04f * (i * 5 % 9), 0.05f), 0.05f + 0.015f * (i % 4), 0.0009f, 10);
+        for (int i = 0; i < 14; i++) HallFurniture.Thread(s, OnSpoke(hub, large[i], 0.4f + 0.04f * (i * 3 % 7), 0.05f), OnSpoke(hub, large[i + 4], 0.55f + 0.04f * (i * 5 % 9), 0.05f), 0.05f + 0.015f * (i % 4), 0.0009f, 4);
         model.Part("Web", null, Vector3.zero, s);
         return model.Save();
     }
@@ -68,7 +68,7 @@ public static class HallDecay
         var s = new Sculpt();
         Vector3[] anchors = Enumerable.Range(0, 19).Select(i => Quaternion.Euler(0f, 0f, i * 360f / 19f + 7f * Mathf.Sin(i * 2.1f)) * V(1.1f + 0.12f * Mathf.Sin(i * 1.7f), 0f, 0.03f * Mathf.Sin(i * 3f))).ToArray();
         Vector3 hub = V(0.06f, 0.05f, 0.02f);
-        Orb(s, hub, anchors, 23, 0.045f, 0.0012f, (spoke, ring) => (spoke == 12 || spoke == 13) && ring > 9 || spoke == 14 && ring > 16 || spoke == 11 && ring > 19 || (spoke * 7 + ring * 3) % 29 == 0);
+        Orb(s, hub, anchors, 15, 0.045f, 0.0014f, (spoke, ring) => (spoke == 12 || spoke == 13) && ring > 6 || spoke == 14 && ring > 10 || spoke == 11 && ring > 12 || (spoke * 7 + ring * 3) % 29 == 0);
         for (int i = 0; i < 12; i++)
         {
             Vector3 loose = OnSpoke(hub, anchors[12 + i % 3], 0.42f + 0.045f * i, 0.045f);
@@ -88,10 +88,10 @@ public static class HallDecay
             float length = 0.35f + 0.85f * (i * 7 % 26) / 25f, angle = i * 2.4f, away = 0.02f + 0.0055f * i;
             return V(Mathf.Cos(angle) * away + 0.025f * Mathf.Sin(t * 5f + i), -t * length, Mathf.Sin(angle) * away * 0.6f + 0.02f * Mathf.Sin(t * 4f + i * 2f));
         }
-        for (int i = 0; i < 60; i++)
+        for (int i = 0; i < 45; i++)
         {
-            for (int k = 0; k < 16; k++) HallFurniture.Thread(s, Hang(i, k / 16f), Hang(i, (k + 1f) / 16f), 0f, i % 4 == 0 ? 0.0016f : 0.0011f, 1);
-            for (int k = 0; k < 3; k++) HallFurniture.Thread(s, Hang(i, 0.15f + 0.2f * k), Hang(i + 3, 0.22f + 0.2f * k), 0.04f + 0.02f * k, 0.0009f, 8);
+            for (int k = 0; k < 5; k++) HallFurniture.Thread(s, Hang(i, k / 5f), Hang(i, (k + 1f) / 5f), 0f, i % 4 == 0 ? 0.0017f : 0.0013f, 1);
+            for (int k = 0; k < 2; k++) HallFurniture.Thread(s, Hang(i, 0.15f + 0.3f * k), Hang(i + 3, 0.22f + 0.3f * k), 0.04f + 0.03f * k, 0.0011f, 3);
             // Dust gathers where a thread ends.
             if (i % 3 == 0) Tuft(s, Hang(i, 1f), 1f);
         }
@@ -164,18 +164,25 @@ public static class HallDecay
             if (i == 0) flame = model.Part("Candle", null, foot + Vector3.up * high, fire);
             else model.Copy(flame, foot + Vector3.up * high);
         }
+        // Yellow, with the dirt of the floor in it: only the top lets the light through.
+        s.Shade(0, (p, n, c) => new Color(c.r * Mathf.Lerp(0.42f, 0.85f, p.y / 0.4f), c.g * Mathf.Lerp(0.32f, 0.68f, p.y / 0.4f), c.b * Mathf.Lerp(0.2f, 0.46f, p.y / 0.4f), c.a));
         model.Part("Wax", null, Vector3.zero, s);
         return model.Save();
     }
 
     // Hangs from its rod at the origin, the front looks along +z.
-    public static GameObject TornBanner()
+    public static GameObject TornBanner() => Banner("Torn banner", x => 3.35f - 0.32f * Mathf.Abs(x));
+
+    // Somebody hung on to it.
+    static GameObject HalfBanner() => Banner("Half banner", x => 2.2f + 1.05f * x + 0.1f * Mathf.Sin(x * 9f));
+
+    static GameObject Banner(string name, Func<float, float> long_)
     {
-        const float half = 0.62f, length = 3.35f;
-        var model = new Model("Torn banner");
+        const float half = 0.62f;
+        var model = new Model(name);
         var s = new Sculpt();
-        // The hem has worn away in threads, a little lower in the middle.
-        float Hem(float x) => length - 0.32f * Mathf.Abs(x) + 0.03f * Mathf.Sin(x * 31f) + 0.02f * Mathf.Sin(x * 53f + 1f);
+        // The hem has worn away in threads.
+        float Hem(float x) => long_(x) + 0.03f * Mathf.Sin(x * 31f) + 0.02f * Mathf.Sin(x * 53f + 1f);
         Vector3 Cloth(float x, float t)
         {
             float y = t * Hem(x), narrow = 1f - 0.05f * Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI);
@@ -204,6 +211,8 @@ public static class HallDecay
         HallFurniture.Round(s, OldGold, dial + V(0f, 0f, 0.025f), Vector3.forward, H(0.024f, 0f), H(0.022f, 0.035f), H(0f, 0.045f));
 
         s.Tube(Castle.Iron, 0.026f, 18, V(-0.76f, 0f, 0f), V(0.76f, 0f, 0f));
+        // Up into the vault.
+        foreach (float side in Sides) for (int i = 0; i < 9; i++) Lean.Link(s, Castle.Iron, V(side * 0.68f, 0.12f + i * 0.19f, 0f), Vector3.up, 0.115f, 0.016f, i % 2 == 0);
         foreach (float side in Sides)
         {
             HallFurniture.Round(s, Castle.Iron, V(side * 0.76f, 0f, 0f), V(side, 0f, 0f), H(0.026f, 0f), H(0.05f, 0.02f), H(0.026f, 0.05f), H(0.045f, 0.08f), H(0f, 0.2f));

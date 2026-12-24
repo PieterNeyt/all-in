@@ -22,7 +22,7 @@ public class Pause : MonoBehaviour
                 held.HasControl = true;
                 held = null;
             }
-            if (Press.Pause && !Passage.IsShut) Open();
+            if (Press.Pause && !Passage.IsShut && !GreatDoor.IsEnd) Open();
             return;
         }
         // With two the story goes on, and can give the keyboard back behind the paper.
@@ -44,7 +44,7 @@ public class Pause : MonoBehaviour
         Show();
     }
 
-    static bool IsHeldByStory => NetStage.Now != null && NetStage.Now.Story != null && NetStage.Now.Story.State.IsHeld;
+    static bool IsHeldByStory => NetStage.Now != null && NetStage.Now.Story != null && NetStage.Now.Story.State.IsHeld || Hunter.Now != null && Hunter.Now.HoldsMe;
 
     void Hold()
     {
@@ -64,7 +64,7 @@ public class Pause : MonoBehaviour
         Paper.Button(card, "HOW TO PLAY", new Vector2(0f, 20f), Line, () => Cover(HowPage.Open));
         Paper.Button(card, "SETTINGS", new Vector2(0f, -40f), Line, () => Cover(SettingsPage.Open));
         Paper.Button(card, "MAIN MENU", new Vector2(0f, -100f), Line, Session.Home);
-        Paper.Write(card, "Dinner is at midnight. It will wait.", 17, new Vector2(0f, -168f), new Vector2(380f, 30f), TextAnchor.MiddleCenter, Paper.Faded);
+        Paper.Write(card, Session.IsTogether ? "He does not pause." : "For now, even he stands still.", 17, new Vector2(0f, -168f), new Vector2(380f, 30f), TextAnchor.MiddleCenter, Paper.Faded);
     }
 
     void Cover(Func<Action, Sheet> open)

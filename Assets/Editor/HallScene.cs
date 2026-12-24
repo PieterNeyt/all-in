@@ -79,7 +79,7 @@ public static partial class HallScene
         var midnight = clock.gameObject.AddComponent<Midnight>();
         Transform In(string name) => All(clock, n => n == name)[0];
         (midnight.Turn, midnight.HourHand, midnight.MinuteHand, midnight.Pupils, midnight.Jaw) = (In("Turn"), In("Hour hand"), In("Minute hand"), In("Pupils"), In("Jaw"));
-        midnight.Lamps = lamps.Where(l => l.name != "Great clock light" && l.name != "Dining light" && !l.name.StartsWith("Moon")).ToArray();
+        midnight.Lamps = lamps.Where(l => l.name != "Great clock light" && l.name != "Dining light" && l.name != "Stair light" && !l.name.StartsWith("Moon")).ToArray();
         midnight.FaceLight = lamps.First(l => l.name == "Great clock light");
         midnight.Viewers.Add(view);
         midnight.Voice = Sound("Great clock voice", clock, V(0f, 0f, 2f), null, 1f);
@@ -114,7 +114,7 @@ public static partial class HallScene
         unease.HourHand = All(unease.Clock, n => n == "Hour hand")[0];
         unease.MinuteHand = All(unease.Clock, n => n == "Minute hand")[0];
         unease.Voice = Sound("Creak", root, Vector3.zero, null, 1f);
-        unease.Creaks = Enumerable.Range(1, 3).Select(i => Clip($"Creak {i}")).ToArray();
+        unease.Creaks = Enumerable.Range(1, 3).Select(i => Clip($"Real/Old floor creaks {i}")).ToArray();
 
         (Canvas canvas, Image black) = Words(player, out Text keys);
         Partner partner = PlaySetup.AddPartner(player, V(-1.2f, 0f, 1.6f), 12f);
@@ -277,6 +277,8 @@ public static partial class HallScene
         data.renderPostProcessing = true;
         // Thin things like webs and railings shimmer without it.
         (data.antialiasing, data.antialiasingQuality) = (AntialiasingMode.TemporalAntiAliasing, AntialiasingQuality.High);
+        // As strong as FSR does it, for when that is off (AutoQuality).
+        data.taaSettings.contrastAdaptiveSharpening = 0.92f;
         return eye;
     }
 
@@ -351,7 +353,7 @@ public static partial class HallScene
         var intro = canvas.gameObject.AddComponent<Intro>();
         (intro.Film, intro.Screen, intro.SkipHint, intro.SkipBar) = (film, screen, hint, bar);
         EditorSceneManager.SaveScene(scene, StartPath);
-        EditorBuildSettings.scenes = new[] { "Assets/Scenes/Menu.unity", StartPath, ScenePath }.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+        EditorBuildSettings.scenes = new[] { "Assets/Scenes/Menu.unity", StartPath, ScenePath }.Select(p => new EditorBuildSettingsScene(p, true)).Concat(EditorBuildSettings.scenes.Where(s => s.path == "Assets/Scenes/Night.unity")).ToArray();
         return "ready";
     }
 }

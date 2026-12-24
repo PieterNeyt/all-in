@@ -1,0 +1,81 @@
+1600x900, Medium, last minute = 20 s left, brightness of the player 0 (has to be 0)
+                  place     when        mean median light middle black% blown% cpu ms gpu ms  triangles draws lamps shadow
+Hall              door      start       15,5   12,2  32,2   21,9    4,6   0,00   18,4   20,7  1 009 861   539    36      3  << SLOW
+Hall              middle    start       22,4   17,6  43,9   24,8    1,6   0,00   15,6   18,1    900 457   362    36      3  << SLOW
+Hall              far door  start       15,8   12,2  34,5   26,8    7,6   0,00   23,7   24,2  1 055 682   547    36      3  << SLOW
+   lamps start: Dining light 1,4, Dining light 1, Lamp light 16, Fire light 22, Lamp light 16, Clock light 5, Wall light 5, Wall light 5, Wall light 5, Wall light 6, Window light 22, Wall light 5, Wall light 6, Window light 22, Cloak light 24, Shelf light 4, Great clock light 12, Candle light 4, Candle light 4, Lantern light 3, Candle light 4, Candle light 4, Lantern light 3, Lamp light 6, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon 190 shadow, Moon 190 shadow, Chandelier light 150 shadow, Way light 12, Way light 12
+Hall              door      last        11,0    8,6  23,5   15,8   20,5   0,00   18,6   17,7  1 009 247   535    22      3  << SLOW
+Hall              middle    last        15,1   11,8  33,3    9,2    8,5   0,00   18,7   19,8    899 839   356    22      3  << SLOW
+Hall              far door  last        11,5    8,6  24,7   16,4   16,6   0,00   20,5   21,6  1 054 964   541    22      3  << SLOW
+   lamps last: Dining light 1,6, Dining light 0,9, Lamp light 0, Fire light 0, Lamp light 0, Clock light 0, Wall light 0, Wall light 0, Wall light 0, Wall light 6, Window light 22, Wall light 0, Wall light 6, Window light 22, Cloak light 24, Shelf light 4, Great clock light 12, Candle light 0, Candle light 0, Lantern light 0, Candle light 0, Candle light 0, Lantern light 0, Lamp light 6, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon window 5, Moon 190 shadow, Moon 190 shadow, Chandelier light 150 shadow, Way light 12, Way light 12
+Bedroom           door      start       16,4   10,2  39,2   14,2   14,3   0,00   21,1   18,6    408 228   316     7      2  << SLOW
+Bedroom           middle    start        6,8    3,5  12,9    8,6   16,5   0,00   19,0   17,7    351 228   266     7      2  << TOO DARK, NOTHING LIT, SLOW
+Bedroom           far door  start       15,3   12,2  32,2   28,1    4,3   0,00   13,5   16,8    454 557   250     7      2  << SLOW
+   lamps start: Moon 26 shadow, Desk 5, Fire 14 shadow, Lantern 22, Candle 4, Washing 9
+Bedroom           door      last        16,3   10,2  39,2   14,2   14,8   0,00   15,1   18,1    408 512   317     7      2  << SLOW
+Bedroom           middle    last         6,7    3,1  12,5    6,9   17,0   0,00   23,2   19,2    351 304   268     7      2  << SLOW
+Bedroom           far door  last        15,3   12,2  32,2   28,2    4,3   0,00   12,1   13,6    454 153   248     7      2  << TOO BRIGHT
+   lamps last: Moon 26 shadow, Desk 5, Fire 14 shadow, Lantern 22, Candle 4, Washing 9
+Arched corridor   door      start        3,9    0,4  11,0   17,3   45,3   0,00   12,1   11,8    270 793    85     6      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Arched corridor   middle    start        1,7    0,0   4,7    5,7   76,4   0,00   20,7   23,5    330 656   124     6      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+Arched corridor   hide      start        1,0    0,0   1,2    0,3   77,6   0,00   22,3   15,8    406 415   120     6      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+   lamps start: Wall light 1 4,2, Wall light 2 4,2, Wall light 3 4,2, Candle light 1 1,5, Candle light 2 1,5, Moon 10 shadow
+Arched corridor   door      last         0,2    0,0   0,0    0,1   99,7   0,00    9,7   11,2    270 793    85     1      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Arched corridor   middle    last         1,0    0,0   1,6    5,4   90,5   0,00   11,5   13,1    330 656   124     1      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Arched corridor   hide      last         0,1    0,0   0,0    0,0   99,6   0,00   14,3   14,0    406 415   120     1      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps last: Wall light 1 0, Wall light 2 0, Wall light 3 0, Candle light 1 0, Candle light 2 0, Moon 10 shadow
+Library           door      start        5,0    0,8  14,1   10,4   52,5   0,00   16,0   18,9    647 451   623     6      2  << TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+Library           middle    start        6,0    0,4  22,0    2,8   56,7   0,00   15,1   17,1    516 304   475     6      2  << TOO DARK, TOO MUCH BLACK, SLOW
+Library           hide      start        6,0    1,2  16,9    0,5   46,0   0,00   11,6   13,2    246 572   169     6      2  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps start: Moon shaft 520 shadow, Table light right 13, Table light left 6, Nook candle 9 shadow, Shelf light 9, Gallery light 11
+Library           door      last         0,4    0,0   0,0    0,0   95,2   0,00   14,0   15,2    414 069   377     1      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Library           middle    last         0,0    0,0   0,0    0,0   99,4   0,00   12,5   14,2    307 333   261     1      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Library           hide      last         0,1    0,0   0,0    0,0   99,8   0,00   12,5   13,1    180 385   101     1      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps last: Moon shaft 0, Table light right 0, Table light left 0, Nook candle 0, Shelf light 0, Gallery light 11
+BathHouse         door      start        2,2    0,4   5,1    1,3   69,0   0,00   13,3   15,4    404 722   145     3      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+BathHouse         middle    start        2,9    0,8   6,3    0,8   61,5   0,00   13,7   12,7    392 823   124     3      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+BathHouse         hide      start        1,2    0,4   3,1    3,3   75,9   0,00   14,0   15,8    307 828    95     3      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps start: Skylight 52 shadow, Lantern 9, Fire 1,5
+BathHouse         door      last         0,0    0,0   0,0    0,0   99,9   0,00   20,8   16,0    319 025   111     0      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+BathHouse         middle    last         0,0    0,0   0,0    0,0   99,9   0,00   18,6   15,8    319 099    95     0      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+BathHouse         hide      last         0,0    0,0   0,0    0,0  100,0   0,00   11,7   14,0    225 741    71     0      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps last: Skylight 0, Lantern 0, Fire 0
+Chair room        door      start        2,2    0,0   7,5    6,3   71,1   0,00   15,2   16,7    346 033   180     3      2  << TOO DARK, NOTHING LIT, TOO MUCH BLACK, SLOW
+Chair room        middle    start        1,8    0,0   5,5    1,2   73,7   0,00   14,5   15,9    529 424   155     3      2  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Chair room        hide      start        0,3    0,0   0,8    0,1   90,7   0,00   12,2   14,3    366 528   123     3      2  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps start: Bare lamp 24 shadow, Clean chair spot 90 shadow, Window 12
+Chair room        door      last         0,1    0,0   0,0    0,9   98,8   0,00   10,2   12,2    286 555   133     0      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Chair room        middle    last         0,1    0,0   0,0    0,0   99,9   0,00   12,0   13,9    395 475   117     0      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Chair room        hide      last         0,0    0,0   0,0    0,0  100,0   0,00   10,5   12,0    317 037    97     0      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps last: Bare lamp 0, Clean chair spot 0, Window 0
+Portrait gallery  door      start        3,2    0,4   8,6   10,5   65,1   0,00   11,7   14,0    295 794   217     8      2  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Portrait gallery  middle    start        2,1    0,0   4,7    2,6   67,6   0,00   12,5   14,8    434 249   251     8      2  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Portrait gallery  hide      start        1,3    0,0   2,0    0,1   82,6   0,00    9,0   13,9    324 054   134     8      2  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps start: Moon 1 20 shadow, Moon 2 20 shadow, Frame light 4,5, Wall light 1 4, Wall light 2 4, Wall light 3 4, Wall light 4 4, Candle light 2,2
+Portrait gallery  door      last         0,2    0,0   0,0    0,1   99,7   0,00   13,2   15,0    220 093   169     2      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Portrait gallery  middle    last         1,0    0,0   0,8    1,9   87,8   0,00   14,4   16,4    342 909   207     2      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Portrait gallery  hide      last         0,2    0,0   0,0    0,0   99,7   0,00    9,9   11,4    227 005    95     2      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps last: Moon 1 0, Moon 2 0, Frame light 0, Wall light 1 0, Wall light 2 0, Wall light 3 0, Wall light 4 4, Candle light 2,2
+Dining hall       door      start        3,7    1,6  10,2    3,2   33,6   0,00   12,3   14,5  1 036 040   565     8      1  << TOO DARK, NOTHING LIT
+Dining hall       middle    start        3,5    1,2  12,2    3,5   38,6   0,00   11,8   13,9    776 012   308     8      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Dining hall       hide      start        1,6    0,8   2,7    0,8   35,1   0,00   13,4   15,7    493 407   126     8      1  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps start: Chandelier 44, Moon behind the host 26 shadow, Fire 1 19, Fire 2 19, Fire 3 19, Fire 4 19, Moon left 12, Moon right 12
+Dining hall       door      last         0,6    0,0   0,4    0,4   94,5   0,00   11,8   13,5    921 267   475     2      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Dining hall       middle    last         0,1    0,0   0,0    0,1   99,0   0,00   10,6   12,4    678 163   245     2      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+Dining hall       hide      last         0,4    0,0   0,4    0,0   92,9   0,00   13,4   15,4    421 837    91     2      0  << TOO DARK, NOTHING LIT, TOO MUCH BLACK
+   lamps last: Chandelier 0, Moon behind the host 0, Fire 1 0, Fire 2 0, Fire 3 0, Fire 4 0, Moon left 12, Moon right 12
+Shop              1,3 m     start       11,4    7,1  24,7   26,0   17,2   0,00   12,4   14,1    121 911   150     7      2  
+Shop              2,6 m     start        9,9    4,7  29,0   15,7   18,6   0,00   12,4   14,5    159 446   162     7      2  
+Demon             0,0       start light   1,6    0,0   4,7    5,4   76,9   0,00   11,9   14,2    404 931   187     6      1  << HE IS TOO DARK
+Demon             0,5       start light   1,6    0,0   4,7    5,0   77,2   0,00   13,2   14,5    404 931   187     6      1  << HE IS TOO DARK
+Demon             0,8       start light   1,6    0,0   4,7    4,8   77,4   0,00   10,9   13,1    404 396   184     6      1  << HE IS TOO DARK
+Demon             1,0       start light   1,5    0,0   4,3    4,4   77,5   0,00   11,9   13,9    404 396   184     6      1  << HE IS TOO DARK
+Demon             0,0       real light   1,6    0,0   4,7    5,3   76,9   0,00   11,4   13,7    404 931   187     6      1  << HE IS TOO DARK
+Demon             0,5       real light   1,6    0,0   4,7    5,0   77,2   0,00   13,2   15,4    404 931   187     6      1  << HE IS TOO DARK
+Demon             0,8       real light   1,6    0,0   4,7    4,8   77,4   0,00   11,5   13,9    404 396   184     5      1  << HE IS TOO DARK
+Demon             1,0       real light   0,0    0,0   0,0    0,0   99,9   0,00   10,5   12,4    223 461   117     0      0  << HE IS TOO DARK
+Scare             0,3 s     scare        1,9    0,0   5,1    8,2   66,0   0,00      -      -    398 295   175     7      1  
+Scare             0,8 s     scare        2,0    0,0   5,1    8,7   65,8   0,00      -      -    398 295   175     7      1  
+Scare             1,3 s     scare       10,1    0,8  33,3   33,6   47,6   0,00      -      -    402 128   178     7      1  
+Scare             1,8 s     scare        0,0    0,0   0,0    0,0  100,0   0,00      -      -         34    30     7      1  
+LOOK DONE

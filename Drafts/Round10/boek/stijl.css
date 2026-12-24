@@ -1,0 +1,19 @@
+/* Kort uitgangspunt, nog niet gerenderd. Meer in stijl-basis.css. */
+@font-face { font-family: Titel; src: url("../../../Assets/Resources/Fonts/Title.ttf"); }
+@font-face { font-family: Woorden; src: url("../../../Assets/Resources/Fonts/Words.ttf"); }
+@page { size: 297mm 210mm; margin: 0; }
+:root { --nacht: #130b0a; --ivoor: #ece1c8; --stil: #b8a88c; --rood: #8c1c22; --vuur: #e2574a; --inkt: #2a1613; --goud: #d8a858; --lijn: #5a4034; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 11.5pt/1.4 Woorden, sans-serif; color: var(--ivoor); background: var(--nacht); -webkit-print-color-adjust: exact; }
+section { position: relative; width: 297mm; height: 210mm; overflow: hidden; break-after: page; background: var(--nacht); padding: 11mm 12mm 0; }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+h1 { font: 400 26pt/1.02 Titel; min-height: 15mm; } h2 { font: 400 15.5pt/1.12 Titel; color: var(--goud); }
+footer { position: absolute; left: 12mm; right: 12mm; bottom: 5mm; display: flex; justify-content: space-between; font-size: 9pt; color: var(--stil); }
+.geheim::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3mm; background: var(--rood); }
+.vol { padding: 0; } .vol > img { position: absolute; inset: 0; }
+.vol .tekst { position: absolute; left: 0; right: 0; bottom: 0; padding: 40mm 12mm 15mm; background: linear-gradient(#0d070600, #0d0706f0 45%); }
+.toen .vak { display: grid; grid-template-columns: 122mm 1fr; gap: 12mm; } .toen .foto { height: 88mm; }
+.q { background: var(--ivoor); color: var(--inkt); padding: 2.6mm 4mm; margin-bottom: 3mm; overflow-wrap: anywhere; } .q i { display: block; font-style: normal; font-size: 8.6pt; color: var(--rood); }
+.scene .foto { position: absolute; left: 0; right: 0; top: 0; height: 88mm; } .scene .vak { position: absolute; left: 12mm; right: 12mm; top: 92mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm 10mm; }
+.spoiler { background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; } .spoiler h1 { font-size: 78pt; color: var(--vuur); }
+.prompts { background: var(--ivoor); color: var(--inkt); } .prompts .kolommen { columns: 3; column-gap: 8mm; column-fill: auto; height: 170mm; font-size: 9.6pt; line-height: 1.3; } .prompts p { margin-bottom: 1.9mm; overflow-wrap: anywhere; }

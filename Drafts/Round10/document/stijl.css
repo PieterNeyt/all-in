@@ -1,0 +1,163 @@
+@font-face { font-family: Titel; src: url("../../../Assets/Resources/Fonts/Title.ttf"); }
+@font-face { font-family: Woorden; src: url("../../../Assets/Resources/Fonts/Words.ttf"); }
+@page { size: 297mm 210mm; margin: 0; }
+:root { --nacht: #130b0a; --hout: #22130f; --ivoor: #ece1c8; --stil: #b8a88c; --rood: #8c1c22; --vuur: #e2574a; --inkt: #2a1613; --goud: #d8a858; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 11.5pt/1.38 Woorden, "Segoe UI", sans-serif; color: var(--ivoor); background: var(--nacht); }
+section { position: relative; width: 297mm; height: 210mm; overflow: hidden; break-after: page; background: var(--nacht); padding: 11mm 12mm 0; }
+section:last-of-type { break-after: auto; }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+h1 { font: 400 25pt/1 Titel; color: var(--ivoor); height: 15mm; white-space: nowrap; }
+h2 { font: 400 16pt/1.12 Titel; color: var(--ivoor); }
+h3 { font-size: 13pt; line-height: 1.2; font-weight: 700; color: var(--ivoor); }
+footer { position: absolute; left: 12mm; right: 12mm; bottom: 5mm; display: flex; justify-content: space-between; font-size: 9pt; color: var(--stil); }
+.voet { position: absolute; left: 12mm; right: 12mm; bottom: 11.5mm; font-size: 9.5pt; line-height: 1.35; color: var(--stil); }
+.onder { font-size: 9.5pt; line-height: 1.2; color: var(--stil); margin-top: 1mm; }
+.foto { position: relative; overflow: hidden; background: #000; }
+.merk { position: absolute; width: 6.6mm; height: 6.6mm; margin: -3.3mm; border-radius: 50%; background: var(--rood); border: 0.5mm solid var(--ivoor); color: #fff; font-weight: 700; font-size: 10pt; line-height: 6mm; text-align: center; }
+
+.ring { position: absolute; width: 17mm; height: 17mm; margin: -8.5mm; border: 0.6mm solid var(--vuur); border-radius: 50%; }
+
+/* Points: number, three candles for how bad, what, and the way out. */
+.punten { display: flex; flex-direction: column; gap: 7mm; }
+.punt { display: grid; grid-template-columns: 8.5mm 1fr; }
+.punt > b { width: 6.2mm; height: 6.2mm; border-radius: 50%; background: var(--rood); color: #fff; font-size: 10pt; line-height: 6.6mm; text-align: center; }
+.punt p { margin-top: 0.8mm; font-size: 11.5pt; }
+.punt .doe { color: var(--ivoor); border-left: 0.6mm solid var(--vuur); padding-left: 2.4mm; margin-top: 1.6mm; }
+.punt .wat { color: #d6c9ae; }
+.onderaan { display: flex; align-items: center; gap: 3mm; margin-top: 1.8mm; font-size: 10pt; color: var(--stil); }
+.kaarsen { display: inline-flex; gap: 0.7mm; }
+.kaarsen svg { width: 2.4mm; height: 5mm; }
+.stand { display: inline-block; font-size: 10pt; line-height: 1; white-space: nowrap; color: var(--stil); }
+.stand::before { content: ""; display: inline-block; width: 2mm; height: 2mm; margin-right: 1.4mm; border: 0.35mm solid var(--stil); border-radius: 50%; }
+.stand.nu { color: var(--ivoor); }
+.stand.nu::before { background: var(--vuur); border-color: var(--vuur); }
+.stand.klaar { color: var(--ivoor); }
+.stand.klaar::before { background: var(--ivoor); border-color: var(--ivoor); }
+
+.omslag { padding: 0; }
+.omslag img { position: absolute; inset: 0; }
+.omslag::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0d0706f2 0, #0d0706b8 36%, #0d070600 62%); }
+.omslag > div { position: absolute; z-index: 1; left: 18mm; top: 58mm; width: 118mm; }
+.omslag h1 { font-size: 74pt; height: auto; }
+.omslag p { font-size: 17pt; line-height: 1.3; margin-top: 8mm; width: 88mm; }
+.omslag small { display: block; font-size: 10pt; color: var(--stil); margin-top: 42mm; }
+
+.papier { background: var(--ivoor); color: var(--inkt); }
+.papier h1, .papier h2, .papier h3 { color: var(--rood); }
+.papier footer { color: #75604f; }
+.antwoord .groot { font: 400 26pt/1.25 Titel; color: var(--inkt); width: 270mm; margin-top: 2mm; }
+.antwoord .blokken { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm 16mm; margin-top: 14mm; }
+.antwoord .blokken h2 { font-size: 18pt; }
+.antwoord .blokken > div { border-top: 0.5mm solid var(--rood); padding-top: 3mm; }
+.antwoord .blokken p { font-size: 14.5pt; line-height: 1.42; margin-top: 1.5mm; }
+.antwoord .slot { position: absolute; left: 12mm; bottom: 15mm; font-size: 12pt; }
+
+.leeswijzer .vak { display: grid; grid-template-columns: 82mm 1fr; gap: 13mm; }
+.leeswijzer .eerlijk { font-size: 13pt; line-height: 1.5; }
+.sleutel { margin-top: 9mm; display: grid; grid-template-columns: 11mm 1fr; gap: 2.4mm 2mm; align-items: center; font-size: 11.5pt; }
+.tab { width: 100%; border-collapse: collapse; margin-top: 3mm; }
+.tab td { border-bottom: 0.2mm solid #5a4034; padding: 2.5mm 3mm 2.5mm 0; vertical-align: middle; font-size: 11pt; line-height: 1.25; }
+.tab th { text-align: left; font-weight: 400; color: var(--stil); font-size: 9pt; padding-bottom: 1.5mm; border-bottom: 0.2mm solid var(--stil); }
+
+.vol { padding: 0; }
+.vol > img { position: absolute; inset: 0; }
+.vol .schaduw { position: absolute; left: 0; right: 0; bottom: 0; height: 96mm; background: linear-gradient(#0d070600, #0d0706 52%); }
+.vol .tekst { position: absolute; left: 12mm; right: 12mm; bottom: 15mm; display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; align-items: end; font-size: 12.5pt; line-height: 1.45; }
+.vol h1 { height: auto; margin-bottom: 3mm; }
+.vol .regel { border-left: 0.6mm solid var(--vuur); padding-left: 4mm; }
+
+.zij .vak { display: grid; grid-template-columns: 181mm 1fr; gap: 9mm; }
+.zij .grootfoto { height: 101.8mm; }
+.zij .grootfoto.breed { height: 90.5mm; }
+.zij .klein { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 3.4mm; }
+.zij .klein .foto { height: 49.8mm; }
+.vier .vak { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm; }
+.vier .foto { height: 63mm; }
+.vier p { font-size: 10.5pt; line-height: 1.32; margin-top: 0.6mm; }
+.vier h3 { margin-top: 1.4mm; }
+
+.voorna .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.voorna .foto { height: 75.5mm; }
+.voorna.heel .foto { height: 82mm; }
+.voorna .drie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; margin-top: 7mm; }
+.nablad .foto { height: 88mm; }
+.nablad p.zin { font-size: 14pt; margin-top: 9mm; width: 200mm; }
+
+.briefjes .vak { display: grid; grid-template-columns: 112mm 1fr; gap: 14mm; }
+.briefjes .links > div { margin-bottom: 9mm; }
+.briefjes .links p { font-size: 13pt; line-height: 1.42; margin-top: 1mm; }
+.brief { position: absolute; background: var(--ivoor); color: var(--inkt); width: 72mm; height: 45mm; padding: 6mm 7mm; font-size: 14pt; line-height: 1.35; border: 0.3mm solid #b99f72; outline: 0.25mm solid #b99f72; outline-offset: -2.2mm; }
+.brief i { display: block; font: 400 10pt/1 Titel; color: var(--rood); margin-bottom: 2.5mm; }
+.briefjes .plaats { position: relative; height: 82mm; }
+.briefjes .een { left: 0; top: 2mm; transform: rotate(-3deg); }
+.briefjes .twee { right: 0; top: 31mm; transform: rotate(2.5deg); }
+.briefjes ul { list-style: none; margin-top: 2mm; }
+.briefjes li { border-top: 0.2mm solid #5a4034; padding: 2.3mm 0; font-size: 12pt; line-height: 1.35; }
+
+.curves svg { display: block; width: 273mm; height: 75mm; margin-bottom: 4mm; }
+svg text { font-family: Woorden; }
+.stappen .kern { font-size: 14pt; line-height: 1.4; width: 230mm; }
+.stappen ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 6mm; margin-top: 7mm; }
+.stappen li { border-top: 0.6mm solid var(--rood); position: relative; padding-top: 3.5mm; height: 46mm; }
+.stappen li::before { content: ""; position: absolute; left: 0; top: -1.7mm; width: 2.8mm; height: 2.8mm; border-radius: 50%; background: var(--vuur); }
+.stappen li span { color: var(--stil); font-size: 11pt; }
+.stappen li p { font-size: 12pt; line-height: 1.34; margin-top: 0.8mm; }
+.stappen li em { display: block; font-style: normal; color: var(--goud); font-size: 12pt; margin-top: 1mm; }
+
+.tweede { padding: 0; }
+.tweede .foto { position: absolute; left: 0; top: 0; bottom: 0; width: 122mm; }
+.tweede .rechts { position: absolute; left: 135mm; right: 12mm; top: 11mm; }
+.tweede h1 { white-space: normal; height: auto; margin-bottom: 8mm; line-height: 1.08; }
+.tweede .rechts > div { margin-bottom: 9mm; }
+.tweede .rechts p { font-size: 14pt; line-height: 1.42; margin: 1mm 0 1.6mm; }
+
+.lessen .vak { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm 13mm; margin-top: 3mm; }
+.les { border-top: 0.5mm solid var(--rood); padding-top: 3mm; height: 72mm; }
+.les .spel { color: var(--goud); font-size: 12pt; margin-top: 1mm; }
+.les dl { display: grid; grid-template-columns: 14mm 1fr; gap: 3.5mm 0; margin-top: 4mm; font-size: 13.5pt; line-height: 1.42; }
+.les dt { color: var(--stil); }
+.les dd.ons { color: #fff; }
+
+.lijst .tab td { padding: 2.55mm 3mm 2.55mm 0; font-size: 12.5pt; }
+.lijst .tab td:first-child { width: 14mm; font: 400 14pt/1 Titel; color: var(--vuur); }
+.lijst .tab td:nth-child(3), .lijst .tab td:nth-child(4) { width: 42mm; }
+.lijst .tab td:nth-child(5) { width: 42mm; }
+.maat { display: inline-flex; gap: 1mm; align-items: center; font-size: 11pt; color: var(--stil); }
+.maat i { width: 2.6mm; height: 2.6mm; border: 0.3mm solid var(--stil); }
+.maat i.vol2 { background: var(--stil); }
+
+.snelheid .vak, .driehoeken .vak { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 14mm; }
+.snelheid svg, .driehoeken svg { display: block; width: 129mm; }
+.snelheid .uitleg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10mm; margin-top: 6mm; }
+.snelheid .uitleg p { margin-top: 1mm; }
+.snelheid .tab { margin-top: 0; }
+.cijfers { display: flex; gap: 10mm; margin-top: 5mm; }
+.cijfers b { display: block; font: 400 27pt/1 Titel; color: var(--ivoor); }
+.driehoeken .zin { font-size: 15pt; line-height: 1.42; }
+.driehoeken .doen > div { border-top: 0.2mm solid #5a4034; padding: 2.8mm 0; }
+.driehoeken .doen p { margin: 0.6mm 0 1.4mm; font-size: 11.5pt; }
+
+.vragen .vak { display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm 14mm; margin-top: 2mm; }
+.vraag { border-top: 0.3mm solid #b99f72; padding-top: 3mm; height: 37mm; display: grid; grid-template-columns: 11mm 1fr; }
+.vraag > b { font: 400 20pt/1 Titel; color: var(--rood); }
+.vraag h3 { font-size: 14.5pt; }
+.vraag p { font-size: 13pt; line-height: 1.38; margin-top: 1.2mm; }
+
+.spoiler { background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 60mm; }
+.spoiler h1 { font-size: 72pt; height: auto; color: var(--vuur); margin-bottom: 12mm; }
+.spoiler p { font-size: 15pt; line-height: 1.45; }
+.spoiler p + p { font-size: 11pt; color: var(--stil); margin-top: 6mm; }
+section.geheim::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5mm; background: var(--vuur); }
+
+.hostblad .paar { display: grid; grid-template-columns: 78mm 78mm 1fr; gap: 5mm; }
+.hostblad .foto { height: 80mm; }
+.hostblad .vijf { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6mm 9mm; margin-top: 7mm; }
+.hostblad .vijf > div { grid-column: span 2; }
+.hostblad .vijf p { margin-top: 0.8mm; }
+
+.bronnen .stroom { column-count: 3; column-gap: 8mm; font-size: 9.5pt; line-height: 1.3; }
+.bronnen .stroom div { break-inside: avoid; padding-bottom: 3.4mm; }
+.bronnen a { color: var(--goud); text-decoration: none; overflow-wrap: anywhere; }
+.bronnen span { color: var(--stil); }

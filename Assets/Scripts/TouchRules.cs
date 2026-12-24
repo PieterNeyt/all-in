@@ -6,7 +6,7 @@ public static class TouchRules
     // In metres: how far on the plan, and how far below and above the feet.
     public const float Far = 2.2f, Below = 0.7f, Above = 3f;
     // In degrees. The last one keeps a little ahead so that it does not jump, and what cannot be done waits for what can.
-    public const float Wide = 25f, Stays = 5f, Refused = 12f;
+    public const float Wide = 25f, Stays = 5f, Ahead = 6f, Refused = 12f;
     // A thing that lies in or against another one is still in sight.
     public const float Lies = 0.15f;
     // Up and down the eyes are less exact than aside.

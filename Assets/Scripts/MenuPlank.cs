@@ -12,7 +12,7 @@ public class MenuPlank : MonoBehaviour
 
     float forward, shake;
 
-    public bool IsShown => What != Choice.Continue || Chapters.Now > 0;
+    public bool IsShown => What != Choice.Continue || NightSave.Has;
 
     // Rattles on its nails: not this one.
     public void Refuse() => shake = 1f;

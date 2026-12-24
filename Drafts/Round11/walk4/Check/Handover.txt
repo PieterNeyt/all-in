@@ -1,0 +1,50 @@
+using System;
+using System.Linq;
+using UnityEngine;
+
+// After the film of DemonTurn: is his body the same as when there was no film, and does nothing jump in the first second?
+static partial class Look
+{
+    static void Handover()
+    {
+        foreach (float speed in new[] { 0f, 2.6f, 6.6f })
+        {
+            HunterMood mood = speed > 3f ? HunterMood.Hunts : HunterMood.Wanders;
+            Vector3[] without = After(speed, mood, false, out _), with = After(speed, mood, true, out string jumps);
+            Console.WriteLine($"{speed} m/s {mood}: furthest from a body without the film {without.Zip(with, (a, b) => (a - b).magnitude * 100f).Max():0.0} cm, {jumps}");
+        }
+    }
+
+    static Vector3[] After(float speed, HunterMood mood, bool hasFilm, out string jumps)
+    {
+        Shape(1f, 0f);
+        var gait = new DemonGait(demon.Walker, 4);
+        demon.transform.SetPositionAndRotation(V(0f, 0f, 0f), Quaternion.identity);
+        gait.Show(Frame60, 1f, V(0f, 0f, speed), V(0f, 1.7f, 5f), mood);
+        if (hasFilm)
+        {
+            demon.transform.SetPositionAndRotation(V(0f, 0f, 0f), Quaternion.identity);
+            var film = new DemonTurn(demon);
+            for (float t = 0f; t < 8.4f; t += Frame60) film.Show(t);
+            film.Leave();
+        }
+        gait.Forget();
+        demon.transform.SetPositionAndRotation(V(0f, 0f, 0f), Quaternion.identity);
+        Transform[] bones = demon.Walker.Legs.Concat(demon.Walker.Arms).SelectMany(l => new[] { l.Upper, l.Lower, l.End }).Append(demon.Walker.Head).Append(demon.Walker.Body).ToArray();
+        Vector3[] first = null;
+        Quaternion[] before = null;
+        (float most, string what) = (0f, "");
+        for (int n = 0; n < 60; n++)
+        {
+            Shape(1f, 0f);
+            demon.transform.position = V(0f, 0f, speed * n * Frame60);
+            gait.Show(Frame60, 1f, V(0f, 0f, speed), V(0f, 1.7f, 5f), mood);
+            first ??= bones.Select(b => b.position).ToArray();
+            Quaternion[] now = bones.Select(b => b.rotation).ToArray();
+            for (int i = 0; before != null && i < bones.Length; i++) if (Quaternion.Angle(now[i], before[i]) > most) (most, what) = (Quaternion.Angle(now[i], before[i]), $"{bones[i].name} in frame {n}");
+            before = now;
+        }
+        jumps = $"most in one frame {most:0} degrees, {what}, hips {first[^1].y:0.00} m at once";
+        return first;
+    }
+}

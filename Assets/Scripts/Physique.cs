@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// The two bodies that are played: your size is your hitbox, your eyes and what you can do. All numbers are only here.
+// The four bodies that are played: your size is your hitbox, your eyes and what you can do. All numbers are only here.
 public class Physique
 {
     // From the floor. Low is how much room you need above the floor when you crouch. What you can touch is the same for both, see TouchRules.
@@ -20,7 +20,9 @@ public class Physique
 
     public static readonly Physique
         Thin = new Physique(1.76f, 1.95f, 1.15f, 0.22f, 0.15f, 60f, false),
-        Big = new Physique(1.4f, 1.6f, 0.8f, 0.34f, 0.31f, 95f, true);
+        Big = new Physique(1.4f, 1.6f, 0.8f, 0.34f, 0.31f, 95f, true),
+        Small = new Physique(1.25f, 1.45f, 0.95f, 0.22f, 0.17f, 48f, false),
+        Broad = new Physique(1.57f, 1.75f, 1.05f, 0.32f, 0.2f, 85f, false);
 
     public static void AddTo(string name, Physique body)
     {
@@ -33,6 +35,8 @@ public class Physique
     {
         Speaker.Nerd => Thin,
         Speaker.Driver => Big,
+        Speaker.Tourist => Small,
+        Speaker.Bro => Broad,
         _ => throw new ArgumentException("Nobody plays " + who),
     };
 }
@@ -45,7 +49,8 @@ public struct BodyState
     // What it does, and what it wants to do: metres per second in the world.
     public Vector3 Speed, Wish;
     public float Turn, Up, Crouched;
-    public bool InAir;
+    // Works: keeps the key down at something.
+    public bool InAir, Works;
 
     public static BodyState Between(BodyState a, BodyState b, float t) => new BodyState
     {
@@ -56,5 +61,6 @@ public struct BodyState
         Up = Mathf.Lerp(a.Up, b.Up, t),
         Crouched = Mathf.Lerp(a.Crouched, b.Crouched, t),
         InAir = t < 0.5f ? a.InAir : b.InAir,
+        Works = b.Works,
     };
 }

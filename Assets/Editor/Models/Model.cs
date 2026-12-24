@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -11,7 +13,6 @@ public class Model
 {
     public const string Folder = "Assets/Models";
     const string MaterialPath = Folder + "/Clay.mat";
-    const int WorthLods = 600, Lods = 3;
     const float SmallestShadow = 0.05f;
 
     // The opening is a recorded film: its models get their own files, twice as fine and never simplified.
@@ -20,7 +21,14 @@ public class Model
     // Rooms and what stands in them throw light back, and that is worked out on an unwrapped mesh.
     public static bool ForBake;
 
-    public readonly GameObject Root;
+    // How many times the usual number of triangles a face may have: everybody looks at it from close by.
+    const float FaceWorth = 2f;
+
+    // Whoever takes the model gets it finished.
+    public GameObject Root { get { Finish(); return root; } }
+    readonly GameObject root;
+    // Parts of which the corners are being taken out on the other cores. Middle makes the mesh, and what it gives back ends it.
+    readonly List<(Mesh mesh, bool isPart, Task lighter, Func<Action> middle)> waiting = new List<(Mesh, bool, Task, Func<Action>)>();
     readonly string meshPath;
     bool hasMeshFile;
 
@@ -29,7 +37,7 @@ public class Model
         if (ForFilm) name += " film";
         Directory.CreateDirectory(Folder);
         AssetDatabase.Refresh();
-        Root = new GameObject(name);
+        root = new GameObject(name);
         meshPath = $"{Folder}/{name} meshes.asset";
         AssetDatabase.DeleteAsset(meshPath);
     }
@@ -48,7 +56,7 @@ public class Model
     public Transform Joint(string name, Transform parent, Vector3 place, Quaternion? turn = null)
     {
         Transform joint = new GameObject(name).transform;
-        joint.SetParent(parent != null ? parent : Root.transform, false);
+        joint.SetParent(parent != null ? parent : root.transform, false);
         joint.localPosition = place;
         joint.localRotation = turn ?? Quaternion.identity;
         return joint;
@@ -57,19 +65,56 @@ public class Model
     public Transform Part(string name, Transform parent, Vector3 place, Sculpt sculpt, Quaternion? turn = null)
     {
         Transform joint = Joint(name, parent, place, turn);
-        Mesh mesh = sculpt.ToMesh(name);
-        if (ForBake && !Unwrapping.GenerateSecondaryUVSet(mesh)) throw new InvalidOperationException("Could not unwrap " + name);
-        MeshUtility.Optimize(mesh);
-        if (!ForFilm && mesh.GetIndexCount(0) / 3 > WorthLods) MeshLodUtility.GenerateMeshLods(mesh, Lods);
+        var mesh = new Mesh { name = name };
+        joint.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+        joint.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Clay();
+        Sculpt own = sculpt.Taken();
+        bool isLighter = !ForFilm, isForBake = ForBake;
+        waiting.Add((mesh, true, isLighter ? Task.Run(() => Sculpt.Lighten(1f, own)) : Task.CompletedTask, () =>
+        {
+            own.Into(mesh);
+            if (isForBake && !Unwrapping.GenerateSecondaryUVSet(mesh)) throw new InvalidOperationException("Could not unwrap " + name);
+            MeshUtility.Optimize(mesh);
+            return isLighter ? Slim.Begin(mesh) : () => { };
+        }));
+        return joint;
+    }
+
+    // Makes the meshes of all parts that were still waiting, in the order of the parts.
+    void Finish()
+    {
+        if (waiting.Count == 0) return;
+        var now = waiting.ToArray();
+        waiting.Clear();
+        Action[] ends = Array.ConvertAll(now, w => { w.lighter.GetAwaiter().GetResult(); return w.middle(); });
+        var small = new HashSet<Mesh>();
+        for (int i = 0; i < now.Length; i++)
+        {
+            ends[i]();
+            Mesh mesh = now[i].mesh;
+            Keep(mesh);
+            Vector3 size = mesh.bounds.size;
+            if (now[i].isPart && Mathf.Max(size.x, Mathf.Max(size.y, size.z)) < SmallestShadow) small.Add(mesh);
+        }
+        if (small.Count == 0) return;
+        foreach (MeshFilter part in root.GetComponentsInChildren<MeshFilter>(true)) if (small.Contains(part.sharedMesh)) part.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+    }
+
+    void Keep(Mesh mesh)
+    {
         if (hasMeshFile) AssetDatabase.AddObjectToAsset(mesh, meshPath);
         else AssetDatabase.CreateAsset(mesh, meshPath);
         hasMeshFile = true;
-        joint.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var renderer = joint.gameObject.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = Clay();
-        Vector3 size = mesh.bounds.size;
-        if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) < SmallestShadow) renderer.shadowCastingMode = ShadowCastingMode.Off;
-        return joint;
+    }
+
+    // A large part in pieces of a few metres, all with its name: what stands behind you is not drawn, not even in every side of a shadow, and what is far away gets simple.
+    public Transform Spread(string name, Transform parent, Vector3 place, Sculpt sculpt, Quaternion? turn = null)
+    {
+        if (ForFilm) return Part(name, parent, place, sculpt, turn);
+        Sculpt.Lighten(1f, sculpt);
+        Transform first = null;
+        foreach (Sculpt piece in sculpt.Apart(8f)) first = first == null ? Part(name, parent, place, piece, turn) : Part(name, first, Vector3.zero, piece).parent;
+        return first;
     }
 
     // The same part once more, with the same mesh.
@@ -79,19 +124,37 @@ public class Model
     public Transform Living(string name, Transform parent, Sculpt rest, Sculpt fullest, params (string name, Sculpt shape)[] shapes)
     {
         Transform joint = Joint(name, parent, Vector3.zero);
-        // A closed mouth has no surface, so the triangles come from the widest one.
-        Mesh mesh = fullest.ToMesh(name);
-        mesh.SetVertices(rest.Points);
         foreach ((string shapeName, Sculpt shape) in shapes)
-        {
             if (shape.Count != rest.Count) throw new InvalidOperationException($"{name}: {shapeName} has {shape.Count} points instead of {rest.Count}.");
-            mesh.AddBlendShapeFrame(shapeName, 100f, shape.Points.Zip(rest.Points, (a, b) => a - b).ToArray(), null, null);
-        }
-        if (hasMeshFile) AssetDatabase.AddObjectToAsset(mesh, meshPath);
-        else AssetDatabase.CreateAsset(mesh, meshPath);
-        hasMeshFile = true;
-        joint.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var filter = joint.gameObject.AddComponent<MeshFilter>();
         joint.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Clay();
+        // Without shapes the maker has stages of its own (the demon), which would no longer have the same points. He goes on with the mesh at once.
+        if (shapes.Length == 0)
+        {
+            Finish();
+            Mesh whole = filter.sharedMesh = fullest.ToMesh(name);
+            whole.SetVertices(rest.Points);
+            Keep(whole);
+            return joint;
+        }
+        Sculpt[] given = shapes.Select(s => s.shape).Prepend(rest).Prepend(fullest).Distinct().ToArray(), own = Array.ConvertAll(given, s => s.Taken());
+        Sculpt Own(Sculpt s) => own[Array.IndexOf(given, s)];
+        (Sculpt full, Sculpt first) = (Own(fullest), Own(rest));
+        (string name, Sculpt shape)[] others = Array.ConvertAll(shapes, s => (s.name, Own(s.shape)));
+        var mesh = filter.sharedMesh = new Mesh { name = name };
+        bool isLighter = !ForFilm;
+        waiting.Add((mesh, false, isLighter ? Task.Run(() => Sculpt.Lighten(FaceWorth, own)) : Task.CompletedTask, () =>
+        {
+            // A closed mouth has no surface, so the triangles come from the widest one.
+            full.Into(mesh);
+            Action levels = isLighter ? Slim.Begin(mesh, FaceWorth, others.Select(s => s.shape.Points.ToArray()).Prepend(first.Points.ToArray()).ToArray()) : () => { };
+            return () =>
+            {
+                levels();
+                mesh.SetVertices(first.Points);
+                foreach ((string shapeName, Sculpt shape) in others) mesh.AddBlendShapeFrame(shapeName, 100f, shape.Points.Zip(first.Points, (a, b) => a - b).ToArray(), null, null);
+            };
+        }));
         return joint;
     }
 
@@ -105,9 +168,10 @@ public class Model
 
     public GameObject Save()
     {
-        string path = $"{Folder}/{Root.name}.prefab";
-        PrefabUtility.SaveAsPrefabAsset(Root, path);
-        Object.DestroyImmediate(Root);
+        Finish();
+        string path = $"{Folder}/{root.name}.prefab";
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        Object.DestroyImmediate(root);
         // An unchanged prefab would hold on to the meshes that were just replaced.
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
         return AssetDatabase.LoadAssetAtPath<GameObject>(path);

@@ -30,31 +30,18 @@ public static class HowPages
         new Page("Run. Only forward, and never quietly.", Run, Do.Run),
         new Page("Crouch. Low, slow and quiet.", Crouch, Do.Crouch),
         new Page("Jump. It helps less than you hope.", Jump, Do.Jump),
-        new Page("Use what has a word under the dot.", Use, Do.Use),
-        new Page("Stuck? Hold it. What you can use lights up.", Focus, () => Keys.IsPad ? new[] { Keys.Cap(Do.Focus) } : new[] { Keys.Cap(Do.Focus, 0), Keys.Cap(Do.Focus, 1) }),
-        new Page("Tall reaches high. Short fits under. You need both.", Sizes),
-        new Page("Tied together: whoever walks on drags the other along.", Drag),
-        new Page("Crouch to brace yourself. Then you are hard to drag.", Brace, Do.Crouch),
-        new Page("Tug the chain. Your friend will notice.", Tug, Do.Tug),
-        new Page("Point at something. Your friend sees it light up.", Point, Do.Point),
-        new Page("When you look away, he can come closer.", Host),
-        // Comes with Drafts/Play/Talk.
-        new Page("Talk to your friend. Far away you sound softer.", Talk, Do.Talk),
-        new Page("The host hears you too. Whisper.", Whisper),
-        // Comes with Drafts/Play/Carry.
-        new Page("Something in your hand? Press to put down, hold to throw.", Hands, Do.Put),
+        new Page("Use what has a word under the dot. Or what is in your hand.", Use, Do.Use),
+        new Page("Take what is worth something. Bring it to your room.", Loot, Do.Use),
         new Page("Three slots. Press one to take it in your hand.", Slots, () => Keys.IsPad ? new[] { Keys.Cap(Do.LastPage), Keys.Cap(Do.NextPage) } : new[] { Keys.Cap(Do.Slot1), Keys.Cap(Do.Slot2), Keys.Cap(Do.Slot3) }),
-        new Page("One more fits in the suitcase of the tall one.", Case, Do.Case),
-        new Page("The tall one sits on the short one, when both say yes. Walk slowly.", Shoulders, Do.Use),
-        // Comes with Drafts/Play/Book.
-        new Page("Read the guest book. Hold to hand it over.", Book, Do.Book, Do.LastPage, Do.NextPage),
-        // Comes with Drafts/Play/Notes.
-        new Page("A paper only for you. Do it or do not. Hold to show your friend.", Note, Do.Note),
-        // Comes with Drafts/Play/Hurt.cs.
-        new Page("Hurt? Stay close to your friend until it passes.", Hurt),
-        new Page("Caught? Your friend undoes the straps, one by one.", Caught, Do.Use),
-        // Comes with Drafts/Play/Castle.
-        new Page("When the clock strikes, doors lead somewhere else. The big black ones never do.", Clock),
+        new Page("Put down what you carry. Big things fill both arms: no running, no cupboards.", PutDown, Do.Put),
+        new Page("A night is five minutes. Be in your room before midnight, with the door shut.", Clock),
+        new Page("The later it gets, the worse he is.", Later),
+        new Page("He growls when he sees you. Hide where he did not see you go.", Hide, Do.Use),
+        new Page("Talk to your friends. Far away you sound softer.", Talk, Do.Talk),
+        new Page("He hears you too. Whisper.", Whisper),
+        new Page("Caught? Tied to your bed, until a friend holds this. Alone, the night is over.", Caught, Do.Use),
+        new Page("Everybody in and the door shut: the night is over. Now Gerald buys and sells.", Shop, Do.Use),
+        new Page("Ready? Open the door. The next night begins.", Ready, Do.Use),
     };
 
     public static Ink[] Draw(int page) => Make(page, All[page].Draw);
@@ -146,7 +133,7 @@ public static class HowPages
         public bool IsSitting;
     }
 
-    // The two you play: thin with glasses, or round and short. Gives where the waist is.
+    // Two of those you play: thin with glasses, or round and short. Gives where the waist is.
     static Vector2 Guest(Ink ink, bool isTall, float x, Pose pose)
     {
         float high = (isTall ? Mathf.Lerp(1.95f, 1.15f, pose.Low) : Mathf.Lerp(1.6f, 0.8f, pose.Low)) * Metre, size = isTall ? 15f : 18f, wide = isTall ? 9f : 23f;
@@ -204,17 +191,6 @@ public static class HowPages
             Straight(ink, Red, Line, neck + V(-9f, side * 5f), neck + V(9f, side * -5f));
         }
         Straight(ink, Dark, Line, feet + V(-high * 0.1f, 0f), feet + V(high * 0.1f, 0f));
-    }
-
-    // From one wrist to the other. Slack hangs down.
-    static void Links(Ink ink, Vector2 a, Vector2 b, float slack)
-    {
-        int count = Mathf.Max(3, Mathf.RoundToInt((b - a).magnitude / 15f));
-        for (int i = 0; i < count; i++)
-        {
-            float t = (i + 0.5f) / count;
-            Round(ink, Dark, 2.4f, Vector2.Lerp(a, b, t) + V(0f, -Mathf.Sin(t * Mathf.PI) * slack), 9f, i % 2 == 0 ? 5f : 2f);
-        }
     }
 
     static float Swing(int f) => f == 0 ? 0f : f == 1 ? 12f : -12f;
@@ -280,90 +256,6 @@ public static class HowPages
         Straight(ink, Red, Line, V(100f, 14f), V(146f, 14f));
     }
 
-    static void Focus(Ink ink, int f)
-    {
-        Ground(ink);
-        Guest(ink, false, -190f, new Pose());
-        // The dark, and in it a door, a key on a table and a rug.
-        for (int i = 0; i < 9; i++) Straight(ink, Pale, Line, V(-140f + i * 46f, 112f), V(-164f + i * 46f, 84f));
-        Box(ink, Dark, -90f, Floor, -20f, 50f);
-        Dot(ink, Red, V(-32f, -28f), 9f);
-        Rays(ink, Red, V(-32f, -28f), 15f, 24f + f * 4f, 9, f * 13f);
-        Straight(ink, Dark, 4f, V(40f, -30f), V(150f, -30f));
-        foreach (float leg in new[] { 52f, 138f }) Straight(ink, Dark, Line, V(leg, -32f), V(leg, Floor));
-        Round(ink, Red, Line, V(84f, -18f), 8f, 8f);
-        Straight(ink, Red, Line, V(92f, -18f), V(114f, -18f));
-        Straight(ink, Red, Line, V(112f, -18f), V(112f, -25f));
-        Rays(ink, Red, V(96f, -14f), 26f, 36f + f * 4f, 6, f * 13f + 30f);
-        Straight(ink, Red, 5f, V(180f, Floor + 6f), V(270f, Floor + 6f));
-        Stroke(ink, Red, Line, V(180f, Floor + 6f), V(170f, Floor + 16f), V(182f, Floor + 24f));
-        for (int i = 0; i < 3; i++) Straight(ink, Red, Line, V(200f + i * 25f, Floor + 18f), V(200f + i * 25f, Floor + 28f + f * 4f));
-    }
-
-    static void Sizes(Ink ink, int f)
-    {
-        Ground(ink);
-        // Up on the shelf, and under the table.
-        Straight(ink, Dark, 4f, V(-115f, 82f), V(-30f, 82f));
-        Round(ink, Red, Line, V(-78f, 95f), 10f, 10f);
-        Guest(ink, true, -160f, new Pose { Hand = V(-92f, 92f + f * 2f) });
-        Straight(ink, Dark, 4f, V(70f, -14f), V(250f, -14f));
-        foreach (float leg in new[] { 82f, 238f }) Straight(ink, Dark, Line, V(leg, -16f), V(leg, Floor));
-        Guest(ink, false, 150f + f * 4f, new Pose { Low = 1f, Stride = Swing(f) * 0.4f });
-    }
-
-    static void Drag(Ink ink, int f)
-    {
-        Ground(ink);
-        Vector2 a = V(-26f + f * 4f, 12f), b = V(50f, -4f);
-        Guest(ink, false, 90f, new Pose { Stride = Swing(f), Lean = 0.16f, OtherHand = b });
-        Guest(ink, true, -90f + f * 4f, new Pose { Lean = 0.22f, Stride = 4f, Hand = a, OtherHand = V(-60f, -34f) });
-        Links(ink, a, b, 2f);
-        Arrow(ink, Red, V(160f, 0f), V(220f + f * 5f, 0f));
-        for (int i = 0; i < 2; i++) Straight(ink, Pale, Line, V(-150f - i * 30f, Floor + 7f), V(-128f - i * 30f, Floor + 7f));
-    }
-
-    static void Brace(Ink ink, int f)
-    {
-        Ground(ink);
-        Vector2 a = V(-46f, -40f), b = V(52f - f * 3f, -8f);
-        Guest(ink, false, -90f, new Pose { Low = 0.75f, Lean = -0.12f, Hand = a });
-        Guest(ink, true, 80f - f * 3f, new Pose { Stride = Swing(f), Lean = 0.26f, OtherHand = b });
-        Links(ink, a, b, 1f);
-        Straight(ink, Red, 5f, V(-128f, Floor - 5f), V(-52f, Floor - 5f));
-    }
-
-    static void Tug(Ink ink, int f)
-    {
-        Ground(ink);
-        float pull = f == 0 ? 0f : 10f;
-        Vector2 a = V(-62f - pull * 2f, -28f), b = V(48f - pull * 1.8f, -26f + pull);
-        Guest(ink, true, -100f - pull, new Pose { Hand = a, OtherHand = a - V(10f, 4f), Lean = -pull * 0.01f });
-        // He turns around to see who that was.
-        Guest(ink, false, 90f - pull, f == 0 ? new Pose { OtherHand = b } : new Pose { Way = -1f, Hand = b, Lean = -pull * 0.012f });
-        Links(ink, a, b, f == 0 ? 26f : 3f);
-        if (f > 0) Rays(ink, Red, V(0f, -30f), 16f, 28f + f * 3f, 7, 12f);
-    }
-
-    static void Point(Ink ink, int f)
-    {
-        Ground(ink);
-        Guest(ink, true, -170f, new Pose { Hand = V(-118f, 34f) });
-        Guest(ink, false, -40f, new Pose());
-        for (int i = 0; i < 6; i++) Straight(ink, Pale, Line, V(-100f + i * 46f, 64f + i * 3f), V(-78f + i * 46f, 66f + i * 3f));
-        Round(ink, Red, Line, V(210f, 74f), 11f, 11f);
-        Rays(ink, Red, V(210f, 74f), 21f, 32f + f * 3f, 9, f * 13f);
-    }
-
-    // Three moments: closer each time.
-    static void Host(Ink ink, int f)
-    {
-        Ground(ink);
-        Guest(ink, false, 200f, new Pose());
-        Owner(ink, -200f + f * 130f, 0.82f + f * 0.08f);
-        for (int i = 0; i < f; i++) Straight(ink, Pale, Line, V(-216f + i * 130f, Floor + 8f), V(-184f + i * 130f, Floor + 8f));
-    }
-
     static void Talk(Ink ink, int f)
     {
         Ground(ink);
@@ -382,19 +274,6 @@ public static class HowPages
         foreach (float wall in new[] { 0f, 16f }) Straight(ink, Dark, 4f, V(wall, Floor), V(wall, 110f));
         Owner(ink, 80f, 0.95f);
         if (f > 0) Rays(ink, Red, V(52f, 50f), 4f, 14f + f * 3f, 3, 100f);
-    }
-
-    static void Hands(Ink ink, int f)
-    {
-        Ground(ink);
-        Guest(ink, true, -130f, new Pose { Hand = f == 0 ? V(-150f, 26f) : V(-88f, 24f), Lean = f == 0 ? -0.06f : 0.06f });
-        for (int i = 0; i < f * 4; i++)
-        {
-            float t = i / 8f;
-            Dot(ink, Pale, V(Mathf.Lerp(-80f, 90f, t), 36f + Mathf.Sin(t * Mathf.PI) * 44f), 5f);
-        }
-        Round(ink, Red, Line, f == 0 ? V(-160f, 36f) : f == 1 ? V(5f, 80f) : V(84f, 44f), 10f, 10f);
-        Guest(ink, false, 140f, new Pose { Way = -1f, Hand = V(98f, 34f), OtherHand = V(100f, 12f) });
     }
 
     static void Slots(Ink ink, int f)
@@ -424,109 +303,138 @@ public static class HowPages
         Arrow(ink, Pale, V(-22f + f * 90f, 62f), V(-90f, 50f));
     }
 
-    static void Case(Ink ink, int f)
+    static void Loot(Ink ink, int f)
     {
         Ground(ink);
-        Guest(ink, true, -60f, new Pose { Hand = f == 0 ? V(-10f, 30f) : V(14f, -20f) });
-        Box(ink, Dark, 10f, Floor, 120f, -36f);
-        Round(ink, Dark, Line, V(65f, -36f), 15f, 11f, 0f, 180f);
-        foreach (float strap in new[] { 32f, 98f }) Straight(ink, Pale, Line, V(strap, Floor + 3f), V(strap, -39f));
-        if (f == 2) return;
-        Round(ink, Red, Line, f == 0 ? V(-4f, 42f) : V(28f, -20f), 10f, 10f);
-        if (f == 0) Arrow(ink, Red, V(22f, 40f), V(58f, -6f));
+        float x = -130f + f * 60f;
+        Guest(ink, true, x, new Pose { Stride = Swing(f), Hand = V(x + 40f, 2f), OtherHand = V(x + 34f, -8f) });
+        // A golden cup.
+        Vector2 cup = V(x + 48f, 6f);
+        Stroke(ink, Red, Line, cup + V(-12f, 22f), cup + V(-9f, 6f), cup, cup + V(9f, 6f), cup + V(12f, 22f));
+        Straight(ink, Red, Line, cup + V(-12f, 22f), cup + V(12f, 22f));
+        Straight(ink, Red, Line, cup, cup - V(0f, 11f));
+        Straight(ink, Red, Line, cup + V(-8f, -11f), cup + V(8f, -11f));
+        // The own bed behind the door.
+        Box(ink, Dark, 160f, Floor, 280f, 90f);
+        Straight(ink, Dark, 4f, V(182f, -62f), V(272f, -62f));
+        foreach (float leg in new[] { 184f, 270f }) Straight(ink, Dark, Line, V(leg, Floor), V(leg, leg > 200f ? -20f : -58f));
+        Round(ink, Dark, Line, V(250f, -52f), 14f, 7f);
+        Arrow(ink, Red, V(86f, 50f), V(138f + f * 4f, 50f));
     }
 
-    static void Shoulders(Ink ink, int f)
+    static void PutDown(Ink ink, int f)
     {
         Ground(ink);
-        float aside = Swing(f) * 0.35f;
-        Guest(ink, false, 0f, new Pose { Stride = Swing(f) * 0.7f, Hand = V(20f, 12f), OtherHand = V(-20f, 12f) });
-        // The one above, from the seat up.
-        Vector2 seat = V(aside, 40f);
-        foreach (float side in new[] { -1f, 1f }) Stroke(ink, Dark, Line, seat + V(side * 6f, 4f), seat + V(side * 24f, -8f), seat + V(side * 21f, -32f));
-        Round(ink, Dark, Line, seat + V(0f, 20f), 9f, 19f);
-        Straight(ink, Red, Line, seat + V(0f, 34f), seat + V(0f, 18f));
-        Skull(ink, true, seat + V(2f, 52f), 13f, 1f);
-        Stroke(ink, Dark, Line, seat + V(8f, 32f), V(48f, 78f), V(92f, 98f));
-        Straight(ink, Dark, 4f, V(80f, 86f), V(170f, 86f));
-        Round(ink, Red, Line, V(108f, 98f), 9f, 9f);
-        // It wobbles.
-        Round(ink, Red, Line, V(-20f, 66f), 60f, 40f, 155f, 205f);
-        Round(ink, Red, Line, V(-20f, 66f), 76f, 52f, 160f, 200f);
-    }
-
-    static void Book(Ink ink, int f)
-    {
-        Ground(ink);
-        Guest(ink, true, -170f, new Pose { Hand = V(-124f, 4f), OtherHand = V(-128f, -4f) });
-        Box(ink, Dark, -128f, -10f, -112f, 14f);
-        Straight(ink, Pale, Line, V(-106f, 14f), V(-40f, 60f));
-        Straight(ink, Pale, Line, V(-106f, -8f), V(-40f, -56f));
-        // The same book, close by.
-        foreach (float side in new[] { -1f, 1f })
-        {
-            foreach (float edge in new[] { 62f, -62f }) Stroke(ink, Dark, Line, V(90f, edge), V(90f + side * 50f, edge + 14f), V(90f + side * 110f, edge + 2f));
-            Straight(ink, Dark, Line, V(90f + side * 110f, 64f), V(90f + side * 110f, -60f));
-        }
-        Straight(ink, Dark, Line, V(90f, 62f), V(90f, -62f));
-        for (int i = 0; i < 4; i++) Stroke(ink, Pale, Line, V(-4f, 40f - i * 23f), V(35f, 48f - i * 23f), V(74f, 38f - i * 23f));
-        // Somebody is still writing.
-        for (int i = 0; i <= f; i++) Stroke(ink, Red, Line, V(108f, 38f - i * 23f), V(130f, 48f - i * 23f), V(150f, 38f - i * 23f), V(180f, 44f - i * 23f));
-    }
-
-    static void Note(Ink ink, int f)
-    {
-        Ground(ink);
-        Guest(ink, false, -90f, new Pose { Way = -1f, Hand = V(-136f, 4f) });
-        Box(ink, Dark, -164f, 0f, -138f, 34f);
-        for (int i = 0; i < 3; i++) Straight(ink, Red, Line, V(-159f, 26f - i * 9f), V(-143f, 26f - i * 9f));
-        // The other one would like to know.
-        Guest(ink, true, 110f, new Pose { Way = -1f, Lean = -0.05f - f * 0.03f });
-        Stroke(ink, Red, 4f, V(160f, 92f), V(172f, 104f), V(184f, 92f), V(172f, 78f), V(172f, 68f));
-        Dot(ink, Red, V(172f, 56f), 5f);
-    }
-
-    static void Hurt(Ink ink, int f)
-    {
-        Ground(ink);
-        Guest(ink, true, -45f, new Pose { Lean = 0.1f, Low = 0.15f, Hand = V(12f, -4f) });
-        Guest(ink, false, 45f, new Pose { Way = -1f, Hand = V(-4f, 2f) });
-        // Stars around his head.
-        for (int i = 0; i < 3; i++) Dot(ink, Red, V(-28f + Mathf.Cos((f + i * 3) * 0.7f) * 30f, 88f + Mathf.Sin((f + i * 3) * 0.7f) * 8f), 6f);
-        float big = f == 1 ? 1.25f : 1f;
-        foreach (float side in new[] { -1f, 1f }) Stroke(ink, Red, Line, V(140f, 40f - 18f * big), V(140f + side * 19f * big, 42f), V(140f + side * 10f * big, 40f + 16f * big), V(140f, 40f + 7f * big));
-    }
-
-    static void Caught(Ink ink, int f)
-    {
-        Ground(ink);
-        // A chair with a high back.
-        Straight(ink, Dark, 4f, V(-122f, Floor), V(-122f, 70f));
-        Straight(ink, Dark, 4f, V(-122f, -52f), V(-72f, -52f));
-        Straight(ink, Dark, 4f, V(-74f, Floor), V(-74f, -52f));
-        Guest(ink, true, -98f, new Pose { IsSitting = true, Low = 0.4f, Hand = V(-62f, -30f), OtherHand = V(-68f, -36f) });
-        for (int i = f; i < 3; i++) Stroke(ink, Red, 5f, V(-124f, -32f + i * 16f), V(-98f, -37f + i * 16f), V(-78f, -32f + i * 16f));
-        Guest(ink, false, 20f, new Pose { Way = -1f, Hand = V(-44f, -20f + f * 6f), Lean = -0.1f });
-        if (f > 0) Rays(ink, Red, V(-60f, 14f), 8f, 15f, 5, 20f);
+        Guest(ink, false, -40f, new Pose { Lean = f * 0.06f, Hand = V(2f + f * 6f, -30f - f * 14f) });
+        Round(ink, Red, Line, V(16f + f * 6f, f == 2 ? Floor + 11f : -38f - f * 14f), 11f, 11f);
+        Arrow(ink, Red, V(76f, -10f), V(76f, -60f));
     }
 
     static void Clock(Ink ink, int f)
     {
         Ground(ink);
-        Vector2 middle = V(-160f, 10f);
-        Round(ink, Dark, 4f, middle, 58f, 58f);
-        Rays(ink, Dark, middle, 45f, 52f, 12);
-        Straight(ink, Dark, 4f, middle, middle + V(0f, 42f));
-        float hour = (60f - f * 30f) * Mathf.Deg2Rad;
-        Straight(ink, Red, 4f, middle, middle + V(Mathf.Cos(hour), Mathf.Sin(hour)) * 28f);
-        Rays(ink, Red, middle, 70f, 78f + f * 4f, 9, f * 11f);
-        // One door, each time with something else behind it.
-        Box(ink, Dark, 60f, Floor, 170f, 90f);
-        Straight(ink, Dark, Line, V(60f, 90f), V(24f, 76f));
-        Straight(ink, Dark, Line, V(24f, 76f), V(24f, Floor - 6f));
-        Straight(ink, Dark, Line, V(24f, Floor - 6f), V(60f, Floor));
-        if (f == 0) for (int i = 0; i < 5; i++) Straight(ink, Pale, Line, V(78f + i * 9f, Floor + 14f + i * 18f), V(160f, Floor + 14f + i * 18f));
-        else if (f == 1) for (int i = 0; i < 3; i++) Round(ink, Pale, Line, V(115f, 0f), 12f + i * 12f, 24f + i * 20f);
-        else foreach (float x in new[] { 84f, 104f, 124f, 144f }) Straight(ink, Pale, 5f, V(x, Floor + 6f), V(x, 82f));
+        Vector2 middle = V(-150f, 10f);
+        Round(ink, Dark, 4f, middle, 62f, 62f);
+        Rays(ink, Dark, middle, 48f, 56f, 12);
+        // Almost, almost, twelve.
+        float hour = (110f - f * 10f) * Mathf.Deg2Rad, minute = (150f - f * 30f) * Mathf.Deg2Rad;
+        Straight(ink, Red, 5f, middle, middle + V(Mathf.Cos(hour), Mathf.Sin(hour)) * 28f);
+        Straight(ink, Red, 3f, middle, middle + V(Mathf.Cos(minute), Mathf.Sin(minute)) * 44f);
+        if (f == 2) Rays(ink, Red, middle, 74f, 88f, 9);
+        Guest(ink, true, 70f + f * 26f, new Pose { Stride = 8f + Swing(f), Lean = 0.16f });
+        Box(ink, Dark, 200f, Floor, 280f, 80f);
+        // Every stroke a candle less.
+        for (int i = 0; i < 3; i++)
+        {
+            float x = -20f + i * 26f;
+            Straight(ink, Dark, 5f, V(x, 74f), V(x, 90f));
+            if (i >= f) Stroke(ink, Red, Line, V(x, 94f), V(x + 5f, 101f), V(x, 110f));
+        }
+    }
+
+    // Three times the same man.
+    static void Later(Ink ink, int f)
+    {
+        Ground(ink);
+        for (int i = 0; i < 3; i++)
+        {
+            float x = -170f + i * 150f, size = 0.72f + i * 0.14f, high = 2.05f * Metre * size;
+            Owner(ink, x, size);
+            Vector2 head = V(x, Floor + high * 0.87f);
+            if (i == 0) continue;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                // Horns, and hands that reach the knees.
+                Stroke(ink, i == 2 ? Red : Dark, 4f, head + V(side * high * 0.08f, high * 0.1f), head + V(side * high * 0.17f, high * (0.12f + i * 0.02f)), head + V(side * high * 0.15f, high * (0.12f + i * 0.06f) + f * i));
+                if (i == 2) for (int nail = -1; nail <= 1; nail++) Straight(ink, Red, Line, V(x + side * high * 0.2f, Floor + high * 0.3f), V(x + side * (high * 0.24f + f * 2f) + nail * 7f, Floor + high * 0.16f));
+            }
+            if (i == 2) foreach (float side in new[] { -1f, 1f }) Stroke(ink, Red, Line, V(x + side * high * 0.08f, Floor + high * 0.7f), V(x + side * high * 0.22f, Floor + high * 0.52f), V(x + side * high * 0.2f, Floor + high * 0.3f));
+        }
+    }
+
+    static void Hide(Ink ink, int f)
+    {
+        Ground(ink);
+        // A wardrobe that is not quite shut.
+        Box(ink, Dark, 70f, Floor + 8f, 190f, 106f);
+        Straight(ink, Dark, Line, V(130f, Floor + 8f), V(130f, 106f));
+        Straight(ink, Dark, Line, V(140f, Floor + 8f), V(140f, 106f));
+        foreach (float eye in new[] { 132f, 138f }) if (f != 1) Dot(ink, Red, V(eye, 34f), 4f);
+        foreach (float leg in new[] { 78f, 182f }) Straight(ink, Dark, Line, V(leg, Floor), V(leg, Floor + 8f));
+        Owner(ink, -120f + f * 30f, 1f);
+        Stroke(ink, Red, 4f, V(-52f + f * 30f, 92f), V(-42f + f * 30f, 104f), V(-32f + f * 30f, 92f), V(-42f + f * 30f, 78f), V(-42f + f * 30f, 70f));
+        Dot(ink, Red, V(-42f + f * 30f, 58f), 5f);
+    }
+
+    static void Caught(Ink ink, int f)
+    {
+        Ground(ink);
+        // The big bed, and on it somebody on his back.
+        Straight(ink, Dark, 5f, V(-190f, -46f), V(30f, -46f));
+        Straight(ink, Dark, 5f, V(-192f, Floor), V(-192f, 50f));
+        Straight(ink, Dark, 5f, V(32f, Floor), V(32f, -30f));
+        Round(ink, Dark, Line, V(-160f, -36f), 22f, 9f);
+        Skull(ink, true, V(-158f, -14f), 15f, 1f);
+        Round(ink, Dark, Line, V(-108f, -26f), 32f, 13f);
+        Stroke(ink, Dark, Line, V(-76f, -26f), V(-34f, -24f), V(12f, -30f));
+        Straight(ink, Dark, Line, V(12f, -30f), V(13f, -14f));
+        // One rope less each time.
+        for (int i = f; i < 3; i++) Stroke(ink, Red, 5f, V(-128f + i * 40f, -44f), V(-122f + i * 40f, -8f), V(-108f + i * 40f, -8f), V(-102f + i * 40f, -44f));
+        Guest(ink, false, 100f, new Pose { Way = -1f, Hand = V(34f - f * 4f, -8f + f * 6f), Lean = -0.12f });
+    }
+
+    static void Shop(Ink ink, int f)
+    {
+        Ground(ink);
+        // He hangs behind the bars and never lets go.
+        Box(ink, Dark, 40f, -40f, 200f, 112f);
+        Round(ink, Dark, Line, V(120f, 40f), 26f, 32f);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Dot(ink, Dark, V(120f + side * 10f, 48f), 5f);
+            Stroke(ink, Dark, Line, V(120f + side * 20f, 6f), V(120f + side * 44f, -14f), V(120f + side * 40f, 18f));
+        }
+        Stroke(ink, Dark, Line, V(110f, 26f), V(120f, 21f), V(131f, 27f));
+        foreach (float bar in new[] { 66f, 102f, 138f, 174f }) Straight(ink, Pale, 5f, V(bar, -38f), V(bar, 110f));
+        Guest(ink, true, -110f, new Pose { Hand = V(-52f, 14f) });
+        // A cup one way, coins the other.
+        Round(ink, Red, Line, V(-38f + f * 26f, 24f), 9f, 12f);
+        for (int i = 0; i < 3; i++) Round(ink, Red, Line, V(10f - f * 18f, -52f + i * 9f), 11f, 4f);
+        Arrow(ink, Red, V(-20f, 62f), V(24f, 62f));
+        Arrow(ink, Red, V(24f, -74f), V(-20f, -74f));
+    }
+
+    static void Ready(Ink ink, int f)
+    {
+        Ground(ink);
+        float open = f * 18f;
+        Box(ink, Dark, 30f, Floor, 150f, 100f);
+        Straight(ink, Dark, 4f, V(30f + open, Floor - open * 0.2f), V(30f + open, 100f - open * 0.4f));
+        Straight(ink, Dark, Line, V(150f, 100f), V(30f + open, 100f - open * 0.4f));
+        for (int i = 0; i < f * 2; i++) Straight(ink, Dark, Line, V(34f, Floor + 24f + i * 46f), V(26f + open, Floor + 34f + i * 44f));
+        Guest(ink, false, -30f, new Pose { Hand = V(26f + open, -10f) });
+        Guest(ink, true, -130f, new Pose { Lean = -0.04f });
+        // Something is out there.
+        if (f == 2) foreach (float eye in new[] { 42f, 54f }) Dot(ink, Red, V(eye, 62f), 5f);
     }
 }

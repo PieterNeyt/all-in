@@ -40,6 +40,12 @@ public class ChairCrowd : MonoBehaviour
     [NonSerialized] public int Odd = -1;
     [NonSerialized] public bool AreAway;
 
+    // The room it belongs to and one more, for the doorways of the castle; 0 is drawn everywhere.
+    [NonSerialized] public uint Number;
+
+    // Of every chair how it leans, in the room.
+    Matrix4x4[] leans;
+    bool[] areLeaning;
     float[] turns;
     int[] rowOf, placeInRow, shownMoves;
     float[] moving;
@@ -52,6 +58,8 @@ public class ChairCrowd : MonoBehaviour
         int count = At.Length;
         (turns, rowOf, placeInRow, own, Lift) = (new float[count], new int[count], new int[count], new Matrix4x4[count], new float[count]);
         (shownMoves, moving) = (new int[Rows.Length], new float[Rows.Length]);
+        (leans, areLeaning) = (new Matrix4x4[count], new bool[count]);
+        Array.Fill(leans, Matrix4x4.identity);
         Array.Fill(rowOf, -1);
         for (int r = 0; r < Rows.Length; r++)
             for (int i = 0; i < Rows[r].Seats.Length; i++) (rowOf[Rows[r].Seats[i]], placeInRow[Rows[r].Seats[i]]) = (r, i);
@@ -64,6 +72,13 @@ public class ChairCrowd : MonoBehaviour
         Tune.Slider("Rooms/Chair room/Middle within (m)", () => MiddleTo, v => MiddleTo = v, 0f, 20f);
         Tune.Slider("Rooms/Chair room/Shadow within (m)", () => ShadowTo, v => ShadowTo = v, 0f, 20f);
         for (int i = 0; i < turns.Length; i++) turns[i] = Wanted(i);
+    }
+
+    // Turned around a place in the room. It stays as it is until it stands again.
+    public void Lean(int seat, Vector3 foot, Quaternion turn, Vector3 up)
+    {
+        areLeaning[seat] = turn != Quaternion.identity;
+        leans[seat] = Matrix4x4.TRS(foot + up, turn, Vector3.one) * Matrix4x4.Translate(-foot);
     }
 
     float Wanted(int seat)
@@ -82,7 +97,7 @@ public class ChairCrowd : MonoBehaviour
     // At once and everywhere, for in the dark.
     public void TurnAll()
     {
-        for (int i = 0; i < turns.Length; i++) turns[i] = Wanted(i);
+        for (int i = 0; i < turns.Length; i++) if (!areLeaning[i]) turns[i] = Wanted(i);
     }
 
     // True when one of them turned.
@@ -93,6 +108,7 @@ public class ChairCrowd : MonoBehaviour
         bool hasTurned = false;
         for (int i = 0; i < turns.Length; i++)
         {
+            if (areLeaning[i]) continue;
             Vector3 way = At[i] + Vector3.up * 0.5f - from;
             if (Vector3.Dot(way, ahead) > least * way.magnitude) continue;
             float wanted = Wanted(i);
@@ -124,13 +140,15 @@ public class ChairCrowd : MonoBehaviour
         return moving[row] <= 0f || at == 0 ? place : Vector3.Lerp(place, At[seats[at - 1]], Mathf.SmoothStep(0f, 1f, moving[row]));
     }
 
-    void LateUpdate()
+    void LateUpdate() => Draw();
+
+    public void Draw()
     {
         if (!Room.IsShown || Camera.main == null) return;
         for (int r = 0; r < moving.Length; r++) moving[r] = Mathf.Max(0f, moving[r] - Time.deltaTime / MoveTime);
         Matrix4x4 room = Room.transform.localToWorldMatrix;
         Vector3 eye = Room.transform.InverseTransformPoint(Camera.main.transform.position);
-        var look = new RenderParams(Clay) { receiveShadows = true, worldBounds = new Bounds(Room.transform.TransformPoint(Room.Bounds.center), Vector3.one * Room.Bounds.size.magnitude) };
+        var look = new RenderParams(Clay) { receiveShadows = true, rendererShaderUserValue = Number, worldBounds = new Bounds(Room.transform.TransformPoint(Room.Bounds.center), Vector3.one * Room.Bounds.size.magnitude) };
         foreach (Kind kind in Kinds)
         {
             Array.Clear(counts, 0, counts.Length);
@@ -138,7 +156,7 @@ public class ChairCrowd : MonoBehaviour
             {
                 Vector3 place = PlaceOf(seat);
                 Quaternion turn = Quaternion.Euler(0f, turns[seat], 0f);
-                Matrix4x4 at = room * Matrix4x4.TRS(place + turn * Above[seat] + Vector3.up * Lift[seat], turn, Vector3.one * Size[seat]);
+                Matrix4x4 at = room * leans[seat] * Matrix4x4.TRS(place + turn * Above[seat] + Vector3.up * Lift[seat], turn, Vector3.one * Size[seat]);
                 float far = (place + Above[seat] - eye).sqrMagnitude;
                 int level = far < NearTo * NearTo ? 0 : far < MiddleTo * MiddleTo ? 1 : 2;
                 ready[level][counts[level]++] = at;

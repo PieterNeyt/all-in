@@ -14,6 +14,9 @@ public class Ears : MonoBehaviour
 
     void Awake() => head = new Head(AudioSettings.outputSampleRate);
 
+    // What walls, doors and the way around leave of it, from 0 to 1. Without the distance.
+    public float Left => head.Loud;
+
     // Way: from the listener, as the listener is turned. Apart: 0 is in the middle of the head, 1 is a clear direction.
     // Tone in Hz. Echo: how much goes to the echo of the room. Full is for headphones, otherwise only louder on one side.
     public void Aim(Vector3 way, float apart, float tone, float loudness, float echo, bool isFull)
@@ -88,6 +91,7 @@ public class Head
     }
 
     public void Forget() => isNew = true;
+    public float Loud => loud;
 
     // Thrown gets what goes to the echo. False when there was nothing at all.
     public bool Pass(float[] data, float[] thrown)

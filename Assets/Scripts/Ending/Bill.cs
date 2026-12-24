@@ -31,6 +31,9 @@ public static class Bill
         Item("Checked out", "3", "please count again");
         lines.Add("");
         Item("The host", "POSITION OPEN");
+        // Asked by CC BY 4.0, for the demon and the friends. The wolf is free, and only polite.
+        Item("Movement", "IAN MASON", "The 100STYLE Dataset, retargeted by Daniel Holden, CC BY 4.0, adapted");
+        Item("Running on four legs", "QUATERNIUS", "a wolf");
         return string.Join("\n", lines).TrimEnd('\n');
 
         void Hanging(int big, int thin)

@@ -1,0 +1,11 @@
+OK    begin: Driver in Bedroom, door locked, order 2 6 3 5 9, 50 pieces of loot, vsync 0, hunter off
+OK    the six places of the key: 0 Open, 1 Open, 2 Open, 3 Lift, 4 Pull out, 5 Open, 
+OK    the key: it lay in place 5
+OK    door open and the stare: took 7,3 s, he stands at (-4.5, 0.0, 6.2) in Hall, 300 s left
+OK    in Hall: 39 fps, worst frame 51 ms
+OK    door Hall UpperLeft to Arched corridor: 53 fps, worst frame 25 ms
+OK    door Arched corridor Previous to Portrait gallery: 49 fps, worst frame 127 ms
+OK    door Arched corridor Next to Chair room: 43 fps, worst frame 47 ms
+OK    loot in sight: Pocket watch from place 15 (Open) in Chair room, has PocketWatch
+OK    loot that is shut in: Pocket watch from place 22 (Inside) in Chair room, has PocketWatch, PocketWatch
+OK    something large: Golden chair from place 23 (Open) in Chair room, 35% slower

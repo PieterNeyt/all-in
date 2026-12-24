@@ -1,0 +1,10 @@
+call Arrival.Build
+call Arrival.Preview
+call OpeningSound.Make
+call TrailerSet.Open
+call TrailerSet.Close
+call TrailerFilm.Sheet
+call TrailerFilm.Record
+call TrailerSound.Make
+call Reviewer.Before
+call Reviewer.Build

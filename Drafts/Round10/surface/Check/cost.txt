@@ -1,0 +1,25 @@
+14 fit, 0 miss WRITTEN
+== The whole shader, every road in it
+LOW before        3087 instructions, 34 texture reads, 13 buffer reads, 37 branches
+LOW inside        2962 instructions, 59 texture reads, 8 buffer reads, 64 branches
+MEDIUM before        3201 instructions, 44 texture reads, 13 buffer reads, 37 branches
+MEDIUM inside        3076 instructions, 69 texture reads, 8 buffer reads, 64 branches
+HIGH before        3251 instructions, 58 texture reads, 13 buffer reads, 37 branches
+HIGH inside        3076 instructions, 69 texture reads, 8 buffer reads, 64 branches
+HIGH outside after  3285 instructions, 58 texture reads, 13 buffer reads, 39 branches
+== One pattern at a time: the shader with that pattern filled in, less the shader with no pattern at all
+nothing before: 1309 instructions, 58 texture reads, 13 buffer reads, 26 branches
+nothing inside: 1069 instructions, 39 texture reads, 8 buffer reads, 26 branches
+pattern 0 | before: 1521 instructions, 58 texture reads, 13 buffer reads, 27 branches | near: 1158 instructions, 42 texture reads, 8 buffer reads, 29 branches | far, or on Low: 1133 instructions, 41 texture reads, 8 buffer reads, 28 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 1 | before: 1584 instructions, 58 texture reads, 13 buffer reads, 27 branches | near: 1170 instructions, 40 texture reads, 8 buffer reads, 27 branches | far, or on Low: 1130 instructions, 39 texture reads, 8 buffer reads, 26 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 3 | before: 1898 instructions, 58 texture reads, 13 buffer reads, 27 branches | near: 1575 instructions, 43 texture reads, 8 buffer reads, 31 branches | far, or on Low: 1524 instructions, 41 texture reads, 8 buffer reads, 29 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 4 | before: 1518 instructions, 58 texture reads, 13 buffer reads, 26 branches | near: 1221 instructions, 42 texture reads, 8 buffer reads, 29 branches | far, or on Low: 1196 instructions, 41 texture reads, 8 buffer reads, 28 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 5 | before: 1575 instructions, 58 texture reads, 13 buffer reads, 26 branches | near: 1278 instructions, 43 texture reads, 8 buffer reads, 30 branches | far, or on Low: 1223 instructions, 41 texture reads, 8 buffer reads, 28 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 6 | before: 1570 instructions, 58 texture reads, 13 buffer reads, 26 branches | near: 1243 instructions, 42 texture reads, 8 buffer reads, 30 branches | far, or on Low: 1219 instructions, 41 texture reads, 8 buffer reads, 29 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 7 | before: 1608 instructions, 58 texture reads, 13 buffer reads, 27 branches | near: 1211 instructions, 43 texture reads, 8 buffer reads, 30 branches | far, or on Low: 1162 instructions, 41 texture reads, 8 buffer reads, 28 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 8 | before: 1542 instructions, 58 texture reads, 13 buffer reads, 26 branches | near: 1226 instructions, 43 texture reads, 8 buffer reads, 30 branches | far, or on Low: 1179 instructions, 41 texture reads, 8 buffer reads, 28 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 9 | before: 1542 instructions, 58 texture reads, 13 buffer reads, 26 branches | near: 1313 instructions, 44 texture reads, 8 buffer reads, 32 branches | far, or on Low: 1261 instructions, 42 texture reads, 8 buffer reads, 30 branches | small: 1087 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 10 | before: 1521 instructions, 58 texture reads, 13 buffer reads, 27 branches | near: 1353 instructions, 44 texture reads, 8 buffer reads, 31 branches | far, or on Low: 1311 instructions, 42 texture reads, 8 buffer reads, 29 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 11 | before: 1584 instructions, 58 texture reads, 13 buffer reads, 27 branches | near: 1486 instructions, 44 texture reads, 8 buffer reads, 32 branches | far, or on Low: 1436 instructions, 42 texture reads, 8 buffer reads, 30 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 12 | before: 1521 instructions, 58 texture reads, 13 buffer reads, 27 branches | near: 1238 instructions, 44 texture reads, 8 buffer reads, 30 branches | far, or on Low: 1187 instructions, 42 texture reads, 8 buffer reads, 28 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches
+pattern 13 | before: 1521 instructions, 58 texture reads, 13 buffer reads, 27 branches | near: 1181 instructions, 43 texture reads, 8 buffer reads, 30 branches | far, or on Low: 1134 instructions, 41 texture reads, 8 buffer reads, 28 branches | small: 1080 instructions, 40 texture reads, 8 buffer reads, 26 branches

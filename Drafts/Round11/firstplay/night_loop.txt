@@ -1,0 +1,22 @@
+OK    begin: Driver in Bedroom, door locked, order 3 2 6 9 5, 50 pieces of loot, vsync 0, hunter off
+WRONG the six places of the key: place 0: stuck in Bedroom at (-2.10, 0.00, 2.83) on the way to (-1.69, 0.00, 3.27); 1 Open, 2 Open, 3 Lift, 4 Pull out, 5 Open, 
+OK    the key: it lay in place 5
+OK    door open and the stare: took 4,9 s, he stands at (-4.5, 0.0, 6.2) in Hall, 300 s left
+OK    in Hall: 32 fps, worst frame 78 ms
+OK    door Hall UpperRight to Chair room: 31 fps, worst frame 92 ms
+OK    door Chair room Previous to Arched corridor: 27 fps, worst frame 111 ms
+OK    door Chair room Next to Portrait gallery: 31 fps, worst frame 93 ms
+OK    loot in sight: Pocket watch from place 20 (Open) in Portrait gallery, has PocketWatch
+OK    loot that is shut in: Pocket watch from place 18 (Inside) in Portrait gallery, has PocketWatch, PocketWatch
+OK    something large: Golden clock from place 23 (Open) in Portrait gallery, 35% slower
+WRONG home with it: stuck in Chair room at (-0.12, 0.00, -6.40) on the way to (-0.47, 0.00, -7.01)
+OK    the door shut: night 1 over, order 3 2 6 9 5 became 5 9 6 2 3
+OK    sell: Golden clock for 20, Pocket watch for 2, Pocket watch for 2, 24 coins
+WRONG buy a torch: the Torch has nothing solid to click on
+WRONG the next night: waited 3 s for the leaves to turn
+OK    a room of the new order: Chair room, 38 fps, worst frame 57 ms
+OK    caught, alone: without the hunter, in Chair room, night 3 over, 19 coins
+OK    to the menu: there
+OK    continue: night 3, 19 coins, 1 things of Gerald
+OK    and the night after: night 4
+NIGHT NOT OK: 4 wrong

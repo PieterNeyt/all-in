@@ -23,6 +23,7 @@ Shader "All In/Blood"
             #pragma target 4.5
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/Shaders/Doorway.hlsl"
 
             UNITY_INSTANCING_BUFFER_START(UnityPerMaterial)
                 UNITY_DEFINE_INSTANCED_PROP(float, _Grown)
@@ -51,6 +52,7 @@ Shader "All In/Blood"
                 float3 normalWS : TEXCOORD1;
                 float3 rest : TEXCOORD2;
                 float4 film : TEXCOORD3;
+                DoorwayCut cut;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -65,6 +67,7 @@ Shader "All In/Blood"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 output.positionWS = TransformObjectToWorld(input.position.xyz);
+                output.cut = CutByDoorway(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normal);
                 output.rest = input.position.xyz;
                 output.film = input.film;

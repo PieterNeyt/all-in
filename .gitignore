@@ -16,3 +16,9 @@
 obj/
 bin/
 *.log
+# Copies of the whole code that agents worked in, and recordings that are not in the game
+/Drafts/Round11/Base/
+/Drafts/Round11/Merged/
+/Drafts/Round11/Merged.next/
+/Drafts/Round11/Merged2/
+/Drafts/Round11/mocap/clips/

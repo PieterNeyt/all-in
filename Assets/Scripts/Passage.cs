@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 // computers, behind a Cover. It outlives the scenes; a voice from the other computer does too. The network only carries the names of the scenes (NetWorld.Trip).
 public class Passage : MonoBehaviour
 {
-    const float StoneLoud = 0.5f, CalmFrame = 0.05f, LeastCalm = 3f, MostUncalm = 1f, Settling = 0.12f;
+    const float StoneLoud = 0.5f, CalmFrame = 0.05f, LeastCalm = 3f, MostUncalm = 1f, Settling = 0.12f, MostWarming = 4f;
 
     public AudioClip Door, Stone;
 
@@ -89,7 +89,12 @@ public class Passage : MonoBehaviour
         }
         else if (held == null) Load(to);
         // The scene is empty until the host is in it: until then the guest plays on.
-        else if (loading != to || held.progress >= 0.9f && NetPlayer.IsHostIn(to)) StartCoroutine(Follow(to));
+        else if (loading != to || held.progress >= 0.9f && NetPlayer.IsHostIn(to))
+        {
+            // The last cover can still be opening, and would clear away the new one.
+            StopAllCoroutines();
+            StartCoroutine(Follow(to));
+        }
     }
 
     void Load(string scene)
@@ -158,8 +163,10 @@ public class Passage : MonoBehaviour
         chosen = null;
         bool isSameRoom = Threshold.Leave(from, to);
         if (own != null) return own;
-        // Through the front door of the menu, and through that of the film.
-        if (from == Session.Menu || to == "Hall") return new PictureCover(true);
+        // In and out of the castle through the keyhole of what was seen last. A calm picture only melts.
+        if (from == Session.Menu || from == NightSave.Scene) return Settings.CalmCamera.IsOn ? new PictureCover(false) : new KeyholeCover(to == Session.Menu ? KeyholeCover.Moon : KeyholeCover.Candle);
+        // Through the front door of the film.
+        if (to == "Hall") return new PictureCover(true);
         return isSameRoom ? new PictureCover(false) : new EyesCover();
     }
 
@@ -167,7 +174,7 @@ public class Passage : MonoBehaviour
     {
         yield return Shut(scene);
         float since = Time.realtimeSinceStartup, longest = 0f;
-        if (cover is EyesCover)
+        if (cover is EyesCover or KeyholeCover)
         {
             door.PlayOneShot(Door);
             stoneWanted = StoneLoud;
@@ -183,6 +190,7 @@ public class Passage : MonoBehaviour
             longest = Mathf.Max(longest, Time.unscaledDeltaTime);
         }
         (held, loading) = (null, "");
+        for (IEnumerator warm = Warmup.Run(MostWarming); warm.MoveNext();) yield return Still();
         if (isTogether)
         {
             NetPlayer.Mine.TellStands(scene);

@@ -48,10 +48,11 @@ public class Menu : MonoBehaviour
         Fill();
         // Whoever comes out of the castle has the lids of Passage already.
         if (Passage.IsShut) black = 0f;
-        StartCoroutine(Fade(0f, 2.2f));
+        StartCoroutine(Fade(0f, 0.7f));
         if (!BrightnessPage.WasSeen) Show(BrightnessPage.Open);
         // Thrown out: at the gate it says why, and one button knocks again.
-        else if (Session.Now != null && Session.Now.Problem != "") Meet();
+        else if (Session.Now != null && (Session.Now.Problem != "" || Session.IsTogether)) Meet();
+        if (Session.IsTogether) NetPlayer.Mine.IsReady = false;
     }
 
     // From the top down.
@@ -129,8 +130,8 @@ public class Menu : MonoBehaviour
             case Choice.Play: Begin(); break;
             case Choice.Friend: Meet(); break;
             case Choice.Continue:
-                Chapters.Continue();
-                StartCoroutine(Play(Chapters.Next));
+                NightSave.Choose(true);
+                StartCoroutine(Play(NightSave.Scene));
                 break;
             case Choice.HowTo: Show(HowPage.Open); break;
             case Choice.Settings: Show(SettingsPage.Open); break;
@@ -138,21 +139,14 @@ public class Menu : MonoBehaviour
         }
     }
 
-    void Meet() => lobby = Lobby.Open(() => (lobby, closedAt) = (null, Time.frameCount), () => StartCoroutine(Play(Chapters.Next)));
+    void Meet() => lobby = Lobby.Open(() => (lobby, closedAt) = (null, Time.frameCount), () => StartCoroutine(Play(NightSave.Scene)));
 
     void Show(Func<Action, Sheet> open) => sheet = open(() => (sheet, closedAt) = (null, Time.frameCount));
 
-    // Whoever never got further has nothing to choose.
     void Begin()
     {
-        if (Chapters.Reached == 0) Go(0);
-        else Show(closed => ChaptersPage.Open(Go, closed));
-    }
-
-    void Go(int part)
-    {
-        Chapters.Choose(part);
-        StartCoroutine(Play(Chapters.Next));
+        NightSave.Choose(false);
+        StartCoroutine(Play(NightSave.Scene));
     }
 
     // The gate was never locked.
@@ -181,8 +175,23 @@ public class Menu : MonoBehaviour
             }
             yield return null;
         }
-        // The host went away while the gate opened.
+        if (!isCalm) StartCoroutine(WalkOn());
+        // A guest is taken along from here, but the host can still go away.
+        while (!Session.Decides) yield return null;
         Session.Go(isTogether && !Session.IsTogether ? Session.Menu : scene);
+    }
+
+    // Slower and slower, until Passage has the picture: however long the night takes to load, nothing stands still.
+    IEnumerator WalkOn()
+    {
+        const float far = 5f, slows = 7f;
+        Vector3 from = Eye.transform.position, ahead = Vector3.ProjectOnPlane(Door - from, Vector3.up).normalized;
+        for (float t = 0f; ; t += Time.deltaTime)
+        {
+            Vector3 place = from + ahead * (far * (1f - Mathf.Exp(-t / slows))) + Vector3.up * (0.03f * Mathf.Sin(t * 2.6f));
+            Eye.transform.SetPositionAndRotation(place, Quaternion.LookRotation(Door - place));
+            yield return null;
+        }
     }
 
     IEnumerator Quieten(float time)

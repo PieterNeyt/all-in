@@ -7,9 +7,12 @@ public class Midnight : MonoBehaviour
 {
     // In seconds since midnight.
     const int Strokes = 12;
-    const float Stroke = 1.6f, Silence = 2.5f;
-    const float LastStroke = (Strokes - 1) * Stroke, TurnStart = LastStroke + Stroke + Silence, TurnLength = 3.5f, TurnEnd = TurnStart + TurnLength;
-    const float LooksAt = TurnEnd + 0.4f, LaughStart = LooksAt + 2f, LaughLength = 6f, LaughEnd = LaughStart + LaughLength;
+    public const float Stroke = 1.6f;
+    const float Silence = 2.5f, LastStroke = (Strokes - 1) * Stroke;
+    public const float TurnStart = LastStroke + Stroke + Silence;
+    const float TurnLength = 3.5f, TurnEnd = TurnStart + TurnLength, LooksAt = TurnEnd + 0.4f;
+    public const float LaughStart = LooksAt + 2f;
+    const float LaughLength = 6f, LaughEnd = LaughStart + LaughLength;
     const float LampsBack = 0.45f, MostDimmed = 0.93f, DimmedAfter = 0.5f;
     static readonly Color Red = new Color(1f, 0.16f, 0.07f);
     static readonly Vector3 JawOpen = new Vector3(0f, -0.3f, 0.14f);
@@ -86,7 +89,7 @@ public class Midnight : MonoBehaviour
     }
 
     // The hands jump every minute, for the last time at midnight.
-    void ShowHands(float at)
+    public void ShowHands(float at)
     {
         float minutes = Mathf.Min(at, 1f) / 60f, whole = Mathf.Floor(minutes), shown = whole - 1f + Ease((minutes - whole) * 60f / 0.3f);
         HourHand.localRotation = Quaternion.Euler(0f, 0f, shown * 0.5f);
@@ -144,7 +147,7 @@ public class Midnight : MonoBehaviour
     }
 
     // The baked light goes along with the lamps, a step with every stroke.
-    static float DimmedAt(float at)
+    public static float DimmedAt(float at)
     {
         if (at < 0f) return 0f;
         if (at >= LaughEnd) return Mathf.Lerp(MostDimmed, DimmedAfter, Ease((at - LaughEnd) / 2.5f));

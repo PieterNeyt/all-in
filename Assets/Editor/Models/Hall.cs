@@ -963,7 +963,17 @@ public static class Hall
                     s.Tube(Castle.Iron, 0.03f, 8, hub + before, a + before);
                     glass = Castle.Light.Times(R(0.36f, 0.46f));
                 }
-                Flat(s, glass, FrontWall.Out, hub, a, b);
+                // Panes in rings: a last ember just above the door, then night, and some that somebody has painted black.
+                const int rings = 4;
+                for (int r = 0; r < rings; r++)
+                {
+                    Vector3 In(Vector3 p, int ring) => Vector3.Lerp(hub, p, ring / (float)rings);
+                    float own = Hash(i, r, side);
+                    Paint pane = own > 0.86f ? Castle.Unlit.Times(0.3f) : r == 0 ? glass.Times(0.3f) : Moon.Times(Mathf.Lerp(0.16f, 0.42f, (i + r * 4f) / 30f) * (0.7f + 0.5f * own));
+                    if (r == 0) Flat(s, pane, FrontWall.Out, hub, In(a, 1), In(b, 1));
+                    else Flat(s, pane, FrontWall.Out, In(a, r), In(b, r), In(b, r + 1), In(a, r + 1));
+                    if (r > 0) s.Beam(Castle.Iron, In(a, r) + before, In(b, r) + before, 0.014f, 0.02f);
+                }
             }
         }
         s.Tube(Castle.Iron, 0.03f, 8, hub + before, FrontWall.At(0f, FrontArch.Top, -0.18f));
@@ -1226,10 +1236,34 @@ public static class Hall
             float left = niche.U - niche.Half, right = niche.U + niche.Half;
             Masonry(s, f, 0f, length, TopAt, (u, v) => 1f, 0, niche);
             Opening(s, Deep, f, niche, 0.5f);
-            Flat(s, Deep.Times(0.7f), f, left, right, niche.Low, niche.Top, -0.5f);
+            Shrine(s, f, niche);
             Frame(s, SmoothTrim, f, niche, 0.1f, 0.09f);
             Slab(s, SmoothTrim, f, left - 0.22f, right + 0.22f, niche.Low - 0.14f, niche.Low, -0.03f, 0.16f, 0.02f);
         }
+    }
+
+    // For everybody who did not come back down: a few candles, and their light on the stone behind them.
+    static void Shrine(Sculpt s, Face f, Arch niche)
+    {
+        const int up = 9, across = 7;
+        const float back = 0.46f;
+        float sill = niche.Low + 0.018f;
+        int first = s.Count;
+        for (int r = 0; r < up; r++)
+            for (int c = 0; c < across; c++)
+            {
+                float u = Mathf.Lerp(-niche.Half, niche.Half, c / (across - 1f)), v = Mathf.Lerp(niche.Low, niche.Top, r / (up - 1f)), light = Mathf.Exp(-H(u / 0.36f, (v - niche.Low - 0.3f) / 0.5f).sqrMagnitude);
+                s.Add(f.At(niche.U + u, v, -back), f.Out, Paint.Of("#a35a24", 0.1f, 0f, 1.3f * light).Times(Mathf.Lerp(0.12f, 1f, light)));
+            }
+        for (int r = 0; r < up - 1; r++)
+            for (int c = 0; c < across - 1; c++)
+            {
+                int a = first + r * across + c;
+                s.Triangle(a, a + 1, a + across + 1);
+                s.Triangle(a, a + across + 1, a + across);
+            }
+        foreach ((float u, float d, float high, float thick) in new[] { (-0.26f, -0.3f, 0.2f, 0.034f), (-0.13f, -0.2f, 0.09f, 0.04f), (0.02f, -0.34f, 0.32f, 0.036f), (0.15f, -0.18f, 0.13f, 0.032f), (0.28f, -0.3f, 0.24f, 0.034f) })
+            StairCandles.Candle(s, f.At(niche.U + u, sill, d), high, thick);
     }
 
     // Where the lowest posts of the stairs stand, and how high their lanterns burn.

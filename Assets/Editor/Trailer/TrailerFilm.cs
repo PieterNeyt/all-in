@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -13,6 +14,8 @@ public static class TrailerFilm
 {
     const int SheetWidth = 640, SheetHeight = 360;
     const float Step = 1f / TrailerPlan.Rate;
+    // In every so many pictures it is measured where everybody is.
+    const int Measures = 3;
 
     // Three moments of the first shot of this scene that has no sheet yet, or "complete".
     public static Task<string> Sheet(string folder) => Next(folder, "png", SheetWidth, SheetHeight, 2f, async (stage, shot, picture, busy) =>
@@ -32,13 +35,15 @@ public static class TrailerFilm
     public static Task<string> Record(string ffmpeg, string folder, int width, int height, float finer) => Next(folder, "mp4", width, height, finer, async (stage, shot, picture, busy) =>
     {
         var image = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var moments = new List<string>();
         const string colours = "vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv";
-        using Process film = Process.Start(new ProcessStartInfo(ffmpeg, $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {width}x{height} -r {TrailerPlan.Rate} -i - -vf \"{colours}\" -c:v libx264 -preset veryfast -crf 10 -r {TrailerPlan.Rate} -video_track_timescale 60000 \"{busy}\"") { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true });
+        using Process film = Process.Start(new ProcessStartInfo(ffmpeg, $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {width}x{height} -r {TrailerPlan.Rate} -i - -vf \"{colours}\" -c:v libx264 -preset veryfast -crf 10 -bf 0 -r {TrailerPlan.Rate} -video_track_timescale 60000 \"{busy}\"") { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true });
         try
         {
             await Run(stage, shot, i =>
             {
                 Read(picture(), image, 0);
+                if (i % Measures == 0 || i == shot.Frames - 1) moments.Add(stage.Boxes(i));
                 byte[] pixels = image.GetRawTextureData();
                 film.StandardInput.BaseStream.Write(pixels, 0, pixels.Length);
             });
@@ -50,6 +55,7 @@ public static class TrailerFilm
         }
         film.WaitForExit();
         if (film.ExitCode != 0) throw new InvalidOperationException($"ffmpeg stopped with {film.ExitCode} at {shot.name}.");
+        File.WriteAllText(Path.Combine(folder, shot.name + ".json"), $"{{\"moments\":[{string.Join(",\n", moments)}]}}");
     });
 
     static void Read(RenderTexture from, Texture2D to, int x)

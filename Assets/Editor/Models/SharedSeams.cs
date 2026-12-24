@@ -51,12 +51,21 @@ public static partial class Shared
             default: Pipes(walls, loose); break;
         }
         model.Part("Arch", null, Vector3.zero, walls);
-        model.Part("Threshold", null, Vector3.zero, Threshold());
+        model.Part("Threshold", null, Vector3.zero, Spare.Rough(Threshold()));
         model.Part("Leaf", null, Hinge, Leaf());
         var seam = model.Root.AddComponent<TornSeam>();
         seam.Loose = model.Part("Loose", null, LooseAt, loose);
         seam.Dust = model.Part("Dust", null, V(0f, 3.2f, 0f), Falling());
+        Filth.Over(model, Smoked);
         return model.Save();
+    }
+
+    // The plaster beside the arch goes over into the dark wall around it, or it is a bright square with a cut edge. The stones of the arch stay pale: they show the way out.
+    static Color Smoked(Vector3 at, Vector3 way, Color color)
+    {
+        float far = H(Mathf.Abs(at.x) - RoundX, at.y - Spring).magnitude - Round - 0.29f, edge = Mathf.Min(1.5f - Mathf.Abs(at.x), 3.795f - at.y);
+        if (at.y < Spring || far < 0f || at.z > -0.3f || Mathf.Abs(at.x) < 0.35f) return color;
+        return Color.Lerp(Filth.Dull(color, 0.6f, 0.5f), new Color(0.034f, 0.033f, 0.031f), 0.9f * (1f - Mathf.SmoothStep(0f, 1f, (edge - 0.03f - 0.2f * Stonework.Field(at, 0.3f, 164)) / 0.3f)));
     }
 
     // Everything loose hangs from here, just above the shoulder of the arch on the right.

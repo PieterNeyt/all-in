@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The one to four people who play. A body has the number of its Speaker: Driver 0, Nerd 1, Tourist 2, Bro 3.
+// Every computer sends its own body as a place in a room; here it becomes a place in the world again, or nobody is shown.
+// Before everybody who follows a body.
+[DefaultExecutionOrder(-30)]
+public class Crew : MonoBehaviour
+{
+    public const int Most = 4;
+    public static Crew Now { get; private set; }
+
+    // By number. The body of whoever does not play is switched off.
+    public Player[] Bodies;
+    public Camera View;
+    // In the bedroom, one for every body: feet and the way it looks.
+    public Transform[] Starts;
+
+    readonly List<int> playing = new List<int>(), before = new List<int>();
+    readonly FarBody[] far = { new FarBody(), new FarBody(), new FarBody(), new FarBody() };
+    readonly CharacterController[] solids = new CharacterController[Most];
+    bool isAlone, isPlaced;
+
+    public int Me { get; private set; }
+    public Player Mine => Bodies[Me];
+    // The numbers of those who play now. Not in it: whoever came during the night and waits in the bedroom.
+    public IReadOnlyList<int> Playing => playing;
+    public bool IsPlaying(int body) => playing.Contains(body);
+    // This computer plays along, and does not wait any more.
+    public bool IsIn { get; private set; }
+
+    // Where a body is, also when its room does not stand on this computer. Of whoever left: where he was last.
+    public RoomSpot At(int body)
+    {
+        if (body == Me) return House.Now.SpotOf(Mine.transform.position, Mine.transform.eulerAngles.y);
+        // Let in and not heard yet.
+        if (!far[body].IsKnown) return House.Now.SpotOf(Starts[body].position, Starts[body].eulerAngles.y);
+        Moved last = far[body].Last;
+        return new RoomSpot(last.Room, last.Body.Place, last.Body.Turn);
+    }
+
+    // Place, Turn, Speed and Wish are those in the room of At, for everybody.
+    public BodyState StateOf(int body) => body == Me ? RoomBody.InRoom(Mine.State, out _) : far[body].Last.Body;
+
+    // From 0 to 1, also of whoever is far away: the voice. For the ears of the hunter.
+    public float Loudness(int body) => Talk.Loudness((Speaker)body);
+
+    void Awake()
+    {
+        Now = this;
+        isAlone = !Session.IsTogether;
+        Me = isAlone ? (int)Speaker.Driver : (int)NetPlayer.Mine.Who;
+        if (isAlone) playing.Add(Me);
+        for (int i = 0; i < Most; i++)
+        {
+            Bodies[i].HasControl = false;
+            solids[i] = Bodies[i].GetComponent<CharacterController>();
+            Bodies[i].gameObject.SetActive(i == Me);
+        }
+        View.transform.SetParent(Mine.Eye, false);
+        View.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+    }
+
+    void Start()
+    {
+        // So that whoever knocks now knows that the night is going on.
+        if (Session.IsTogether && Session.Decides) NetWorld.Now.Forget(gameObject.scene.buildIndex);
+    }
+
+    void OnDestroy()
+    {
+        if (Now == this) Now = null;
+    }
+
+    void Update()
+    {
+        // The rooms are placed by now.
+        if (!isPlaced) GoToStart();
+        // The line can be gone while the scene still stands for a moment.
+        if (!isAlone && Session.IsTogether) Count();
+        if (!IsIn && IsPlaying(Me) && !Passage.IsShut) ComeIn();
+        if (!IsIn && !Passage.IsShut) Mine.Tell("The others are out there. You join them when the door is shut again.");
+        ShowOthers();
+    }
+
+    void GoToStart()
+    {
+        isPlaced = true;
+        Mine.Place(Starts[Me].position, Starts[Me].eulerAngles.y, 0f);
+    }
+
+    void ComeIn()
+    {
+        IsIn = true;
+        GoToStart();
+        Mine.HasControl = true;
+    }
+
+    void Count()
+    {
+        if (Session.Decides && Night.Now.State.Phase is NightPhase.Locked or NightPhase.Home)
+            foreach (NetPlayer player in NetPlayer.Everybody)
+                if (!player.IsIn && player.Stands == gameObject.scene.name) player.LetIn();
+        before.Clear();
+        before.AddRange(playing);
+        playing.Clear();
+        for (int i = 0; i < Most; i++)
+        {
+            NetPlayer player = NetPlayer.Of((Speaker)i);
+            if (player != null && player.IsIn) playing.Add(i);
+        }
+        foreach (int gone in before)
+            if (Session.Decides && !playing.Contains(gone)) Bags.Now.DropAll(gone);
+        // Where he was in another night says nothing now.
+        foreach (int came in playing)
+            if (!before.Contains(came)) far[came].Forget();
+    }
+
+    void ShowOthers()
+    {
+        float now = Time.unscaledTime;
+        for (int i = 0; i < Most; i++)
+        {
+            if (i == Me) continue;
+            GameObject body = Bodies[i].gameObject;
+            BodyState state = default;
+            bool isSeen = IsPlaying(i) && far[i].Look(now, out state);
+            if (body.activeSelf != isSeen) body.SetActive(isSeen);
+            if (!isSeen) continue;
+            if (Time.deltaTime > 0f) Bodies[i].Show(state, Time.deltaTime);
+            // Every time again, because Unity forgets it as soon as one of the two was off.
+            if (solids[Me].enabled && solids[i].enabled) Physics.IgnoreCollision(solids[Me], solids[i]);
+        }
+    }
+
+    // For the line: the body of this computer at this moment.
+    public Moved Tell()
+    {
+        BodyState state = RoomBody.InRoom(Mine.State, out int room);
+        return new Moved { At = Time.unscaledTime, Scene = gameObject.scene.buildIndex, Room = room, Body = state };
+    }
+
+    public void Hear(ulong from, int body, Moved moved)
+    {
+        if (body != Me && moved.Scene == gameObject.scene.buildIndex) far[body].Hear(from, moved, Time.unscaledTime);
+    }
+
+    // The editor can keep statics between two games.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Clear() => Now = null;
+}

@@ -1,0 +1,23 @@
+28 fit, 0 miss WRITTEN
+60 Hz, at least 640 lines, 10 ms: size 1,00, pace 60, not stuck in 60 s
+60 Hz, at least 640 lines, 20 ms: size 0,74, pace 60, not stuck in 60 s
+60 Hz, at least 640 lines, 23 ms: size 0,74, pace 60, not stuck in 60 s
+60 Hz, at least 640 lines, 25 ms: size 0,74, pace 60, stuck after 6,9 s
+60 Hz, at least 640 lines, 30 ms: size 0,74, pace 60, stuck after 6,9 s
+60 Hz, at least 640 lines, 40 ms: size 0,74, pace 60, stuck after 6,9 s
+60 Hz, at least 640 lines, 60 ms: size 0,74, pace 60, stuck after 6,6 s
+60 Hz, at least 510 lines, 10 ms: size 1,00, pace 60, not stuck in 60 s
+60 Hz, at least 510 lines, 20 ms: size 0,74, pace 60, not stuck in 60 s
+60 Hz, at least 510 lines, 23 ms: size 0,61, pace 60, not stuck in 60 s
+60 Hz, at least 510 lines, 25 ms: size 0,61, pace 60, not stuck in 60 s
+60 Hz, at least 510 lines, 30 ms: size 0,61, pace 60, stuck after 6,9 s
+60 Hz, at least 510 lines, 40 ms: size 0,61, pace 60, stuck after 6,9 s
+60 Hz, at least 510 lines, 60 ms: size 0,61, pace 60, stuck after 6,6 s
+144 Hz, at least 640 lines, 10 ms: size 1,00, pace 72, not stuck in 60 s
+144 Hz, at least 640 lines, 20 ms: size 0,74, pace 72, not stuck in 60 s
+144 Hz, at least 640 lines, 23 ms: size 0,74, pace 72, not stuck in 60 s
+144 Hz, at least 640 lines, 25 ms: size 0,74, pace 72, stuck after 7,9 s
+144 Hz, at least 640 lines, 30 ms: size 0,74, pace 72, stuck after 7,9 s
+144 Hz, at least 640 lines, 40 ms: size 0,74, pace 72, stuck after 8,1 s
+144 Hz, at least 640 lines, 60 ms: size 0,74, pace 72, stuck after 8,3 s
+two slow seconds out of ten, for a minute: never stuck

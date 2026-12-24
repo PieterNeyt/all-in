@@ -13,7 +13,7 @@ public class Setting
     protected readonly string key;
     readonly Func<int, string> words;
     readonly int high;
-    int value;
+    protected int value;
 
     public Setting(string name, int low, int high, int step, int standard, Func<int, string> words)
     {
@@ -38,6 +38,25 @@ public class Setting
             PlayerPrefs.SetInt(key, wanted);
             Settings.Apply();
         }
+    }
+}
+
+// The level of the picture. What the player chose himself is never changed; until then AutoQuality may go down, and that is kept for this graphics card.
+public class QualitySetting : Setting
+{
+    const int Medium = 1;
+
+    static string Found => "Quality found for " + SystemInfo.graphicsDeviceName;
+
+    public QualitySetting() : base("Quality", 0, QualitySettings.names.Length - 1, 1, PlayerPrefs.GetInt(Found, Medium), v => QualitySettings.names[v]) { }
+
+    // Only what the player chooses is written under the key of the setting.
+    public bool MayLower => !PlayerPrefs.HasKey(key) && value > Low;
+
+    public void Lower()
+    {
+        PlayerPrefs.SetInt(Found, --value);
+        Settings.SetLevel(value);
     }
 }
 
@@ -78,17 +97,17 @@ public static class Settings
         MouseSpeed = new Setting("Mouse speed", 1, 30, 1, 10, v => $"{v / 10}.{v % 10}"),
         Invert = new Setting("Invert mouse", false),
         Volume = new Setting("Volume", 0, 20, 1, 20, v => v * 5 + "%"),
-        FriendVoice = new Setting("Friend's voice", 0, 30, 1, 10, v => v * 10 + "%"),
+        FriendVoice = new Setting("Friends' voices", 0, 30, 1, 10, v => v * 10 + "%"),
         Characters = new Setting("Characters talking", 0, 20, 1, 10, v => v * 10 + "%"),
         Subtitles = new Setting("Subtitles", true),
         SubtitleSize = new Setting("Subtitle size", 0, 2, 1, 1, v => new[] { "Small", "Medium", "Large" }[v]),
-        // On every level AutoQuality chooses how large the picture is drawn.
-        Quality = new Setting("Quality", 0, QualitySettings.names.Length - 1, 1, QualitySettings.names.Length - 1, v => QualitySettings.names[v]),
         FullScreen = new Setting("Full screen", Screen.fullScreen),
         View = new Setting("Field of view", 60, 90, 2, 68, v => v + "\u00b0"),
         CalmCamera = new Setting("Reduce camera movement", false),
         JumpScares = new Setting("Jump scares", 0, 1, 1, 1, v => v == 1 ? "On" : "Fewer"),
         Gore = new Setting("Gore", 0, 1, 1, 1, v => v == 1 ? "On" : "Less");
+
+    public static readonly QualitySetting Quality = new QualitySetting();
 
     // In the order of the page.
     public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, JumpScares, Gore, Volume, FriendVoice, Characters, Subtitles, SubtitleSize, Quality, FullScreen };

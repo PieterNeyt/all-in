@@ -6,10 +6,10 @@ using UnityEngine.Rendering;
 // Collects the geometry of one part. Metres, y up, z forward, around the joint it turns on.
 public class Sculpt
 {
-    readonly List<Vector3> points = new List<Vector3>(), normals = new List<Vector3>();
-    readonly List<Color> colors = new List<Color>();
-    readonly List<Vector4> surfaces = new List<Vector4>(), seconds = new List<Vector4>();
-    readonly List<int> triangles = new List<int>();
+    List<Vector3> points = new List<Vector3>(), normals = new List<Vector3>();
+    List<Color> colors = new List<Color>();
+    List<Vector4> surfaces = new List<Vector4>(), seconds = new List<Vector4>();
+    List<int> triangles = new List<int>();
 
     public int Add(Vector3 point, Vector3 normal, Paint paint)
     {
@@ -31,6 +31,9 @@ public class Sculpt
         triangles.Add(b);
         triangles.Add(c);
     }
+
+    // As it is told, also when there is nothing of it to see yet.
+    public void Exactly(int a, int b, int c) => triangles.AddRange(new[] { a, b, c });
 
     // For leaves and grass, which are thinner than anything.
     public void BothSides(int a, int b, int c) => triangles.AddRange(new[] { a, b, c, a, c, b });
@@ -184,9 +187,102 @@ public class Sculpt
         for (int i = from; i < points.Count; i++) colors[i] = how(points[i], normals[i], colors[i]);
     }
 
+    // Everything from this point on goes to another place.
+    public void Move(int from, Vector3 place, Quaternion turn, float size)
+    {
+        for (int i = from; i < points.Count; i++) (points[i], normals[i]) = (place + turn * (points[i] * size), turn * normals[i]);
+    }
+
     public int Count => points.Count;
 
     public List<Vector3> Points => points;
+
+    // By squares of the floor of about this size. What hangs together stays together, so no slit can open.
+    public IEnumerable<Sculpt> Apart(float square)
+    {
+        Vector3 low = points[0], high = low;
+        foreach (Vector3 point in points) (low, high) = (Vector3.Min(low, point), Vector3.Max(high, point));
+        int wide = Mathf.Max(1, Mathf.RoundToInt((high.x - low.x) / square)), deep = Mathf.Max(1, Mathf.RoundToInt((high.z - low.z) / square));
+        var root = new int[points.Count];
+        var spots = new Dictionary<Vector3Int, int>();
+        int Root(int p) { while (root[p] != p) p = root[p] = root[root[p]]; return p; }
+        for (int i = 0; i < root.Length; i++)
+        {
+            Vector3Int spot = Vector3Int.RoundToInt(points[i] * 5000f);
+            if (!spots.TryGetValue(spot, out root[i])) spots[spot] = root[i] = i;
+        }
+        for (int t = 0; t < triangles.Count; t += 3) root[Root(triangles[t])] = root[Root(triangles[t + 1])] = Root(triangles[t + 2]);
+        var boxes = new Dictionary<int, (Vector3 low, Vector3 high)>();
+        for (int i = 0; i < root.Length; i++) boxes[Root(i)] = boxes.TryGetValue(Root(i), out var box) ? (Vector3.Min(box.low, points[i]), Vector3.Max(box.high, points[i])) : (points[i], points[i]);
+        var pieces = new SortedDictionary<int, Sculpt>();
+        var place = new Dictionary<int, int>();
+        foreach (int corner in triangles)
+        {
+            var box = boxes[Root(corner)];
+            Vector3 middle = (box.low + box.high) / 2f - low;
+            int own = Mathf.Min((int)(middle.x / (high.x - low.x) * wide), wide - 1) * deep + Mathf.Min((int)(middle.z / (high.z - low.z) * deep), deep - 1);
+            if (!pieces.TryGetValue(own, out Sculpt piece)) pieces[own] = piece = new Sculpt();
+            if (!place.TryGetValue(corner, out int at))
+            {
+                place[corner] = at = piece.Count;
+                piece.points.Add(points[corner]);
+                piece.normals.Add(normals[corner]);
+                piece.colors.Add(colors[corner]);
+                piece.surfaces.Add(surfaces[corner]);
+                piece.seconds.Add(seconds[corner]);
+            }
+            piece.triangles.Add(at);
+        }
+        return pieces.Values;
+    }
+
+    // Takes out every triangle that nobody would miss. The first one has the triangles, the others are the same thing in another shape.
+    public static void Lighten(float worth, params Sculpt[] poses)
+    {
+        Sculpt first = poses[0];
+        Vector3 low = first.points[0], high = low;
+        foreach (Vector3 point in first.points) (low, high) = (Vector3.Min(low, point), Vector3.Max(high, point));
+        float size = (high - low).magnitude, fine = Slim.Fine(size) / worth;
+        int budget = Mathf.RoundToInt(Slim.Budget(size) * worth);
+        // What changes shape brings its own soft normals.
+        if (poses.Length == 1)
+        {
+            Vector3[] soft = Slim.Soften(first.points.ToArray(), first.normals.ToArray(), first.triangles);
+            first.normals.Clear();
+            first.normals.AddRange(soft);
+        }
+        var slim = new Slim(Array.ConvertAll(poses, p => p.points.ToArray()), first.normals.ToArray(), new[] { first.colors.ConvertAll(c => (Vector4)c).ToArray(), first.surfaces.ToArray(), first.seconds.ToArray() }, first.triangles);
+        slim.To(fine);
+        // Too much for its size: then the surface may move a little further, in a hall more than on a lamp.
+        slim.To(Mathf.Clamp(0.0015f * size / worth, fine, fine * 4f), budget);
+
+        int[] left = slim.Triangles(), place = new int[first.points.Count];
+        var kept = new List<int>();
+        foreach (int i in left) place[i] = 1;
+        for (int i = 0; i < place.Length; i++)
+        {
+            if (place[i] == 0) continue;
+            place[i] = kept.Count;
+            kept.Add(i);
+        }
+        first.triangles.Clear();
+        foreach (int i in left) first.triangles.Add(place[i]);
+        void Keep<T>(List<T> all)
+        {
+            if (all.Count == 0) return;
+            T[] some = kept.ConvertAll(i => all[i]).ToArray();
+            all.Clear();
+            all.AddRange(some);
+        }
+        foreach (Sculpt pose in poses)
+        {
+            Keep(pose.points);
+            Keep(pose.normals);
+            Keep(pose.colors);
+            Keep(pose.surfaces);
+            Keep(pose.seconds);
+        }
+    }
 
     // The same thing, but the first points have moved.
     public Sculpt Bent(int count, Func<Vector3, Vector3> bend)
@@ -197,10 +293,25 @@ public class Sculpt
         return bent;
     }
 
+    // Hands everything over to a new one, which another core works on. Who still uses the old one gets an error at once.
+    public Sculpt Taken()
+    {
+        var own = (Sculpt)MemberwiseClone();
+        (points, normals, colors, surfaces, seconds, triangles) = (null, null, null, null, null, null);
+        return own;
+    }
+
     public Mesh ToMesh(string name)
     {
-        if (triangles.Count == 0) throw new InvalidOperationException("Nothing in " + name);
-        var mesh = new Mesh { name = name, indexFormat = points.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+        var mesh = new Mesh { name = name };
+        Into(mesh);
+        return mesh;
+    }
+
+    public void Into(Mesh mesh)
+    {
+        if (triangles.Count == 0) throw new InvalidOperationException("Nothing in " + mesh.name);
+        mesh.indexFormat = points.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
         mesh.SetVertices(points);
         mesh.SetNormals(normals);
         mesh.SetColors(colors);
@@ -209,6 +320,5 @@ public class Sculpt
         mesh.SetUVs(2, seconds);
         mesh.SetTriangles(triangles, 0);
         mesh.RecalculateBounds();
-        return mesh;
     }
 }

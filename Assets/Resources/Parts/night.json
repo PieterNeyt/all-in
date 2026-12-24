@@ -1,0 +1,8 @@
+{
+  "lines": [
+    {"id":"night.locked.1","speaker":"Driver","scene":"night","trigger":"","text":"We have to get out of here. I don't trust that man.","variants":[]},
+    {"id":"night.locked.2","speaker":"Nerd","scene":"night","trigger":"","text":"We have to get out of here. I don't trust that man.","variants":[]},
+    {"id":"night.locked.3","speaker":"Tourist","scene":"night","trigger":"","text":"We have to get out of here. I don't trust that man.","variants":[]},
+    {"id":"night.locked.4","speaker":"Bro","scene":"night","trigger":"","text":"We have to get out of here. I don't trust that man.","variants":[]}
+  ]
+}

@@ -5,3 +5,82 @@
 - `AgentScripts/whole.sh` slaat nu op na elke stap.
 - Nieuw: `Plan/MASTERPLAN.md` (leidend), `Plan/BESLIST.md` (wat daarna beslist is, wint), `Plan/gameloop.html`.
 - `Drafts/Round11`: afspraken en werk van de agents voor de nieuwe loop. Nog niets daarvan zit in het spel.
+
+## 24-12-2026: teruggebracht tot een demo
+- Op vraag van het team eerst een kleine demo voor 2 spelers, zie onderaan Plan/BESLIST.md. De agents rooms-b en triangles zijn gestopt; hun werk staat in Drafts.
+
+## 24-12-2026: toch het volledige plan
+- Het team wil de kleine demo niet meer: Plan/MASTERPLAN.md en Plan/BESLIST.md gelden weer helemaal. rooms-b en triangles werken verder.
+## 24-12-2026: samenvoegen begonnen
+- Drafts/Round11/Base is de code van voor het samenvoegen, Drafts/Round11/merge.sh zet de delen er telkens opnieuw bovenop. Meer agents: badhuis, eetzaal, tests, controle, lichtere nieuwe modellen.
+- Alle delen (kasteel, netwerk, nacht, loot, gang en gallery, demon, Gerald, demongedrag) staan in Assets en compileren in Unity. `bash AgentScripts/night.sh` maakt modellen, geluiden, kamers en Assets/Scenes/Night.unity.
+- Alle kamers (30 lootplekken en 5 of 6 schuilplaatsen elk), lichtere modellen, controle en tests zitten in het samenvoegen; de lijst staat in Drafts/Round11/parts.txt. `node Drafts/Round11/merge.js $(cat Drafts/Round11/parts.txt)`, met DRY=1 ervoor alleen kijken. whole.sh maakt de oude scènes niet meer (kamers zijn veranderd): gebruik night.sh.
+- Vier agents erbij: controle van de kamers en de demon, losse eindjes (kopen, bewaren), balans van geld en gevaar, en het spel bekeken als nieuwe speler.
+- Nog drie agents: sneller modellen maken, een hulpmiddel om het licht per kamer te beoordelen, en kleine schrikmomenten en licht dat de weg wijst.
+- Trailer: een agent voor onderzoek, verhaal en shots, een voor muziek. Opnemen kan pas als de nachtscène werkt.
+- 12.19 uur: eerste Night.unity gemaakt (25 deuren, 180 lootplekken, 32 schuilplaatsen). Daarna de oplossingen van de controles, nieuwe Gerald, teksten en sfeer erin.
+- 12.23-12.29 uur: eerste nacht automatisch gespeeld. 15 van de 19 stappen goed. De tests `hunter` en `rooms` bleven bij de eerste deur steken ("Locked."), oorzaak nog niet gevonden. Gemeten: hal goed belicht, alle ringkamers en de demon veel te donker, 30 tot 60 fps. Beelden en tabellen in Drafts/Round11/firstplay. Deel `prompt` toegevoegd aan parts.txt (nog niet samengevoegd).
+- 12.31-12.38 uur: tweede ronde. Hunter: alles goed (gepakt na 62 s, scare, slepen, bed). Kamers: 1 fout. Hele avond: 1 fout. Alle drie: 'waited 3 s for the leaves to turn'. 48 tot 65 fps. Drafts/Round11/secondplay.
+- 12.39 uur: test aangepast (eerst naar de deur, dan kijken of ze open is). Eetzaaldeur nog fout: test vindt niets om op te klikken, wordt uitgezocht. Klaar maar nog niet erin: `hold` (loot in de hand; vrienden opnieuw maken), `speed` (NightCost meet wat er traag is), `light-rooms` (lichtere kamers).
+- 12.49 uur: GitHub-repo publiek gezet op vraag van Pieter (geschiedenis eerst nagekeken op sleutels). Eetzaaldeur was echt stuk (deur zonder deurbladen, prefab niet uitgepakt): deel play2, nog in te zetten.
+- 13 uur: delen `bright` (ringkamers 4 tot 9 keer te weinig berekend licht), `join` (toont wifi- en Tailscale-adres, duidelijke redenen) en `mix` (volumes) klaar. README: repo is niet meer privé.
+- 13.13 uur: nieuwe jumpscare en slepen (caught), spanning en geluid (mix), test met twee (duo) samengevoegd. Demon step en Host step nog opnieuw te maken: Drafts/Round11/mix2/NEEDS.md.
+- 13.16 uur: 20 agents erbij op vraag van Pieter. Voor de tweede build in Drafts/Round11: look-hall, look-library, look-bath, look-gallery, gait, mind, seen, fun, voice, finale, lag, gerald3, frame (en al bezig: hiding, four, fast). Voor later in Drafts/Round12: kitchen, crypt, loot2, events, steam, online, clean. Elk deel pas in parts.txt als de agent klaar gemeld is. `menu` is klaar en wacht op de volgende bouw.
+- 13.20 uur: eerste test met twee exe's: 38 van 39 stappen goed. Enige fout: host ziet de gepakte gast even nog in de stoelenkamer. Beelden in Drafts/Round11/duoplay. Build 0.6.0 gestart, met menu en nieuwe stappen.
+- 13.22 uur: wens van Pieter: slijm tussen de tanden, bloed, echt eng. Deel gore (agent bezig), tweede build.
+- fun klaar voor build 2 (code). REPORT.md: tien verbeteringen, teambeslissingen. Volgorde build 2 in Drafts/Round11/second.txt.
+- online klaar (Drafts/Round12/online): spelen met een code via Unity Relay. Eigen voicechat mag niet over Relay (fair usage), dus met code geen stem. LINKEN.md voor Pieter. Wacht op beslissing: Vivox, Discord of later Steam.
+- 13.33 uur: hele avond en hunter opnieuw helemaal goed; build 0.6.0 loopt. Klaar voor build 2: lag (demon bevriest niet meer bij pakketverlies), frame (haperingen), fast.
+- finale klaar voor build 2: einde met volle demon, eindblad met AGAIN/MAIN MENU. Teamkeuze: na mislukte ontsnapping blijft de deur open en is elke nacht meteen middernacht.
+- 13.43 uur: klaar voor build 2: look-bath, seen, hiding (test night-tools.sh), voice, four, gerald3, finale, mind, events (wacht op ja). Build 0.6.0 duurt lang omdat de pc op 100% staat; check.sh heeft nu lage voorrang en een eigen map per keer. Vraag aan Pieter: instelling 'The host hears you' weg?
+- loot2 klaar (Drafts/Round12/loot2, IDEAS.md): 4 stukken loot en 2 gereedschappen voor later; wacht op keuze team.
+- look-hall klaar voor build 2 (kaarsen, dichtgemetselde nepdeuren, sleepsporen).
+- 13.45 uur: 0.6.0 GEBOUWD (282 MB, 9,5 min), start op (exe.sh players), zip 206 MB met HELP.txt in Build/All In.zip. Niet op GitHub: wacht op toestemming. clean klaar (Drafts/Round12/clean): 1.024 ongebruikte bestanden, niets verwijderd.
+- look-gallery klaar voor build 2 (dining en gallery enger).
+- gait klaar: demon zakte bij elke start door zijn heupen en gleed; één bestand (DemonGait.cs).
+- 13.47 uur: Pieter: stoppen na de nieuwe trailer. Build 2 wordt nu NIET gemaakt; volgorde en stand staan in Drafts/Round11/second.txt en parts2.txt.
+- 13.48 uur: Pieter: toch verder, build 2 komt er na de trailer. GitHub: NEE, niets committen of pushen.
+- 13.50 uur: Pieter stopt rond 17.00 uur: dan moet alles af zijn. Gore en look-library uiterlijk 14.20, keuken en crypte (later) stoppen 14.30. Build 2 bevroren om 16.00; lukt die niet, dan blijft 0.6.0 staan.
+- crypt klaar voor later (Drafts/Round12/crypt).
+- 13.52 uur: gore klaar (slijm, tandvlees, bloed); ogen worden nog enger gemaakt. look-library klaar. parts2.txt is de volgorde van build 2 en compileert zonder fouten; run/second.sh maakt alles.
+- 13.56 uur: NIEUWE TRAILER klaar: Videos/All In trailer.mp4 (52 s, 1080p60, -14 LUFS, controle goed); de oude heet nu 'All In trailer 2026-12-23 23.49.mp4'. Na build 2 opnieuw opnemen met de nieuwe demon. 13.57: run/second.sh gestart.
+- clash klaar: gedeelde fouten in Shop.cs; build 2 heet 0.7.0 omdat het netwerk veranderd is.
+- kitchen klaar voor later (Drafts/Round12/kitchen, 18 blokken).
+- 14.00 uur: Pieter vindt de beweging van het monster slecht: wil bestaande gratis animaties, en een transformatie als cutscene (botten breken, schreeuwen). Agents: mocap, turn (cutscene), crack (geluid). Bestaande animaties en geluiden mogen dus, mits de licentie een publieke repo toelaat.
+- 14.02 uur: Pieter: tot 17.00 verbeteren, enger, meer gameplay; trailer heeft te veel clipping. Agents: trailer (clipping), clip (spullen dragen), tied (iets doen als je vastligt), together (events+loot2+crypt in build 3). Na NIGHT DONE nog: Shared.ArmourSword/Halberd/Axe/FireBasket, dan night.sh scene.
+- 14.05 uur: agents dread (psychologische angst, onderzoek), seamless (geen laadscherm of zwart beeld), ambience (gratis horrorgeluiden). Optimaliseren: NightCost meten zodra Unity vrij is.
+- 14.08 uur: agents friends (beweging van de vrienden uit bestaande opnames) en warm (haperingen, kwaliteit).
+- 14.16 uur: build 2 helemaal gemaakt (12 min), rooms/hele avond/hunter goed. Nu: pantsers, clash, night-tools, test-exe, duo, vier.
+- tied klaar: loswerken uit bed (~75-85 s), bel om vrienden te zeggen waar hij is, veilige eerste ontmoeting.
+- crack en warm klaar. HallCost.cs geschreven (wat kost de hal).
+- dread klaar: stilte = hij is dichtbij, acht kleine dingen die maar één speler merkt.
+- turn en together klaar (14.33). prices (per speler) wacht op teambeslissing.
+- 14.35 uur: 0.6.0 op GitHub als release (Pieter vroeg het). Broncode nog niet gepusht.
+- 14.36 uur: FOUT in 0.6.0 en 0.7.0-test: slot (spreuk, lasser) hing achter de deur, onbruikbaar; koevoet en dynamiet moeilijk te kopen. Fix in Drafts/Round11/hiding2.
+- 14.41 uur: 0.7.0 start vanzelf (run/when07.sh -> run/build07.sh, log Temp/build07_run.log): met sloten, koevoet/dynamiet en lont hersteld. Trailer gepauzeerd (STATE.md), spel gaat voor.
+- seamless klaar: wakker worden in bed, sleutelgat in plaats van zwart, hij buigt over je heen.
+- friends klaar: echte opgenomen bewegingen (100STYLE, CC BY 4.0). Zit NIET in 0.6.0 of 0.7.0. Bronvermelding moet mee in de laatste versie.
+- mocap klaar: demon loopt op echte opnames (100STYLE) en wolfsgalop (Quaternius, CC0); vanaf gevaar 0,93 op handen en voeten.
+- ambience klaar: 44 echte opnames (CC0): deuren, kettingen, ratten, gefluister, strijkers, bedden per kamer.
+- clip klaar: dragen gaat bijna niet meer door lijven (2800 naar 202 van 8640 momenten dieper dan 1 cm). Losmaken: handen trekken nog in de lucht.
+- 14.52 uur: gereedschapstest van 14 fout naar 1 (muur van de hal liep door achter de voordeur; opening gemaakt in hiding2 blok 5). 0.7.0 wordt gebouwd (run/build07b.sh).
+- 14.53 uur: 0.7.0 GEMAAKT: Build/All In/All In.exe en Build/All In.zip (219 MB), kopie Build/0.7.0. Start na 10 s; doorgang voordeur vrij gemeten; ontsnappen zelf nog niet gespeeld. Versie nu 0.8.0; laatste bouw start (run/build08.sh, log Temp/build08_run.log).
+- 14.57 uur: trailer hervat (Pieter vraagt nieuwe trailer): clippen weg, transformatie erin; opname zodra laatste versie getest is.
+- 14.59 uur: limiet van Pieter: alles klaar om 16.00. untie bijna klaar maar NIET in 0.8.0 (Drafts/Round11/untie/STATE.md). par08.sh: bouw en spelerstests naast elkaar. Temp/short_run laat look en lange avond weg: daarna wissen.
+- 15.05 uur: 0.8.0 in Unity: gereedschapstest 53 van 53 goed (ook ontsnappen), achtervolging goed. Bouw en spelerstests lopen (Temp/par08.log).
+- 15.07 uur: deadline nu 16.30. Volgorde: 0.8.0 (loopt), trailer opnemen, eindversie 0.8.1 met repair1 (bezem), repair2 (test transformatie), untie, polish, doors (elk met READY), zonder merge.js zolang geluiden 'changed by hand' zijn: fixes.js rechtstreeks op Assets.
+- 15.08 uur: 0.8.0 GEMAAKT (Build/All In, zip 233 MB, kopie Build/0.8.0). Versie nu 0.8.1. Pieter: door deuren lopen en mandje van Gerald clippen: doors en basket in de maak.
+- 15.14 uur: hal gemeten (Temp/Shots/hall_cost.txt): schilderijen 0,3 ms, webben 0,15, meubels 1,7, elke tweede lamp 4,2 ms. lamps-deel in de maak. Trailer 45 s: proefblad wordt gemaakt. Eindversie krijgt: repair1 repair2 untie polish doors basket lamps (READY).
+- 15.20 uur: deuren klaar (dubbele, stevige deuren). Lichtonderzoek: Drafts/Round12/lighting/RESEARCH.md. Trailer wordt opgenomen (Temp/trailer_run.log). Daarna run/final.sh voor 0.8.1.
+- basket klaar (mandje hing 16 cm in het kussen). lamps NIET erin: winst 0,2 ms, niet bewezen. HallCost.Whole meet effecten over het hele scherm.
+- 15.26 uur: NIEUWE TRAILER (45 s): Videos/All In trailer.mp4; vorige heet '... 2026-12-24 13.54'. Controle meldde schok en flits (bedoeld), titel 0,3 s korter dan gewenst.
+- 15.34 uur: DragPose: armen slap achter het hoofd (spel + trailer shot 12). Meting: alle beeldeffecten samen 7-8 ms, maar geen enkel effect apart boven 2,2 (TAA); lamps blijft eruit. final.sh gestart.
+- 15.42 uur: deadline 16.45. Toolsproef + jacht OK met doors/basket/untie/polish/repair1+2. Trailer met armen en kast hersteld staat in Videos. Agents: walk, walk2, cost (16.00), trailerkritiek.
+- 15.47 uur: 0.8.1 gebouwd (Build/0.8.1). Agents tot 16.05-16.15: walk, walk2, walk3, walkjudge, cost, worm (hij wringt zich door de planken in de eerste nacht). Daarna 0.8.2 en trailershots 06 08 10 11 18 en alle loopshots opnieuw (plan.mjs al aangepast; kast nog zwart maken met ffmpeg -video_track_timescale 60000).
+- 15.48 uur: gebruiker: deur duwt je weg. doors2: altijd van je weg, nooit duwen (16.10).
+- 15.49 uur: 2-spelersproef 0.8.1: 5-6 fouten (vast in deuropeningen -> doors2; rest -> repair3). Erbij: glue (samenvoeger), clip2, sound2. HallCost.Post meet nu FSR en gloed.
+- 15.57 uur: transformatie was in het spel ZWART (mist op -300 m); hersteld (repair3) en in de editor gezien (TryTurn.cs). repair4 = alleen proef. Klaar: walk3 (met walk + HasMoves), sound2, cost. Tussenbuild 0.8.1 opnieuw.
+- 15.59 uur: 0.8.1 opnieuw gebouwd met repair3+4 (transformatie zichtbaar). walk2, walk3, sound2, cost READY. 16.12: PARTS='cost sound2 doors2 clip2 walk walk2 walk3 worm glue' run/end2.sh, dan trailer opnieuw (01 03 04 05 06 07 08 10 11 12 18 19 22), build 0.8.2 (ForFriends.cs Version).
+- 16.13 uur, **0.8.2** (in Assets, proeven lopen): cost (alleen FSR uit op volle grootte; de gloed op een kwart niet, niet gemeten), sound2 (deurgeluid op tijd), clip2 (gesleepte vriend niet door meubels, buit niet in muren), walk + walk3 (stap van de vrienden, eigen lijf, stap hoorbaar), walk2 (stap van de demon), worm (hij wringt zich tussen de planken, StareLength 8,5 s), doors2 + glue (deuren vouwen in het midden, niemand wordt weggeduwd), light1 (lampje bij de planken). TryStare.cs speelt de eerste blik alleen. Trailer: 01 06 07 08 10 11 12 18 19 22 opnieuw opgenomen, 0,06 s stilte voor de klap op 33 s.
+- 16.28 uur: **echte fout gevonden en hersteld (ook in 0.8.1): een geparkeerde kamer kon dwars door de kamer van de speler staan** (onzichtbare muren na bv. stoelenkamer, hal, galerij). House.ParkedAt zet hem dan 500 m opzij; nagespeeld met volgorde 6 5 9 2 3 10: eerst fout, nu NIGHT OK. Passage: wie binnen 1,5 s na het menu weer binnenkomt, bleef in het zwart hangen (het oude sleutelgat ruimde het nieuwe op). walk4 (demon op de trap) en repair5 (deur naar voren vouwt niet) erin.
+- 16.35 uur: **0.8.2 klaar**: `Build/All In/All In.exe`, `Build/All In.zip`, kopie `Build/0.8.2/`. Starttest PLAYERS OK; twee spelers in de exe NIGHT EXE OK (236 s, drie nachten). Op GitHub als release v0.8.2 (zelfde sha256), README op main bijgewerkt (commit 2b689c7, alleen README; broncode niet gepusht). Trailer: `Videos/All In trailer.mp4` (16.15 uur). `gh` staat op account pieterneyt-sys; voor een release is PieterNeyt nodig.

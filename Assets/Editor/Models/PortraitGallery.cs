@@ -6,17 +6,17 @@ using static Stonework;
 
 // Everybody who ever stayed the night, up to the ceiling. One frame is still empty, and it fits.
 // Long along z, the ends a little pinched. The hall is at -x, the empty frame hangs right across from it.
-public static class PortraitGallery
+public static partial class PortraitGallery
 {
     // Inner faces: the size of a room is measured outside its walls.
     const float Half = 3.5f, Waist = 9f, End = 11.5f, EndHalf = 2.35f, SpringHigh = 6.1f, TopHigh = 8.6f, Dado = 1.12f, ClothTop = 5.85f;
 
-    static readonly Paint Grey = Weathered("#7d7580", "#56505c"), Pale = Weathered("#968d92", "#6c646a"), Dim = Weathered("#544e5a", "#393440"), Joint = Paint.Of("#2a262e", 0.05f), Flag = Weathered("#625b5c", "#453f42", 0.3f),
-        Ceiling = Paint.Of("#544e5a", 0.14f).With(Pattern.Masonry, "#35303b", 0.85f), Moon = Paint.Of("#6f8fc4", 0.3f, 0f, 0.8f),
-        Damask = Paint.Of("#1f4638", 0.12f).With(Pattern.Paper, "#0d211b", -1f), DamaskLight = Paint.Of("#2f5a48", 0.16f).With(Pattern.Paper, "#173127", -1f),
-        Gold = Paint.Of("#8c723b", 0.45f, 0.75f).With(Pattern.Metal, "#4a3c22", 5f), GoldDark = Paint.Of("#4f4229", 0.38f, 0.7f), Clean = Paint.Of("#d0a546", 0.75f, 0.9f),
+    static readonly Paint Grey = Weathered("#57524f", "#2c2829", 0.06f), Pale = Weathered("#6a6461", "#38332f", 0.06f), Dim = Weathered("#3c3838", "#1f1c1d", 0.06f), Joint = Paint.Of("#2a262e", 0.05f), Flag = Weathered("#625b5c", "#453f42", 0.3f),
+        Ceiling = Paint.Of("#353238", 0.05f).With(Pattern.Masonry, "#18161a", 0.85f), Moon = Paint.Of("#6f8fc4", 0.3f, 0f, 0.8f),
+        Damask = Paint.Of("#26382c", 0.04f).With(Pattern.Paper, "#0e1610", -1f), DamaskLight = Paint.Of("#364739", 0.05f).With(Pattern.Paper, "#18211a", -1f), Wainscot = Paint.Of("#1b1512", 0.1f).With(Pattern.Wood, "#080605", 1f), Plank = Paint.Of("#33271f", 0.08f).With(Pattern.Wood, "#120c09", 1f),
+        Gold = Paint.Of("#5a4a2a", 0.18f, 0.35f).With(Pattern.Metal, "#241c11", 5f), GoldDark = Paint.Of("#352b1b", 0.16f, 0.35f), Clean = Paint.Of("#d0a546", 0.75f, 0.9f),
         Ink = Paint.Of("#120d0c", 0.35f), White = Paint.Of("#e9dcae", 0.8f, 0f, 0.35f), Ivory = Paint.Of("#c9bfa3", 0.2f), Chalk = Paint.Of("#8f8a7c", 0.05f), Lips = Paint.Of("#5c1a1a", 0.4f),
-        Oak = Paint.Of("#3b2a20", 0.3f).With(Pattern.Wood, "#1c130e", 2f), Velvet = Paint.Of("#5a1822", 0.06f).With(Pattern.Cloth, "#2a0a10", 1f), Linen = Paint.Of("#a39c8a", 0.05f).With(Pattern.Cloth, "#6f6a5c", 1f);
+        Oak = Paint.Of("#3b2a20", 0.3f).With(Pattern.Wood, "#1c130e", 2f), Velvet = Paint.Of("#381318", 0.03f).With(Pattern.Cloth, "#150508", 1f), Linen = Paint.Of("#6f6858", 0.03f).With(Pattern.Cloth, "#38332a", 1f);
 
     static readonly float[] Ribs = { -End, -Waist, -5.55f, -2.1f, 2.1f, 5.55f, Waist, End };
     static readonly float SlantLong = H(Half - EndHalf, End - Waist).magnitude;
@@ -29,6 +29,9 @@ public static class PortraitGallery
     static WallFace Slant(float side, float end) => new WallFace(V(side * Half, 0f, end * Waist), V(side * (EndHalf - Half), 0f, end * (End - Waist)), V(-side * (End - Waist), 0f, -end * (Half - EndHalf)));
 
     const string Sitter = "Portrait gallery sitter ", Painting = "Portrait gallery painting ";
+
+    // Holes in the wall behind portraits that open like a little door: right and left, middle and half of it along z, low and high.
+    static readonly (float side, float z, float half, float low, float high)[] Hatches = { (1f, 4.54f, 0.31f, 1.5f, 2f), (-1f, -6.55f, 0.31f, 1.5f, 2f), (1f, -6.55f, 0.17f, 1.5f, 1.72f), (-1f, 3.27f, 0.17f, 1.5f, 1.72f), (1f, 0f, 0.5f, 0.48f, 1.78f) };
 
     // ---- The plan
 
@@ -45,15 +48,15 @@ public static class PortraitGallery
         Solid = Solids().ToArray(),
         Lamps = new[]
         {
-            new RoomPlan.Lamp("Moon 1", "#8fb0ff", V(1.2f, 7.7f, -5.5f), 16f, 60f, true, 140f, V(0f, 0f, -5.5f)),
-            new RoomPlan.Lamp("Moon 2", "#8fb0ff", V(-1.2f, 7.7f, 5.5f), 16f, 60f, true, 140f, V(0f, 0f, 5.5f)),
+            new RoomPlan.Lamp("Moon 1", "#86a0c8", V(1.2f, 7.7f, -5.5f), 14f, 20f, true, 96f, V(0f, 0f, -5.5f)),
+            new RoomPlan.Lamp("Moon 2", "#86a0c8", V(-1.2f, 7.7f, 5.5f), 14f, 20f, true, 96f, V(0f, 0f, 5.5f)),
             new RoomPlan.Lamp("Fill moon", "#7d94d6", V(0f, 6.4f, 0f), 15f, 22f),
-            new RoomPlan.Lamp("Frame light", "#ffc887", V(2.45f, 3.05f, 0f), 5.5f, 11f),
-            new RoomPlan.Lamp("Wall light 1", "#ff9c4a", V(2.8f, 2.35f, -5.55f), 5.5f, 9f),
-            new RoomPlan.Lamp("Wall light 2", "#ff9c4a", V(2.8f, 2.35f, 5.55f), 5.5f, 9f),
-            new RoomPlan.Lamp("Wall light 3", "#ff9c4a", V(-2.8f, 2.35f, -5.55f), 5.5f, 9f),
-            new RoomPlan.Lamp("Wall light 4", "#ff9c4a", V(-2.8f, 2.35f, 5.55f), 5.5f, 9f),
-            new RoomPlan.Lamp("Candle light", "#ff9c4a", V(2f, 0.8f, 9.75f), 4.5f, 4f),
+            new RoomPlan.Lamp("Frame light", "#ffc887", V(2.45f, 3.05f, 0f), 4.5f, 4.5f),
+            new RoomPlan.Lamp("Wall light 1", "#e8772c", V(2.8f, 2.35f, -5.55f), 4.4f, 4f),
+            new RoomPlan.Lamp("Wall light 2", "#e8772c", V(2.8f, 2.35f, 5.55f), 4.4f, 4f),
+            new RoomPlan.Lamp("Wall light 3", "#e8772c", V(-2.8f, 2.35f, -5.55f), 4.4f, 4f),
+            new RoomPlan.Lamp("Wall light 4", "#e8772c", V(-2.8f, 2.35f, 5.55f), 4.4f, 4f),
+            new RoomPlan.Lamp("Candle light", "#e8772c", V(2f, 0.8f, 9.75f), 3.6f, 2.2f),
         },
         Spots = new[]
         {
@@ -66,19 +69,60 @@ public static class PortraitGallery
             new RoomPlan.Spot("Host stands", V(0f, 0f, 10.2f), 180f),
         },
         Things = Hang().ToArray(),
-    };
+        Loots = new[]
+        {
+            new RoomPlan.Loot(1, StashKind.Below, Size.Medium, V(-2f, 0.01f, 9.48f), 145f),
+            new RoomPlan.Loot(2, StashKind.Below, Size.Small, V(0.926f, 0.008f, -10.126f), -45f).Below("Runner corner", V(140f, 0f, 0f)),
+            Behind(3, Size.Medium, 0, Sitter + 7, 0.59f),
+            Behind(4, Size.Medium, 1, Sitter + 7, 0.59f),
+            Behind(5, Size.Small, 2, Sitter + 8, 0.5f),
+            Behind(6, Size.Small, 3, Painting + 1, 0.6f),
+            new RoomPlan.Loot(7, StashKind.Open, Size.Medium, V(3.72f, 0.483f, 0f), -90f),
+            new RoomPlan.Loot(8, StashKind.Open, Size.Small, V(2.55f, 0.01f, 9.42f), 20f),
+            new RoomPlan.Loot(9, StashKind.Open, Size.Medium, V(0f, 0.665f, -4.35f), 90f),
+            new RoomPlan.Loot(10, StashKind.Open, Size.Medium, V(0f, 0.665f, 3.8f), 90f),
+            new RoomPlan.Loot(12, StashKind.Below, Size.Medium, V(0f, 0.022f, 4.05f), 90f),
+            new RoomPlan.Loot(13, StashKind.Open, Size.Large, V(-2.6f, 0.01f, -9.75f), 60f),
+            new RoomPlan.Loot(20, StashKind.Open, Size.Medium, V(-2.75f, 0.01f, -1.8f), 90f),
+            new RoomPlan.Loot(28, StashKind.Open, Size.Large, V(2.95f, 0.01f, 8.75f), -100f),
+            new RoomPlan.Loot(29, StashKind.Open, Size.Medium, V(-1.55f, 0.01f, 10.45f), 0f),
+        },
+        Hides = new[] { new RoomPlan.Hide(HideKind.Low, V(0f, 0.02f, -3.8f), 90f), new RoomPlan.Hide(HideKind.Low, V(0f, 0.02f, 3.8f), 90f), new RoomPlan.Hide(HideKind.Gap, V(-3.2f, 0f, 7.2f), 90f) },
+        // The planks beside the runner.
+        Louds = Array.ConvertAll(new[] { -1f, 1f }, side => new RoomPlan.Loud(V(side * 2.3f, 0.3f, 0f), V(2.4f, 1f, 23f), 4f)),
+    }.With(Hideouts.Cupboard(V(-3.38f, 0f, -8.15f), 90f), Hideouts.Curtain(V(3.4f, 0f, -3.7f), -90f), Hideouts.Mat(11, V(-0.3f, 0.655f, -3.36f), 90f, "Portrait gallery bench cloth"), Hideouts.Column(14, V(2.6f, 0f, -9.55f), 0f),
+        Hideouts.Console(15, 16, V(-3.37f, 0f, -7.1f), 90f), Hideouts.LeaningPainting(17, V(3.37f, 0f, -7f), -90f), Hideouts.ShowCase(18, V(-3.37f, 0f, -3.1f), 90f), Hideouts.Chest(19, V(3.37f, 0f, -2.62f), -94f), Hideouts.SideTable(0, 21, V(3.37f, 0f, 2.75f), -90f),
+        Hideouts.Shelf(22, V(-3.47f, 1.3f, 2.55f), 90f), Hideouts.Plinth(23, V(3f, 0f, 6.35f), -90f), Hideouts.ShowCase(24, V(-3.37f, 0f, 6.59f), 90f), Hideouts.ShowCase(0, V(-3.37f, 0f, 7.81f), 90f), Hideouts.Mat(25, V(-0.3f, 0.024f, 0f), 90f, "Portrait gallery flap"),
+        Hideouts.Column(26, V(3f, 0f, 7.55f), 0f), Hideouts.RolledCarpet(27, V(-3.37f, 0f, 4.3f), 90f), Hideouts.Mat(30, V(-0.3f, 0.012f, -10.88f), 0f));
+
+    const float HatchDeep = 0.44f;
+
+    static RoomPlan.Loot Behind(int number, Size most, int hatch, string portrait, float half)
+    {
+        (float side, float z, float _, float low, float _) = Hatches[hatch];
+        // Its origin is its middle, so it moves aside while it turns around its edge.
+        const float open = 100f;
+        float turn = open * Mathf.Deg2Rad;
+        return new RoomPlan.Loot(number, StashKind.Behind, most, V(side * (Half + 0.22f), low + 0.004f, z), most == Size.Small ? 0f : side * -90f).Below(portrait, V(0f, -open, 0f), V(half * (Mathf.Cos(turn) - 1f), 0f, half * Mathf.Sin(turn)), 2f);
+    }
+
+    static IEnumerable<Rect> HatchesOf(float side) => Hatches.Where(h => h.side == side).Select(h => Rect.MinMaxRect(h.z - h.half, h.low, h.z + h.half, h.high));
 
     static IEnumerable<RoomPlan.Box> Solids()
     {
         yield return new RoomPlan.Box("Floor", V(0f, -0.1f, 0f), V(2f * Half + 1f, 0.2f, 2f * End + 1f));
         // Round the room with the walls on the right hand.
-        foreach (RoomPlan.Box box in SolidWall("Wall right", V(Half, 0f, -Waist), V(Half, 0f, Waist), 9f)
+        foreach (RoomPlan.Box box in Hideouts.HollowWall("Wall right", SideWall(1f), -Waist, Waist, 9f, HatchesOf(1f).Select(h => (h, HatchDeep)).ToArray())
             .Concat(SolidWall("Slant 1", V(Half, 0f, Waist), V(EndHalf, 0f, End), 9f)).Concat(SolidWall("End next", V(EndHalf, 0f, End), V(-EndHalf, 0f, End), 9f, EndHalf))
-            .Concat(SolidWall("Slant 2", V(-EndHalf, 0f, End), V(-Half, 0f, Waist), 9f)).Concat(SolidWall("Wall left", V(-Half, 0f, Waist), V(-Half, 0f, -Waist), 9f, Waist))
+            .Concat(SolidWall("Slant 2", V(-EndHalf, 0f, End), V(-Half, 0f, Waist), 9f)).Concat(Hideouts.HollowWall("Wall left", SideWall(-1f), -Waist, Waist, 9f, HatchesOf(-1f).Select(h => (h, HatchDeep)).Append((Hole(0f), RoomPlan.WallThick)).ToArray()))
             .Concat(SolidWall("Slant 3", V(-Half, 0f, -Waist), V(-EndHalf, 0f, -End), 9f)).Concat(SolidWall("End previous", V(-EndHalf, 0f, -End), V(EndHalf, 0f, -End), 9f, EndHalf))
             .Concat(SolidWall("Slant 4", V(EndHalf, 0f, -End), V(Half, 0f, -Waist), 9f))) yield return box;
-        foreach (float z in new[] { -3.8f, 3.8f }) yield return new RoomPlan.Box("Bench", V(0f, 0.24f, z), V(0.56f, 0.48f, 1.9f));
-        yield return new RoomPlan.Box("Easel", V(-2.05f, 0.9f, 9.55f), V(0.95f, 1.8f, 0.7f), V(0f, 145f, 0f));
+        foreach (float z in new[] { -3.8f, 3.8f }) 
+        {
+            yield return new RoomPlan.Box("Bench", V(0f, 0.57f, z), V(0.56f, 0.14f, 1.9f));
+            foreach (float side in Sides) yield return new RoomPlan.Box("Bench", V(0f, 0.25f, z + side * 0.68f), V(0.5f, 0.5f, 0.22f));
+        }
+        yield return new RoomPlan.Box("Easel", V(-2.05f, 1.2f, 9.55f), V(0.95f, 1.2f, 0.45f), V(0f, 145f, 0f));
     }
 
     // Every bay is hung by hand: big ones at eye level, more and more of them towards the ceiling.
@@ -90,23 +134,23 @@ public static class PortraitGallery
             foreach ((string name, float u, float v) in frames) spots.Add(f.Spot(name, middle + u, v, 0.045f));
         }
         WallFace right = SideWall(1f), left = SideWall(-1f);
-        Bay(right, 0f, ("Portrait gallery empty frame", 0f, 0f), (Sitter + 6, -1.32f, 2.45f), (Sitter + 10, 1.36f, 2.6f), (Painting + 3, -1.32f, 1.53f), (Painting + 4, 1.32f, 1.53f), (Painting + 2, -1.4f, 4.1f), (Sitter + 4, 1.3f, 4.35f), (Painting + 1, 0f, 4.75f));
-        Bay(right, 3.82f, (Sitter + 9, -0.68f, 2.2f), (Sitter + 7, 0.72f, 2.05f), (Painting + 1, 0.65f, 3.35f), (Sitter + 8, -0.85f, 3.85f), (Sitter + 3, 0.6f, 4.75f), (Painting + 4, -0.6f, 5.05f));
-        Bay(right, -3.82f, (Sitter + 5, 0.6f, 2.35f), (Sitter + 2, -0.8f, 2.05f), (Painting + 2, -0.95f, 3.65f), (Sitter + 1, 0.66f, 4.55f), (Painting + 1, -0.7f, 4.95f));
-        Bay(right, 7.27f, (Sitter + 1, 0.65f, 2.15f), (Sitter + 6, -0.75f, 2.1f), (Painting + 5, 0f, 3.6f), (Sitter + 4, -0.85f, 4.85f), (Painting + 3, 0f, 4.75f), (Sitter + 10, 0.86f, 4.85f));
-        Bay(right, -7.27f, (Sitter + 3, -0.7f, 2.1f), (Sitter + 8, 0.72f, 1.95f), (Painting + 3, 0.72f, 3.1f), (Sitter + 7, 0.6f, 4.4f), (Painting + 4, -0.75f, 3.5f), (Painting + 1, -0.7f, 4.7f));
+        Bay(right, 0f, ("Portrait gallery empty frame", 0f, 0f), (Sitter + 6, -1.32f, 2.45f), (Sitter + 10, 1.36f, 2.6f), (Nearer + 2, -1.32f, 1.53f), (Painting + 4, 1.32f, 1.53f), (Nearer + 1, -1.4f, 4.1f), (Sitter + 4, 1.3f, 4.35f), (Painting + 1, 0f, 4.75f));
+        Bay(right, 3.82f, (Sitter + 9, -0.68f, 2.2f), (Sitter + 7, 0.72f, 2.05f), (Turned + 2, 0.65f, 3.35f), (Sitter + 8, -0.85f, 3.85f), (Sitter + 3, 0.6f, 4.75f), (Painting + 4, -0.6f, 5.05f));
+        Bay(right, -3.82f, (Sitter + 5, 0.6f, 2.35f), (Sitter + 2, -0.8f, 2.05f), (Painting + 2, -0.95f, 3.65f), (Sitter + 1, 0.66f, 4.55f));
+        Bay(right, 7.27f, (Sitter + 1, 0.65f, 2.15f), (Scratched + 1, -0.75f, 2.1f), (Painting + 5, 0f, 3.6f), (Sitter + 4, -0.85f, 4.85f), (Painting + 3, 0f, 4.75f), (Sitter + 10, 0.86f, 4.85f));
+        Bay(right, -7.27f, (Sitter + 3, -0.7f, 2.1f), (Sitter + 8, 0.72f, 1.95f), (Painting + 3, 0.72f, 3.1f), (Turned + 1, 0.6f, 4.4f), (Painting + 4, -0.75f, 3.5f));
 
         Bay(left, 3.82f, (Sitter + 4, 0.75f, 2.05f), (Painting + 1, -0.55f, 1.8f), (Sitter + 2, -0.75f, 3.1f), (Sitter + 5, 0.6f, 4f), (Painting + 4, -0.8f, 4.5f), (Painting + 3, -0.7f, 5.4f));
-        Bay(left, -3.82f, (Sitter + 10, 0.75f, 2.05f), (Painting + 2, -0.9f, 2.1f), (Painting + 1, 0.68f, 3.4f), (Sitter + 9, -0.71f, 4f), (Sitter + 8, 0.75f, 4.7f), (Painting + 3, -0.1f, 2.2f));
-        Bay(left, -7.27f, (Sitter + 7, 0.72f, 2.1f), (Sitter + 6, -0.75f, 2.1f), (Painting + 5, 0f, 3.65f), (Sitter + 2, 0.88f, 4.9f), (Painting + 3, 0f, 4.85f), (Sitter + 4, -0.84f, 4.9f));
-        Bay(left, 7.27f, (Sitter + 8, -0.8f, 2.05f), (Sitter + 3, 0.6f, 2.15f), (Painting + 3, -0.8f, 3.25f), (Painting + 2, 0.98f, 4f), (Sitter + 1, -0.65f, 4.75f), (Painting + 4, 0.25f, 3.56f));
+        Bay(left, -3.82f, (Sitter + 10, 0.75f, 2.05f), (Painting + 2, -0.9f, 2.1f), (Turned + 2, 0.68f, 3.4f), (Sitter + 9, -0.71f, 4f), (Sitter + 8, 0.75f, 4.7f), (Painting + 3, -0.1f, 2.2f));
+        Bay(left, -7.27f, (Sitter + 7, 0.72f, 2.1f), (Scratched + 2, -0.75f, 2.1f), (Painting + 5, 0f, 3.65f), (Sitter + 2, 0.88f, 4.9f), (Painting + 3, 0f, 4.85f), (Turned + 1, -0.84f, 4.9f));
+        Bay(left, 7.27f, (Sitter + 8, -0.8f, 2.05f), (Sitter + 3, 0.6f, 2.15f), (Painting + 2, 0.98f, 4f), (Sitter + 1, -0.65f, 4.75f), (Painting + 4, 0.25f, 3.56f));
 
         foreach (float side in Sides)
             foreach (float end in Sides)
                 Bay(Slant(side, end), SlantLong / 2f, side * end > 0f
                     ? new[] { (Sitter + 5, 0f, 2.35f), (Sitter + 9, -0.4f, 4.5f), (Painting + 4, 0.72f, 4.1f), (Painting + 3, 0.72f, 5.05f) }
                     : new[] { (Painting + 1, 0f, 1.8f), (Sitter + 7, -0.62f, 3.2f), (Sitter + 10, 0.64f, 3.2f), (Painting + 5, 0f, 4.65f) });
-        foreach (float end in Sides) spots.Add(EndWall(end).Spot("Portrait gallery supper", 0f, 5.05f, 0.03f));
+        foreach (float end in Sides) spots.Add(EndWall(end).Spot(end < 0f ? "Portrait gallery supper" : "Portrait gallery supper over", 0f, 5.05f, 0.03f));
 
         foreach (float side in Sides)
             foreach (float z in new[] { -5.55f, 5.55f }) spots.Add(SideWall(side).Spot("Wall lamp", z, 2.45f, 0.21f));
@@ -128,16 +172,82 @@ public static class PortraitGallery
         Seed(9);
         var model = new Model("Portrait gallery");
         var floor = new Sculpt();
-        Floor(floor, Flag, -End, End, 0.62f, z => (-HalfAt(z) - 0.12f, HalfAt(z) + 0.12f));
+        Planks(floor);
         // Below the corner of the runner that can be lifted: something was spilled, and scrubbed, and spilled again.
         Puddle(floor, Paint.Of("#33120f", 0.55f), V(0.92f, 0.006f, -10.05f), 0.2f, 0.8f);
         model.Part("Floor", null, Vector3.zero, floor);
-        model.Part("Walls", null, Vector3.zero, Walls());
+        model.Spread("Walls", null, Vector3.zero, Walls());
         model.Part("Wall cloth", null, Vector3.zero, Cloth());
-        model.Part("Pillars", null, Vector3.zero, Pillars());
-        model.Part("Vault", null, Vector3.zero, Vault());
-        model.Part("Skylights", null, Vector3.zero, Skylights());
+        var panels = new Sculpt();
+        Behind(panels);
+        Marks(panels);
+        model.Part("Panelling", null, Vector3.zero, panels);
+        model.Spread("Pillars", null, Vector3.zero, Pillars());
+        model.Spread("Vault", null, Vector3.zero, Spare.Rough(Vault()));
+        model.Part("Skylights", null, Vector3.zero, Spare.Rough(Skylights()));
+        Vector3[] flames = Plan.Lamps.Where(l => l.Name.StartsWith("Wall light")).Select(l => V(Mathf.Sign(l.At.x) * Half, l.At.y, l.At.z)).ToArray();
+        Filth.Over(model, (at, way, color) => Filth.Sooty(at, Filth.Mouldy(at, Filth.Dull(color, 0.7f, 1.25f), TopHigh), flames));
         return model.Save();
+    }
+
+    // Loose boards along the runner, no two of the same length: they creak, the runner does not.
+    static void Planks(Sculpt s)
+    {
+        const float wide = 0.21f;
+        Flat(s, Joint.Times(0.4f), Vector3.up, V(-Half - 0.1f, -0.012f, -End), V(Half + 0.1f, -0.012f, -End), V(Half + 0.1f, -0.012f, End), V(-Half - 0.1f, -0.012f, End));
+        for (float x = -Half - 0.1f; x < Half + 0.1f; x += wide)
+            for (float z = -End - 0.1f; z < End;)
+            {
+                float next = Mathf.Min(End + 0.1f, z + R(1.6f, 3.2f)), least = Mathf.Max(HalfAt(z), HalfAt(next)) + 0.2f;
+                if (Mathf.Abs(x + wide / 2f) < least)
+                {
+                    float up = R(-0.004f, 0.006f), tilt = R(-0.003f, 0.003f);
+                    Paint paint = Plank.Times(R(0.65f, 1.15f));
+                    Flat(s, paint, Vector3.up, V(x + 0.004f, up - tilt, z + 0.004f), V(x + wide - 0.004f, up + tilt, z + 0.004f), V(x + wide - 0.004f, up - tilt, next - 0.004f), V(x + 0.004f, up + tilt, next - 0.004f));
+                }
+                z = next;
+            }
+        WallFace top = new WallFace(V(0f, 0.0075f, 0f), Vector3.right, Vector3.forward, Vector3.up);
+        // Somebody was dragged from the empty frame to the door.
+        for (int i = 0; i < 4; i++) Filth.Nails(s, top, 2.7f - i * 0.45f, 0.35f + 0.1f * i, 0f, 0.7f, 1.2f);
+        foreach ((float x, float z, float size) in new[] { (2.6f, 0.2f, 0.4f), (-2.4f, -5.4f, 0.5f), (1.9f, 7.6f, 0.45f), (-1.7f, 3.4f, 0.35f) }) Filth.Stain(s, Joint.Times(0.5f), top, x, z, 0.0008f, size, size * 1.6f);
+    }
+
+    // The recess behind a portrait, and the wainscot with what was done to it.
+    static void Behind(Sculpt s)
+    {
+        foreach ((float side, float z, float half, float low, float high) in Hatches)
+        {
+            WallFace f = SideWall(side);
+            Paint dark = Wainscot.Times(0.6f);
+            Flat(s, dark, f, z - half, z + half, low, high, -HatchDeep);
+            foreach (float v in new[] { low, high }) Flat(s, dark, Vector3.up * ((low + high) / 2f - v), f.At(z - half, v, 0.03f), f.At(z + half, v, 0.03f), f.At(z + half, v, -HatchDeep), f.At(z - half, v, -HatchDeep));
+            foreach (float u in new[] { z - half, z + half }) Flat(s, dark, f.Right * (z - u), f.At(u, low, 0.03f), f.At(u, high, 0.03f), f.At(u, high, -HatchDeep), f.At(u, low, -HatchDeep));
+            Filth.Nails(s, f, z, high - 0.04f, -HatchDeep + 0.003f, (high - low) * 0.7f);
+        }
+        foreach ((WallFace f, float u0, float u1, bool hasDoor) in AllWalls())
+            foreach ((float a, float b) in hasDoor ? new[] { (u0, -1.62f), (1.62f, u1) } : new[] { (u0, u1) })
+            {
+                int count = Mathf.Max(1, Mathf.RoundToInt((b - a) / 0.72f));
+                for (int i = 0; i < count; i++)
+                {
+                    float left = Mathf.Lerp(a, b, i / (float)count) + 0.012f, right = Mathf.Lerp(a, b, (i + 1f) / count) - 0.012f;
+                    // One is gone, now and then.
+                    if (right - left < 0.2f || R(0f, 1f) < 0.08f) continue;
+                    Flat(s, Wainscot.Times(0.5f), f, left - 0.01f, right + 0.01f, 0.3f, Dado - 0.1f, 0.03f);
+                    Stonework.Stone(s, Wainscot.Times(R(0.8f, 1.3f)), f, 0.03f, 0.055f, 0.02f, H(left + 0.05f, 0.36f), H(right - 0.05f, 0.36f), H(right - 0.05f, Dado - 0.18f), H(left + 0.05f, Dado - 0.18f));
+                    float u = R(left + 0.12f, right - 0.12f), chance = R(0f, 1f);
+                    if (chance < 0.3f) Filth.Nails(s, f, u, R(0.7f, 0.92f), 0.0565f, R(0.2f, 0.45f), R(-0.5f, 0.5f));
+                    else if (chance < 0.42f) Filth.Hand(s, f, u, R(0.6f, 0.85f), 0.0565f, R(-60f, 60f), 0.15f, true);
+                }
+                Filth.Drips(s, f, a + 0.3f, b - 0.3f, ClothTop - 0.05f, 0.041f, 2.4f, Mathf.RoundToInt((b - a) * 1.6f));
+            }
+        foreach (float side in Sides)
+            foreach (float z in new[] { -5.55f, 2.1f, 9f })
+            {
+                float x = side * Half, inner = -side;
+                Filth.Cobweb(s, V(x + inner * 0.25f, 3.2f, z + 0.3f), V(x + inner * 0.03f, 3.6f, z + 0.7f), V(x + inner * 0.22f, 3.7f, z), V(x + inner * 0.24f, 2.7f, z + 0.02f), V(x + inner * 0.03f, 2.5f, z + 0.5f));
+            }
     }
 
     static IEnumerable<(WallFace f, float u0, float u1, bool hasDoor)> AllWalls()
@@ -161,7 +271,7 @@ public static class PortraitGallery
         }
         foreach ((WallFace f, float u0, float u1, bool hasDoor) in AllWalls())
         {
-            Rect[] holes = hasDoor ? new[] { Hole(0f) } : new Rect[0];
+            Rect[] holes = (hasDoor ? new[] { Hole(0f) } : new Rect[0]).Concat(Mathf.Abs(f.Origin.x) == Half && f.Origin.z == 0f ? HatchesOf(Mathf.Sign(f.Origin.x)) : new Rect[0]).ToArray();
             Wall(s, f, u0, u1, 0f, Dado - 0.1f, Grey, Joint, 0.36f, holes);
             Wall(s, f, u0, u1, Dado - 0.1f, SpringHigh + 0.25f, Grey, Joint, 0.5f, holes);
             if (hasDoor) Passage(s, f, 0f, Grey, Flag);
@@ -186,8 +296,9 @@ public static class PortraitGallery
     static Sculpt Cloth()
     {
         var s = new Sculpt();
-        void Panel(WallFace f, float u0, float u1, int torn)
+        void Strips(WallFace f, float u0, float u1, int torn, params Rect[] holes)
         {
+            holes = holes.Select(h => h.yMin < Dado ? Rect.MinMaxRect(h.xMin, Dado, h.xMax, h.yMax) : h).ToArray();
             const float lift = 0.028f, leaf = lift + 0.011f;
             bool isTurned = Vector3.Dot(Vector3.Cross(f.Right, f.Up), f.Out) < 0f;
             int strips = Mathf.Max(2, Mathf.RoundToInt((u1 - u0) / 0.72f));
@@ -206,12 +317,20 @@ public static class PortraitGallery
                             return f.At(Mathf.Lerp(a + 0.012f, b - 0.012f, isBack == isTurned ? c : 1f - c), slip - roll * Mathf.Sin(turn), lift + 0.093f - roll * Mathf.Cos(turn));
                         }, (r, c) => 0.75f + 0.3f * r);
                 }
-                Flat(s, Damask.Times(fade), f, a + 0.003f, b - 0.003f, low, ClothTop, lift);
+                float from = low;
+                foreach (Rect hole in holes.Where(h => h.xMin < b && h.xMax > a).OrderBy(h => h.yMin))
+                {
+                    Flat(s, Damask.Times(fade), f, a + 0.003f, b - 0.003f, from, hole.yMin, lift);
+                    if (hole.xMin > a + 0.01f) Flat(s, Damask.Times(fade), f, a + 0.003f, hole.xMin, hole.yMin, hole.yMax, lift);
+                    if (hole.xMax < b - 0.01f) Flat(s, Damask.Times(fade), f, hole.xMax, b - 0.003f, hole.yMin, hole.yMax, lift);
+                    from = hole.yMax;
+                }
+                Flat(s, Damask.Times(fade), f, a + 0.003f, b - 0.003f, from, ClothTop, lift);
                 // One pointed leaf above the other: the pattern of the house.
                 float u = (a + b) / 2f;
                 for (float v = Dado + 0.45f + i % 2 * 0.42f; v < ClothTop - 0.3f; v += 0.84f)
                 {
-                    if (v - 0.32f < low) continue;
+                    if (v - 0.32f < low || holes.Any(h => h.xMin < u + 0.17f && h.xMax > u - 0.17f && h.yMin < v + 0.32f && h.yMax > v - 0.32f)) continue;
                     foreach (float side in Sides)
                     {
                         Flat(s, DamaskLight.Times(fade), f.Out, f.At(u, v - 0.3f, leaf), f.At(u + side * 0.17f, v - 0.04f, leaf), f.At(u + side * 0.13f, v + 0.1f, leaf), f.At(u + side * 0.05f, v - 0.02f, leaf));
@@ -224,11 +343,11 @@ public static class PortraitGallery
         const float beside = 0.3f;
         for (int i = 1; i < Ribs.Length - 2; i++)
         {
-            Panel(SideWall(1f), Ribs[i] + beside, Ribs[i + 1] - beside, i == 2 ? 0 : -1);
-            if (i != 3) Panel(SideWall(-1f), Ribs[i] + beside, Ribs[i + 1] - beside, i == 4 ? 3 : -1);
+            Strips(SideWall(1f), Ribs[i] + beside, Ribs[i + 1] - beside, i == 2 ? 0 : -1, HatchesOf(1f).ToArray());
+            if (i != 3) Strips(SideWall(-1f), Ribs[i] + beside, Ribs[i + 1] - beside, i == 4 ? 3 : -1, HatchesOf(-1f).ToArray());
         }
         foreach (float side in Sides)
-            foreach (float end in Sides) Panel(Slant(side, end), beside, SlantLong - 0.22f, side < 0f && end < 0f ? 1 : -1);
+            foreach (float end in Sides) Strips(Slant(side, end), beside, SlantLong - 0.22f, side < 0f && end < 0f ? 1 : -1);
         return s;
     }
 
@@ -318,13 +437,14 @@ public static class PortraitGallery
 
     // ---- Things
 
-    public static GameObject[] Things() => Sitters().Concat(Paintings()).Concat(new[] { Supper(), EmptyFrame(), Bench(), Easel(), Carpet() }).ToArray();
+    public static GameObject[] Things() => Sitters().Concat(Paintings()).Concat(Dread()).Concat(new[] { Supper(), EmptyFrame(), Bench(), Easel(), Carpet(), Hideouts.MatModel("Portrait gallery bench cloth", Linen.Times(0.6f)), Hideouts.MatModel("Portrait gallery flap", Paint.Of("#33100f", 0.03f).With(Pattern.Cloth, "#150506", 1f)) }).ToArray();
 
     static GameObject Carpet()
     {
         Seed(4);
         var model = new Model("Portrait gallery runner");
         Runner(model, null, Vector3.zero, 20.6f, 1.1f, 0f);
+        Filth.Over(model, (at, way, color) => Filth.Dull(color, 0.45f, 0.3f + 0.35f * Field(at, 0.9f, 131)));
         return model.Save();
     }
 
@@ -397,7 +517,7 @@ public static class PortraitGallery
             float t = i / (path.Length - 1f), angle = start * Mathf.Deg2Rad + t * turns * 2f * Mathf.PI, radius = size * (1f - 0.85f * t);
             path[i] = center + V(side * Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0f);
         }
-        s.Tube(paint, path, t => thick * (1f - 0.45f * t), 5);
+        Spare.Welt(s, paint, path, i => Vector3.forward, t => thick * (1f - 0.45f * t));
     }
 
     // The painted ground: light behind the head, dark at the edges.
@@ -435,7 +555,7 @@ public static class PortraitGallery
         Vector2[] loop = Outline(shape, half);
         Moulding(s, paint, loop, H(wide, 0f), H(wide, wide * 0.25f), H(wide * 0.9f, wide * 0.42f), H(wide * 0.72f, wide * 0.34f), H(wide * 0.62f, wide * 0.36f), H(wide * 0.4f, wide * 0.56f), H(wide * 0.27f, wide * 0.6f), H(wide * 0.2f, wide * 0.52f));
         Moulding(s, GoldDark, loop, H(wide * 0.2f, wide * 0.52f), H(wide * 0.1f, wide * 0.36f), H(0f, wide * 0.33f), H(-0.004f, 0.01f));
-        foreach ((Vector2 place, Vector2 way) in Around(loop, wide * 0.8f, wide * 0.42f)) s.Lathe(paint.Times(1.1f), V(place.x, place.y, wide * 0.3f), Vector3.forward, 6, H(wide * 0.12f, 0f), H(wide * 0.09f, wide * 0.1f), H(0f, wide * 0.13f));
+        foreach ((Vector2 place, Vector2 way) in Around(loop, wide * 0.8f, wide * 0.42f)) s.Lathe(paint.Times(1.1f), V(place.x, place.y, wide * 0.3f), Vector3.forward, 5, H(wide * 0.13f, 0f), H(0f, wide * 0.13f));
 
         void Leaf(Vector2 at, float degrees, float size)
         {
@@ -890,7 +1010,7 @@ public static class PortraitGallery
         var s = new Sculpt();
         Vector2 half = H(0.56f, (high - low) / 2f);
         Vector2[] loop = Outline(Shape.Pointed, half);
-        Canvas(s, Paint.Of("#241d1a", 0.12f), loop, H(0f, 0.1f));
+
         Frame(s, Shape.Pointed, half, Gold, 0.2f, true);
         // Where the last canvas was cut out, a few threads are left.
         List<(Vector2 place, Vector2 way)> edge = Around(loop, -0.004f, 0.13f);
@@ -926,26 +1046,27 @@ public static class PortraitGallery
     // Stone feet, and a cushion that has known better guests. The long side looks along +z.
     static GameObject Bench()
     {
+        const float Up = 0.17f;
         var model = new Model("Portrait gallery bench");
         var s = new Sculpt();
         foreach (float side in Sides)
         {
             s.Box(Dim, V(side * 0.68f, 0.04f, 0f), V(0.13f, 0.04f, 0.25f), 0.018f, null, 2);
-            s.Prism(Pale.Times(0.9f), V(side * 0.68f, 0.07f, 0f), H(0.08f, 0.2f), V(side * 0.68f, 0.33f, 0f), H(0.1f, 0.24f));
-            foreach (float z in Sides) Curl(s, Pale.Times(0.8f), V(side * 0.68f, 0.24f, z * 0.235f), 0.06f, 1.3f, side, 0.02f, 90f);
+            s.Prism(Pale.Times(0.9f), V(side * 0.68f, 0.07f, 0f), H(0.08f, 0.2f), V(side * 0.68f, 0.33f + Up, 0f), H(0.1f, 0.24f));
+            foreach (float z in Sides) Curl(s, Pale.Times(0.8f), V(side * 0.68f, 0.24f + Up, z * 0.235f), 0.06f, 1.3f, side, 0.02f, 90f);
         }
-        s.Box(Pale, V(0f, 0.355f, 0f), V(0.92f, 0.035f, 0.27f), 0.022f, null, 2);
-        s.Box(GoldDark, V(0f, 0.395f, 0f), V(0.87f, 0.01f, 0.24f), 0.005f, null, 1);
+        s.Box(Pale, V(0f, 0.355f + Up, 0f), V(0.92f, 0.035f, 0.27f), 0.022f, null, 2);
+        s.Box(GoldDark, V(0f, 0.395f + Up, 0f), V(0.87f, 0.01f, 0.24f), 0.005f, null, 1);
         // Somebody large used to sit right of the middle.
         float Sat(float x) => Mathf.Exp(-Mathf.Pow((x - 0.35f) / 0.2f, 2f));
         float Puff(float r) => Mathf.Pow(Mathf.Abs(Mathf.Sin(r * 6f * Mathf.PI)), 0.4f);
         HallFurniture.Soft(s, Velvet, 41, 13, (r, c) =>
         {
             float x = Mathf.Clamp(r, 0f, 1f) * 2f - 1f, z = 1f - Mathf.Clamp(c, 0f, 1f) * 2f, flat = (1f - Mathf.Pow(x, 8f)) * (1f - Mathf.Pow(z, 6f));
-            return V(x * 0.86f, 0.402f + flat * (0.045f + 0.03f * Puff(r) - 0.03f * Sat(x)), z * 0.235f);
+            return V(x * 0.86f, 0.402f + Up + flat * (0.045f + 0.03f * Puff(r) - 0.03f * Sat(x)), z * 0.235f);
         }, (r, c) => 0.6f + 0.5f * Puff(r) + 0.35f * Sat(r * 2f - 1f));
         for (int i = 0; i <= 24; i++)
-            foreach (float z in Sides) s.Lathe(Gold, V(Mathf.Lerp(-0.85f, 0.85f, i / 24f), 0.397f, z * 0.238f), V(0f, 0f, z), 6, H(0.012f, 0f), H(0.009f, 0.007f), H(0f, 0.01f));
+            foreach (float z in Sides) s.Lathe(Gold, V(Mathf.Lerp(-0.85f, 0.85f, i / 24f), 0.397f + Up, z * 0.238f), V(0f, 0f, z), 6, H(0.012f, 0f), H(0.009f, 0.007f), H(0f, 0.01f));
         model.Part("Bench", null, Vector3.zero, s);
         return model.Save();
     }
@@ -984,8 +1105,8 @@ public static class PortraitGallery
                 return V(way * x * (0.45f + 0.05f * down), -down * hem, way * (0.05f * Mathf.Sqrt(down + 0.0001f) + 0.012f + folds) + 0.25f * down * (way > 0f ? 1f : 0.3f));
             }, (r, c) => light + 0.16f * Mathf.Sin(c * 27f) * r);
         }
-        Drape(1f, 1.05f, 0.95f);
-        Drape(-1f, 0.6f, 0.8f);
+        Drape(1f, 1.25f, 0.95f);
+        Drape(-1f, 0.9f, 0.8f);
         model.Part("Sheet", null, At(0f, 0.89f, 0.02f), sheet);
         return model.Save();
     }

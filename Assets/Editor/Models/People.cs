@@ -66,8 +66,8 @@ public static class People
             Transform lower = model.Part("Lower arm" + which, upper, V(0f, -0.265f * arm, 0f), LowerArm(who, 0.245f * arm, side), Quaternion.Euler(-18f, 0f, side * -spread * 0.6f));
             Transform hand = model.Part("Hand" + which, lower, V(0f, -0.245f * arm, 0f), Bare(who, side), Quaternion.Euler(-6f, side * -14f, 0f));
             hand.localScale = Vector3.one * (who.Role == Role.Tourist ? 0.95f : 1.18f);
-            // The hand of the suitcase. Gait shows the one or the other. In the film everybody carries.
-            if (Model.ForFilm || who.Role == Role.Nerd && side < 0f) model.Part("Fist", hand, Vector3.zero, Fist(PersonClothes.Hide(who.Skin), side)).gameObject.SetActive(false);
+            // The hand that has something. Gait shows the one or the other.
+            model.Part("Fist", hand, Vector3.zero, Fist(PersonClothes.Hide(who.Skin), side)).gameObject.SetActive(false);
             Transform leg = model.Part("Upper leg" + which, body, V(side * 0.082f * Mathf.Lerp(1f, who.Wide, 0.55f), -0.01f, 0f), UpperLeg(who, thigh, side), Quaternion.Euler(who.Role == Role.Nerd ? -5f : 0f, side * 9f, side * 2.5f));
             Transform calf = model.Part("Lower leg" + which, leg, V(0f, -thigh, 0f), LowerLeg(who, shin, side), Quaternion.Euler(1f, 0f, side * -2.5f));
             model.Part("Foot" + which, calf, V(0f, -shin, 0f), Foot(who, side), Quaternion.Euler(-1f, side * 6f, 0f));

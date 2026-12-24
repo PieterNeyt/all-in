@@ -48,9 +48,12 @@ public class Walker : MonoBehaviour
     }
 
     float LegLength => Legs[0].Lower.localPosition.magnitude + Legs[0].End.localPosition.magnitude;
-    float ArmLength => Arms[0].Lower.localPosition.magnitude + Arms[0].End.localPosition.magnitude;
+    public float ArmLength => Arms[0].Lower.localPosition.magnitude + Arms[0].End.localPosition.magnitude;
 
     // How far a foot stands from the middle.
+    // From -1 to 1: how far the weight is over the right foot, a moment later. Set by Gait, for what he holds.
+    [System.NonSerialized] public float Rocks;
+
     public float Apart(int i) => (i == 0 ? -1f : 1f) * Mathf.Abs(Legs[i].Upper.localPosition.x) * 1.15f;
 
     // Where a hand is that does nothing.
@@ -105,6 +108,21 @@ public class Walker : MonoBehaviour
 
     // Where the hand is when it holds something at this point.
     public Vector3 HandAt(int i, Vector3 handle) => handle - transform.rotation * GripOf(i);
+
+    // The middle of an open palm.
+    static readonly Vector3 Palm = new Vector3(0.021f, -0.075f, 0f);
+
+    // The palm or the closed hand at this place and turned like this. Gives where it came: an arm is only so long.
+    public Vector3 Has(int i, Vector3 at, Quaternion turn, bool isClosed)
+    {
+        Transform hand = Arms[i].End;
+        Vector3 held = turn * (isClosed ? GripOf(i) : Vector3.Scale(new Vector3(Palm.x * -Side(i), Palm.y, Palm.z), hand.lossyScale)), wrist = at - held;
+        Vector3 bend = transform.right * Side(i) * 0.6f - transform.forward * 0.3f - Vector3.up;
+        Arms[i].Reach(wrist, bend, transform.forward);
+        Gait.Hinge(Arms[i], Vector3.Cross(wrist - Arms[i].Upper.position, bend).normalized);
+        hand.rotation = turn;
+        return hand.position + held;
+    }
 
     public void Grab(int i, Vector3 handle)
     {

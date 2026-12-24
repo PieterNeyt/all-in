@@ -308,7 +308,7 @@ public class BathGame : RoomGame<BathState, BathAsk>
         {
             bool isGood = State.Flushes != flushes;
             armDown = 1f;
-            Sound("Chain clink", FlushArm.position, 0.9f);
+            Sound("Real chains", FlushArm.position, 0.9f);
             Sound("Water rises", isGood ? Plug.position : FlushArm.position, isGood ? 1f : 0.6f, isGood ? SlowDrain : 1.6f);
             (flushes, burps) = (State.Flushes, State.Burps);
         }

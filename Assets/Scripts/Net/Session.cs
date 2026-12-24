@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
@@ -14,15 +15,20 @@ using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Two computers in one castle. Host and Join are all the menu needs; whoever plays alone never makes one of these.
+// Up to four computers in one castle. Host and Join are all the menu needs; whoever plays alone never makes one of these.
 public class Session : MonoBehaviour
 {
     public const string Menu = "Menu";
+#if ALLIN_TOUR
+    // Somebody can have his own castle open while the test runs.
+    const ushort Port = 7787;
+#else
     const ushort Port = 7777;
-    const string Full = "There are already two of you in there.", Different = "Your friend has another version of the game.";
+#endif
+    const string Full = "There are already four of you in there.", Different = "Your friend has another version of the game.";
     const string HostGone = "Your friend's castle is gone, or the way to it is.\nKnock again when it is open.";
     const string PersonKey = "Person", KnockedKey = "Knocked at";
-    const string NoCloud = "Codes do not work yet: this game is not linked to Unity Cloud. An address does.";
+    const string NoCloud = "That is not an address. Type the numbers your friend sees, such as 192.168.0.12.";
 
     public NetworkManager Manager;
     public UnityTransport Wire;
@@ -30,14 +36,14 @@ public class Session : MonoBehaviour
     public GameObject World;
 
     public static Session Now { get; private set; }
-    // The host, and also somebody who plays alone.
-    public static bool Decides => !IsTogether || Now.Manager.IsServer;
+    // The host, and also somebody who plays alone. Not a guest who lost the host, as long as he is in that scene.
+    public static bool Decides => IsTogether ? Now.Manager.IsServer : Now == null || SceneManager.GetActiveScene() != Now.lost;
     public static bool IsTogether => Now != null && Now.Manager.IsListening;
     // Codes only work when the project is linked to Unity Cloud.
     public static bool HasCloud => !string.IsNullOrEmpty(Application.cloudProjectId);
 
-    // Seconds that something is on its way to the other computer.
-    public float Travel => Wire.GetCurrentRtt(Manager.IsServer ? Manager.ConnectedClientsIds.FirstOrDefault(id => id != Manager.LocalClientId) : NetworkManager.ServerClientId) / 2000f;
+    // Seconds that something is on its way to the furthest other computer.
+    public float Travel => (Manager.IsServer ? Manager.ConnectedClientsIds.Where(id => id != Manager.LocalClientId).Select(Wire.GetCurrentRtt).DefaultIfEmpty().Max() : Wire.GetCurrentRtt(NetworkManager.ServerClientId)) / 2000f;
 
     public bool IsBusy { get; private set; }
     public bool IsOn { get; private set; }
@@ -45,6 +51,9 @@ public class Session : MonoBehaviour
     public string Problem { get; private set; } = "";
     // What the friend has to type: a code or an address.
     public string Invitation { get; private set; } = "";
+    // The address on this network, and the one of Tailscale. Empty when there is none. A code has neither.
+    public string Near { get; private set; } = "";
+    public string Far { get; private set; } = "";
 
     // Where this computer got in last, to knock there again.
     public static string KnockedLast => PlayerPrefs.GetString(KnockedKey, "");
@@ -52,18 +61,22 @@ public class Session : MonoBehaviour
     struct Knock
     {
         public ulong Id;
-        public string Person;
+        // Of the computer, and of the service when it came with a code.
+        public string Person, Online;
         public NetworkManager.ConnectionApprovalResponse Answer;
     }
 
     // Only for the host.
     readonly Queue<Knock> knocking = new Queue<Knock>();
-    Knock guest;
+    readonly Dictionary<ulong, Knock> guests = new Dictionary<ulong, Knock>();
+    Roster roster;
 
     ISession online;
     CancellationTokenSource stop;
     string wanted;
     bool isLeaving, isGoingHome;
+    // Where this computer was a guest when the line went.
+    Scene lost;
 
     public static Session Open()
     {
@@ -102,7 +115,7 @@ public class Session : MonoBehaviour
         // That one lets the guest load only when the host is there. Passage does it on both at once.
         Manager.NetworkConfig.EnableSceneManagement = false;
         if (!Manager.NetworkConfig.Prefabs.Contains(World)) Manager.AddNetworkPrefab(World);
-        Manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version + "\n" + Person());
+        ShowCard("");
         Manager.ConnectionApprovalCallback = Judge;
         Manager.OnServerStarted += () => Instantiate(World).GetComponent<NetworkObject>().Spawn();
         Manager.OnClientStarted += () => Passage.Watch();
@@ -110,6 +123,16 @@ public class Session : MonoBehaviour
         Manager.OnClientDisconnectCallback += MakeRoom;
         Manager.OnClientStopped += Stopped;
     }
+
+    void ShowCard(string online) => Manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version + "\n" + Person() + "\n" + online);
+
+    // The night is going on already: no choosing any more, and a body waits for whoever leaves.
+    public static bool IsPlaying => Crew.Now != null || NetStage.Now != null;
+
+    // Only for the host.
+    public Speaker Enter(ulong id) => (Speaker)roster.Enter(id, id == Manager.LocalClientId ? Person() : guests[id].Person);
+    public Speaker BodyOf(ulong id) => (Speaker)roster.BodyOf(id);
+    public bool Choose(ulong id, Speaker wanted, Predicate<ulong> isReady) => roster.Choose(id, (int)wanted, isReady);
 
     // A number of its own for every computer, so that the host knows who comes back.
     static string Person()
@@ -125,7 +148,7 @@ public class Session : MonoBehaviour
             IsOn = true;
             if (!Manager.IsServer) PlayerPrefs.SetString(KnockedKey, wanted);
         }
-        else if (Manager.IsServer && NetStage.Now != null) NetNotice.Show("You have company.");
+        else if (Manager.IsServer && IsPlaying) NetNotice.Show($"{Plan.Names[(int)BodyOf(id)]} is here.");
     }
 
     void Update()
@@ -146,11 +169,11 @@ public class Session : MonoBehaviour
             return;
         }
         string[] card = Encoding.UTF8.GetString(request.Payload).Split('\n');
-        if (card.Length != 2 || card[0] != Application.version) response.Reason = Different;
+        if (card.Length != 3 || card[0] != Application.version) response.Reason = Different;
         else
         {
             response.Pending = true;
-            knocking.Enqueue(new Knock { Id = request.ClientNetworkId, Person = card[1], Answer = response });
+            knocking.Enqueue(new Knock { Id = request.ClientNetworkId, Person = card[1], Online = card[2], Answer = response });
         }
     }
 
@@ -159,19 +182,23 @@ public class Session : MonoBehaviour
         knock.Answer.Pending = false;
         // Gone again while they waited.
         if (!Manager.PendingClients.ContainsKey(knock.Id)) return;
-        if (NetPlayer.Everybody.Count > 1)
+        // Let in, and gone before they were there.
+        foreach (ulong lost in guests.Keys.Where(id => !Manager.ConnectedClients.ContainsKey(id) && !Manager.PendingClients.ContainsKey(id)).ToArray()) guests.Remove(lost);
+        Knock before = guests.Values.FirstOrDefault(g => g.Person == knock.Person);
+        if (before.Answer != null)
         {
-            if (knock.Person != guest.Person)
-            {
-                knock.Answer.Reason = Full;
-                return;
-            }
             // Their game stopped, and the network has not noticed yet.
-            ulong before = guest.Id;
-            guest = knock;
-            Manager.DisconnectClient(before);
+            guests.Remove(before.Id);
+            roster.Leave(before.Id, true);
+            Manager.DisconnectClient(before.Id);
         }
-        guest = knock;
+        // The host is one of them.
+        if (guests.Count >= Crew.Most - 1)
+        {
+            knock.Answer.Reason = Full;
+            return;
+        }
+        guests.Add(knock.Id, knock);
         knock.Answer.Approved = knock.Answer.CreatePlayerObject = true;
     }
 
@@ -186,10 +213,11 @@ public class Session : MonoBehaviour
         else if (withCode) Online(HostOnline());
         else
         {
-            Invitation = Address();
+            (Near, Far) = (OnThisNetwork(), OnTailscale());
+            Invitation = string.Join(" or ", new[] { Near, Far }.Where(a => a != ""));
             Wire.SetConnectionData("127.0.0.1", Port, "0.0.0.0");
             IsBusy = false;
-            if (!Manager.StartHost()) Problem = $"Port {Port} is taken. Is the game already hosting on this computer?";
+            if (!Manager.StartHost()) Problem = $"Something else on this computer uses port {Port}. Is the game open twice? Close one.";
         }
     }
 
@@ -201,7 +229,8 @@ public class Session : MonoBehaviour
         if (wanted == "") Fail("Type the code or the address of your friend first.");
         else if (!wanted.Contains(".") && !HasCloud) Fail(NoCloud);
         else if (!wanted.Contains(".")) Online(JoinOnline());
-        else if (!IPAddress.TryParse(wanted, out _)) Fail($"{wanted} is not an address. It looks like 192.168.0.12.");
+        // Windows takes 192.168.1 for an address too.
+        else if (wanted.Split('.').Length != 4 || !IPAddress.TryParse(wanted, out _)) Fail($"{wanted} is not an address. It looks like 192.168.0.12.");
         else
         {
             Wire.SetConnectionData(wanted, Port);
@@ -221,7 +250,10 @@ public class Session : MonoBehaviour
     bool Begin()
     {
         if (IsBusy || Manager.IsListening || Manager.ShutdownInProgress) return false;
-        (IsBusy, isLeaving, Problem, Invitation) = (true, false, "", "");
+        (IsBusy, isLeaving, Problem, Invitation, Near, Far) = (true, false, "", "", "", "");
+        roster = new Roster(Crew.Most);
+        guests.Clear();
+        ShowCard("");
         return true;
     }
 
@@ -260,13 +292,15 @@ public class Session : MonoBehaviour
     async Task HostOnline()
     {
         await SignIn();
-        online = await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = 2, IsPrivate = true }.WithRelayNetwork(), stop.Token);
+        online = await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = Crew.Most, IsPrivate = true }.WithRelayNetwork(), stop.Token);
         Invitation = online.Code;
     }
 
     async Task JoinOnline()
     {
         await SignIn();
+        // The host hears it at the gate, to make room when this computer stops.
+        ShowCard(AuthenticationService.Instance.PlayerId);
         online = await MultiplayerService.Instance.JoinSessionByCodeAsync(wanted.ToUpperInvariant(), new JoinSessionOptions(), stop.Token);
         Invitation = online.Code;
     }
@@ -290,42 +324,66 @@ public class Session : MonoBehaviour
     // Somebody whose computer stopped still counts for the service, and could not come back.
     async void MakeRoom(ulong id)
     {
-        if (isLeaving || Manager.ShutdownInProgress || !Manager.IsServer || id == Manager.LocalClientId || id != guest.Id) return;
-        if (NetStage.Now != null) NetNotice.Show($"Your friend has left. They can knock again: {Invitation}");
-        if (online == null) return;
-        IHostSession session = online.AsHost();
-        foreach (IReadOnlyPlayer player in online.Players)
+        if (isLeaving || Manager.ShutdownInProgress || !Manager.IsServer || id == Manager.LocalClientId) return;
+        int body = roster.BodyOf(id);
+        roster.Leave(id, IsPlaying);
+        // Refused, or back already on another line.
+        if (!guests.Remove(id, out Knock gone)) return;
+        if (IsPlaying && body >= 0) NetNotice.Show($"{Plan.Names[body]} has left. They can knock again: {Invitation}");
+        if (online == null || gone.Online == "") return;
+        try
         {
-            if (player.Id == online.CurrentPlayer.Id) continue;
-            try
-            {
-                await session.RemovePlayerAsync(player.Id);
-            }
-            catch (SessionException) { }
-            return;
+            await online.AsHost().RemovePlayerAsync(gone.Online);
         }
+        // They left the service themselves.
+        catch (SessionException) { }
     }
 
     // For the host as well. What the other one said is only there when it refused us.
     void Stopped(bool wasHost)
     {
+        if (!wasHost && SceneManager.GetActiveScene().name != Menu) lost = SceneManager.GetActiveScene();
         string reason = Manager.DisconnectReason;
         // In the last part the host can be done first.
         bool isOver = Chapters.IndexOf(SceneManager.GetActiveScene().name) == Chapters.All.Length - 1;
-        if (!isLeaving && !wasHost && !isOver) Problem = reason == Full || reason == Different ? reason : IsOn ? HostGone : $"Nobody opens at {wanted}.";
+        if (!isLeaving && !wasHost && !isOver) Problem = reason == Full ? reason : reason == Different ? $"{reason}\nYou have {Application.version}. Everybody needs the newest one." : IsOn ? HostGone : NotIn();
         (IsOn, IsBusy, isGoingHome) = (false, false, true);
         knocking.Clear();
         if (online != null) LeaveOnline();
     }
 
-    // The address of Tailscale when it is on, because that also works from another house. Otherwise the one of this network.
-    static string Address()
+    // Why this computer did not get in, and what to do.
+    string NotIn()
     {
-        string far = Towards("100.100.100.100");
-        string[] parts = far.Split('.');
-        // Tailscale gives everybody an address from 100.64 up to 100.127.
-        bool isTailscale = parts[0] == "100" && int.Parse(parts[1]) is >= 64 and < 128;
-        return isTailscale ? far : Towards("8.8.8.8");
+        // Another build can be so different that it hangs up without a word.
+        if (Manager.DisconnectEvent == NetworkTransport.DisconnectEvents.ClosedByRemote) return $"Your friend's game hung up at once. Do you both have version {Application.version}?";
+        string nobody = $"Nobody opens at {wanted}. Your friend first chooses OPEN, and Allow when Windows asks.\n";
+        if (!IsTailscale(wanted)) return nobody + "This address only works on the same Wi-Fi. From another house, use Tailscale.";
+        return nobody + (OnTailscale() == "" ? "This is an address of Tailscale, and Tailscale is not on here. On the same Wi-Fi, use the other address." : "Is Tailscale on at your friend's too, and did they share their computer with you?");
+    }
+
+    // Tailscale gives everybody an address from 100.64 up to 100.127.
+    static bool IsTailscale(string address)
+    {
+        string[] parts = address.Split('.');
+        return parts[0] == "100" && int.Parse(parts[1]) is >= 64 and < 128;
+    }
+
+    static string OnTailscale()
+    {
+        string own = Towards("100.100.100.100");
+        return IsTailscale(own) ? own : "";
+    }
+
+    // Only a real adapter with a router behind it: not one of a VPN or of a virtual computer.
+    static string OnThisNetwork()
+    {
+        string[] own = NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType is NetworkInterfaceType.Ethernet or NetworkInterfaceType.Wireless80211)
+            .Select(n => n.GetIPProperties()).Where(p => p.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork))
+            .SelectMany(p => p.UnicastAddresses).Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork).Select(a => a.Address.ToString()).ToArray();
+        string used = Towards("8.8.8.8");
+        return own.Contains(used) ? used : own.FirstOrDefault() ?? "";
     }
 
     // Which of our own addresses the way there starts from. Nothing is sent.

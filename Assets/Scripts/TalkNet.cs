@@ -34,7 +34,7 @@ public class TalkNet : NetworkBehaviour
         HeardRpc(packet);
     }
 
-    void Hear(float decibels) => Loudness = Mathf.Max(Loudness, ordinary.Hear(decibels));
+    void Hear(float decibels) => Loudness = TalkLoud.Next(Loudness, ordinary.Hear(decibels));
 
     // To everybody else; the host passes it on between guests.
     [Rpc(SendTo.NotMe, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Owner)]
@@ -54,6 +54,8 @@ public class TalkVoice : MonoBehaviour
     const float Clear = 4f, Gone = 22f;
     // Where the ordinary voice of everybody is brought to, in decibels, and how much a soft microphone gets at most.
     const float Wanted = -19f, Most = 8f;
+    // When nobody reads the buffer: too far away to be heard. And what counts as heard here.
+    const float Unread = 0.3f, Audible = 0.15f;
 
     readonly JitterBuffer buffer = new JitterBuffer();
     readonly float[] wave = new float[4096];
@@ -65,7 +67,9 @@ public class TalkVoice : MonoBehaviour
     Ears ears;
     Mixer mixer;
     Voice body;
-    int rate;
+    int rate, readsSeen;
+    float unread;
+    volatile int reads;
     volatile float loudness = 1f;
 
     // Metres to loudness: clear up to 4, half as loud at 7, a quiet voice at 12 and nothing at 22.
@@ -90,22 +94,30 @@ public class TalkVoice : MonoBehaviour
     void Awake()
     {
         source = GetComponent<AudioSource>();
-        rate = AudioSettings.outputSampleRate;
-        limiter = new Limiter(rate);
-        ones = Echoes.Ones(rate);
         var curve = new AnimationCurve();
         for (int i = 0; i <= 18; i++) curve.AddKey(new Keyframe(i / 18f, Fade(i / 18f * Gone), 0f, 0f));
         for (int i = 0; i < curve.length; i++) curve.SmoothTangents(i, 0f);
         (source.playOnAwake, source.loop, source.priority, source.dopplerLevel, source.spread, source.spatialBlend) = (false, true, 0, 0f, 0f, 0f);
         (source.rolloffMode, source.minDistance, source.maxDistance) = (AudioRolloffMode.Custom, 0f, Gone);
         source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, curve);
-        source.clip = ones;
+        AudioSettings.OnAudioConfigurationChanged += Begin;
+        Begin(false);
+    }
+
+    // Also when a headset is plugged in or falls away.
+    void Begin(bool isOtherDevice)
+    {
+        if (ones != null) Destroy(ones);
+        rate = AudioSettings.outputSampleRate;
+        limiter = new Limiter(rate);
+        source.clip = ones = Echoes.Ones(rate);
         source.Play();
     }
 
     void OnDestroy()
     {
-        if (body != null) body.Talking = 0f;
+        AudioSettings.OnAudioConfigurationChanged -= Begin;
+        if (body != null) (body.Talking, body.IsHeard) = (0f, false);
         Destroy(ones);
     }
 
@@ -117,10 +129,17 @@ public class TalkVoice : MonoBehaviour
 
     void LateUpdate()
     {
-        loudness = Settings.FriendVoice.Value / 10f * Mathf.Clamp(Mathf.Pow(10f, (Wanted - usual.Level) / 20f), 1f, Most);
+        // What is usual is known after three seconds of talking: not all at once.
+        float wanted = Settings.FriendVoice.Value / 10f * Mathf.Clamp(Mathf.Pow(10f, (Wanted - usual.Level) / 20f), 1f, Most);
+        loudness = Mathf.Lerp(loudness, wanted, 1f - Mathf.Exp(-3f * Time.unscaledDeltaTime));
+        int read = reads;
+        (unread, readsSeen) = (read == readsSeen ? unread + Time.unscaledDeltaTime : 0f, read);
+        if (unread > Unread) buffer.Stop();
         Voice now = Voice.Of(who.Who);
-        if (now != body && body != null) body.Talking = 0f;
+        if (now != body && body != null) (body.Talking, body.IsHeard) = (0f, false);
         body = now;
+        // In a room that does not stand here nobody is heard.
+        source.mute = Crew.Now != null && body == null;
         bool isInCastle = body != null && Mixer.Here != null;
         source.spatialBlend = isInCastle ? 1f : 0f;
         ears.enabled = isInCastle;
@@ -132,6 +151,7 @@ public class TalkVoice : MonoBehaviour
             mixer = Mixer.Here;
             mixer.Add(source, ears, Fade);
         }
+        body.IsHeard = body.Talking > Audible && Fade(mixer.Far(transform.position)) * ears.Left > Audible;
     }
 
     // On the audio thread.
@@ -139,6 +159,7 @@ public class TalkVoice : MonoBehaviour
     {
         if (limiter == null) return;
         int count = Mathf.Min(data.Length / channels, wave.Length);
+        reads++;
         buffer.Read(wave, count, rate);
         limiter.Pass(wave, count, loudness);
         for (int i = 0; i < count; i++) for (int c = 0; c < channels; c++) data[i * channels + c] *= wave[i];

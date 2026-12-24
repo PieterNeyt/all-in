@@ -18,16 +18,22 @@ public static class Hearing
     }
 }
 
+// How loud somebody talks, without the peaks of single letters and without a tick of the microphone. Once for every piece.
+public static class TalkLoud
+{
+    public static float Next(float was, float heard) => heard > was ? was + (heard - was) * 0.5f : was;
+}
+
 // What is ordinary for one person and one microphone, learned from the first minute and a half of talking. Only counts how often
 // each loudness came by; the voice itself is not in here.
 public class Ordinary
 {
     const int Bins = 80, Learns = 4500, Trusts = 150, Settles = 700;
-    const float Unknown = -32f, Pause = 18f, Softer = 36f, Louder = 28f;
+    const float Unknown = -32f, Pause = 18f, Softer = 36f, Louder = 28f, Sinks = 6f;
 
     readonly int[] often = new int[Bins];
     int count;
-    float peak = -80f, level = Unknown;
+    float peak = -80f, level = Unknown, settled;
 
     public float Level => level;
 
@@ -46,10 +52,11 @@ public class Ordinary
         often[Math.Clamp((int)-decibels, 0, Bins - 1)]++;
         count++;
         if (count < Trusts) return;
-        // The middle one. Later it only goes down: nobody becomes ordinary by shouting all the time.
+        // The middle one. Later it only goes down, and not far: nobody becomes ordinary by shouting or whispering all the time.
         int seen = 0, bin = 0;
         while ((seen += often[bin]) * 2 < count) bin++;
         float middle = Math.Clamp(-bin - 0.5f, -55f, -16f);
-        level = count <= Settles ? middle : Math.Min(level, middle);
+        if (count <= Settles) level = settled = middle;
+        else level = Math.Max(settled - Sinks, Math.Min(level, middle));
     }
 }

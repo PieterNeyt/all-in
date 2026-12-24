@@ -13,6 +13,7 @@ Shader "All In/Clay"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Air.hlsl"
+        #include "Doorway.hlsl"
         // TEXCOORD1 belongs to the baker of bounced light.
         #define SECOND TEXCOORD2
         ENDHLSL
@@ -66,6 +67,7 @@ Shader "All In/Clay"
                 float4 second : TEXCOORD4;
                 float3 restNormal : TEXCOORD5;
                 float4 color : COLOR;
+                DoorwayCut cut;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -83,7 +85,8 @@ Shader "All In/Clay"
             float4x4 _RoomInto[ROOMS]; // from the world to cells, counted from the middle of the room
             float4 _RoomHalf[ROOMS];   // half the room in cells, metres in a cell
             float4 _RoomPage[ROOMS];   // cells of its grid, first slice
-            float _RoomPower[ROOMS];
+            float _RoomPower[ROOMS], _RoomNumber[ROOMS];
+            float4 _RoomLeast[ROOMS];  // light from everywhere
             int _RoomCount;
 
             float _Dust;   // 0 = clean
@@ -96,6 +99,7 @@ Shader "All In/Clay"
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 output.positionWS = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.cut = CutByDoorway(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normal);
                 output.rest = input.position.xyz;
                 output.restNormal = input.normal;
@@ -295,7 +299,7 @@ Shader "All In/Clay"
                     float cell = _RoomHalf[i].w;
                     float3 q = mul(_RoomInto[i], float4(position, 1.0)).xyz, inside = (_RoomHalf[i].xyz - abs(q)) * cell;
                     float share = saturate(0.5 + min(inside.x, min(inside.y, inside.z)) * 2.0);
-                    [branch] if (share > 0.0)
+                    [branch] if (share > 0.0 && IsLightOfRoom(_RoomNumber[i]))
                     {
                         float3x3 turn = (float3x3)_RoomInto[i] * cell;
                         float3 cells = _RoomPage[i].xyz, over = 1.0 / _RoomShape.xyz, next = float3(_RoomShape.x * 0.25, 0.0, 0.0);
@@ -306,9 +310,9 @@ Shader "All In/Clay"
                         float3x3 side = float3x3(SAMPLE_TEXTURE3D_LOD(_RoomLight, sampler_LinearClamp, (at + next) * over, 0).xyz,
                                                  SAMPLE_TEXTURE3D_LOD(_RoomLight, sampler_LinearClamp, (at + next * 2.0) * over, 0).xyz,
                                                  SAMPLE_TEXTURE3D_LOD(_RoomLight, sampler_LinearClamp, (at + next * 3.0) * over, 0).xyz);
-                        light += share * _RoomPower[i] * max(even.rgb + 2.0 * mul(side, mul(turn, normal)), 0.0);
+                        light += share * (_RoomPower[i] * max(even.rgb + 2.0 * mul(side, mul(turn, normal)), 0.0) + even.a * (0.75 + 0.25 * normal.y) * _RoomLeast[i].rgb);
                         // Smooth things show more clearly where the light comes from.
-                        mirror += share * _RoomPower[i] * max(even.rgb + lerp(3.0, 2.0, roughness) * mul(side, mul(turn, away)), 0.0);
+                        mirror += share * (_RoomPower[i] * max(even.rgb + lerp(3.0, 2.0, roughness) * mul(side, mul(turn, away)), 0.0) + even.a * (0.75 + 0.25 * away.y) * _RoomLeast[i].rgb);
                         total += share * even.a;
                         covered = max(covered, share);
                         if (share >= 1.0) break;
@@ -511,12 +515,17 @@ Shader "All In/Clay"
             #pragma fragment Fragment
             #pragma multi_compile_instancing
             struct Attributes { float4 position : POSITION; float4 second : SECOND; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            float4 Vertex(Attributes input) : SV_POSITION
+            struct Varyings { float4 position : SV_POSITION; DoorwayCut cut; };
+            Varyings Vertex(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                return TransformWorldToHClip(Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w));
+                float3 world = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w);
+                Varyings output;
+                output.position = TransformWorldToHClip(world);
+                output.cut = CutByDoorway(world);
+                return output;
             }
-            half4 Fragment(float4 position : SV_POSITION) : SV_Target { return position.z; }
+            half4 Fragment(Varyings input) : SV_Target { return input.position.z; }
             ENDHLSL
         }
 
@@ -531,12 +540,14 @@ Shader "All In/Clay"
             #pragma fragment Fragment
             #pragma multi_compile_instancing
             struct Attributes { float4 position : POSITION; float3 normal : NORMAL; float4 second : SECOND; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct Varyings { float4 position : SV_POSITION; float3 normal : TEXCOORD0; };
+            struct Varyings { float4 position : SV_POSITION; float3 normal : TEXCOORD0; DoorwayCut cut; };
             Varyings Vertex(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                float3 world = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w);
                 Varyings output;
-                output.position = TransformWorldToHClip(Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w));
+                output.position = TransformWorldToHClip(world);
+                output.cut = CutByDoorway(world);
                 output.normal = TransformObjectToWorldNormal(input.normal);
                 return output;
             }

@@ -7,11 +7,13 @@ public class Flicker : MonoBehaviour
     public Light Lamp;
 
     float full;
+    Room room;
 
-    void Awake() => full = Lamp.intensity;
+    void Awake() => (full, room) = (Lamp.intensity, GetComponentInParent<Room>());
 
     void Update()
     {
+        if (room != null && !room.IsShown) return;
         float power = Mathf.Clamp01(Lamp.intensity / full);
         for (int i = 0; i < Flames.Length; i++)
         {

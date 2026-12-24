@@ -177,14 +177,18 @@ public class Gate
 {
     const float Above = 10f, Softest = -52f, Rises = 2f, Holds = 0.4f;
     const float Seconds = TalkCodec.Frame / (float)TalkCodec.Rate;
+    // Pieces before it opens: a key of the keyboard is over by then. Talk sends them after all.
+    public const int Waits = 3;
 
     float noise = -50f, left;
+    int loud;
 
     public bool Hear(float decibels)
     {
         // The noise is the softest that was heard lately.
         noise = Math.Max(-80f, Math.Min(noise + Rises * Seconds, decibels));
-        left = decibels > Math.Max(noise + Above, Softest) ? Holds : left - Seconds;
+        loud = decibels > Math.Max(noise + Above, Softest) ? loud + 1 : 0;
+        left = loud >= Waits || loud > 0 && left > 0f ? Holds : left - Seconds;
         return left > 0f;
     }
 }
@@ -196,7 +200,7 @@ public class JitterBuffer
     // The latest pieces must still be this much in time. One in forty may miss.
     const double Safety = 200, First = 1280, Shortest = 480, Longest = 4000;
     const double TooLate = 1600;
-    const int GivesUp = 8, FadesIn = 80;
+    const int GivesUp = 8, FadesIn = 80, Row = 8;
 
     readonly object door = new object();
     readonly Sinc sinc = new Sinc(0.47, 8);
@@ -270,7 +274,15 @@ public class JitterBuffer
         int known = Math.Min(count, Heard);
         Array.Copy(leads, sorted, known);
         Array.Sort(sorted, 0, known);
-        double low = sorted[known / 40] - hurried;
+        double low = sorted[known / 40] - hurried, soonest = lead;
+        for (int i = 1; i < Math.Min(known, Row); i++) soonest = Math.Min(soonest, leads[(count - 1 - i) % Heard] - hurried);
+        // A whole row far too early: one of the two games stood still, and this is what was left waiting.
+        if (known >= Row && soonest > Safety + spread + TooLate)
+        {
+            double over = Math.Floor((soonest - Safety - spread) / Frame) * Frame;
+            (at, hurried, speed, isJump, count) = (at + over, hurried + over, 1, true, 0);
+            return;
+        }
         if (known >= Enough) spread = sorted[known * 7 / 8] - hurried - low;
         // After somebody stood still for a moment everything comes at once: over it, rather than late for minutes.
         if (known >= Enough && low > Safety + TooLate)
@@ -279,6 +291,12 @@ public class JitterBuffer
             (at, hurried, low, isJump) = (at + over, hurried + over, low - over, true);
         }
         speed = known < Enough && low > Safety ? 1 : 1 + Math.Clamp((low - Safety) / TalkCodec.Rate * 0.3, -0.03, 0.02);
+    }
+
+    // Nobody reads it now: what waits here is old by the time somebody does.
+    public void Stop()
+    {
+        lock (door) (isOn, last, level) = (false, 0f, 0f);
     }
 
     // Rate is that of the speakers. False when there is nothing to hear.

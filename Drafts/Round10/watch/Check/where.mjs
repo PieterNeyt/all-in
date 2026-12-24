@@ -1,0 +1,2 @@
+import * as W from './world.mjs'; import { names, rooms } from './rooms.mjs';
+for (const n of names) for (const k of W.all(rooms[n])) if (/chair|sofa|seat|bench|vent|stool|water|bath edge|cubicle|stall|toilet|window|rail|armchair|wardrobe|coat|tub/i.test(k.name) && !/lamp|light/i.test(k.name)) { const m = W.matrixOf(k), f = W.way(m, [0, 0, 1]); console.log(n, '|', k.name, [m[9], m[10], m[11]].map(v => +v.toFixed(2)).join(' '), 'turn', Math.round(Math.atan2(f[0], f[2]) * 57.3), k.active ? '' : 'OFF', k.up?.name); }

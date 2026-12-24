@@ -77,8 +77,8 @@ public static partial class HallScene
 
         // On the right as you come in, and it never moves: the dining hall.
         Put("Dining doors", V(13f, 0f, 8f), 90f).name = DiningDoors.Name;
-        Glow("Dining light", parent, V(12f, 3.9f, 8f), 5f, 1.4f, Ember);
-        Glow("Dining light", parent, V(12.3f, 0.25f, 8f), 5f, 1f, Ember);
+        Glow("Dining light", parent, V(12f, 3.9f, 8f), 5f, 0.8f, Ember);
+        Glow("Dining light", parent, V(12.3f, 0.25f, 8f), 5f, 0.6f, Ember);
 
         // Left of the door: the desk, with the keys behind it and the cases of the last guests beside it.
         Put("Reception desk", V(-8.4f, 0f, 5.4f), 90f);
@@ -144,12 +144,18 @@ public static partial class HallScene
         foreach (float side in new[] { -1f, 1f })
         {
             Put("Candle cluster", V(side * 2.9f, 0f, 1f), side * 40f);
-            Glow("Candle light", parent, V(side * 2.9f, 0.8f, 1.2f), 4f, 4f, Candle);
+            Glow("Candle light", parent, V(side * 2.9f, 0.8f, 1.2f), 4f, 2.4f, Candle);
             Put("Candle cluster", V(side * 5.9f, 0f, 12.3f), side * 100f);
             Glow("Candle light", parent, V(side * 5.9f, 0.8f, 12.3f), 4f, 4f, Candle);
             Glow("Lantern light", parent, Hall.FootPost(side) + V(-side * 0.35f, Hall.LanternHeight, -0.35f), 4f, 3f, Candle);
             Put("Torn banner", V(side * 9.95f, 10.6f, 7.8f), side * -90f);
-            Put("Torn banner", V(side * 9.95f, 10.6f, 15f), side * -90f);
+            Put(isFilm ? "Torn banner" : "Half banner", V(side * 9.95f, 10.6f, 15f), side * -90f);
+        }
+        // Outside the railing, so that it falls on the steps and on the dark wall below them.
+        if (!isFilm)
+        {
+            Put(StairCandles.Name, Vector3.zero, 0f);
+            foreach (float side in new[] { -1f, 1f }) Glow("Stair light", parent, V(side * 3.75f, 3.1f, 16.6f), 6f, 6f, Candle);
         }
         Put("Dust sheet", V(9.4f, Upstairs, 21f), -140f);
 

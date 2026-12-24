@@ -4,8 +4,8 @@ using UnityEngine;
 [Serializable]
 public class LibraryThingsState
 {
-    // The books that are out of the shelves, one bit each.
-    public int Fallen;
+    // The books that are out of the shelves, one bit each, and the night they fell in.
+    public int Fallen, Night;
     public bool IsOpen;
     // How far the ladder has rolled from where it stood.
     public float Ladder;
@@ -17,11 +17,13 @@ public struct LibraryTouch
     public int Which;
 }
 
-// What there is to touch at the shelves of the library, for both the same: a few books that fall out once, a ladder that rolls, and a case with something behind it.
+// What there is to touch at the shelves of the library, for both the same: a few books that fall out once a night, a ladder that rolls, and a case with something behind it.
 public class LibraryThings : Post<LibraryThingsState, LibraryTouch>, IHandled
 {
     public const int CaseHandle = 0, LadderHandle = 1, FirstBook = 10;
     const float CaseTurn = 72f, CaseTime = 2.2f, FallTime = 0.75f, Slides = 0.3f, SlidesOut = 0.2f, LandsOut = 0.55f, Thick = 0.035f;
+    // How far it can be heard, in metres.
+    const float Loud = 6f;
     const float Roll = 0.9f, RollSpeed = 1.1f, LeastLadder = -3.8f, MostLadder = 1.4f;
 
     public Transform Case, Ladder;
@@ -63,20 +65,30 @@ public class LibraryThings : Post<LibraryThingsState, LibraryTouch>, IHandled
 
     public void LetGo(int handle) { }
 
-    public void Use(int handle) => Ask(new LibraryTouch { Which = handle });
+    // As with Post.Me: the old castle has no Crew.
+    static Player[] Bodies => Crew.Now != null ? Crew.Now.Bodies : Stage.Bodies;
+
+    public void Use(int handle)
+    {
+        if (PromptOf(handle) == "") return;
+        Ask(new LibraryTouch { Which = handle });
+        Transform moved = handle == CaseHandle ? Case : handle == LadderHandle ? Ladder : Books[handle - FirstBook];
+        if (Hunter.Now != null) Hunter.Now.Noise(House.Now.SpotOf(moved.position), Loud);
+    }
 
     protected override void Judge(LibraryTouch ask, int body)
     {
         if (ask.Which == CaseHandle) State.IsOpen = true;
-        else if (ask.Which == LadderHandle) Push(Stage.Bodies[body]);
+        // The body of a guest does not stand here when the library does not.
+        else if (ask.Which == LadderHandle) Push(Crew.Now != null ? House.Now.World(Crew.Now.At(body)) : Bodies[body].transform.position);
         else State.Fallen |= 1 << ask.Which - FirstBook;
         Changed();
     }
 
     // Away from whoever pushes, and at the end of the rail back again.
-    void Push(Player who)
+    void Push(Vector3 who)
     {
-        float way = Ladder.InverseTransformPoint(who.transform.position).x > 0f ? -Roll : Roll;
+        float way = Ladder.InverseTransformPoint(who).x > 0f ? -Roll : Roll;
         if (State.Ladder + way < LeastLadder || State.Ladder + way > MostLadder) way = -way;
         State.Ladder += way;
     }
@@ -93,6 +105,11 @@ public class LibraryThings : Post<LibraryThingsState, LibraryTouch>, IHandled
     protected override void Update()
     {
         base.Update();
+        if (Decides && Night.Now != null && State.Night != Night.Now.State.Number)
+        {
+            (State.Night, State.Fallen, State.IsOpen, State.Ladder) = (Night.Now.State.Number, 0, false, 0f);
+            Changed();
+        }
         float delta = Time.deltaTime, wasOpened = opened, wasRolled = rolled;
         opened = Mathf.MoveTowards(opened, State.IsOpen ? 1f : 0f, delta / CaseTime);
         rolled = Mathf.MoveTowards(rolled, State.Ladder, delta * RollSpeed);
@@ -101,7 +118,12 @@ public class LibraryThings : Post<LibraryThingsState, LibraryTouch>, IHandled
         if (opened != wasOpened || rolled != wasRolled) Pose();
         LetThrough(CaseSolid, ref isCaseLoose, opened != wasOpened);
         LetThrough(LadderSolid, ref isLadderLoose, rolled != wasRolled);
-        for (int i = 0; i < Books.Length; i++) if (IsOut(i) && fallen[i] < 1f) Fall(i, delta);
+        for (int i = 0; i < Books.Length; i++)
+        {
+            if (IsOut(i) && fallen[i] < 1f) Fall(i, delta);
+            // Somebody put it back.
+            else if (!IsOut(i) && fallen[i] > 0f) (fallen[i], Books[i].localPosition, Books[i].localRotation) = (0f, rests[i], turns[i]);
+        }
     }
 
     void Pose()
@@ -115,7 +137,7 @@ public class LibraryThings : Post<LibraryThingsState, LibraryTouch>, IHandled
     {
         if (isLoose == isMoving) return;
         isLoose = isMoving;
-        foreach (Player body in Stage.Bodies)
+        foreach (Player body in Bodies)
             if (body.TryGetComponent(out CharacterController person) && person.enabled) Physics.IgnoreCollision(solid, person, isMoving);
     }
 
