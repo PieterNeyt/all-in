@@ -2,7 +2,7 @@
 
 A co-op horror comedy for two in a crooked castle with a very polite host. Working title.
 
-## Open it
+## Open it in Unity
 
 1. Install [Git LFS](https://git-lfs.com) and run `git lfs install` once, before you clone. Without it the models, sounds and film are missing.
 2. Clone this repository.
