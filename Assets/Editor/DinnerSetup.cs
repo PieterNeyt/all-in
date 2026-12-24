@@ -15,13 +15,13 @@ public static class DinnerSetup
     const string ScenePath = "Assets/Scenes/Dinner.unity";
     static readonly string[] Groups =
     {
-        "ontime", "count", "countagain", "late", "drag", "entrance", "untie", "serve", "taste", "salt", "spice", "saving", "noteating", "eatenall", "anychair", "toast", "thanks", "outside", "rooms",
-        "seat", "runsback", "lids", "lift", "notthatone", "cap", "capback", "foot", "drawings", "tall", "wrong1", "wrong2", "wrong3", "wrong4", "permanent", "idle", "pee", "hostplace",
-        "game", "game2", "game3", "sit", "armour", "tipped", "wiped", "tworight", "laid", "closer1", "closer2", "pushed", "fifth", "onthree", "photo", "tomorrow", "welldone", "smiled", "sleepy", "nojoke", "hundred", "noskipping", "guard", "nottired", "sleepwell", "wakeup", "behindme", "cameback", "steps", "counting",
+        "ontime", "count", "countagain", "late", "drag", "entrance", "untie", "serve", "taste", "salt", "spice", "saving", "noteating", "eatenall", "anychair", "toast", "thanks", "outside", "rooms", "shower",
+        "fallen", "seat", "runsback", "lids", "take", "lift", "notthatone", "foot", "drawings", "same", "wrong1", "wrong2", "wrong3", "wrong4", "permanent", "idle", "pee", "hostplace",
+        "game", "game2", "game3", "sit", "armour", "tipped", "wiped", "tworight", "laid", "closer1", "closer2", "pushed", "fifth", "tried", "falls", "onthree", "photo", "tomorrow", "welldone", "smiled", "sleepy", "nojoke", "hundred", "noskipping", "guard", "nottired", "sleepwell", "wakeup", "behindme", "cameback", "steps", "counting",
     };
     static readonly string[] Sounds =
     {
-        "Host laughs", "Host behind the door once", "Host behind the door twice", "Host behind the door again", "Hall door slams", "Throne scrapes", "Armours rattle", "Pip shrieks", "Bell", "Clock strike", "Dome lifted", "Cutlery", "Plate", "Door lock", "Dust trickle", "Creak", "Blink", "Castle moves", "Sideboard pushed", "Bell cord", "Key picked up", "Helmet turns", "Breath", "Body dragged", "Camera flash", "Wood knock",
+        "Host laughs", "Host behind the door once", "Host behind the door twice", "Host behind the door again", "Hall door slams", "Throne scrapes", "Armours rattle", "Pip shrieks", "Bell", "Clock strike", "Dome lifted", "Cutlery", "Plate", "Door lock", "Dust trickle", "Creak", "Blink", "Castle moves", "Chandelier drops", "Lid shuts", "Sideboard pushed", "Bell cord", "Key picked up", "Helmet turns", "Breath", "Body dragged", "Camera flash", "Wood knock",
     };
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
@@ -89,7 +89,7 @@ public static class DinnerSetup
 
         // ---- The story
         (dinner.Players, dinner.Chain, dinner.HostBody) = (partner.Bodies.ToList(), partner.Chain, host.transform);
-        (dinner.Bodies, dinner.Tourist, dinner.Bro) = (bodies, tourist, bro);
+        (dinner.Show, dinner.Bodies, dinner.Tourist, dinner.Bro) = (show, bodies, tourist, bro);
         (dinner.HallDoor, dinner.FriendsDoor) = (way.HallDoor, way.FriendsDoor);
         dinner.WayDoors = way.Doors;
         (dinner.FriendsRoom, dinner.Bedroom) = (StorySetup.Inside(way.Friends), StorySetup.Inside(way.Bedroom));

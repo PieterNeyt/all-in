@@ -108,19 +108,22 @@ public static class DinnerLay
 
     // ---- Set the table: lids, cards, chandelier, candles
 
+    static Mesh MeshOf(string model) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Model.Folder}/{model}.prefab").GetComponentInChildren<MeshFilter>().sharedMesh;
+
     static void LayPuzzle(Transform hall, DinnerTable table, DinnerShow show)
     {
         show.LidPlates = Named(hall, "Dome", 8).Take(4).ToArray();
         for (int i = 0; i < show.LidPlates.Length; i++) Usable(Box("Touch", show.LidPlates[i], V(0f, 0.15f, 0f), V(0.5f, 0.3f, 0.5f)).gameObject, table, DinnerUse.Lid, i);
+        table.Lids = show.LidPlates;
         show.Covers = show.LidPlates.Select(l => In(l, "Cover")).ToArray();
         Transform sleeper = Put("Dome", hall, V(0f, TableHigh, 8.55f), 0f);
         Usable(Box("Touch", sleeper, V(0f, 0.15f, 0f), V(0.5f, 0.3f, 0.5f)).gameObject, table, DinnerUse.Snorer, 0);
         show.Snorer = In(sleeper, "Cover");
 
-        show.Cards = DinnerRules.CardNames.Select(name =>
+        show.Cards = DinnerRules.CardNames.Select((name, i) =>
         {
-            Transform card = Put("Dinner card", hall, V(0f, 1.1f, 0f), 0f);
-            Write(card, name, Pen.Host, V(0f, 0.022f, -0.0012f), Quaternion.identity, 0.108f, 0.0019f);
+            Transform card = Put("Dinner guest " + DinnerRules.Pictures[i], hall, V(0f, 1.1f, 0f), 0f);
+            Write(card, name, Pen.Host, V(0f, -0.004f, -0.0012f), Quaternion.identity, 0.108f, 0.0016f);
             card.name = name;
             return card;
         }).ToArray();
@@ -138,20 +141,25 @@ public static class DinnerLay
         }).ToArray();
 
         Transform chandelier = Named(hall, "Dining hall chandelier", 1)[0];
-        show.Soot = Enumerable.Range(0, DinnerRules.Plates).Select(i =>
+        // The chain above it, for when it comes down.
+        Put("Scare mount", chandelier, Vector3.zero, 0f);
+        show.Chandelier = chandelier;
+        table.Boards = Enumerable.Range(0, DinnerRules.Plates).Select(i => In(chandelier, "Guest " + (i + 1))).ToArray();
+        show.Touches = table.Boards.Select((board, i) =>
         {
-            Transform plate = In(chandelier, "Guest " + (i + 1));
-            Usable(Box("Touch", plate, V(0f, -0.27f, 0f), V(0.96f, 0.54f, 0.1f)).gameObject, table, DinnerUse.Guest, i);
-            return Put("Dinner soot", plate, Vector3.zero, 0f).GetComponentInChildren<Renderer>();
+            BoxCollider touch = Box("Touch", board, V(0f, -0.27f, 0f), V(0.96f, 0.54f, 0.1f));
+            Usable(touch.gameObject, table, DinnerUse.Guest, i);
+            return (Collider)touch;
         }).ToArray();
-
-        show.Cap = Put("Dinner lens cap", hall, V(0.3f, 0.004f, 3.4f), 30f);
-        Usable(Box("Touch", show.Cap, V(0f, 0.05f, 0f), V(0.16f, 0.12f, 0.16f)).gameObject, table, DinnerUse.Cap, 0);
+        show.Soot = table.Boards.Select(board => Put("Dinner soot", board, Vector3.zero, 0f).GetComponentInChildren<Renderer>()).ToArray();
+        show.SignMeshes = DinnerRules.Signs.Select(sign => MeshOf("Dinner board " + sign)).ToArray();
+        // Which one hangs beside which guest is decided every evening.
+        show.BoardSigns = table.Boards.Select(board => Put("Dinner board " + DinnerRules.Signs[0], board, Vector3.zero, 0f).GetComponentInChildren<MeshFilter>()).ToArray();
         show.Clock = Empty("Clock", hall, V(0f, 7.6f, -14.2f), 0f);
         Loose(show.LidPlates);
         Loose(show.Cards);
         Loose(sticks);
-        Loose(sleeper, chandelier, show.Cap);
+        Loose(sleeper, chandelier);
     }
 
     // ---- The fifth place, and what opens it
@@ -166,14 +174,14 @@ public static class DinnerLay
         Usable(Box("Touch", last, V(0f, 0.15f, 0f), V(0.5f, 0.3f, 0.5f)).gameObject, table, DinnerUse.Key, 0);
         Write(old, "One night.", Pen.Faded, V(0f, 0.022f, -0.0012f), Quaternion.identity, 0.108f, 0.0022f);
 
-        table.Board = show.Board = Named(hall, "Dining hall sideboard", 1)[0];
-        var board = table.Board.gameObject.AddComponent<BoxCollider>();
+        show.Board = Named(hall, "Dining hall sideboard", 1)[0];
+        var board = show.Board.gameObject.AddComponent<BoxCollider>();
         (board.center, board.size) = (V(0f, 1.14f, 0f), V(2.24f, 2.28f, 0.6f));
-        Usable(table.Board.gameObject, table, DinnerUse.Sideboard, 0);
+        Usable(show.Board.gameObject, table, DinnerUse.Sideboard, 0);
         Transform cord = Named(hall, "Puzzle bell cord", 1)[0];
         show.Cord = In(cord, "Cord");
         Usable(Box("Touch", show.Cord, V(0f, -0.5f, 0.06f), V(0.34f, 1f, 0.26f)).gameObject, table, DinnerUse.Cord, 0);
-        Loose(show.FifthBoard, table.Board, cord);
+        Loose(show.FifthBoard, show.Board, cord);
     }
 
     // Two of them are the ends of one tunnel; the third one goes nowhere.
@@ -238,6 +246,21 @@ public static class DinnerLay
     {
         Paint paper = Paint.Of("#ded6c0", 0.1f), wood = Paint.Of("#6b5a45", 0.12f).With(Pattern.Wood, "#2a2018", 1f), grey = Paint.Of("#6d655f", 0.55f), gravy = Paint.Of("#2e1a10", 0.9f);
         Make("Dinner card", s => s.Box(paper, Vector3.zero, V(0.06f, 0.03f, 0.0009f), 0.0008f, null, 1));
+        // The same drawing as on the chandelier, so that nobody has to guess who is meant.
+        for (int i = 0; i < DinnerRules.Pictures.Length; i++)
+        {
+            int guest = DinnerRules.GuestOf[i];
+            Make("Dinner guest " + DinnerRules.Pictures[i], s =>
+            {
+                s.Box(paper, Vector3.zero, V(0.06f, 0.045f, 0.0009f), 0.0008f, null, 1);
+                DiningHall.DrawGuest(s, Paint.Of("#2a1712", 0.1f), guest, new Stonework.WallFace(V(0f, 0.02f, -0.001f), Vector3.right, Vector3.back), 0.02f, 0.0013f);
+            });
+        }
+        for (int i = 0; i < DinnerRules.Signs.Length; i++)
+        {
+            int sign = i;
+            Make("Dinner board " + DinnerRules.Signs[i], s => DiningHall.DrawBoardSign(s, sign));
+        }
         Make("Dinner meat", s =>
         {
             s.Lathe(gravy, V(0f, 0.002f, 0f), Vector3.up, 26, H(0.17f, 0f), H(0.165f, 0.003f), H(0.15f, 0.005f), H(0f, 0.005f));
@@ -249,7 +272,7 @@ public static class DinnerLay
         {
             foreach (float side in new[] { -1f, 1f }) s.Box(Paint.Of("#0d0b0b", 0.05f), V(0f, -0.27f, side * 0.036f), V(0.45f, 0.25f, 0.006f), 0.005f, null, 1);
         });
-        Make("Dinner lens cap", s => s.Lathe(Paint.Of("#121214", 0.4f), Vector3.zero, Vector3.up, 24, H(0.036f, 0f), H(0.036f, 0.009f), H(0.031f, 0.011f), H(0f, 0.011f)));
+
         Make("Dinner fifth place", s =>
         {
             s.Box(wood, Vector3.zero, V(0.46f, 0.018f, 0.33f), 0.008f, null, 2);

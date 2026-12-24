@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum Under { Stain, Scratches, Hatch }
+public enum Under { Stain, Hatch }
 
 // The corner of a carpet that can be lifted. Sits on the loose corner itself, that turns around its own x.
 public class LiftRug : MonoBehaviour, IUsable

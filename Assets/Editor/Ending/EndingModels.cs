@@ -306,9 +306,9 @@ public static class EndingModels
     // Whoever was once on time for breakfast.
     public static readonly Person[] Guests =
     {
-        Like(People.Friends[1], "Ending guest 1", p => (p.Tall, p.Wide, p.Smile, p.Shirt, p.Hair) = (0.95f, 1.15f, 0.9f, Paint.Of("#5a3b52", 0.12f), Paint.Of("#a9a196", 0.2f))),
-        Like(People.Friends[0], "Ending guest 2", p => (p.Tall, p.Smile, p.Skin, p.Shirt, p.Hair) = (1.02f, 0.9f, Paint.Of("#e0b594", 0.4f), Paint.Of("#6d6a4a", 0.12f), Paint.Of("#7a3a1c", 0.2f))),
-        Like(People.Friends[2], "Ending guest 3", p => (p.Tall, p.Smile, p.Skin, p.Shirt, p.Hair) = (0.9f, 0.9f, Paint.Of("#8c5a3a", 0.35f), Paint.Of("#39566b", 0.12f), Paint.Of("#d8d2c4", 0.2f))),
+        Like(People.Friends[1], "Ending guest 1", p => (p.Tall, p.Wide, p.Smile, p.Shirt, p.Hair) = (0.95f, 1.15f, 0.9f, Paint.Of("#40303d", 0.06f), Paint.Of("#7d776d", 0.08f))),
+        Like(People.Friends[0], "Ending guest 2", p => (p.Tall, p.Smile, p.Skin, p.Shirt, p.Hair) = (1.02f, 0.9f, Paint.Of("#97806f", 0.18f), Paint.Of("#4d4b38", 0.06f), Paint.Of("#4a2b1d", 0.08f))),
+        Like(People.Friends[2], "Ending guest 3", p => (p.Tall, p.Smile, p.Skin, p.Shirt, p.Hair) = (0.9f, 0.9f, Paint.Of("#6f5545", 0.18f), Paint.Of("#2f3f4b", 0.06f), Paint.Of("#8f8a80", 0.08f))),
     };
 
     static Person Like(Person who, string name, Action<Person> change)

@@ -18,7 +18,7 @@ using Object = UnityEngine.Object;
 public class DevTools : MonoBehaviour
 {
     readonly HashSet<Object> known = new HashSet<Object>();
-    readonly Dictionary<UniversalRenderPipelineAsset, float> scales = new Dictionary<UniversalRenderPipelineAsset, float>();
+
     List<Canvas> hidden;
     DevLamps lamps;
     NetworkManager net;
@@ -42,7 +42,7 @@ public class DevTools : MonoBehaviour
         Tune.Toggle("Look/Show fps and triangles", () => DevShow.IsOn, v => DevShow.IsOn = v, null, false);
         string[] levels = QualitySettings.names;
         Tune.Choice("Look/Quality level", levels, QualitySettings.GetQualityLevel, SetLevel, null, false);
-        // A share of what the quality level asks for.
+        // Anything but 1 stops AutoQuality.
         Tune.Slider("Look/Render scale", () => scale, SetScale, 0.25f, 2f, null, false);
         Tune.Toggle("Look/Free camera", () => DevCamera.From != null, DevCamera.Turn, null, false);
         Tune.Text("Look/Free camera keys", () => "WASD, E up, Q down, Shift fast");
@@ -193,13 +193,11 @@ public class DevTools : MonoBehaviour
         SetScale(wanted);
     }
 
-    // It is written into the settings of the project, so what it was is remembered.
     void SetScale(float share)
     {
         scale = share;
-        UniversalRenderPipelineAsset asset = UniversalRenderPipeline.asset;
-        if (!scales.TryGetValue(asset, out float own)) scales[asset] = own = asset.renderScale;
-        asset.renderScale = own * share;
+        AutoQuality.IsHeld = share != 1f;
+        UniversalRenderPipeline.asset.renderScale = share;
     }
 
     void HideScreen(bool isHidden)

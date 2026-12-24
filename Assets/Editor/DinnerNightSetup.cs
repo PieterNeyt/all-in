@@ -30,7 +30,15 @@ public static class DinnerNightSetup
         Move(night.Dust);
         night.TableLight = Spot(dining, "Light on the table", V(0f, 7.2f, 1f), 100f);
         night.FifthLight = Spot(dining, "Light on the fifth place", V(0f, 5f, -8.35f), 40f);
-        night.PlaceFlames = DinnerRules.RightChair.Select(seat =>
+        (night.ChairSigns, night.Boards) = (show.LitSigns.Select(sign => sign.transform).ToArray(), table.Boards);
+        night.WrongLights = new[] { "Light on the wrong chair", "Light on the guest" }.Select(name =>
+        {
+            var lamp = new GameObject(name).AddComponent<Light>();
+            lamp.transform.SetParent(dining.transform, false);
+            (lamp.type, lamp.color, lamp.range, lamp.shadows, lamp.enabled) = (LightType.Point, new Color(1f, 0.42f, 0.25f), 1.8f, LightShadows.None, false);
+            return lamp;
+        }).ToArray();
+        night.PlaceFlames = DinnerRules.Pictures.Select(_ =>
         {
             Transform candle = DinnerLay.Put("Dinner place candle", dining.transform, V(0f, 1f, 0f), 0f);
             Move(candle);

@@ -82,7 +82,7 @@ public static class Settings
         Characters = new Setting("Characters talking", 0, 20, 1, 10, v => v * 10 + "%"),
         Subtitles = new Setting("Subtitles", true),
         SubtitleSize = new Setting("Subtitle size", 0, 2, 1, 1, v => new[] { "Small", "Medium", "Large" }[v]),
-        // The last level is Auto: AutoQuality.
+        // On every level AutoQuality chooses how large the picture is drawn.
         Quality = new Setting("Quality", 0, QualitySettings.names.Length - 1, 1, QualitySettings.names.Length - 1, v => QualitySettings.names[v]),
         FullScreen = new Setting("Full screen", Screen.fullScreen),
         View = new Setting("Field of view", 60, 90, 2, 68, v => v + "\u00b0"),
@@ -113,10 +113,11 @@ public static class Settings
         // All blood turns into old wine.
         Shader.SetGlobalFloat("_LessGore", Gore.IsOn ? 0f : 1f);
         if (QualitySettings.GetQualityLevel() != Quality.Value) QualitySettings.SetQualityLevel(Quality.Value, true);
-        // The whole screen always as sharp as the screen is, a window always three quarters of it.
-        (int wide, int high) = (Display.main.systemWidth, Display.main.systemHeight);
-        if (Screen.fullScreen != FullScreen.IsOn && FullScreen.IsOn) Screen.SetResolution(wide, high, FullScreenMode.FullScreenWindow);
-        else if (Screen.fullScreen != FullScreen.IsOn) Screen.SetResolution(wide * 3 / 4, high * 3 / 4, FullScreenMode.Windowed);
+        // The whole screen always as sharp as the screen is, also when the last game was on another screen. A window always three quarters of it.
+        DisplayInfo screen = Screen.mainWindowDisplayInfo;
+        (int wide, int high) = (screen.width, screen.height);
+        if (FullScreen.IsOn && (!Screen.fullScreen || Screen.width != wide || Screen.height != high)) Screen.SetResolution(wide, high, FullScreenMode.FullScreenWindow);
+        else if (!FullScreen.IsOn && Screen.fullScreen) Screen.SetResolution(wide * 3 / 4, high * 3 / 4, FullScreenMode.Windowed);
         // Only the body you are in has a camera.
         foreach (Player player in Object.FindObjectsByType<Player>())
         {

@@ -6,7 +6,7 @@ using UnityEngine;
 // Soft volumes that melt together like clay and then get one smooth skin.
 public class Volume
 {
-    enum Way { Join, Carve, Cut }
+    enum Way { Join, Carve, Cut, Fold }
 
     readonly List<(Func<Vector3, float> distance, float melt, Way way)> parts = new List<(Func<Vector3, float>, float, Way)>();
     float softest;
@@ -81,6 +81,13 @@ public class Volume
         return this;
     }
 
+    // Pushes the surface in by this many metres, or out below zero. Only for less than the cells of the skin.
+    public Volume Fold(Func<Vector3, float> deep)
+    {
+        parts.Add((deep, 0f, Way.Fold));
+        return this;
+    }
+
     static Func<Vector3, float> LimbShape(Vector3 a, Vector3 b, float ra, float rb)
     {
         Vector3 along = b - a;
@@ -121,6 +128,7 @@ public class Volume
             {
                 Way.Join => Melt(distance, other, parts[i].melt),
                 Way.Carve => -Melt(-distance, other, parts[i].melt),
+                Way.Fold => distance + other,
                 _ => -Melt(-distance, -other, Mathf.Max(parts[i].melt, softest)),
             };
         }

@@ -2,23 +2,23 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-// Quality "Auto": draws the picture smaller when this computer does not get to 60 frames per second, and larger again when it easily does. FSR makes it as large as the screen.
+// Draws the picture as large as this computer can within one turn of the screen, on every quality level. The upscaler makes it as large as the screen, and everything written on the screen is always drawn at the full size.
 public class AutoQuality : MonoBehaviour
 {
-    // Between 0.95 and 1 URP draws the whole size anyway. Each step is about a fifth fewer pixels.
-    static readonly float[] Scales = { 1f, 0.9f, 0.82f, 0.74f, 0.67f, 0.6f };
-    // Milliseconds. One step up costs up to a quarter more, and from below Easy that still fits in a 60th of a second.
-    const float Slow = 17.5f, Easy = 13f, Hitch = 0.1f;
+    // Never fewer lines than this, for each quality level.
+    static readonly int[] Fewest = { 510, 640, 780 };
     // Seconds.
-    const float AfterScene = 3f, AfterStep = 0.5f, Look = 2f;
-    // A step down that leaves more than this of the frame time did not help: then the processor is the slow one.
-    const float NoHelp = 0.95f;
-    const int MostLooks = 48;
+    const float AfterShut = 0.5f, LookAgain = 1f;
 
-    int step, slow, easy, slowLooks, easyLooks, frames;
-    float time, summed, before;
-    // It went larger in this scene.
-    bool hasGrown;
+    // Somebody else decides about the size: the developer menu, or the tour that measures.
+    public static bool IsHeld;
+    // Frames a second that it aims at. 0 in the Editor, where it is not there.
+    public static int Pace { get; private set; }
+
+    readonly PictureSize size = new PictureSize();
+    readonly FrameTiming[] last = new FrameTiming[1];
+    float look;
+    int level = -1, lines;
 
     // Not in the Editor, because there it would write in the settings of the project.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -30,74 +30,42 @@ public class AutoQuality : MonoBehaviour
     void Awake()
     {
         SceneManager.sceneLoaded += Enter;
-        Forget();
+        size.Forget();
     }
 
     void OnDestroy() => SceneManager.sceneLoaded -= Enter;
 
-    void Enter(Scene scene, LoadSceneMode mode) => Forget();
-
-    // The size stays, because the computer is still the same one.
-    void Forget()
-    {
-        (slow, easy, slowLooks, easyLooks, before, hasGrown) = (0, 0, 2, 3, 0f, false);
-        Wait(AfterScene);
-    }
-
-    void Wait(float seconds) => (time, summed, frames) = (-seconds, 0f, 0);
+    void Enter(Scene scene, LoadSceneMode mode) => size.Forget();
 
     void Update()
     {
-        if (Passage.IsShut || !Application.isFocused || QualitySettings.GetQualityLevel() != Settings.Quality.High)
+        FrameTimingManager.CaptureFrameTimings();
+        if (IsHeld) return;
+        look -= Time.unscaledDeltaTime;
+        if (look < 0f || level != QualitySettings.GetQualityLevel() || lines != Screen.height) Fit();
+        if (Passage.IsShut || !Application.isFocused)
         {
-            Wait(AfterScene);
+            size.Wait(AfterShut);
             return;
         }
-        time += Time.unscaledDeltaTime;
-        if (time < 0f) return;
-        // One hitch is not a slow computer.
-        summed += Mathf.Min(Time.unscaledDeltaTime, Hitch);
-        frames++;
-        if (time < Look) return;
-        float each = summed / frames * 1000f;
-        Wait(0f);
-        Judge(each);
+        float gpu = FrameTimingManager.GetLatestTimings(1, last) == 1 ? (float)last[0].gpuFrameTime : 0f;
+        if (!size.Add(gpu, Time.unscaledDeltaTime * 1000f)) return;
+        Show();
+        Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, this, "Auto quality: gpu {0:0.0} ms, frame {1:0.0} ms, now at {2:0.00} for {3} fps", gpu, Time.unscaledDeltaTime * 1000f, size.Share, size.Pace);
     }
 
-    void Judge(float each)
+    // Also when the window went to another screen, or the laptop to another refresh rate.
+    void Fit()
     {
-        if (before > 0f)
-        {
-            bool isUseless = each > before * NoHelp;
-            before = 0f;
-            if (isUseless)
-            {
-                slowLooks = Mathf.Min(slowLooks * 4, MostLooks);
-                Take(step - 1, each);
-                return;
-            }
-        }
-        slow = each > Slow ? slow + 1 : 0;
-        easy = each < Easy ? easy + 1 : 0;
-        if (slow >= slowLooks && step < Scales.Length - 1)
-        {
-            // Larger was too much here, so it waits longer before it tries that again.
-            if (hasGrown) easyLooks = Mathf.Min(easyLooks * 2, MostLooks);
-            before = each;
-            Take(step + 1, each);
-        }
-        else if (easy >= easyLooks && step > 0)
-        {
-            hasGrown = true;
-            Take(step - 1, each);
-        }
+        (look, level, lines) = (LookAgain, QualitySettings.GetQualityLevel(), Screen.height);
+        size.Fit(lines, Fewest[level], Screen.mainWindowDisplayInfo.refreshRate.value);
+        Show();
     }
 
-    void Take(int next, float each)
+    void Show()
     {
-        (step, slow, easy) = (next, 0, 0);
-        ((UniversalRenderPipelineAsset)QualitySettings.renderPipeline).renderScale = Scales[step];
-        Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, this, "Auto quality: {0:0.0} ms, now at {1:0.00}", each, Scales[step]);
-        Wait(AfterStep);
+        UniversalRenderPipeline.asset.renderScale = size.Share;
+        QualitySettings.vSyncCount = size.Turns;
+        Pace = size.Pace;
     }
 }

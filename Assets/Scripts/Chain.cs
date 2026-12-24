@@ -146,7 +146,12 @@ public class Chain : MonoBehaviour
             float tension = longer < Soft ? longer * longer / (2f * Soft) : longer - Soft / 2f;
             force = Mathf.Clamp(tension * Stiff + rate * Damping * Mathf.Clamp01(longer / Soft), 0f, Strongest);
             if (rate > Blow) who.Stumble();
-            if (Mathf.Abs(there.y - here.y) > Storey) (mine, theirs) = (way, -way);
+            if (Mathf.Abs(there.y - here.y) > Storey)
+            {
+                (mine, theirs) = (way, -way);
+                // Somebody who stands below the stairs may not hold the other one on them for ever.
+                loose += GivesWay * delta;
+            }
             else if (Bend(who, here, there, out Vector3 myCorner, out Vector3 theirCorner)) (mine, theirs) = (Towards(here, myCorner), Towards(there, theirCorner));
             else
             {

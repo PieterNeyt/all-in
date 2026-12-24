@@ -20,6 +20,9 @@ public readonly struct Paint
 
     public Paint With(Pattern pattern, string second, float scale) => new Paint(Color, Gloss, Metal, Glow, pattern, Parse(second), scale);
 
+    // The same colour, and darker where the pattern goes deep.
+    public Paint Worn(Pattern pattern, float dark, float scale) => new Paint(Color, Gloss, Metal, Glow, pattern, Color * dark, scale);
+
     public Paint Times(float light) => new Paint(Color * light, Gloss, Metal, Glow, Pattern, Second * light, Scale);
 
     // Partly the colour of what has been running over it.

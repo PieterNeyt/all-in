@@ -15,12 +15,14 @@ public class Door : MonoBehaviour, IUsable
     }
 
     public const float SlamTime = 0.2f;
-    const float SwingTime = 2.4f, Trying = 0.35f, Near = 2.5f, LookEvery = 0.1f, Deep = 1f;
+    const float Trying = 0.35f, Near = 2.5f, LookEvery = 0.1f, Deep = 1f;
     static readonly Collider[] found = new Collider[64];
 
     // Each with its hinge as origin; a solid box sits on the leaf.
     public Transform[] Leaves;
     public float Widest = 84f;
+    // Seconds from shut to wide open.
+    public float SwingTime = 2.4f;
     // The arch is in the way on one side: these leaves only go to the back (-z).
     public bool IsOneWay;
     // Wide and high.

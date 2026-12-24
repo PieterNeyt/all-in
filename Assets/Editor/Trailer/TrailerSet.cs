@@ -32,11 +32,7 @@ public static class TrailerSet
         eye.SetActive(true);
 
         foreach (Unease hall in All<Unease>()) hall.Figure.SetActive(false);
-        foreach (DiningDoors doors in All<DiningDoors>())
-        {
-            doors.Waiting.SetActive(true);
-            doors.Served.SetActive(false);
-        }
+        foreach (DiningDoors doors in All<DiningDoors>()) doors.Show(false);
         foreach (Component gone in All<Gait>().Cast<Component>().Concat(All<Player>()).Concat(All<Canvas>())) gone.gameObject.SetActive(false);
         // The spare walls of the castle wait in the middle of the bedroom until a door needs one.
         foreach (Transform spare in All<Transform>().Where(o => o.name == "Nook" || o.name == "Wall with a vent" || o.name == "Wall" && o.Find("Castle bare wall") != null)) spare.gameObject.SetActive(false);

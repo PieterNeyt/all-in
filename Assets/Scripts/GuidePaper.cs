@@ -29,23 +29,23 @@ public class GuidePaper
         letter = Paper.Write(card, "", 20, new Vector2(-208f, -22f), new Vector2(370f, 330f), TextAnchor.UpperLeft, Paper.Ink);
         (letter.resizeTextForBestFit, letter.resizeTextMinSize, letter.resizeTextMaxSize) = (true, 14, 20);
         foot = Paper.Write(card, "", 17, new Vector2(-208f, FootAt), new Vector2(370f, 24f), TextAnchor.MiddleLeft, Paper.Red);
-        Paper.Write(card, "flame: done     no flame: not yet     ?: not seen     red ring: you", 14, new Vector2(PlanAt.x, FootAt), new Vector2(420f, 24f), TextAnchor.MiddleCenter, Paper.Faded);
+        Paper.Write(card, "?: not seen     red ring: you", 14, new Vector2(PlanAt.x, FootAt), new Vector2(420f, 24f), TextAnchor.MiddleCenter, Paper.Faded);
         canvas.gameObject.SetActive(false);
     }
 
-    public void Show(CastleState state, int games, bool isOpen, float delta)
+    public void Show(CastleState state, bool isOpen, float delta)
     {
         shownFor = Mathf.MoveTowards(shownFor, isOpen ? 1f : 0f, delta / Appears);
         if (page.gameObject.activeSelf != shownFor > 0f) page.gameObject.SetActive(shownFor > 0f);
         if (shownFor <= 0f) return;
         sheet.anchoredPosition = new Vector2(0f, Up - (1f - Mathf.SmoothStep(0f, 1f, shownFor)) * Below);
         page.alpha = Mathf.Clamp01(shownFor * 4f);
-        letter.text = GuideRules.Letter(state.Needed);
+        letter.text = GuideRules.Letter;
         foot.text = $"{Keys.Cap(Do.Note)}  put away";
-        int now = HashCode.Combine(state.Room, state.Hour, state.Solved, state.Visited, games);
+        int now = HashCode.Combine(state.Room, state.Hour, state.Visited);
         if (plan != null && now == drawn) return;
         drawn = now;
-        Draw(state, games);
+        Draw(state);
     }
 
     // At once, for a pause or the end.
@@ -55,16 +55,16 @@ public class GuidePaper
         if (page.gameObject.activeSelf) page.gameObject.SetActive(false);
     }
 
-    void Draw(CastleState state, int games)
+    void Draw(CastleState state)
     {
         if (plan != null) UnityEngine.Object.Destroy(plan.gameObject);
         plan = new GameObject("Plan").AddComponent<RectTransform>();
         plan.SetParent(card, false);
         plan.anchoredPosition = PlanAt;
-        Sketch.Add(plan, Vector2.zero, GuideInk.Plan(state, games));
-        for (int room = 1; room <= Ring.Rooms; room++)
+        Sketch.Add(plan, Vector2.zero, GuideInk.Plan(state));
+        foreach (int room in GuideInk.Rooms)
         {
-            RoomLook look = GuideRules.LookOf(state, games, room);
+            RoomLook look = GuideRules.LookOf(state, room);
             Vector2 at = GuideInk.PlaceOf(room, state.Hour);
             // On the outside, where no way runs.
             at += (at.y > 20f ? Vector2.up : Vector2.down) * (GuideInk.Spot + 13f);

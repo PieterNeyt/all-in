@@ -28,6 +28,7 @@ public class KeyLine
     public Vector2 Place { set => strip.rectTransform.anchoredPosition = value; }
     // On the screen, with everything.
     public float High => (size + 15f) * strip.transform.localScale.y;
+    public float Wide => wide * strip.transform.localScale.x;
 
     public static bool IsNew(string lesson) => PlayerPrefs.GetInt("Learned " + lesson, 0) < Lessons;
 

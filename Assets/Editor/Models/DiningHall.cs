@@ -1140,14 +1140,25 @@ public static class DiningHall
         "-9 -4,-9 4,9 4,9 -4,-9 -4|-9 0,9 0|-2 1,-2 -2,2 -2,2 1,-2 1", // chest
     };
 
-    // Which sign belongs to whom. The chandelier tells it, the seats have it.
-    static readonly (string who, int sign)[] Guests =
+    // The four that hang on the chandelier. Which sign belongs to whom is different every evening (DinnerRules).
+    static readonly string[] Guests =
     {
-        ("o -5 0 4|o 5 0 4|-1 0,1 0|-9 1,-10 4|9 1,10 4", 1), // glasses: the IT nerd
-        ("-8 -2,-8 -6,8 -6,8 -2,-8 -2|-8 1,-6 6,0 8,6 6,8 1,-8 1|-9 -0.5,9 -0.5", 6), // burger: the big one
-        ("-5 0,5 0|-5 -5,-5 5|-7.5 -4,-7.5 4|5 -5,5 5|7.5 -4,7.5 4", 13), // dumbbell: the gym bro
-        ("-9 -6,-9 4,-4 4,-2 7,2 7,4 4,9 4,9 -6,-9 -6|o 0 -1 3.5", 8), // camera: the tiny tourist
+        "o -5 0 4|o 5 0 4|-1 0,1 0|-9 1,-10 4|9 1,10 4", // glasses: the IT nerd
+        "-8 -2,-8 -6,8 -6,8 -2,-8 -2|-8 1,-6 6,0 8,6 6,8 1,-8 1|-9 -0.5,9 -0.5", // burger: the big one
+        "-5 0,5 0|-5 -5,-5 5|-7.5 -4,-7.5 4|5 -5,5 5|7.5 -4,7.5 4", // dumbbell: the gym bro
+        "-9 -6,-9 4,-4 4,-2 7,2 7,4 4,9 4,9 -6,-9 -6|o 0 -1 3.5", // camera: the tiny tourist
     };
+
+    public static void DrawGuest(Sculpt s, Paint paint, int guest, WallFace f, float size, float thick) => Draw(s, paint, Guests[guest], f, 0f, 0f, size, thick);
+
+    // On both sides of a board of the chandelier, beside the guest.
+    public static void DrawBoardSign(Sculpt s, int sign)
+    {
+        foreach (float side in Sides) Draw(s, Lit, Glyphs[sign], OnBoard(side), 0.225f, -0.27f, 0.165f, 0.0095f);
+    }
+
+    // Whoever stands on the table sees the inner side. Seen from outside, right is -x.
+    static WallFace OnBoard(float side) => new WallFace(Vector3.forward * (side * 0.023f), Vector3.left * side, Vector3.forward * side);
 
     static void Draw(Sculpt s, Paint paint, string glyph, WallFace f, float u, float v, float size, float thick)
     {
@@ -1269,17 +1280,16 @@ public static class DiningHall
         // Every guest twice, so that both sides of the table can read it: who, and the sign of the seat.
         for (int i = 0; i < 8; i++)
         {
-            (string who, int sign) = Guests[i % 4];
+
             var plate = new Sculpt();
             Vector2[] shape = { H(-0.45f, -0.54f), H(0.45f, -0.54f), H(0.49f, -0.08f), H(0.45f, 0f), H(-0.45f, 0f), H(-0.49f, -0.08f) };
             Stone(plate, Oak.Standing.Times(0.75f), new WallFace(Vector3.zero, Vector3.left, Vector3.forward), 0f, 0.02f, 0.012f, shape);
             Stone(plate, Oak.Standing.Times(0.6f), new WallFace(Vector3.zero, Vector3.right, Vector3.back), 0f, 0.02f, 0.012f, shape);
-            // Whoever stands on the table sees the inner side. Seen from outside, right is -x.
+
             foreach (float side in Sides)
             {
-                var face = new WallFace(Vector3.forward * (side * 0.023f), Vector3.left * side, Vector3.forward * side);
-                Draw(plate, Lit, who, face, -0.225f, -0.27f, 0.165f, 0.0095f);
-                Draw(plate, Lit, Glyphs[sign], face, 0.225f, -0.27f, 0.165f, 0.0095f);
+                WallFace face = OnBoard(side);
+                Draw(plate, Lit, Guests[i % 4], face, -0.225f, -0.27f, 0.165f, 0.0095f);
                 plate.Tube(Iron, 0.006f, 5, face.At(0f, -0.09f), face.At(0f, -0.45f));
                 plate.Tube(Iron, 0.011f, 6, V(side * 0.33f, -0.03f, 0f), V(side * 0.33f, 0.05f, -0.02f));
             }

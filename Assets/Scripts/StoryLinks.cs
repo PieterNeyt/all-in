@@ -4,7 +4,8 @@ using UnityEngine;
 
 public enum Chapter { Arrival, Welcome, Upstairs, FriendsRoom, Bedroom, Tied, End }
 
-public enum Gesture : byte { Folded, Point, Tie }
+// From Sit on it is where he watches from, see HostPoses.
+public enum Gesture : byte { Folded, Point, Tie, Sit, SitOwn, Lean, PeepLeft, PeepRight, Hands, Lie, Soak, Back }
 
 // What a guest can do that the host has something to say about. Each only once.
 public enum Act { RangBell, TriedDoor, Crouched, LookedUnderBed }

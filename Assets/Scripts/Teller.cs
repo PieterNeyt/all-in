@@ -8,7 +8,7 @@ using UnityEngine;
 // the others get State, and Stage and HostActor show it.
 public abstract class Teller : MonoBehaviour
 {
-    protected static float HostSpeed = 1.3f, HostTurning = 150f, Closest = 1.4f, FurthestCreep = 6f, LeftBehind = 7.5f, CaughtUp = 4.5f;
+    protected static float HostSpeed = 1.9f, HostTurning = 150f, Closest = 1.4f, FurthestCreep = 6f, LeftBehind = 7.5f, CaughtUp = 4.5f;
     const float SmallestStep = 1.05f, DoorAhead = 3.5f, TugRest = 15f, ListensEvery = 0.2f, Startled = 2.5f, HeardRest = 40f, HeardLoud = 0.35f, Shouting = 0.75f;
     // How fast he runs away, and how long he waits for somebody before they are warned and brought.
     const float Fleeing = 9f, Warned = 4f, Brought = 7f;
@@ -321,10 +321,15 @@ public abstract class Teller : MonoBehaviour
         foreach (int line in Lines.ByGroup(group)) next.Enqueue(new Said { Line = line, Gap = gap });
     }
 
+    // Whether he says something about what the two do.
+    protected virtual bool Answers => true;
+    // A line of somebody who may not be heard now is not said at all.
+    protected virtual bool MayBeHeard(Speaker who) => true;
+
     protected void Speak()
     {
         // What a guest did comes back later, when nobody says anything.
-        if (IsQuiet && Time.time > quietSince + 1.5f && noticed.Count > 0 && State.IsHostHere && !State.IsHeld && !State.IsHushed)
+        if (IsQuiet && Time.time > quietSince + 1.5f && noticed.Count > 0 && Answers && State.IsHostHere && !State.IsHeld && !State.IsHushed)
         {
             Say(NameOf(noticed[0]), 0f);
             noticed.RemoveAt(0);
@@ -334,6 +339,7 @@ public abstract class Teller : MonoBehaviour
         Lines.Entry entry = Lines.All[now.Line];
         if (Time.time < quietSince + (entry.Who == Lines.All[State.Line].Who ? now.Gap : Mathf.Max(now.Gap, Breath))) return;
         next.Dequeue();
+        if (!MayBeHeard(entry.Who)) return;
         (State.Line, State.Variant) = (now.Line, Unused(now.Line, entry.Ways));
         Line line = entry.Say(State.Variant);
         // Now and then his mouth is done before he is.
@@ -372,7 +378,7 @@ public abstract class Teller : MonoBehaviour
     // The two pull at the chain. While he ties them he pulls himself.
     protected void Feel(Player who)
     {
-        if (!isTelling || !State.IsHostHere || State.IsHeld || State.IsHushed || State.IsHostRunning || Time.time - feltAt < TugRest) return;
+        if (!isTelling || !Answers || !State.IsHostHere || State.IsHeld || State.IsHushed || State.IsHostRunning || Time.time - feltAt < TugRest) return;
         feltAt = Time.time;
         Say("tugged", 0f);
     }
@@ -383,7 +389,7 @@ public abstract class Teller : MonoBehaviour
     {
         if (Time.time > listensUntil || !State.IsHostHere || State.IsHeld) State.HasHeard = false;
         untilListen -= Time.deltaTime;
-        if (untilListen > 0f || !State.IsHostHere || State.IsHeld) return;
+        if (untilListen > 0f || !Answers || !State.IsHostHere || State.IsHeld) return;
         untilListen = ListensEvery;
         if (!Heard.Here.Listen(State.HostAt + Vector3.up * 1.7f, out Heard.Sound sound) || sound.Loud < HeardLoud || !State.HasHeard && sound.Made < 0.55f) return;
         (State.HasHeard, State.HeardAt, listensUntil) = (true, sound.From, Time.time + Startled);

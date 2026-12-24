@@ -18,6 +18,8 @@ public class NpcCast : MonoBehaviour
         ("chest", "heavy"), ("barrel", "heavy"), ("wardrobe", "heavy"), ("cabinet", "heavy"), ("sideboard", "heavy"), ("crate", "heavy"), ("candle", "candle"), ("dish", "food"), ("dome", "food"), ("desk", "desk"), ("table", "table"),
     };
 
+    const float HeadHigh = 1.4f;
+
     static NpcCast now;
 
     public Npc[] Friends;
@@ -141,9 +143,13 @@ public class NpcCast : MonoBehaviour
 
     static bool IsScaring => Scares.Here != null && (Scares.Here.Show.IsSomebodyOut || Scares.Here.Show.IsFaceThere || Scares.Here.Show.IsHandOut);
 
+    // Nobody hears a friend through a wall: one of the two has to have a clear line to the head.
+    public static bool IsInTheOpen(List<Player> players, INpc friend) => players.Exists(p => Sight.SeesFace(p.Eye, friend.Body.position + Vector3.up * HeadHigh, 180f));
+
     // The other computer does the same with what NetWorld sends.
     void Say(NpcLine line)
     {
+        if (!IsInTheOpen(Players, Array.Find(Friends, f => f.Who == line.Who))) return;
         Lines.Entry entry = Lines.All[line.Key];
         Voice.Of(entry.Who).Say(entry, line.Variant, 1f);
         StoryLinks.Chat(entry, line.Variant);

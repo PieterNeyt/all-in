@@ -35,7 +35,10 @@ public static class TryDinner
         log.AppendLine($"{Time.time - began:0.0} s: {table.State.Play}, step {table.State.Step}, door shut {dinner.HallDoor.IsShut}, locked {dinner.HallDoor.Now.IsLocked}, host here {dinner.State.IsHostHere}, outside {NetStage.Now.Bodies.Count(b => b.transform.position.z < -15.5f)}");
         await Wait(6f); Shot();
         dinner.Jump(DinnerStep.Puzzle);
-        await Wait(9f);
+        for (float t = Time.time + 20f; !table.State.IsDropped && Time.time < t;) await Task.Yield();
+        await Wait(0.3f); Shot();
+        await Wait(3f); Shot();
+        log.AppendLine($"chandelier down {table.State.IsDropped}, right tonight {string.Join(" ", table.State.Right)}");
         Player me = NetStage.Now.Bodies[0], other = NetStage.Now.Bodies[1];
         for (int i = 0; i < 4; i++) { table.Change(s => table.Rules.Lift(i)); await Wait(0.8f); }
         me.Place(new Vector3(-2.6f, 0f, 1f), 90f, 0f);
@@ -46,26 +49,33 @@ public static class TryDinner
             bool isTaken = false, isLaid = false;
             table.Change(s => isTaken = table.Rules.Take(0, lid));
             await Wait(1f);
+            table.Change(s => { for (int chair = 0; chair < DinnerRules.Chairs; chair++) table.Rules.Tip(chair); });
             if (lid == 1)
             {
-                table.Change(s => table.Rules.Lay(0, 3));
+                int wrong = System.Array.FindIndex(table.Chairs, c => { int i = System.Array.IndexOf(table.Chairs, c); return !DinnerRules.IsFriends(i) && !table.State.Right.Contains(i); });
+                table.Change(s => table.Rules.Lay(0, wrong));
                 await Wait(7f); Shot();
                 log.AppendLine($"wrong on purpose: mistakes {table.State.Mistakes}, host on {table.State.HostSeat}, friends at {dinner.Tourist.transform.position:0.0} {dinner.Bro.transform.position:0.0}, here {dinner.State.IsHostHere}");
                 table.Change(s => table.Rules.Take(0, lid));
                 await Wait(1f);
             }
-            table.Change(s => isLaid = table.Rules.Lay(0, DinnerRules.RightChair[card]));
+            table.Change(s => isLaid = table.Rules.Lay(0, table.State.Right[card]));
             log.AppendLine($"card {card}: taken {isTaken}, laid {isLaid}, right {table.State.CountRight()}, step {table.State.Step}");
             await Wait(2f);
         }
         for (float t = Time.time + 25f; !table.State.IsFifthOut && Time.time < t;) await Task.Yield();
         await Wait(6f); Shot();
-        for (int i = 0; i < 6; i++) { table.Change(s => table.Rules.Push(true)); await Wait(0.8f); }
-        table.Change(s => table.Rules.Pull());
+        table.Change(s => table.Rules.Try());
+        await Wait(2f);
+        for (int i = 0; i < 6; i++) { table.Change(s => table.Rules.Push(0)); await Wait(0.8f); }
+        table.Change(s => table.Rules.Pull(0));
         log.AppendLine($"fifth out {table.State.IsFifthOut}, board {table.State.Board:0.0}, open {table.State.IsFifthOpen}");
-        for (float t = Time.time + 60f; table.State.Step != DinnerStep.Reward && Time.time < t;) await Task.Yield();
-        await Wait(6f); Shot();
+        await Wait(8f); Shot();
+        log.AppendLine($"without a hand on the cord: open {table.State.IsFifthOpen}");
+        table.Change(s => table.Rules.Pull(0));
+        await Wait(1f); Shot();
         table.Change(s => table.Rules.TakeKey());
+        for (float t = Time.time + 10f; table.State.Step != DinnerStep.Reward && Time.time < t;) await Task.Yield();
         await Wait(22f);
         for (float t = Time.time + 25f; dinner != null && dinner.HallDoor.Now.IsLocked && Time.time < t;) await Task.Yield();
         log.AppendLine($"key {table.State.HasKey}, door locked {dinner.HallDoor.Now.IsLocked}, step {table.State.Step}");

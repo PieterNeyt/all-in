@@ -1,22 +1,23 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
-// From six to midnight: what the host, the friends and the castle say while the two walk around. Where the rooms are is up to Moving.
+// From six to midnight: what the host says while the two walk around, and where he watches them from. Where the rooms are is up to Moving.
 public class Evening : Teller, IHinted
 {
-    const int Talks = 5, FalseFrom = 22, TugFrom = 23;
-    static float Still = 50f, LampEvery = 4f, TalkRest = 15f, SlowAfter = 75f, VisitShort = 40f, VisitLong = 75f;
-    const float Moved = 0.7f, Taut = Chain.Length - 0.12f, Discussing = 2f, Beside = 1.15f, FarAway = 3.5f, ShyAfter = 0.5f, StaredAt = 12f, VisitLasts = 30f, Loud = 0.8f, NobodySpeaks = 16f;
+    const int TugFrom = 23;
+    static float Still = 25f, LampEvery = 4f;
+    const float Moved = 0.7f, Taut = Chain.Length - 0.12f, Discussing = 2f, Beside = 1.15f, NobodySpeaks = 16f;
+    // Degrees from straight ahead: what somebody really looks at, and wider than the corners of any picture.
+    const float LooksAt = 32f, HalfView = 70f, Walking = 0.5f;
 
     public Moving Castle;
-    static readonly Vector3 Inside = new Vector3(0f, 0f, -1.4f);
+
 
     bool isDiscussed, isCold, isRefused;
     int stains;
-    float silentUntil, stillFor, tautFor, restUntil, slowFor;
-    Chats chats;
-    bool isChatting, wasSlammed;
-    int chatRoom, chatHour, lastRoom = -1, wasSolved;
+    float silentUntil, stillFor, tautFor;
+    Watching watching;
     readonly Vector3[] stoodAt = new Vector3[2];
     int pulls;
 
@@ -31,18 +32,14 @@ public class Evening : Teller, IHinted
         {
             bool isInHall = Now.Room == Ring.Hall;
             if (Now.IsOver || Now.Room == Ring.Dining) return "";
-            if (CastleRules.IsServed(Now)) return isInHall ? "Dinner is served. Go in through the big red doors" : "Midnight. Every hall door leads to the great hall now. Run to the big red doors";
-            if (Now.Needed == 0) return "Dinner is at midnight, behind the big red doors in the great hall";
-            if (CastleRules.IsTableSet(Now)) return isInHall ? "The table is set. Wait at the big red doors, there the clock hurries" : "The table is set. Follow the flames that lean, to the big red doors in the great hall";
-            int left = Now.Needed - CastleRules.Lit(Now);
-            return $"Dinner is at midnight, behind the big red doors in the great hall. {left} more {(left == 1 ? "room" : "rooms")} to solve";
+            if (CastleRules.IsServed(Now)) return isInHall ? "Dinner is served. Go in through the big red doors" : "Midnight. Take the door with the candles above it, to the big red doors";
+            return "Look around. Dinner is at midnight, behind the big red doors in the great hall";
         }
     }
 
     CastleState Now => Castle.State;
-    bool IsCalm => IsQuiet && Time.time > silentUntil && Now.Mouth == Mouth.Near && !RoomTalk.IsBusy && Now.Struck < Ring.Midnight;
-    // Not while he stands there, and not while something waits behind a door.
-    bool MayChat => IsCalm && Time.time > restUntil && !State.IsHostHere && Now.Port < 0 && !Castle.IsAtTable;
+    bool IsCalm => IsQuiet && Time.time > silentUntil && Now.Struck < Ring.Midnight;
+    protected override bool Answers => Now.IsOver;
 
     public override void Begin()
     {
@@ -52,13 +49,12 @@ public class Evening : Teller, IHinted
             Tune.Button($"Time/Castle/{hour - 12} o'clock", () => Castle.SetClock(to), this);
         }
         Tune.Text("Time/Castle/Clock", () => $"{Now.Clock - 12f:0.00}", this);
-        Tune.Button("Time/Castle/The host turns up", () => StartCoroutine(Visit()), this);
+        Tune.Button("Time/Castle/The host watches", () => watching.Hurry(), this);
+        Tune.Text("Time/Castle/Watching", () => watching.IsHere ? $"{watching.Pose} at {watching.At}" : $"seen {watching.TimesSeen} of {watching.Times}", this);
         Tune.Slider("Castle/Lamps go out after standing still (s)", () => Still, v => Still = v, 5f, 300f);
         Tune.Slider("Castle/Next lamp after (s)", () => LampEvery, v => LampEvery = v, 0.5f, 30f);
-        Tune.Slider("Castle/Friends are quiet for (s)", () => TalkRest, v => TalkRest = v, 1f, 120f);
-        Tune.Slider("Castle/Friends find you slow after (s)", () => SlowAfter, v => SlowAfter = v, 5f, 300f);
-        Tune.Slider("Castle/The host turns up after (s)", () => VisitShort, v => VisitShort = v, 2f, 300f);
-        Tune.Slider("Castle/or at most after (s)", () => VisitLong, v => VisitLong = v, 2f, 300f);
+        Tune.Slider("Castle/The host watches again after (s)", () => Watching.RestShort, v => Watching.RestShort = v, 1f, 120f);
+        Tune.Slider("Castle/or at most after (s)", () => Watching.RestLong, v => Watching.RestLong = v, 6f, 120f);
         TuneHost();
         State = new StoryState { Chapter = Chapter.Tied, MouthStops = 1f, IsTied = true };
         isTelling = true;
@@ -66,41 +62,12 @@ public class Evening : Teller, IHinted
         Castle.Opened += SeeNook;
         Castle.Lifted += SeeRug;
         Chain.Tugged += _ => pulls++;
-        RoomTalk.Wanted += Room;
-        RoomTalk.Warned += Warn;
-        RoomTalk.Happened += Remember;
-        (chats, wasSolved) = (new Chats(Now), CastleRules.Count(Now.Solved));
+        watching = new Watching(Environment.TickCount, Now.Watched, PlaceOf, LookAt);
         Castle.Begin();
         StartCoroutine(Hours());
-        StartCoroutine(SetTable());
-        StartCoroutine(Friends());
-        StartCoroutine(FalseVoice());
-        StartCoroutine(Visits());
+
+
         StartCoroutine(ThirdTug());
-    }
-
-    void OnDestroy()
-    {
-        RoomTalk.Wanted -= Room;
-        RoomTalk.Warned -= Warn;
-        RoomTalk.Happened -= Remember;
-    }
-
-    // The games of the rooms have their own lines.
-    void Room(string group)
-    {
-        if (Now.IsOver) return;
-        if (isChatting) StopChat();
-        Say(group, 0f);
-    }
-
-    void Warn(string group)
-    {
-        if (Now.IsOver) return;
-        if (isChatting) StopChat();
-        Interrupt();
-        quietSince = Time.time;
-        Say(group, 0f);
     }
 
     protected override void Watch()
@@ -109,57 +76,7 @@ public class Evening : Teller, IHinted
         if (Now.IsOver) return;
         StandStill();
         Discuss();
-        LookBack();
-        Chat();
-    }
-
-    // ---- What they say about the two
-
-    void Remember(string what) => chats.Ask(what != "failed" ? what : chats.IsSaid("failed1") ? "failed2" : "failed1", Time.time, 2f, 25f);
-
-    void LookBack()
-    {
-        float now = Time.time;
-        if (Now.Port < 0 && Now.Room != lastRoom)
-        {
-            (lastRoom, slowFor) = (Now.Room, 0f);
-            chats.Enter(Now.Room, now);
-        }
-        int solved = CastleRules.Count(Now.Solved);
-        if (solved > wasSolved)
-        {
-            (wasSolved, slowFor) = (solved, 0f);
-            chats.Ask(solved >= Now.Needed ? "solved3" : solved == 1 ? "solved1" : "solved2", now, 3f, 30f);
-        }
-        if (Now.Port < 0 && Castle.IsPuzzling) slowFor += Time.deltaTime;
-        if (slowFor > SlowAfter)
-        {
-            slowFor = 0f;
-            chats.Ask(chats.IsSaid("slow1") ? "slow2" : "slow1", now, 0f, 40f, Now.Room);
-        }
-        if (Now.IsSlammed && !wasSlammed) chats.Ask("slam", now, 1.5f, 10f);
-        wasSlammed = Now.IsSlammed;
-        if (Players.Exists(p => Talk.Loudness(p.Who) > Loud)) chats.Ask("loud", now, 1.2f, 10f);
-    }
-
-    void Chat()
-    {
-        if (isChatting)
-        {
-            // Whoever speaks gets to the end of the sentence, but what it was about is over.
-            if (IsQuiet || Now.Room != chatRoom || Now.Struck != chatHour || Now.Nook != Nook.None || State.IsHostHere || RoomTalk.IsBusy) StopChat();
-            return;
-        }
-        // First they have to find out that the wall talks.
-        if (Now.Talks == 0 || !MayChat || !(chats.Next(Time.time, Now.Room) is string group)) return;
-        (isChatting, chatRoom, chatHour) = (true, Now.Room, Now.Struck);
-        Say("castle." + group, 0f);
-    }
-
-    void StopChat()
-    {
-        Interrupt();
-        (isChatting, restUntil) = (false, Time.time + TalkRest);
+        LetHimWatch();
     }
 
     // ---- The clock
@@ -178,7 +95,8 @@ public class Evening : Teller, IHinted
             yield return new WaitForSeconds((told - 12) * Moving.Stroke + 0.6f);
             // First the stone, then he.
             for (float t = 0f; t < 4f && Now.Hour < told; t += Time.deltaTime) yield return null;
-            if (Castle.IsAtTable) continue;
+            // Every other hour, so that there is something else to hear as well.
+            if (Castle.IsAtTable || told % 2 == 0) continue;
             yield return Quiet();
             Say($"castle.hour{told}", 0.7f);
         }
@@ -189,17 +107,11 @@ public class Evening : Teller, IHinted
         End(Castle.AreBothAtTable());
     }
 
-    IEnumerator SetTable()
-    {
-        yield return new WaitUntil(() => Now.Needed > 0 && CastleRules.IsTableSet(Now) && IsCalm);
-        if (!CastleRules.IsServed(Now)) Say("castle.set", 1.5f);
-    }
-
     void End(bool isOnTime)
     {
         // The others stop, this goes on.
         Hush();
-        (Now.WereLate, Now.IsOver, State.IsHostHere) = (!isOnTime, true, false);
+        (Now.WereLate, Now.IsOver, State.IsHostHere, State.Gesture) = (!isOnTime, true, false, Gesture.Folded);
         StartCoroutine(isOnTime ? Leave(2.5f) : LateCatch.Here.Fetch());
         if (!isOnTime) StartCoroutine(Serve());
     }
@@ -217,63 +129,6 @@ public class Evening : Teller, IHinted
         Session.Go("Dinner");
     }
 
-    // ---- The friends in the walls
-
-    IEnumerator Friends()
-    {
-        for (int talk = Now.Talks + 1; talk <= Talks; talk++)
-        {
-            int rooms = talk + 1;
-            yield return new WaitUntil(() => CastleRules.Count(Now.Visited) >= rooms && Now.Room != Ring.Hall);
-            yield return new WaitForSeconds(3f);
-            yield return new WaitUntil(() => MayChat);
-            restUntil = float.MaxValue;
-            Say($"castle.vent{talk}", 0.7f);
-            Now.Talks = talk;
-            yield return Quiet();
-            if (talk == 3) yield return Squats();
-            restUntil = Time.time + TalkRest;
-        }
-    }
-
-    IEnumerator Squats()
-    {
-        yield return new WaitForSeconds(2f);
-        Say("castle.count", 0.7f);
-        yield return Quiet();
-        yield return new WaitForSeconds(0.9f);
-        Say("castle.three", 0f);
-        yield return Quiet();
-        yield return new WaitForSeconds(1.6f);
-        Say("castle.right", 0f);
-        yield return Quiet();
-    }
-
-    // He practises. It is only wrong in the end of every sentence.
-    IEnumerator FalseVoice()
-    {
-        float here = 0f;
-        while (here < 4f)
-        {
-            here = Now.Struck >= FalseFrom && CastleRules.IsPlaceForFalseVoice(Now) && IsCalm ? here + Time.deltaTime : 0f;
-            yield return null;
-        }
-        (int room, int hour) = (Now.Room, Now.Hour);
-        (Now.HasCalled, Now.Mouth) = (true, Mouth.Door);
-        Say("castle.false", 2.5f);
-        for (float t = 0f; t < 40f && Now.Room == room && Now.Hour == hour && Now.Nook != Nook.Vent; t += Time.deltaTime) yield return null;
-        Interrupt();
-        if (Now.Nook == Nook.Vent)
-        {
-            yield return new WaitForSeconds(2f);
-            yield return Quiet();
-            Now.Mouth = Mouth.Far;
-            Say("castle.real", 0f);
-            silentUntil = Mathf.Max(silentUntil, Time.time + 30f);
-        }
-        yield return Quiet();
-        Now.Mouth = Mouth.Near;
-    }
 
     // ---- What they do
 
@@ -316,7 +171,7 @@ public class Evening : Teller, IHinted
 
     void StandStill()
     {
-        bool isMoved = Castle.IsAtTable || Castle.IsPuzzling || Now.Port >= 0;
+        bool isMoved = Castle.IsAtTable || Now.Port >= 0;
         for (int i = 0; i < 2; i++) isMoved |= (Players[i].transform.position - stoodAt[i]).sqrMagnitude > Moved * Moved;
         stillFor += Time.deltaTime;
         if (isMoved)
@@ -366,56 +221,43 @@ public class Evening : Teller, IHinted
         State.Tugs++;
     }
 
-    // ---- The host turns up
+    // ---- The host watches
 
-    IEnumerator Visits()
+    void LetHimWatch()
     {
-        while (true)
-        {
-            yield return new WaitForSeconds(UnityEngine.Random.Range(VisitShort, VisitLong));
-            yield return Visit();
-        }
+        bool isWalking = Players.Exists(p => p.Speed.magnitude > Walking);
+        if (watching.Step(Time.deltaTime, isWalking, Now.Nook == Nook.None && Now.Struck < Ring.Midnight && !Castle.IsAtTable)) State.Blinks++;
+        Now.Watched = watching.Used;
+        State.IsHostHere = watching.IsHere;
+        if (watching.IsHere) (State.HostAt, State.HostTurn, State.Gesture) = (watching.At, watching.Turn, watching.Pose);
     }
 
-    // He stands at a door where nobody looked, comes closer when nobody looks, and is gone when they look again.
-    IEnumerator Visit()
+    Room RoomOf(HostSpot spot)
     {
-        if (State.IsHostHere) yield break;
-        Vector3? place = null;
-        while (place == null)
-        {
-            yield return new WaitForSeconds(0.5f);
-            if (IsCalm && Now.Port < 0 && !Castle.IsAtTable) place = Unwatched();
-        }
-        int room = Now.Room;
-        State.HostAt = place.Value;
-        State.HostTurn = TurnTo(Nearest(place.Value).transform.position);
-        State.IsHostHere = true;
-        Creep(true);
-        float seen = 0f;
-        for (float t = 0f; Now.Room == room; t += Time.deltaTime)
-        {
-            bool isSeen = Sight.IsSeen(Players, State.HostAt);
-            if (isSeen) seen += Time.deltaTime;
-            else if (seen > ShyAfter || t > VisitLasts || Now.Port >= 0) break;
-            if (seen > StaredAt)
-            {
-                State.Blinks++;
-                yield return new WaitForSeconds(SurelyBlack);
-                break;
-            }
-            yield return null;
-        }
-        Creep(false);
-        State.IsHostHere = false;
+        if (Castle.Here.Name == spot.Room) return Castle.Here;
+        return Now.Port >= 0 && Now.Behind != Ring.Stone && Castle.Rooms[Now.Behind].Name == spot.Room ? Castle.Rooms[Now.Behind] : null;
     }
 
-    Vector3? Unwatched()
+    Watching.Place? PlaceOf(HostSpot spot)
     {
-        int port = UnityEngine.Random.Range(0, CastleRules.Ports(Now.Room));
-        Vector3? place = Sight.Floor(Castle.PortOf(Now.Room, port).TransformPoint(Inside));
-        if (place == null || Sight.IsSeen(Players, place.Value)) return null;
-        foreach (Player player in Players) if (Vector3.Distance(player.transform.position, place.Value) < FarAway) return null;
-        return place;
+        Room room = RoomOf(spot);
+        if (room == null) return null;
+        return new Watching.Place { At = room.transform.TransformPoint(spot.At), Turn = room.transform.eulerAngles.y + spot.Turn };
+    }
+
+    // He keeps his distance from both bodies, but what the computer sees nobody has seen.
+    Watching.Look LookAt(HostSpot spot, Watching.Place place)
+    {
+        Vector3 face = place.At + Quaternion.Euler(0f, place.Turn, 0f) * HostPoses.FaceOf(spot.Pose);
+        var look = new Watching.Look { IsHidden = true, Far = float.MaxValue, Aside = 180f, IsNextRoom = RoomOf(spot) != Castle.Here };
+        foreach (Player player in Players)
+        {
+            look.Far = Mathf.Min(look.Far, Vector3.Distance(player.transform.position, place.At));
+            if (NetStage.Now.Partner.enabled && player == NetStage.Now.Other) continue;
+            look.IsSeen |= Sight.SeesFace(player.Eye, face, LooksAt);
+            look.IsHidden &= !Sight.SeesFace(player.Eye, face, HalfView) && !Sight.Sees(player.Eye, place.At);
+            look.Aside = Mathf.Min(look.Aside, Vector3.Angle(player.Eye.forward, face - player.Eye.position));
+        }
+        return look;
     }
 }

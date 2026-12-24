@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
 
-// In the castle, in play: a picture of everything the guide shows. The paper at the start, a door that is shut, a room that is done with its ribbon, the plan an hour later.
+// In the castle, in play: a picture of everything the guide shows. The paper at the start, a door that is shut, a door of a room they saw, the plan an hour later, and midnight.
 public static class TryGuide
 {
     const BindingFlags Any = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
@@ -41,7 +41,6 @@ public static class TryGuide
         for (float t = Time.time + 15f; !castle.State.IsBegun && Time.time < t;) await Task.Yield();
         CastleRules.HourLength = 100000f;
         MethodInfo go = typeof(Moving).GetMethod("GoTo", Any);
-        var rules = (CastleRules)typeof(Moving).GetField("rules", Any).GetValue(castle);
         var guide = Object.FindAnyObjectByType<Guide>();
         string Words(string field) => ((Text)typeof(Guide).GetField(field, Any).GetValue(guide)).text;
 
@@ -56,29 +55,28 @@ public static class TryGuide
         foreach (int room in new[] { 3, 2, 5 })
         {
             go.Invoke(castle, new object[] { room });
-            await Wait(6.5f);
-            rules.Solve(room);
-            await Wait(2f);
-            log.AppendLine($"news after room {room}: {Words("newsWords")}");
-            if (room == 5) await Picture("3_done");
-            await Wait(5f);
+            await Wait(1f);
         }
         go.Invoke(castle, new object[] { 1 });
         await Wait(0.5f);
         StandAt(castle, 1, CastleRules.Next);
         await Wait(1f);
-        await Picture("4_ribbon");
-        log.AppendLine($"door of a done room: {Words("signWords")}");
+        await Picture("3_seen");
+        log.AppendLine($"door of a room they saw: {Words("signWords")}");
         castle.SetClock(Ring.Evening + 1);
         CastleRules.HourLength = 5f;
         for (float t = Time.time + 8f; castle.State.Hour == Ring.Evening && Time.time < t;) await Task.Yield();
         CastleRules.HourLength = 100000f;
         await Press(Key.N);
-        await Picture("5_plan");
+        await Picture("4_plan");
         await Press(Key.N);
         await Wait(1f);
         log.AppendLine($"news after the clock: {Words("newsWords")}");
-        CastleRules.HourLength = 50f;
+        castle.SetClock(Ring.Midnight);
+        await Wait(6f);
+        log.AppendLine($"midnight: {Words("newsWords")}");
+        await Picture("5_midnight");
+        CastleRules.HourLength = 25f;
         return log.ToString();
     }
 }

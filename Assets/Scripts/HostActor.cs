@@ -21,14 +21,17 @@ public class HostActor : MonoBehaviour
     [System.NonSerialized] public Standing? Elsewhere;
 
     readonly Vector3[] hands = { Folded(-1f), Folded(1f) }; // seen from the hips
+    readonly Quaternion[] wrists = new Quaternion[2];
     Quaternion head = Quaternion.identity;
     Transform mouth;
+    Vector3 posedAt; // lying down his body is not where he is
 
     static Vector3 Folded(float side) => new Vector3(side * 0.034f, 0.25f, 0.25f);
 
     // His voice is also heard when he is not there, so it does not hang on a body that is switched off. The castle has its own (CastleVoices).
     void Awake()
     {
+        for (int i = 0; i < 2; i++) wrists[i] = Gait.Walker.Arms[i].End.localRotation;
         var voice = Gait.GetComponentInChildren<Voice>(true);
         if (voice == null) return;
         mouth = voice.transform;
@@ -53,7 +56,8 @@ public class HostActor : MonoBehaviour
         Gait.RunsBack = state.IsHostRunning;
         Quaternion turn = Quaternion.Euler(0f, state.HostTurn, 0f);
         // Further than a step: he was never in between. Running, a step is longer.
-        bool isElsewhere = !wasHere || (state.HostAt - body.position).magnitude > (state.IsHostRunning ? 3f : 1f);
+        bool isElsewhere = !wasHere || (state.HostAt - (HostPoses.IsOne(state.Gesture) ? posedAt : body.position)).magnitude > (state.IsHostRunning ? 3f : 1f);
+        posedAt = isElsewhere ? state.HostAt : Vector3.Lerp(posedAt, state.HostAt, 1f - Mathf.Exp(-18f * Time.deltaTime));
         float soft = isElsewhere ? 1f : 1f - Mathf.Exp(-18f * Time.deltaTime);
         body.SetPositionAndRotation(Vector3.Lerp(body.position, state.HostAt, soft), Quaternion.Slerp(body.rotation, turn, soft));
 
@@ -71,12 +75,15 @@ public class HostActor : MonoBehaviour
     {
         if (!Gait.gameObject.activeSelf) return;
         Walker walker = Gait.Walker;
+        for (int i = 0; i < 2; i++) walker.Arms[i].End.localRotation = wrists[i];
         walker.Head.rotation = head * Quaternion.Euler(0f, 0f, Tilt);
+        bool isPosed = HostPoses.IsOne(Story.State.Gesture);
+        if (isPosed) HostPoses.Show(walker, Story.State.Gesture, posedAt, Story.State.HostTurn, walker.Head.rotation);
         if (mouth != null) mouth.position = walker.Head.position;
         for (int i = 0; i < 2; i++)
         {
             Gait.Face.Lids[i].localRotation = Gait.Face.LidRest[i];
-            if (Gait.RunsBack) continue;
+            if (Gait.RunsBack || isPosed) continue;
             hands[i] = Vector3.Lerp(hands[i], Wanted(i), 1f - Mathf.Exp(-7f * Time.deltaTime));
             walker.Hand(i, walker.Body.TransformPoint(hands[i]), 0.5f);
         }

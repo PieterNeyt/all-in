@@ -35,7 +35,7 @@ public class ExeTour : MonoBehaviour
         // Exceptions are in the log already. Not said at once, because this is called from inside the log.
         Application.logMessageReceived += (said, _, type) => { if (type == LogType.Error || type == LogType.Assert) tour.wrong.Enqueue(said.Split('\n')[0]); };
         Settings.Volume.Value = 0;
-        // QUALITY=2 bash AgentScripts/exe.sh ...: 0 Low, 1 Medium, 2 High. Without it Auto.
+        // QUALITY=1 bash AgentScripts/exe.sh ...: 0 Low, 1 Medium, 2 High. Without it High.
         string quality = Environment.GetEnvironmentVariable("QUALITY");
         Settings.Quality.Value = string.IsNullOrEmpty(quality) ? Settings.Quality.High : int.Parse(quality);
         tour.StartCoroutine(tour.Run());

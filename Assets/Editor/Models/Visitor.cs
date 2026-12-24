@@ -6,8 +6,8 @@ public static class Visitor
     const float Body = 0.04f, Fine = 0.018f, Tiny = 0.013f;
     const float Thigh = 0.62f, Shin = 0.62f, Ankle = 0.1f, Torso = 0.66f, Upper = 0.56f, Lower = 0.6f;
 
-    public static readonly Paint Skin = Paint.Of("#a9a797", 0.45f), Cloth = Paint.Of("#5a0f14", 0.2f), Dark = Paint.Of("#1a1416", 0.2f), Gold = Paint.Of("#c08a2c", 0.7f, 0.9f),
-        Nail = Paint.Of("#2a201a", 0.75f), Hollow = Paint.Of("#120d0c", 0.3f), Glow = Paint.Of("#fff2c8", 0.5f, 0f, 6f);
+    public static readonly Paint Skin = Paint.Of("#86847a", 0.18f).Worn(Pattern.Leather, 0.55f, 5f), Cloth = Paint.Of("#481318", 0.08f).Worn(Pattern.Cloth, 0.45f, 4f), Dark = Paint.Of("#1c181a", 0.08f).Worn(Pattern.Cloth, 0.5f, 4f), Gold = Paint.Of("#80622f", 0.3f, 0.75f),
+        Nail = Paint.Of("#2a201a", 0.3f), Hollow = Paint.Of("#120d0c", 0.15f), Glow = Paint.Of("#fff2c8", 0.5f, 0f, 6f);
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
@@ -35,7 +35,7 @@ public static class Visitor
     static Sculpt Hips()
     {
         var sculpt = new Sculpt();
-        new Volume().Ball(V(0f, 0.04f, 0f), V(0.15f, 0.12f, 0.1f)).Limb(V(-0.09f, -0.03f, 0f), V(0.09f, -0.03f, 0f), 0.072f, 0.072f, 0.05f).Skin(sculpt, Dark, Body);
+        new Volume().Ball(V(0f, 0.04f, 0f), V(0.15f, 0.12f, 0.1f)).Limb(V(-0.09f, -0.03f, 0f), V(0.09f, -0.03f, 0f), 0.072f, 0.072f, 0.05f).Dress(sculpt, Dark, Body);
         return sculpt;
     }
 
@@ -49,7 +49,15 @@ public static class Visitor
             .Ring(V(0f, -0.045f, 0f), 0.135f, 0.095f, 0.022f, 0.06f, 1.8f)
             .Limb(V(0f, Torso - 0.05f, 0f), V(0f, Torso + 0.01f, 0.01f), 0.075f, 0.062f, 0.03f)
             .Cut(V(0f, -0.075f, 0f), Vector3.down, 0.01f);
-        jacket.Skin(sculpt, Cloth, Body);
+        // Tight at the buttons, loose under the arms.
+        jacket.Rumple(0.03f, 0.05f, 0.007f, 0.045f, 1f);
+        foreach (float side in new[] { -1f, 1f })
+            foreach (float y in new[] { 0.2f, 0.32f, 0.43f }) jacket.Crease(0.012f, 0.007f, V(side * 0.05f, y, 0.11f), V(side * 0.15f, y + 0.055f, 0.06f));
+        jacket.Crease(0.014f, 0.008f, V(-0.14f, 0.5f, -0.08f), V(-0.02f, 0.36f, -0.11f)).Crease(0.014f, 0.008f, V(0.14f, 0.5f, -0.08f), V(0.02f, 0.36f, -0.11f)).Crease(0.005f, 0.005f, V(0f, 0.6f, -0.12f), V(0f, -0.08f, -0.11f));
+        jacket.Dress(sculpt, Cloth, 0.0285f);
+        // It has been brushed every evening, but not everything comes out.
+        sculpt.Stain(0, "#1b0a0b", 0.6f, V(-0.09f, 0.16f, 0.1f), V(0.05f, 0.07f, 0.06f));
+        sculpt.Stain(0, "#1b0a0b", 0.5f, V(0f, -0.06f, 0f), V(0.2f, 0.045f, 0.16f));
         foreach (float side in new[] { -1f, 1f })
         {
             // Two rows of buttons, joined by cords.
@@ -57,7 +65,9 @@ public static class Visitor
             {
                 float y = 0.06f + i * 0.095f, x = 0.04f + i * 0.0135f;
                 Vector3 at = jacket.Touch(V(side * x, y, 0.6f), Vector3.back), normal = jacket.Normal(at);
-                if (side < 0f || i != 3)
+                // One of them hangs by its thread.
+                if (side > 0f && i == 3) sculpt.Tube(Dark, 0.0011f, 4, at, at + V(0.004f, -0.016f, 0.008f));
+                else
                     sculpt.Lathe(Gold, at - normal * 0.003f, normal, 14, new Vector2(0.016f, 0f), new Vector2(0.016f, 0.006f), new Vector2(0.01f, 0.012f), new Vector2(0f, 0.014f));
                 if (side > 0f) continue;
                 var cord = new Vector3[7];
@@ -66,12 +76,12 @@ public static class Visitor
             }
             // Fringed shoulder pieces.
             Vector3 top = V(side * 0.2f, Torso - 0.018f, -0.01f);
-            new Volume().Ball(top, V(0.07f, 0.018f, 0.062f), 0.01f, Quaternion.Euler(0f, 0f, side * -14f)).Skin(sculpt, Gold, Fine);
+            new Volume().Ball(top, V(0.07f, 0.018f, 0.062f), 0.01f, Quaternion.Euler(0f, 0f, side * -14f)).Dress(sculpt, Gold, Fine);
             for (int i = 0; i < 9; i++)
             {
                 float angle = Mathf.Lerp(-80f, 80f, i / 8f) * Mathf.Deg2Rad;
                 Vector3 root = top + V(side * Mathf.Cos(angle) * 0.066f, -0.016f, Mathf.Sin(angle) * 0.06f);
-                sculpt.Tube(Gold, 0.006f, 6, root, root + V(side * 0.01f, -0.048f, 0f));
+                sculpt.Tube(Gold, 0.006f, 6, root, root + V(side * 0.01f, i == 6 ? -0.02f : -0.048f, 0f));
             }
         }
         new Volume().Ring(V(0f, Torso + 0.005f, 0.008f), 0.062f, 0.06f, 0.012f, 0.01f, 2.6f).Skin(sculpt, Gold, Fine);
@@ -84,7 +94,7 @@ public static class Visitor
         var neck = new Volume().Limb(V(0f, -0.06f, 0f), V(0f, 0.22f, 0f), 0.046f, 0.04f);
         foreach (float side in new[] { -1f, 1f }) neck.Limb(V(side * 0.016f, -0.04f, 0.034f), V(side * 0.034f, 0.2f, 0.012f), 0.012f, 0.01f, 0.012f);
         for (int i = 0; i < 5; i++) neck.Ball(V(0f, 0.01f + i * 0.045f, -0.042f), Vector3.one * 0.014f, 0.012f);
-        neck.Ball(V(0f, 0.09f, 0.042f), V(0.013f, 0.02f, 0.012f), 0.012f).Skin(sculpt, Skin, Fine);
+        neck.Ball(V(0f, 0.09f, 0.042f), V(0.013f, 0.02f, 0.012f), 0.012f).Dress(sculpt, Skin, Fine);
         return sculpt;
     }
 
@@ -106,7 +116,7 @@ public static class Visitor
         foreach (float side in new[] { -1f, 1f }) head.CarveLimb(V(side * 0.008f, 0.163f, 0.145f), V(side * 0.005f, 0.178f, 0.14f), 0.0065f, 0.004f, 0.004f);
 
         var skin = new Sculpt();
-        head.Skin(skin, Skin, Fine * 0.8f);
+        head.Dress(skin, Skin, Fine * 0.8f);
         (Vector3, Vector3) Face(float x, float y)
         {
             // Around the jaw instead of straight ahead, so the corners reach the ears.
@@ -146,7 +156,7 @@ public static class Visitor
     static Sculpt UpperArm()
     {
         var sculpt = new Sculpt();
-        new Volume().Limb(Vector3.zero, V(0f, -Upper, 0f), 0.062f, 0.047f).Skin(sculpt, Cloth, Body);
+        new Volume().Limb(Vector3.zero, V(0f, -Upper, 0f), 0.062f, 0.047f).Dress(sculpt, Cloth, Body);
         return sculpt;
     }
 
@@ -154,9 +164,9 @@ public static class Visitor
     {
         var sculpt = new Sculpt();
         // The sleeve ends far too early.
-        new Volume().Limb(Vector3.zero, V(0f, -Lower * 0.55f, 0f), 0.047f, 0.05f).Cut(V(0f, -Lower * 0.52f, 0f), Vector3.down, 0.008f).Skin(sculpt, Cloth, Body);
+        new Volume().Limb(Vector3.zero, V(0f, -Lower * 0.55f, 0f), 0.047f, 0.05f).Cut(V(0f, -Lower * 0.52f, 0f), Vector3.down, 0.008f).Dress(sculpt, Cloth, Body);
         new Volume().Ring(V(0f, -Lower * 0.5f, 0f), 0.047f, 0.047f, 0.008f, 0.01f, 2.4f).Skin(sculpt, Gold, Fine);
-        new Volume().Limb(V(0f, -Lower * 0.3f, 0f), V(0f, -Lower, 0f), 0.034f, 0.026f).Limb(V(0.012f, -Lower * 0.5f, 0.012f), V(0.01f, -Lower * 0.98f, 0.008f), 0.014f, 0.012f, 0.012f).Skin(sculpt, Skin, Fine * 1.2f);
+        new Volume().Limb(V(0f, -Lower * 0.3f, 0f), V(0f, -Lower, 0f), 0.034f, 0.026f).Limb(V(0.012f, -Lower * 0.5f, 0.012f), V(0.01f, -Lower * 0.98f, 0.008f), 0.014f, 0.012f, 0.012f).Dress(sculpt, Skin, Fine * 1.2f);
         return sculpt;
     }
 
@@ -177,14 +187,14 @@ public static class Visitor
             Finger(V(0f, -0.135f, z), V(-side * 0.006f, -0.095f, spread) * lengths[i], V(-side * 0.03f, -0.075f, spread * 0.6f) * lengths[i], V(-side * 0.038f, -0.045f, 0f) * lengths[i]);
         }
         Finger(V(-side * 0.008f, -0.06f, 0.036f), V(-side * 0.014f, -0.045f, 0.045f), V(-side * 0.02f, -0.06f, 0.018f), V(-side * 0.018f, -0.04f, -0.002f));
-        hand.Skin(sculpt, Skin, Fine * 0.85f);
+        hand.Dress(sculpt, Skin, Fine * 0.85f);
         return sculpt;
     }
 
     static Sculpt UpperLeg()
     {
         var sculpt = new Sculpt();
-        new Volume().Limb(Vector3.zero, V(0f, -Thigh, 0f), 0.077f, 0.054f).Skin(sculpt, Dark, Body);
+        new Volume().Limb(Vector3.zero, V(0f, -Thigh, 0f), 0.077f, 0.054f).Dress(sculpt, Dark, Body);
         foreach (float side in new[] { -1f, 1f }) sculpt.Tube(Gold, 0.004f, 6, V(side * 0.074f, -0.04f, 0f), V(side * 0.052f, -Thigh + 0.02f, 0f));
         return sculpt;
     }
@@ -192,9 +202,9 @@ public static class Visitor
     static Sculpt LowerLeg()
     {
         var sculpt = new Sculpt();
-        new Volume().Limb(Vector3.zero, V(0f, -Shin * 0.5f, 0f), 0.054f, 0.056f).Cut(V(0f, -Shin * 0.47f, 0f), V(0.25f, -1f, 0.1f), 0.008f).Skin(sculpt, Dark, Body);
+        new Volume().Limb(Vector3.zero, V(0f, -Shin * 0.5f, 0f), 0.054f, 0.056f).Cut(V(0f, -Shin * 0.47f, 0f), V(0.25f, -1f, 0.1f), 0.008f).Dress(sculpt, Dark, Body);
         new Volume().Limb(V(0f, -Shin * 0.25f, 0f), V(0f, -Shin, 0f), 0.04f, 0.029f).Limb(V(0f, -Shin * 0.3f, 0.02f), V(0f, -Shin * 0.95f, 0.012f), 0.022f, 0.016f, 0.012f)
-            .Limb(V(0f, -Shin * 0.55f, -0.018f), V(0f, -Shin, -0.028f), 0.014f, 0.013f, 0.012f).Skin(sculpt, Skin, Fine * 1.3f);
+            .Limb(V(0f, -Shin * 0.55f, -0.018f), V(0f, -Shin, -0.028f), 0.014f, 0.013f, 0.012f).Dress(sculpt, Skin, Fine * 1.3f);
         return sculpt;
     }
 
@@ -217,7 +227,7 @@ public static class Visitor
             foot.Limb(root, knuckle, thick, thick * 0.95f, 0.012f).Ball(knuckle, Vector3.one * thick * 1.15f, 0.006f).Limb(knuckle, tip, thick * 0.9f, thick * 0.85f, 0.005f);
             sculpt.Tube(Nail, new[] { tip + V(0f, thick * 0.35f, -0.004f), tip + direction * 0.026f + V(0f, thick * 0.3f, 0f), tip + direction * 0.052f + V(0f, -0.009f, 0f) }, s => Mathf.Lerp(thick * 0.75f, 0.0012f, s), 8);
         }
-        foot.Cut(V(0f, -Ankle + 0.006f, 0f), Vector3.down, 0.008f).Skin(sculpt, Skin, Fine * 0.8f);
+        foot.Cut(V(0f, -Ankle + 0.006f, 0f), Vector3.down, 0.008f).Dress(sculpt, Skin, Fine * 0.8f);
         return sculpt;
     }
 }

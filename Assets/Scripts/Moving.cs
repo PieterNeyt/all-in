@@ -1,6 +1,6 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
+
 using UnityEngine;
 
 // The evening with the place of the room both are in. Everything else is joined to that.
@@ -20,22 +20,6 @@ public struct MovingAsk
     public int Room, Port;
 }
 
-// What is there again after Continue: the evening, and the games that are done.
-[Serializable]
-public class MovingSave
-{
-    [Serializable]
-    public struct Game
-    {
-        // The place of the game among those in its room.
-        public int Room, Place;
-        public string State;
-    }
-
-    public MovingState Evening;
-    public List<Game> Games = new List<Game>();
-}
-
 // The castle that moves, on both computers. Only the room everybody is in stands, and the one behind the door that is open; the great hall is a room like
 // the others. The players never move along, so chain, bodies and computer know nothing of it.
 [DefaultExecutionOrder(-10)]
@@ -50,11 +34,9 @@ public class Moving : Post<MovingState, MovingAsk>
     }
 
     const float WideOpen = 84f, Crack = 8f, Near = 2.5f, Parked = 1000f, ParkedApart = 100f, Trembling = 2.6f, Deepest = 5f;
-    public const float Stroke = 0.55f, LastStrokes = 1.6f, Silence = 4f, UntilTwelfth = 10f * LastStrokes + Silence;
+    public const float Stroke = 0.4f, LastStrokes = 2.3f, Silence = 4f, UntilTwelfth = 10f * LastStrokes + Silence;
     // In hours. Nobody comes back a moment before midnight.
-    const float LeastLeft = 0.6f;
-    // From the middle of the big doors, on the floor of the great hall.
-    const float WaitsWithin = 4.5f;
+    const float LeastLeft = 1f;
     static readonly string[] PortNames = { "Previous", "Next", "Hall" }, HallPorts = { "Left", "Right", "UpperLeft", "UpperRight" };
     static float Shaking = 0.012f;
 
@@ -74,26 +56,23 @@ public class Moving : Post<MovingState, MovingAsk>
     public event Action<LiftRug> Lifted;
 
     CastleRules rules;
-    IRoomPuzzle[][] puzzles;
+
     Transform[][] ports;
     Door[][] doors;
     bool[] locked;
     (int, int, int, int, Nook) arranged = (-1, -1, -1, -1, global::Nook.None);
-    (int, int, int, int, int) told = (-1, -1, -1, -1, -1);
+    (int, int, int) told = (-1, -1, -1);
     int hour, struck, sent, kept;
     bool isOver, isJudge, isContinued;
     float trembles;
     Vector3 mirrorSize, mirrorMiddle;
-    AudioSource friends;
+
 
     protected override string Line => "castle";
 
     public Room Here => Rooms[State.Room];
     public bool IsHallShown => Rooms[Ring.Hall].IsShown;
     public bool IsAtTable => State.Room == Ring.Dining && State.Port < 0;
-
-    // Standing still can be a part of the game of a room.
-    public bool IsPuzzling => puzzles[State.Room].Length > 0 && (State.Solved >> State.Room & 1) == 0;
 
     public static string PortName(int room, int port) => room == Ring.Hall ? HallPorts[port] : PortNames[port];
     public Transform PortOf(int room, int port) => ports[room][port];
@@ -102,8 +81,7 @@ public class Moving : Post<MovingState, MovingAsk>
     {
         // A guest whose host is gone keeps nothing.
         isJudge = Decides;
-        puzzles = Array.ConvertAll(Rooms, r => r == null ? new IRoomPuzzle[0] : r.GetComponentsInChildren<IRoomPuzzle>(true));
-        if (isJudge && Chapters.Kept != "") Continue(JsonUtility.FromJson<MovingSave>(Chapters.Kept));
+        if (isJudge && Chapters.Kept != "") Continue(JsonUtility.FromJson<MovingState>(Chapters.Kept));
         rules = new CastleRules(State);
         locked = new bool[Doors.Length];
         ports = new Transform[Rooms.Length][];
@@ -119,28 +97,23 @@ public class Moving : Post<MovingState, MovingAsk>
         (mirrorSize, mirrorMiddle) = (Mirror.size, Mirror.center);
     }
 
-    // Before the games themselves start.
-    void Continue(MovingSave save)
+    void Continue(MovingState kept)
     {
         isContinued = true;
-        State = save.Evening;
+        State = kept;
         // The evening begins again in the room where it was left, and that room stands where the first one always does.
-        (State.IsBegun, State.At, State.Turn, State.LampsOut, State.Mouth) = (false, Vector3.zero, 0f, 0, Mouth.Near);
+        (State.IsBegun, State.At, State.Turn, State.LampsOut) = (false, Vector3.zero, 0f, 0);
         State.Clock = Mathf.Min(State.Clock, Ring.Midnight - LeastLeft);
-        foreach (MovingSave.Game game in save.Games) puzzles[game.Room][game.Place].Kept = game.State;
+
     }
 
     // Every time when all doors are shut and something is different.
     void Keep()
     {
-        int now = HashCode.Combine(State.Room, State.Hour, State.Struck, State.Solved, State.Rugs, State.Talks, State.Chatted);
+        int now = HashCode.Combine(State.Room, State.Hour, State.Struck, State.Rugs, State.Watched);
         if (now == kept || State.Port >= 0 || State.IsOver || State.Struck >= Ring.Midnight) return;
         kept = now;
-        var save = new MovingSave { Evening = State };
-        for (int room = 0; room < puzzles.Length; room++)
-            for (int i = 0; i < puzzles[room].Length; i++)
-                if (puzzles[room][i].IsDone) save.Games.Add(new MovingSave.Game { Room = room, Place = i, State = puzzles[room][i].Kept });
-        Chapters.Keep(JsonUtility.ToJson(save));
+        Chapters.Keep(JsonUtility.ToJson(State));
     }
 
     void Start()
@@ -157,11 +130,10 @@ public class Moving : Post<MovingState, MovingAsk>
             Rugs[i].Asked += () => Ask(new MovingAsk { IsRug = true, Port = which, IsOpen = (State.Rugs >> which & 1) == 0 });
         }
         Tune.Slider("Castle/Hour lasts (s)", () => CastleRules.HourLength, v => CastleRules.HourLength = v, 5f, 200f);
-        Tune.Slider("Castle/Clock at the table, times", () => CastleRules.Waiting, v => CastleRules.Waiting = v, 1f, 30f);
-        Tune.Slider("Castle/Door shuts after (s)", () => CastleRules.Rest, v => CastleRules.Rest = v, 0.5f, 20f);
+        Tune.Slider("Castle/Door left alone shuts after (s)", () => CastleRules.Rest, v => CastleRules.Rest = v, 0.5f, 20f);
+        Tune.Slider("Castle/Door shuts behind you after (s)", () => CastleRules.Through, v => CastleRules.Through = v, 0f, 5f);
         Tune.Slider("Castle/Trembles (m)", () => Shaking, v => Shaking = v, 0f, 0.05f);
-        Tune.Text("Castle/Now", () => $"{State.Clock:0.0} h, stands at {State.Hour}, {CastleRules.Lit(State)} of {State.Needed} candles, room {State.Room}, door {State.Port}, {State.Nook}", this);
-        Tune.Button("Castle/Light a candle", () => rules.Solve(Array.FindIndex(Rooms, 1, r => (State.Solved >> Array.IndexOf(Rooms, r) & 1) == 0)), this);
+        Tune.Text("Castle/Now", () => $"{State.Clock:0.0} h, stands at {State.Hour}, room {State.Room}, door {State.Port}, {State.Nook}", this);
         for (int i = 0; i < Rooms.Length; i++)
         {
             int room = i;
@@ -175,9 +147,7 @@ public class Moving : Post<MovingState, MovingAsk>
     // Only where it is decided, when everybody can walk.
     public void Begin()
     {
-        int with = 0;
-        for (int i = 0; i < Ring.Dining; i++) if (puzzles[i].Length > 0) with++;
-        (State.Needed, State.IsBegun) = (Mathf.Min(with, CastleRules.Candles), true);
+        State.IsBegun = true;
         Changed();
     }
 
@@ -238,8 +208,6 @@ public class Moving : Post<MovingState, MovingAsk>
 
     void Decide()
     {
-        for (int i = 1; i < Ring.Dining; i++)
-            if ((State.Solved >> i & 1) == 0 && puzzles[i].Length > 0 && Array.TrueForAll(puzzles[i], p => p.IsDone)) rules.Solve(i);
 
         (int room, int port) = (State.Room, State.Port);
         bool isShut = true, isNear = false, isIn = false, isFirst = false, isSecond = false;
@@ -253,20 +221,18 @@ public class Moving : Post<MovingState, MovingAsk>
             (isFirst, isSecond) = (IsBeyond(at, 0), IsBeyond(at, 1));
             foreach (Player body in Stage.Bodies) isNear |= Vector3.Distance(body.transform.position, at.position) < Near;
         }
-        rules.Tick(Time.deltaTime, isShut, isNear, isIn, isFirst, isSecond, AreAtDoors);
+        rules.Tick(Time.deltaTime, isShut, isNear, isIn, isFirst, isSecond);
         if (State.Room != room) (State.At, State.Turn) = (Here.transform.position, Here.transform.eulerAngles.y);
         if (port < 0 && State.Port >= 0) Opened?.Invoke(State.Nook);
         Keep();
 
-        int now = HashCode.Combine(HashCode.Combine(State.Room, State.Port, (State.IsOpen, State.IsSlammed), State.Nook, State.Hour, State.Struck, State.Solved, State.Rugs), State.LampsOut, State.Mouth, State.FeltTug, State.IsOver, (int)(State.Clock * 60f));
+        int now = HashCode.Combine(HashCode.Combine(State.Room, State.Port, (State.IsOpen, State.IsSlammed), State.Nook, State.Hour, State.Struck, State.Rugs), State.LampsOut, State.FeltTug, State.IsOver, (int)(State.Clock * 60f));
         if (now == sent) return;
         sent = now;
         Changed();
     }
 
     bool IsBeyond(Transform port, int body) => port.InverseTransformPoint(Stage.Bodies[body].transform.position).z > 0f;
-
-    bool AreAtDoors => State.Room == Ring.Hall && Array.TrueForAll(Stage.Bodies, b => Vector3.Distance(b.transform.position, Dinner.transform.position) < WaitsWithin);
 
     // Both in the dining hall, the threshold included.
     public bool AreBothAtTable()
@@ -363,25 +329,21 @@ public class Moving : Post<MovingState, MovingAsk>
     // Locks and candles, only when something about them changed.
     void Mark()
     {
-        int lit = CastleRules.Lit(State);
-        var now = (State.Room, State.Hour, lit, State.Needed, State.Struck);
+        var now = (State.Room, State.Hour, State.Struck);
         if (now == told) return;
-        if (told.Item3 >= 0 && lit > told.Item3) Mixer.Here.Play("Bell", Stage.View.transform.position + Vector3.up * 4f, 0.7f);
+
         told = now;
-        bool isServed = CastleRules.IsServed(State), isSet = State.Needed > 0 && CastleRules.IsTableSet(State);
+        bool isServed = CastleRules.IsServed(State);
         for (int i = 0; i < Doors.Length; i++)
         {
             RoomDoor door = Doors[i];
             locked[i] = CastleRules.IsLocked(State, door.Room, door.Port);
-            door.Door.Answer = CastleRules.Behind(door.Room, door.Port, State.Hour, out _) == CastleRules.Friends ? "Locked. The room of your friends." : "Locked.";
-            // At midnight all candles burn, so that everybody sees where they lean.
-            door.Shelf.Show(isServed ? CastleRules.Candles : lit, (isServed || isSet) && CastleRules.WayToTable(door.Room, State.Hour) == door.Port);
+            door.Door.Answer = CastleRules.Behind(door.Room, door.Port, State.Hour, out _) == Ring.Friends ? "Locked. The room of your friends." : "Locked.";
+            door.Shelf.Show(isServed && CastleRules.WayToTable(door.Room, State.Hour) == door.Port);
         }
         Dinner.Show(isServed);
-        doors[Ring.Hall][(int)Ring.HallDoor.Right].Answer = isSet ? "The table is set. Wait here. The clock hurries." : $"Dinner is at midnight. It is only {State.Struck - 12}.";
-        bool areNear = State.Room == Ring.Hall && CastleRules.Behind(Ring.Hall, 0, State.Hour, out _) == CastleRules.Friends;
-        if (areNear && friends == null) friends = Mixer.Here.Loop("Breath", PortOf(Ring.Hall, 0), 0.5f);
-        if (friends != null) friends.mute = !areNear;
+        doors[Ring.Hall][(int)Ring.HallDoor.Right].Answer = $"Dinner is at midnight. It is only {State.Struck - 12}.";
+
     }
 
     void ShowDoors()

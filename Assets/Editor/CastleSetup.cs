@@ -11,12 +11,12 @@ using Object = UnityEngine.Object;
 // Again after every HallScene.Build, and after every RoomMaker.Make that moves a wall.
 public static class CastleSetup
 {
-    const string HallPath = "Assets/Scenes/Hall.unity", ScenePath = "Assets/Scenes/Castle.unity", LinesPath = "Assets/Resources/Parts/castle.json", LightPath = "Assets/Rooms/Hall light.asset", ScratchesPath = "Assets/Rooms/Castle scratches.asset";
+    const string HallPath = "Assets/Scenes/Hall.unity", ScenePath = "Assets/Scenes/Castle.unity", LinesPath = "Assets/Resources/Parts/castle.json", LightPath = "Assets/Rooms/Hall light.asset";
     const int IgnoreRaycast = 2;
-    const float Upstairs = 5.4f, LeafIn = 0.605f, HallLeafIn = 0.38f;
+    const float Upstairs = 5.4f, LeafIn = 0.605f, HallLeafIn = 0.38f, DoorTime = 0.7f;
     static readonly string[] Kept = { "Hall", "Night", "Dust", "Look", "Mirror", "Player", "Second player", "Chain", "Partner", "Pause", "Mixer", "Host", "Host actor", "Bangs", "Screen" };
-    // In the order of the ring; the room of the friends is only a door.
-    static readonly string[] RoomNames = { null, "Bedroom", "Arched corridor", "Library", "Shrinking corridor", "BathHouse", "Chair room", "Bent corridor", "Clock room", "Portrait gallery", null, "Entrance corridor", "Dining hall" };
+    // By number, see Ring; the room of the friends is only a door.
+    static readonly string[] RoomNames = { null, "Bedroom", "Arched corridor", "Library", "Shrinking corridor", "BathHouse", null, null, "Clock room", "Portrait gallery", null, "Entrance corridor", "Dining hall" };
     static readonly string[] HallDoors = { "Side door L", "Side door R", "Upper door L", "Upper door R" };
 
     static readonly List<string> report = new List<string>();
@@ -30,8 +30,6 @@ public static class CastleSetup
         if (AssetDatabase.LoadAssetAtPath<TextAsset>(LinesPath) == null) throw new FileNotFoundException($"Put castle.json at {LinesPath} first.");
         CastleThings.MakeAll();
         RoomProps.Build();
-        BathProps.Build();
-        RoomThings.Build();
 
         // Over the old one, so that the scene keeps its number.
         var scene = EditorSceneManager.OpenScene(HallPath, OpenSceneMode.Single);
@@ -53,8 +51,12 @@ public static class CastleSetup
         var rooms = new Room[RoomNames.Length];
         rooms[Ring.Hall] = hall.GetComponent<Room>();
         for (int i = 1; i < rooms.Length; i++) if (RoomNames[i] != null) rooms[i] = Load(RoomNames[i]);
-        // First the games, so that no vent or carpet lands on their things.
-        foreach (Room room in rooms.Skip(1)) if (room != null) RoomPuzzleSetup.Add(room);
+        // First the scenery, so that no vent or carpet lands on it.
+        RoomScenery.Build(rooms.Where(r => r != null), partner.View.transform);
+
+        LibrarySetup.Add(rooms[3]);
+        // Before the vents and the carpets look for a free place.
+        report.Add(SmallRoomsSetup.Add(rooms, partner.View.transform));
 
         var moving = new GameObject("Castle").AddComponent<Moving>();
         // Only the bedroom stands in its place; the others would stand in it.
@@ -111,8 +113,7 @@ public static class CastleSetup
 
         EditorSceneManager.SaveScene(scene);
         if (!EditorBuildSettings.scenes.Any(s => s.path == ScenePath)) EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(ScenePath, true)).ToArray();
-        int games = rooms.Count(r => r != null && r.GetComponentInChildren<IRoomPuzzle>(true) != null);
-        report.Insert(0, $"{moving.Doors.Length} doors, {moving.Rugs.Length} carpets, {vents.Sum(v => v.Vents.Length)} vents, {games} rooms with a game");
+        report.Insert(0, $"{moving.Doors.Length} doors, {moving.Rugs.Length} carpets, {vents.Sum(v => v.Vents.Length)} vents");
         return string.Join("\n", report);
     }
 
@@ -216,6 +217,8 @@ public static class CastleSetup
         door.transform.SetParent(room.transform, false);
         door.transform.SetPositionAndRotation(at.TransformPoint(0f, 0f, isHall ? -HallLeafIn : -LeafIn), at.rotation);
         (door.Opening, door.ShutsAfter, door.IsOneWay, door.Decides) = (isDining ? new Vector2(2f * DiningPortal.Half - 0.1f, DiningPortal.High) : isHall ? new Vector2(1.8f, 2.9f) : new Vector2(2.4f, 3f), 0f, true, false);
+        // Nobody waits for a door. Only the big ones of the dining hall take their time: they open by themselves.
+        if (!isDining) door.SwingTime = DoorTime;
         door.Voice = Sound(door.gameObject, 2f);
         door.Creaks = Enumerable.Range(1, 3).Select(i => Clip($"Creak {i}")).ToArray();
         (door.Thud, door.Rattle) = (Clip("Door shuts"), Clip("Door handle"));
@@ -303,16 +306,7 @@ public static class CastleSetup
         Add(Named(Named(rooms[1].transform, "Bedroom rug"), "Corner"), 150f, Under.Stain);
         Add(Named(rooms[9].transform, "Runner corner"), 150f, Under.Stain);
 
-        Transform bent = Named(rooms[7].transform, "Runner corner");
-        Add(bent, 150f, Under.Scratches);
-        Transform spot = Named(rooms[7].transform, "Lift the carpet");
-        Transform words = new GameObject("Scratches", typeof(MeshFilter), typeof(MeshRenderer)).transform;
-        words.SetParent(rooms[7].transform, false);
-        words.SetPositionAndRotation(spot.position + Vector3.up * 0.012f, spot.rotation * Quaternion.Euler(90f, 0f, 0f));
-        words.GetComponent<MeshFilter>().sharedMesh = Scratches();
-        words.GetComponent<MeshRenderer>().sharedMaterial = Model.Clay();
-
-        (Room room, Vector3 place, float turn) = FreeFloor(new[] { rooms[3], rooms[6], rooms[9], rooms[8], rooms[5], rooms[11] }, V(1.6f, 0f, 1.1f));
+        (Room room, Vector3 place, float turn) = FreeFloor(new[] { rooms[3], rooms[9], rooms[8], rooms[5], rooms[11] }, V(1.6f, 0f, 1.1f));
         Transform whole = Put("Rug", room.transform);
         whole.SetPositionAndRotation(room.transform.TransformPoint(place), room.transform.rotation * Quaternion.Euler(0f, turn, 0f));
         Transform hatch = Put("Rug hatch", whole);
@@ -321,24 +315,6 @@ public static class CastleSetup
         (last.Lid, last.Rope) = (Named(hatch, "Lid"), Named(hatch, "Rope").gameObject);
         report.Add($"The carpet with the hatch lies in {room.Name} at {place}, turned {turn}");
         return rugs.ToArray();
-    }
-
-    static Mesh Scratches()
-    {
-        var ink = new Ink(23);
-        const float size = 0.011f;
-        ink.Write(Pen.Nobody, "NEVER", new Vector2(-0.17f, 0.17f), size, 1f);
-        ink.Write(Pen.Nobody, "LEFT", new Vector2(-0.13f, 0.06f), size, 1f);
-        // An arrow to where they are not, and two strokes through it.
-        ink.Line(Pen.Nobody, new Vector2(-0.12f, -0.11f), new Vector2(0.13f, -0.1f), 0.007f, 0.004f);
-        ink.Line(Pen.Nobody, new Vector2(0.07f, -0.07f), new Vector2(0.13f, -0.1f), 0.007f, 0.002f);
-        ink.Line(Pen.Nobody, new Vector2(0.07f, -0.14f), new Vector2(0.13f, -0.1f), 0.007f, 0.002f);
-        ink.Line(Pen.Nobody, new Vector2(-0.04f, -0.06f), new Vector2(0.03f, -0.15f), 0.008f, 0.003f);
-        ink.Line(Pen.Nobody, new Vector2(-0.05f, -0.15f), new Vector2(0.04f, -0.06f), 0.008f, 0.003f);
-        Mesh mesh = ink.ToMesh(null);
-        AssetDatabase.DeleteAsset(ScratchesPath);
-        AssetDatabase.CreateAsset(mesh, ScratchesPath);
-        return mesh;
     }
 
     // The first place from the middle outwards where nothing stands and the floor is flat. The other rooms lie at the same place, so they are not asked.
@@ -420,9 +396,6 @@ public static class CastleSetup
             return note.gameObject;
         });
 
-        Transform vented = Group("Wall with a vent");
-        Fill(Put("Castle bare wall", vented));
-        Put("Vent", vented).localPosition = V(0f, 1.45f, 0.03f);
 
         Transform table = Group("Table");
         Transform top = Put("Side table", table);
@@ -452,7 +425,7 @@ public static class CastleSetup
         nook.Peeper.localPosition = V(-1.08f, 1.52f, 0.3f);
         nook.Eye = Named(nook.Peeper, "Eye");
 
-        nook.Things = new[] { (Nook.Wall, wall), (Nook.Vent, vented), (Nook.Table, table), (Nook.Pyjamas, pyjamas), (Nook.Pillows, pillows), (Nook.Eye, eye) }.Select(t => new NookRoom.Thing { What = t.Item1, Root = t.Item2.gameObject }).ToArray();
+        nook.Things = new[] { (Nook.Wall, wall), (Nook.Table, table), (Nook.Pyjamas, pyjamas), (Nook.Pillows, pillows), (Nook.Eye, eye) }.Select(t => new NookRoom.Thing { What = t.Item1, Root = t.Item2.gameObject }).ToArray();
         return nook;
     }
 
@@ -498,12 +471,14 @@ public static class CastleSetup
         }
         var voices = moving.gameObject.AddComponent<CastleVoices>();
         (voices.Castle, voices.Story, voices.Rooms, voices.Viewer, voices.HostHead) = (moving, evening, vents, viewer, host.Walker.Head);
-        Face bro = FaceOf("4 The gym bro");
+
         voices.Host = Mouth(Speaker.Host, host.Face);
-        voices.Bro = Mouth(Speaker.Bro, bro);
-        voices.Tourist = Mouth(Speaker.Tourist, FaceOf("3 The tiny tourist"));
-        voices.Guest = Mouth(Speaker.Guest, bro);
+        voices.Guest = Mouth(Speaker.Guest, FaceOf("4 The gym bro"));
         faces.gameObject.SetActive(false);
+
+        var own = moving.gameObject.AddComponent<HostChair>();
+        (own.Story, own.Chair) = (evening, Put("Dining hall chair", moving.transform).gameObject);
+        own.Chair.SetActive(false);
     }
 
     // ---- Small things

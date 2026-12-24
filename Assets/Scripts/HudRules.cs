@@ -17,6 +17,15 @@ public static class HudRules
     // How far from the bottom the lines about the hands begin: above the slots, and above the highest subtitle.
     public static float RowsFrom(float lift, int subtitleFont) => Math.Max(lift + Tall, SubtitleLines * subtitleFont * 1.2f + 56f) + Gap;
 
+    const float BelowThing = 46f, BelowDot = 44f;
+
+    // Where the line about a thing goes, from the middle of the screen: just below it, always below the dot, above the highest subtitle and beside the slots.
+    public static Vector2 PromptAt(Vector2 thing, float wide, float high, float aspect, int subtitleFont)
+    {
+        float side = Math.Max(0f, High * aspect / 2f - Wide - 2f * Margin - wide / 2f), lowest = -High / 2f + SubtitleLines * subtitleFont * 1.2f + 56f + Gap + high / 2f;
+        return new Vector2(Math.Clamp(thing.x, -side, side), Math.Clamp(thing.y - BelowThing, lowest, -BelowDot));
+    }
+
     // The hour of the scene, from 0 at noon. The step of the story makes it later. Below 0 there is no watch.
     public static float Hour(string scene, float step) => scene switch
     {

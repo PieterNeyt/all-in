@@ -233,13 +233,13 @@ public static class TryTwo
                 else Lay(dinner, now, me, body);
                 break;
             case DinnerStep.Fifth:
-                if (!now.IsFifthOut || now.IsFifthOpen) return;
-                if (me.Physique.IsStrong) Touch(dinner, me, DinnerUse.Sideboard, -1, 0.9f);
-                else if (now.Board > 0.9f) Touch(dinner, me, DinnerUse.Cord, -1, 0.9f);
+                if (!now.IsFifthOut || now.HasKey) return;
+                if (now.Board < DinnerRules.Reachable) Touch(dinner, me, DinnerUse.Sideboard, -1, 0.9f);
+                else if (body == 0) Touch(dinner, me, DinnerUse.Cord, -1, 0.9f);
+                else Touch(dinner, me, DinnerUse.Key, -1, 1.5f);
                 break;
             case DinnerStep.Reward:
-                if (!now.HasKey && now.IsFifthOpen && body == 1) Touch(dinner, me, DinnerUse.Key, -1, 2f);
-                else if (now.HasKey && !dinner.HallDoor.Now.IsLocked)
+                if (now.HasKey && !dinner.HallDoor.Now.IsLocked)
                 {
                     if (!dinner.HallDoor.Now.IsOpen && untilTouch <= 0f)
                     {
@@ -259,7 +259,10 @@ public static class TryTwo
         int held = Array.IndexOf(now.Cards, DinnerState.InHand - body);
         if (held >= 0)
         {
-            Touch(dinner, me, DinnerUse.Chair, DinnerRules.RightChair[held], 1.5f);
+            int guest = DinnerRules.GuestOf[held];
+            // First the board, then the sign below the chair, then the card.
+            if (!now.IsKnown(held)) Touch(dinner, me, DinnerUse.Guest, guest, 1.5f);
+            else Touch(dinner, me, DinnerUse.Chair, now.Right[held], 1.5f);
             return;
         }
         for (int lid = 0; lid < 4; lid++)

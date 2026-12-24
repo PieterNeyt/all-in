@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Three candles above a door. One burns for every room that is solved. When the table may be reached, the flames above the right door are drawn towards it.
+// Three candles above a door. At midnight they burn above the one that leads to the table, and the flames are drawn towards it.
 public class CandleShelf : MonoBehaviour
 {
     const float Lean = 48f;
@@ -11,13 +11,9 @@ public class CandleShelf : MonoBehaviour
 
     void Awake() => seed = transform.GetSiblingIndex() * 3.7f + transform.position.x;
 
-    public void Show(int lit, bool isWay)
+    public void Show(bool isWay)
     {
-        for (int i = 0; i < Flames.Length; i++)
-        {
-            Flames[i].gameObject.SetActive(i < lit);
-            Flames[i].localRotation = Quaternion.identity;
-        }
+        foreach (Transform flame in Flames) flame.gameObject.SetActive(isWay);
         enabled = isWay;
     }
 
@@ -31,8 +27,4 @@ public class CandleShelf : MonoBehaviour
         }
     }
 
-    void OnDisable()
-    {
-        foreach (Transform flame in Flames) flame.localScale = Vector3.one;
-    }
 }

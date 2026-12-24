@@ -67,7 +67,9 @@ public class SettingsPage : Sheet
             if (i == 0) row.Select();
         }
         if (tab == 3) TalkMeter.Add(sheet, First - rows.Length * RowHigh);
-        if (tab == 4) Paper.Button(sheet, "BRIGHTNESS WITH A PICTURE", new Vector2(0f, First - rows.Length * RowHigh - 6f), new Vector2(420f, 40f), () => Cover(BrightnessPage.Open));
+        if (tab != 4) return;
+        Paper.Button(sheet, "BRIGHTNESS WITH A PICTURE", new Vector2(0f, First - rows.Length * RowHigh - 6f), new Vector2(420f, 40f), () => Cover(BrightnessPage.Open));
+        SizeLine.Add(sheet, First - rows.Length * RowHigh - 46f);
     }
 }
 

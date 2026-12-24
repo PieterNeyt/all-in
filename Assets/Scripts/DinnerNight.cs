@@ -6,7 +6,7 @@ using UnityEngine;
 [DefaultExecutionOrder(33)]
 public class DinnerNight : MonoBehaviour
 {
-    const float RisesFor = 1.7f, SeatHigh = 0.74f, ChairBack = 0.45f, BackAfter = 1.9f, Shakes = 0.9f, Hops = 0.62f, DustFalls = 2f, Bucks = 0.9f, Refuses = 0.45f, Slides = 1.1f;
+    const float RisesFor = 1.7f, SeatHigh = 0.74f, ChairBack = 0.45f, BackAfter = 1.9f, Shakes = 0.9f, Hops = 0.62f, DustFalls = 2f, Bucks = 0.9f, Refuses = 0.45f, Slides = 1.1f, Compares = 6f;
     static float TablePower = 45f, FifthPower = 60f, PlacePower = 1.6f, SlamShake = 3.2f;
 
     public DinnerTable Table;
@@ -23,6 +23,9 @@ public class DinnerNight : MonoBehaviour
     // The candle beside a card that lies right; in the order of the cards.
     public Transform[] PlaceFlames;
     public Light TableLight, FifthLight;
+    // After a mistake: on the sign of that chair and on the guest of that card, so that both can be compared.
+    public Light[] WrongLights;
+    public Transform[] ChairSigns, Boards;
 
     float[] full, hops;
     Vector3[] places;
@@ -34,7 +37,7 @@ public class DinnerNight : MonoBehaviour
     bool isLaughing, isShaking, isAnswered;
 
     // Unpacked at the start, because nothing may stutter when he laughs and slams the door.
-    public static readonly string[] Sounds = { "Throne scrapes", "Host laughs", "Hall door slams", "Armours rattle", "Cutlery", "Pip shrieks", "Door lock", "Host behind the door once", "Host behind the door twice", "Host behind the door again", "Castle moves", "Blink" };
+    public static readonly string[] Sounds = { "Throne scrapes", "Host laughs", "Hall door slams", "Armours rattle", "Cutlery", "Pip shrieks", "Door lock", "Host behind the door once", "Host behind the door twice", "Host behind the door again", "Castle moves", "Blink", "Chandelier drops" };
     static readonly string[] Answers = { "Host behind the door once", "Host behind the door twice", "Host behind the door again" };
     // The fourth mistake, or he sits down before your eyes: for a second nothing burns.
     bool IsOut => sinceOut < 1.2f || State.Mistakes == 4 && sinceWrong > DinnerLaugh.Answers && sinceWrong < DinnerLaugh.Answers + 1.2f;
@@ -96,7 +99,7 @@ public class DinnerNight : MonoBehaviour
         int lies = now.CountRight();
         for (int i = 0; i < 4; i++)
         {
-            int seat = DinnerRules.RightChair[i];
+            int seat = now.Right[i];
             if (now.Cards[i] != seat || before.Cards[i] == seat || now.Step != DinnerStep.Puzzle) continue;
             sinceRight[i] = 0f;
             // One tone higher for every guest that sits.
@@ -129,9 +132,26 @@ public class DinnerNight : MonoBehaviour
         HostChair.localPosition = Vector3.Lerp(HostChair.localPosition, hostChair + Vector3.forward * (isPushed ? ChairBack : 0f), 1f - Mathf.Exp(-5f * delta));
         MoveChairs(delta);
         if (sinceWrong < Refuses + Slides && refused >= 0) SlideBack(Cards[refused], PlaceCards[State.Refused], LidPlates[Array.IndexOf(State.Under, refused)]);
+        Compare();
         if (!isAnswered && sinceWrong > DinnerLaugh.Answers) Answer();
         Jump();
         Rattle();
+    }
+
+    // Both signs beat together, long enough to look from one to the other.
+    void Compare()
+    {
+        bool isOn = sinceWrong < Compares && refused >= 0 && !IsOut;
+        float beat = isOn ? 0.5f - 0.5f * Mathf.Cos(sinceWrong * 6f) : 0f;
+        for (int i = 0; i < ChairSigns.Length; i++) ChairSigns[i].localScale = Vector3.one * (isOn && i == State.Refused ? 1f + 0.35f * beat : 1f);
+        foreach (Light lamp in WrongLights) lamp.enabled = isOn;
+        if (!isOn) return;
+        int guest = DinnerRules.GuestOf[refused];
+        // Every guest hangs there twice: the one that is closest.
+        Transform one = Boards[guest], two = Boards[guest + 4], board = (one.position - View.position).sqrMagnitude < (two.position - View.position).sqrMagnitude ? one : two;
+        WrongLights[0].transform.position = ChairSigns[State.Refused].position - ChairSigns[State.Refused].forward * 0.45f;
+        WrongLights[1].transform.position = board.position + Vector3.down * 0.27f + (View.position - board.position).normalized * 0.55f;
+        foreach (Light lamp in WrongLights) lamp.intensity = PlacePower * (0.6f + 2.4f * beat);
     }
 
     // It lies there for a moment, and then goes home over the table.
@@ -195,7 +215,7 @@ public class DinnerNight : MonoBehaviour
         for (int i = 0; i < Lamps.Length; i++) Lamps[i].intensity = full[i] * light;
         Bounce.Power = light;
         TableLight.intensity = Mathf.MoveTowards(TableLight.intensity, State.Play == DinnerPlay.On && State.Step == DinnerStep.Puzzle ? TablePower : 0f, TablePower * 0.8f * delta);
-        FifthLight.intensity = Mathf.MoveTowards(FifthLight.intensity, !State.IsFifthOut || State.HasKey ? 0f : State.IsFifthOpen ? FifthPower * 1.8f : FifthPower, FifthPower * 0.9f * delta);
+        FifthLight.intensity = Mathf.MoveTowards(FifthLight.intensity, !State.IsFifthOut || State.Step > DinnerStep.Reward ? 0f : State.IsFifthOpen ? FifthPower * 1.8f : FifthPower, FifthPower * 0.9f * delta);
         if (IsOut) (TableLight.intensity, FifthLight.intensity) = (0f, 0f);
     }
 
@@ -204,8 +224,8 @@ public class DinnerNight : MonoBehaviour
     {
         for (int i = 0; i < 4; i++)
         {
-            int seat = DinnerRules.RightChair[i];
-            bool isRight = State.Cards[i] == seat;
+            int seat = State.Right[i];
+            bool isRight = State.IsRight(i);
             float t = sinceRight[i] += delta;
             PlaceFlames[i].gameObject.SetActive(isRight && !IsOut);
             if (!isRight) continue;

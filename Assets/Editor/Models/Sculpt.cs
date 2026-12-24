@@ -178,6 +178,12 @@ public class Sculpt
 
     public void Tube(Paint paint, float radius, int sides, params Vector3[] path) => Tube(paint, path, _ => radius, sides);
 
+    // Paints over what is there from this point on.
+    public void Shade(int from, Func<Vector3, Vector3, Color, Color> how)
+    {
+        for (int i = from; i < points.Count; i++) colors[i] = how(points[i], normals[i], colors[i]);
+    }
+
     public int Count => points.Count;
 
     public List<Vector3> Points => points;

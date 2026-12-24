@@ -6,7 +6,7 @@ using UnityEngine;
 // The few things that only the scares need: a hand, half a face, the chain above the chandelier, and four portraits that look the other way.
 public static class ScareModels
 {
-    static readonly Paint Pale = Paint.Of("#c9c2ae", 0.4f), Glove = Paint.Of("#eae6da", 0.15f), Hollow = Paint.Of("#0d090a", 0.3f), White = Paint.Of("#efe9d2", 0.7f, 0f, 0.25f), Ink = Paint.Of("#050405", 0.6f), Tooth = Paint.Of("#d8cda0", 0.5f), Iron = Paint.Of("#24232a", 0.5f, 0.65f);
+    static readonly Paint Pale = Paint.Of("#c9c2ae", 0.4f), Glove = Paint.Of("#a8a293", 0.06f).Worn(Pattern.Cloth, 0.6f, 6f), Hollow = Paint.Of("#0d090a", 0.3f), White = Paint.Of("#efe9d2", 0.7f, 0f, 0.25f), Ink = Paint.Of("#050405", 0.6f), Tooth = Paint.Of("#d8cda0", 0.5f), Iron = Paint.Of("#24232a", 0.5f, 0.65f);
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
@@ -17,7 +17,7 @@ public static class ScareModels
     static GameObject Hand()
     {
         var model = new Model("Scare hand");
-        model.Part("Hand", null, Vector3.zero, People.Hand(Glove, 1f), Quaternion.LookRotation(Vector3.left, Vector3.back));
+        model.Part("Hand", null, Vector3.zero, People.Glove(Glove, 1f), Quaternion.LookRotation(Vector3.left, Vector3.back));
         var sleeve = new Sculpt();
         new Volume().Limb(V(0f, 0.005f, -0.05f), V(0f, 0.02f, -0.42f), 0.044f, 0.052f).Limb(V(0f, 0.02f, -0.42f), V(0f, 0.04f, -0.85f), 0.052f, 0.06f).Skin(sleeve, Visitor.Cloth, 0.022f);
         new Volume().Limb(V(0f, 0.004f, -0.03f), V(0f, 0.005f, -0.055f), 0.05f, 0.05f, 0.005f).Skin(sleeve, Visitor.Gold, 0.016f);

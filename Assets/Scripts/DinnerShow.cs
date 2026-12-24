@@ -5,7 +5,9 @@ using UnityEngine;
 [DefaultExecutionOrder(5)]
 public class DinnerShow : MonoBehaviour
 {
-    const float LidOpen = -78f, TipBack = -52f, TipTime = 4.5f, Away = 1.7f, CardLies = 0.054f, CardLarge = 1.8f, Ajar = 9f, WideAjar = 52f, FifthRide = 2.2f;
+    const float LidOpen = -78f, TipBack = -52f, TipTime = 2.2f, Away = 1.7f, CardLies = 0.081f, CardLarge = 1.8f, Ajar = 9f, WideAjar = 52f, FifthRide = 2.2f;
+    // How far the chandelier comes down: low enough for the shortest arm, just above the candles on the table.
+    const float DropBy = 1.4f, Sways = 2.2f, Hangs = 15f, NudgeTime = 2.4f;
     static readonly Vector3 BackFeet = new Vector3(0f, 0f, -0.33f);
 
     public DinnerTable Table;
@@ -17,9 +19,14 @@ public class DinnerShow : MonoBehaviour
     // On the plates of the big one, the nerd, the tourist and the bro.
     public Transform[] MealCovers, Meats;
     public Renderer[] Soot;
+    public Transform Chandelier;
+    // The sign beside every guest of the chandelier, and what all signs look like: the castle picks other chairs every evening.
+    public MeshFilter[] BoardSigns;
+    public Collider[] Touches;
+    public Mesh[] SignMeshes;
     // One candlestick after the other.
     public Transform[] Candles;
-    public Transform HostPlates, Snorer, Cap, Board, Cord, FifthBoard, FifthCover, FifthKey, HostCard;
+    public Transform HostPlates, Snorer, Board, Cord, FifthBoard, FifthCover, FifthKey, HostCard;
     public GameObject[] HiddenVents;
     // On the back of every chair.
     public GameObject[] LitSigns;
@@ -39,9 +46,11 @@ public class DinnerShow : MonoBehaviour
     Collider[][] solids;
     CharacterController[] people;
     bool[] loose;
-    Vector3 board, cord, fifth;
+    Vector3 board, cord, fifth, chandelier;
+    Quaternion hangs;
+    Quaternion[] boards;
     float[] tips, slides, gaps, helmetTurn, helmetWish;
-    float untilHelmet = 12f, breath, sinceStrike = 1000f, crack, fifthOut, cordPulled, turned, tipping;
+    float untilHelmet = 12f, breath, sinceStrike = 1000f, crack, fifthOut, cordPulled, turned, tipping, sinceDrop, sinceNudge = 100f;
     int near = -1;
 
     DinnerState State => Table.State;
@@ -61,6 +70,8 @@ public class DinnerShow : MonoBehaviour
         }
         (tips, slides, gaps, helmetTurn, helmetWish) = (new float[Chairs.Length], new float[Chairs.Length], new float[Chairs.Length], new float[Helmets.Length], new float[Helmets.Length]);
         (board, cord, fifth) = (Board.localPosition, Cord.localPosition, FifthBoard.localPosition);
+        (chandelier, hangs) = (Chandelier.localPosition, Chandelier.localRotation);
+        boards = Array.ConvertAll(Touches, t => t.transform.parent.localRotation);
         foreach (GameObject part in HiddenVents) part.SetActive(false);
         Table.Told += Tell;
     }
@@ -73,8 +84,10 @@ public class DinnerShow : MonoBehaviour
     void Tell(DinnerState before)
     {
         DinnerState now = State;
+        for (int i = 0; i < BoardSigns.Length; i++) BoardSigns[i].sharedMesh = SignMeshes[now.Right[Array.IndexOf(DinnerRules.GuestOf, i % 4)]];
         if (before == null)
         {
+            (sinceDrop, sinceNudge) = (Hangs - 0.5f, 100f);
             for (int i = 0; i < Soot.Length; i++) Soot[i].enabled = (now.Wiped & 1 << i) == 0;
             (turned, fifthOut, crack) = (now.IsFifthOut ? 1f : 0f, now.IsFifthOut ? 1f : 0f, now.Crack == 2 ? WideAjar : now.Crack == 1 ? Ajar : 84f);
             CrackSlab.enabled = now.Crack > 0;
@@ -104,7 +117,17 @@ public class DinnerShow : MonoBehaviour
             tipping = TipTime;
             Play("Creak", Chairs[now.Tipped].position);
         }
-        if (now.Offered >= 0 && now.Offered != before.Offered) Play("Creak", Chairs[now.Offered].position);
+        if (now.IsDropped && !before.IsDropped)
+        {
+            sinceDrop = 0f;
+            Play("Chandelier drops", Chandelier.position + Vector3.down * 6f);
+            Play("Armours rattle", Helmets[0].position);
+        }
+        if (now.Nudges > before.Nudges)
+        {
+            sinceNudge = 0f;
+            Play(now.Nudged == DinnerPart.Lid ? "Cutlery" : "Creak", PlaceOfNudge);
+        }
         if (now.Mistakes > before.Mistakes) Play("Blink", Candles[Mathf.Min(now.Mistakes - 1, Candles.Length - 1)].position, 0.6f);
         if (now.IsFifthOut && !before.IsFifthOut)
         {
@@ -115,10 +138,10 @@ public class DinnerShow : MonoBehaviour
         if (now.Rings > before.Rings) Play("Bell cord", Cord.position);
         if (now.Pulls > before.Pulls)
         {
-            cordPulled = 1f;
+
             Play("Bell cord", Cord.position);
         }
-        if (now.IsFifthOpen && !before.IsFifthOpen) Play("Dome lifted", FifthCover.position);
+        if (now.IsFifthOpen != before.IsFifthOpen) Play(now.IsFifthOpen ? "Dome lifted" : "Lid shuts", FifthCover.position);
         if (now.HasKey && !before.HasKey) Play("Key picked up", FifthKey.position);
         if (now.Crack != before.Crack) CrackSlab.enabled = now.Crack > 0;
         if (now.Crack == 1 && before.Crack == 0) FriendsDoor.Widest = crack = Ajar;
@@ -129,19 +152,26 @@ public class DinnerShow : MonoBehaviour
     void Update()
     {
         float delta = Time.deltaTime;
+        sinceNudge += delta;
+        MoveChandelier(delta);
         MoveChairs(delta);
         MoveCards();
         TurnHelmets(delta);
         Breathe();
 
-        for (int i = 0; i < Covers.Length; i++) Lift(Covers[i], State.Lids[i]);
-        foreach (Transform cover in MealCovers) Lift(cover, State.AreMealsOpen);
-        Lift(FifthCover, State.IsFifthOpen);
+        for (int i = 0; i < Covers.Length; i++)
+        {
+            float shivers = Mathf.Abs(Shiver(DinnerPart.Lid, i));
+            Lift(Covers[i], State.Lids[i] ? 1f : 0.15f * shivers, State.Lids[i] || shivers == 0f ? 4f : 25f);
+        }
+        foreach (Transform cover in MealCovers) Lift(cover, State.AreMealsOpen ? 1f : 0f);
+        // Without a hand on the cord it is already on its way down.
+        Lift(FifthCover, !State.IsFifthOpen ? 0f : State.IsPulled || State.HasKey ? 1f : 0.5f);
         for (int i = 0; i < 2; i++) Shrink(Meats[i], State.AreMealsOpen ? 1f - State.Bites[i] / (float)DinnerRules.Bites : 1f);
         for (int i = 0; i < plates.Length; i++) HostPlates.GetChild(i).gameObject.SetActive(i < State.Stacked);
         for (int i = 0; i < Candles.Length; i++) Candles[i].gameObject.SetActive(State.Mistakes <= i);
         for (int i = 0; i < LitSigns.Length; i++) LitSigns[i].SetActive((State.Signs & 1 << i) != 0);
-        Cap.gameObject.SetActive(State.Cap == 1);
+
         FifthKey.gameObject.SetActive(!State.HasKey);
 
         fifthOut = Mathf.MoveTowards(fifthOut, State.IsFifthOut ? 1f : 0f, delta / FifthRide);
@@ -150,12 +180,37 @@ public class DinnerShow : MonoBehaviour
         FifthBoard.localPosition = fifth + Vector3.forward * (0.75f * (1f - Mathf.SmoothStep(0f, 1f, fifthOut / 0.55f))) + Vector3.down * (0.48f * (1f - Mathf.SmoothStep(0f, 1f, (fifthOut - 0.5f) / 0.5f)));
         Board.localPosition = Vector3.Lerp(Board.localPosition, board + Vector3.forward * (Away * State.Board), Soft(7f));
         // Until the sideboard is gone nobody can reach it.
-        cordPulled = Mathf.MoveTowards(cordPulled, 0f, delta / 0.9f);
-        Cord.localPosition = cord + Vector3.down * (0.16f * Mathf.Sin(cordPulled * Mathf.PI));
+        cordPulled = Mathf.MoveTowards(cordPulled, State.IsPulled ? 1f : 0f, delta / 0.25f);
+        Cord.localPosition = cord + Vector3.down * (0.16f * Mathf.SmoothStep(0f, 1f, cordPulled));
         MoveCrack();
     }
 
-    static void Lift(Transform cover, bool isOpen) => cover.localRotation = Quaternion.Slerp(cover.localRotation, Quaternion.Euler(isOpen ? LidOpen : 0f, 0f, 0f), Soft(4f));
+    // Falls through its chain, stops with a blow and swings out.
+    void MoveChandelier(float delta)
+    {
+        // Hands find a board, but nobody bumps into it.
+        foreach (Collider touch in Touches) foreach (CharacterController person in People) if (person.enabled) Physics.IgnoreCollision(touch, person);
+        sinceDrop += delta;
+        // Still again: nothing to move.
+        if (sinceDrop > Hangs && sinceNudge > NudgeTime + 0.5f) return;
+        float falls = Mathf.Sqrt(DropBy / 4.9f), after = sinceDrop - falls, sways = after < 0f || after > Hangs - 1.5f ? 0f : Sways * Mathf.Exp(-0.35f * after);
+        Chandelier.localPosition = chandelier + Vector3.down * (State.IsDropped ? Mathf.Min(DropBy, 4.9f * sinceDrop * sinceDrop) : 0f);
+        Chandelier.localRotation = Quaternion.Euler(Mathf.Sin(after * 1.2f) * sways, 0f, Mathf.Sin(after * 1.2f) * 0.5f * sways) * hangs;
+        for (int i = 0; i < boards.Length; i++) Touches[i].transform.parent.localRotation = boards[i] * Quaternion.Euler(14f * Shiver(DinnerPart.Board, i % 4), 0f, 0f);
+    }
+
+    // From -1 to 1 for whatever moves to be noticed, 0 for all the rest.
+    float Shiver(DinnerPart part, int which) => sinceNudge < NudgeTime && State.Nudged == part && State.NudgedWhich == which ? Mathf.Sin(sinceNudge * 24f) * (1f - sinceNudge / NudgeTime) : 0f;
+
+    public Vector3 PlaceOfNudge => State.Nudged switch
+    {
+        DinnerPart.Lid => Covers[State.NudgedWhich].position,
+        DinnerPart.Board => Soot[State.NudgedWhich].transform.position,
+        _ => Chairs[State.NudgedWhich].position + Vector3.up,
+    };
+
+    // From 0 to 1.
+    static void Lift(Transform cover, float open, float speed = 4f) => cover.localRotation = Quaternion.Slerp(cover.localRotation, Quaternion.Euler(LidOpen * open, 0f, 0f), Soft(speed));
 
     static void Shrink(Transform meat, float size)
     {
@@ -175,13 +230,14 @@ public class DinnerShow : MonoBehaviour
         return false;
     }
 
+    CharacterController[] People => people ??= Array.ConvertAll(NetStage.Now.Bodies, b => b.GetComponent<CharacterController>());
+
     // Eyes and hands still find it. Every frame, because a body that is put somewhere forgets it.
     void Loosen(int chair, bool isLoose)
     {
         if (!isLoose && !loose[chair]) return;
         loose[chair] = isLoose;
-        people ??= Array.ConvertAll(NetStage.Now.Bodies, b => b.GetComponent<CharacterController>());
-        foreach (CharacterController person in people)
+        foreach (CharacterController person in People)
             if (person.enabled) foreach (Collider solid in solids[chair]) if (solid.enabled) Physics.IgnoreCollision(solid, person, isLoose);
     }
 
@@ -194,15 +250,15 @@ public class DinnerShow : MonoBehaviour
         int closest = -1;
         for (int i = 0; i < Chairs.Length; i++)
         {
-            bool isTaken = Array.IndexOf(State.Seats, i) >= 0 || i == DinnerRules.SeatOfBro || i == DinnerRules.SeatOfTourist;
+            bool isTaken = Array.IndexOf(State.Seats, i) >= 0 || DinnerRules.IsFriends(i);
             // It does not come back onto somebody, and as long as it moves it lets everybody through.
             bool isFilled = !isTaken && IsSomebodyAt(i);
             tips[i] = Mathf.Lerp(tips[i], !isTaken && (i == State.Tipped && tipping > 0f || tips[i] < -Upright && isFilled) ? TipBack : 0f, Soft(6f));
             Loosen(i, !isTaken && (tips[i] < -Upright || turned > 0f && turned < 1f || loose[i] && isFilled));
-            // A chair makes room for whoever comes past, or comes out by itself when it knows better.
-            gaps[i] = Mathf.Lerp(gaps[i], State.Offered == i ? 0.22f : slides[i], Soft(5f));
+            // A chair makes room for whoever comes past, and shivers when it knows better.
+            gaps[i] = Mathf.Lerp(gaps[i], slides[i], Soft(5f));
             // Only empty ones turn away from the table, all together and for everybody to see.
-            Quaternion turn = chairs[i].Turn * Quaternion.Euler(0f, isTaken ? 0f : 180f * Mathf.SmoothStep(0f, 1f, turned), 0f), tip = Quaternion.Euler(tips[i], 0f, 0f);
+            Quaternion turn = chairs[i].Turn * Quaternion.Euler(0f, isTaken ? 0f : 180f * Mathf.SmoothStep(0f, 1f, turned), 0f), tip = Quaternion.Euler(tips[i], 0f, 5f * (Shiver(DinnerPart.Chair, i) + Shiver(DinnerPart.Lay, i)));
             Chairs[i].localRotation = turn * tip;
             Chairs[i].localPosition = chairs[i].Rest + chairs[i].Turn * Vector3.back * gaps[i] + turn * (BackFeet - tip * BackFeet);
             Vector3 off = Chairs[i].position - me;
@@ -240,7 +296,7 @@ public class DinnerShow : MonoBehaviour
             card.gameObject.SetActive(isLaid || State.Lids[Array.IndexOf(State.Under, i)]);
             // Read from the chair, or from the side of the table that has a lid open.
             Quaternion turn = isLaid ? at.rotation * Quaternion.Euler(0f, 180f, 0f) : Quaternion.LookRotation(Vector3.ProjectOnPlane(at.position - View.position, Vector3.up) + Vector3.down * 0.7f);
-            card.SetPositionAndRotation(Vector3.Lerp(card.position, at.position + Vector3.up * (isLaid ? CardLies : 0.09f), Soft(12f)), turn);
+            card.SetPositionAndRotation(Vector3.Lerp(card.position, at.position + Vector3.up * (isLaid ? CardLies : 0.115f), Soft(12f)), turn);
         }
         for (int i = 0; i < PlaceCards.Length; i++) PlaceCards[i].gameObject.SetActive(Array.IndexOf(State.Cards, i) < 0);
         HostCard.gameObject.SetActive(State.HostSeat == DinnerState.HeadOfTable || State.HostSeat < 0);

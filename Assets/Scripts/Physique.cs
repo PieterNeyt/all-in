@@ -4,8 +4,8 @@ using UnityEngine;
 // The two bodies that are played: your size is your hitbox, your eyes and what you can do. All numbers are only here.
 public class Physique
 {
-    // From the floor. Low is how much room you need above the floor when you crouch, High is the highest thing you can touch.
-    public float Eye, Tall, Low, High;
+    // From the floor. Low is how much room you need above the floor when you crouch. What you can touch is the same for both, see TouchRules.
+    public float Eye, Tall, Low;
     // Waist: from the middle of the body to where the chain is tied.
     public readonly float Radius, Waist;
     // In kilos: who drags whom along at the chain.
@@ -13,21 +13,20 @@ public class Physique
     // Pushes heavy things out of the way.
     public readonly bool IsStrong;
 
-    Physique(float eye, float tall, float low, float high, float radius, float waist, float mass, bool isStrong)
+    Physique(float eye, float tall, float low, float radius, float waist, float mass, bool isStrong)
     {
-        (Eye, Tall, Low, High, Radius, Waist, Mass, IsStrong) = (eye, tall, low, high, radius, waist, mass, isStrong);
+        (Eye, Tall, Low, Radius, Waist, Mass, IsStrong) = (eye, tall, low, radius, waist, mass, isStrong);
     }
 
     public static readonly Physique
-        Thin = new Physique(1.76f, 1.95f, 1.15f, 2.6f, 0.22f, 0.15f, 60f, false),
-        Big = new Physique(1.4f, 1.6f, 0.8f, 2.05f, 0.34f, 0.31f, 95f, true);
+        Thin = new Physique(1.76f, 1.95f, 1.15f, 0.22f, 0.15f, 60f, false),
+        Big = new Physique(1.4f, 1.6f, 0.8f, 0.34f, 0.31f, 95f, true);
 
     public static void AddTo(string name, Physique body)
     {
         Tune.Slider($"Player/{name}/Eye height", () => body.Eye, v => body.Eye = v, 0.8f, 2.2f);
         Tune.Slider($"Player/{name}/Tall", () => body.Tall, v => body.Tall = v, 1f, 2.4f);
         Tune.Slider($"Player/{name}/Tall when crouched", () => body.Low, v => body.Low = v, 0.5f, 1.6f);
-        Tune.Slider($"Player/{name}/Reaches up to", () => body.High, v => body.High = v, 1f, 4f);
     }
 
     public static Physique Of(Speaker who) => who switch

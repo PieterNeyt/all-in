@@ -6,6 +6,7 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 // Puts the game of a room on a room that stands in a scene. Everything it adds hangs under "Game", so doing it again starts clean.
+// The castle has no games now (RoomScenery): only the tools below are in use.
 public static class RoomPuzzleSetup
 {
     const string Holder = "Game";
@@ -35,18 +36,18 @@ public static class RoomPuzzleSetup
 
     // ---- Finding
 
-    static Transform[] AllOf(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).Where(t => t.name == name).ToArray();
+    public static Transform[] AllOf(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).Where(t => t.name == name).ToArray();
 
-    static Transform Of(Transform root, string name)
+    public static Transform Of(Transform root, string name)
     {
         Transform[] found = AllOf(root, name);
         return found.Length > 0 ? found[0] : throw new ArgumentException($"{root.name} has no {name}.");
     }
 
-    static Transform Group(Room room, string group) => room.transform.Find(group) ?? throw new ArgumentException($"{room.Name} has no {group}.");
-    static Transform Thing(Room room, string name) => Of(Group(room, "Things"), name);
+    public static Transform Group(Room room, string group) => room.transform.Find(group) ?? throw new ArgumentException($"{room.Name} has no {group}.");
+    public static Transform Thing(Room room, string name) => Of(Group(room, "Things"), name);
     static Transform Spot(Room room, string name) => Of(Group(room, "Spots"), name);
-    static Collider Solid(Room room, string name) => Of(Group(room, "Solid"), name).GetComponent<Collider>();
+    public static Collider Solid(Room room, string name) => Of(Group(room, "Solid"), name).GetComponent<Collider>();
 
     // ---- Making
 
@@ -57,7 +58,7 @@ public static class RoomPuzzleSetup
         return game;
     }
 
-    static Transform Place(Transform parent, string name, Vector3 at, Quaternion turn)
+    public static Transform Place(Transform parent, string name, Vector3 at, Quaternion turn)
     {
         Transform item = new GameObject(name).transform;
         item.SetParent(parent, false);
@@ -65,7 +66,7 @@ public static class RoomPuzzleSetup
         return item;
     }
 
-    static Transform Put(string model, Transform parent, Vector3 at, Quaternion turn)
+    public static Transform Put(string model, Transform parent, Vector3 at, Quaternion turn)
     {
         Transform item = ((GameObject)PrefabUtility.InstantiatePrefab(RoomProps.Load(model))).transform;
         item.SetParent(parent, false);
@@ -73,13 +74,13 @@ public static class RoomPuzzleSetup
         return item;
     }
 
-    static void Touch(GameObject thing, Component game, int number)
+    public static void Touch(GameObject thing, Component game, int number)
     {
         var handle = thing.AddComponent<Handle>();
         (handle.Owner, handle.Number) = (game, number);
     }
 
-    static BoxCollider Box(Transform parent, string name, Vector3 at, Vector3 size, Quaternion turn)
+    public static BoxCollider Box(Transform parent, string name, Vector3 at, Vector3 size, Quaternion turn)
     {
         var box = Place(parent, name, at, turn).gameObject.AddComponent<BoxCollider>();
         box.size = size;
@@ -94,7 +95,7 @@ public static class RoomPuzzleSetup
     }
 
     // Lies over the floor and is only there for the steps.
-    static BoxCollider Ground(Transform parent, Floor floor, Vector3 at, Vector3 size, float turn = 0f)
+    public static BoxCollider Ground(Transform parent, Floor floor, Vector3 at, Vector3 size, float turn = 0f)
     {
         BoxCollider box = Box(parent, floor.ToString(), at, size, Quaternion.Euler(0f, turn, 0f));
         box.isTrigger = true;
@@ -102,7 +103,7 @@ public static class RoomPuzzleSetup
         return box;
     }
 
-    static Written Write(Transform parent, string name, Vector3 at, Quaternion turn, Drawing what, Written.Hand by, string words, float size, float wide)
+    public static Written Write(Transform parent, string name, Vector3 at, Quaternion turn, Drawing what, Written.Hand by, string words, float size, float wide)
     {
         var writing = Place(parent, name, at, turn).gameObject.AddComponent<Written>();
         (writing.What, writing.By, writing.Words, writing.Size, writing.Wide, writing.Clay) = (what, by, words, size, wide, Model.Clay());
@@ -110,7 +111,7 @@ public static class RoomPuzzleSetup
     }
 
     // A paper with something written on it. Read from its -z.
-    static void Note(Transform parent, string name, Vector3 at, Quaternion turn, Vector2 size, Written.Hand by, string words, float letters)
+    public static void Note(Transform parent, string name, Vector3 at, Quaternion turn, Vector2 size, Written.Hand by, string words, float letters)
     {
         Transform paper = Put(RoomProps.Paper, parent, at, turn);
         (paper.name, paper.localScale) = (name, V(size.x, size.y, 1f));
@@ -437,19 +438,25 @@ public static class RoomPuzzleSetup
 
     static void Shrinking(Room room)
     {
-        const float opening = 5.7f, gap = 0.5f, pair = 0.36f, last = -3.5f * pair;
+        const float opening = 5.7f, gap = 0.5f;
         var game = Game<ShrinkingGame>(room);
         Vector3 before = V(0f, 0f, opening + gap + RoomProps.CrateHalf);
         game.From = Place(game.transform, "Crate stands", before, Quaternion.identity);
         game.To = Place(game.transform, "Crate goes", before + V(-1.25f, 0f, 0.3f), Quaternion.identity);
         game.Crate = Put(RoomProps.Crate, game.transform, before, Quaternion.identity);
         Box(game.Crate, "Touch", Vector3.up * RoomProps.CrateHalf, Vector3.one * RoomProps.CrateHalf * 2f, game, 0);
-        // The last two places of the row are still free.
+        Shoes(room);
+        Ground(game.transform, Floor.Carpet, V(0f, 0.05f, -1.4f), V(1.4f, 0.2f, 13.6f));
+    }
+
+    // The last two places of the row are still free.
+    public static void Shoes(Room room)
+    {
+        const float pair = 0.36f, last = -3.5f * pair;
         Transform shoes = Thing(room, "Shoe row");
         Quaternion onFloor = Quaternion.LookRotation(Vector3.down, Vector3.forward);
         Write(shoes, "Place for the thin one", V(last - pair, 0.012f, 0f), onFloor, Drawing.Soles, Written.Hand.Faded, "46", 0f, 0f);
         Write(shoes, "Place for the big one", V(last - pair * 2f, 0.012f, 0f), onFloor, Drawing.Soles, Written.Hand.Faded, "41", 0f, 0f);
-        Ground(game.transform, Floor.Carpet, V(0f, 0.05f, -1.4f), V(1.4f, 0.2f, 13.6f));
 
         // Low enough to step over, high enough to look at.
         var row = Place(shoes, "New shoes", V(last - pair * 1.5f, 0f, 0f), Quaternion.identity).gameObject.AddComponent<ShrinkingShoes>();

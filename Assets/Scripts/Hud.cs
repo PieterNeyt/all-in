@@ -8,7 +8,7 @@ public class Hud : MonoBehaviour
 {
     // Everything else on the screen goes over it.
     public const int Order = -2;
-    const float TogetherAt = 270f, Raised = 5f, PromptAt = -72f, LessonLasts = 7f, LessonRest = 25f;
+    const float TogetherAt = 270f, Raised = 5f, PromptGlides = 14f, LessonLasts = 7f, LessonRest = 25f;
 
     // One frame on the paper, with a drawing that is only made again when it changes.
     class Frame
@@ -51,6 +51,8 @@ public class Hud : MonoBehaviour
     readonly KeyLine[] rows = new KeyLine[5];
     int row;
     float high, untilLesson = 12f;
+    Vector2 promptAt;
+    bool hasPrompt;
     bool isTight;
     (Do what, string words)? lesson;
     NetStage stage;
@@ -87,7 +89,7 @@ public class Hud : MonoBehaviour
         time = Paper.Write(paper.transform, "", 18, Vector2.zero, new Vector2(HudRules.Slot, 26f), TextAnchor.MiddleCenter, Paper.Ink);
 
         together = new KeyLine("Together", page.transform, new Vector2(0f, TogetherAt), 19);
-        prompt = new KeyLine("Prompt", page.transform, new Vector2(0f, PromptAt), 20);
+        prompt = new KeyLine("Prompt", page.transform, Vector2.zero, 20);
         for (int i = 0; i < rows.Length; i++) rows[i] = new KeyLine("Hands", corner, Vector2.zero, 16, 1f);
         page.SetActive(false);
     }
@@ -107,7 +109,7 @@ public class Hud : MonoBehaviour
         if (page.activeSelf != (stage != null)) page.SetActive(stage != null);
         if (stage == null) return;
         Player me = stage.Me;
-        prompt.Show(me.Line != "" ? me.Line : me.Told, me.About);
+        ShowPrompt(me);
         float hour = Hour();
         bool isShown = me.HasControl && (carrying != null || hour >= 0f);
         if (corner.gameObject.activeSelf != isShown) corner.gameObject.SetActive(isShown);
@@ -117,6 +119,24 @@ public class Hud : MonoBehaviour
         ShowTime(hour);
         ShowThings();
         ShowHands();
+    }
+
+    // Near the thing itself. It glides along, so that it can be read while somebody moves.
+    void ShowPrompt(Player me)
+    {
+        string line = me.Line != "" ? me.Line : me.Told;
+        prompt.Show(line, me.About);
+        float aspect = Screen.width / (float)Screen.height;
+        Vector2 thing = Vector2.zero;
+        if (me.Line != "" && me.Spot != null)
+        {
+            Vector3 seen = stage.View.WorldToViewportPoint(me.Spot.Value);
+            if (seen.z > 0f) thing = new Vector2((seen.x - 0.5f) * aspect, seen.y - 0.5f) * HudRules.High;
+        }
+        Vector2 goes = HudRules.PromptAt(thing, prompt.Wide, prompt.High, aspect, Settings.SubtitleFont);
+        promptAt = hasPrompt ? Vector2.Lerp(promptAt, goes, 1f - Mathf.Exp(-PromptGlides * Time.unscaledDeltaTime)) : goes;
+        hasPrompt = line != "";
+        prompt.Place = promptAt;
     }
 
     void ShowHands()

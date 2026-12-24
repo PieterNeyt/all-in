@@ -11,7 +11,7 @@ public class Story : Teller
     // The friends get this long to walk into their room.
     const float FriendsWalk = 7f;
     // Free time in the hall. Whoever calls him sees him sooner.
-    const float FreeTime = 45f, Soonest = 25f, Upstairs = 1.5f;
+    const float FreeTime = 18f, Soonest = 6f, Upstairs = 1.5f;
     // How long the story waits for friends who cross the hall, and for guests who look at their room.
     const float FriendsCross = 7f, LookingAround = 5f;
 
@@ -32,7 +32,11 @@ public class Story : Teller
     public Door FriendsDoor, BedroomDoor;
     public Chapter From;
 
-    bool arePlaying;
+    protected override bool MayBeHeard(Speaker who)
+    {
+        INpc friend = StoryLinks.Friends.Find(f => f.Who == who);
+        return friend == null || NpcCast.IsInTheOpen(Players, friend);
+    }
 
     // Called once on the machine that decides, when everybody can walk.
     public override void Begin()
@@ -113,10 +117,9 @@ public class Story : Teller
     // The friends keep themselves busy while the players look around, and then it gets too quiet.
     IEnumerator Arrive()
     {
-        arePlaying = true;
+
         Coroutine playing = StartCoroutine(PlayAround());
-        // Everybody gets to the last squat, unless he is called.
-        for (float t = 0f; (t < FreeTime || arePlaying) && !(t > Soonest && IsCalled); t += Time.deltaTime) yield return null;
+        for (float t = 0f; t < FreeTime && !(t > Soonest && IsCalled); t += Time.deltaTime) yield return null;
         StopCoroutine(playing);
         Interrupt();
         yield return Quiet();
@@ -145,8 +148,7 @@ public class Story : Teller
         yield return new WaitForSeconds(0.5f);
         Send(AtCases, NpcAct.Pictures, NpcAct.Squats, 20f);
         Say("squats", 0.9f);
-        yield return Quiet();
-        arePlaying = false;
+
     }
 
     void Send(Transform[] places, NpcAct tourist, NpcAct bro, float seconds)
@@ -178,8 +180,8 @@ public class Story : Teller
         yield return Quiet();
         Send(AtWelcome, NpcAct.Hips, NpcAct.Squats, 40f);
         yield return FaceNearest();
+        // He tells the rest on the way.
         Say("rules", 0.6f);
-        yield return Quiet();
     }
 
     IEnumerator GoUpstairs()

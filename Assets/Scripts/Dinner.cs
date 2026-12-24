@@ -1,15 +1,18 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // From the twelfth stroke to the cellar. Decides when what happens; what can be touched is in DinnerTable.
 public class Dinner : Teller, IHinted
 {
-    static float LongSilence = 3.6f, EatsFor = 34f, ToastWaits = 15f, WearyAfter = 20f, WearyFor = 12f, IdleAfter = 60f;
-    const float HeldAtMost = 5.6f, Hint1 = 15f, Hint2 = 40f, Hint3 = 75f, NearFront = -11f, Low = 0.6f, ChatRest = 2.5f, StaredAt = 9f;
+    static float LongSilence = 3.6f, EatsFor = 34f, ToastWaits = 9f, WearyAfter = 20f, WearyFor = 12f, IdleAfter = 55f;
+    // The first hint is a remark of a friend, the second one plain words. After that the castle points and helps (DinnerRules).
+    const float HeldAtMost = 5.6f, Hint1 = 12f, Hint2 = 25f, NearFront = -11f, ChatRest = 2.5f, StaredAt = 5f, Lingers = 8f;
 
     public DinnerTable Table;
+    public DinnerShow Show;
     public DinnerBodies Bodies;
     public Npc Tourist, Bro;
     public Door HallDoor, FriendsDoor;
@@ -24,7 +27,8 @@ public class Dinner : Teller, IHinted
     // The chair that somebody sat down on without being seen.
     int taken;
     float alone, sinceTaken = 100f;
-    bool wantsOut;
+    bool wantsOut, hasTipped, hasWiped;
+    DinnerMate mate;
 
     DinnerState Now => Table.State;
     DinnerRules Rules => Table.Rules;
@@ -40,30 +44,36 @@ public class Dinner : Teller, IHinted
     {
         DinnerStep.Table => Now.Seats[Array.IndexOf(Net.Bodies, Net.Me)] < 0 ? "There are two empty plates in the middle of the table" : "",
         DinnerStep.Toast => $"{Prompts.Key(Do.Forward)} Stand up and leave the table",
-        DinnerStep.Puzzle => PuzzleHint,
-        DinnerStep.Fifth => !Now.IsFifthOut ? "" : Now.Board < 0.9f ? "Something rings behind the sideboard. The big one can push it" : "One keeps pushing, the other pulls the cord",
-        DinnerStep.Reward => Now.HasKey ? "" : "There is a key under the fifth lid",
+        DinnerStep.Puzzle => Now.IsDropped ? PuzzleHint(Array.IndexOf(Net.Bodies, Net.Me)) : "",
+        DinnerStep.Fifth => Now.IsFifthOut ? FifthHint : "",
+        DinnerStep.Reward => "The key fits the door you came through",
         DinnerStep.WayBack => "The key fits the door you came through. The great hall has left: now it is a corridor, with your room at the end",
         DinnerStep.Goodnight => "Your friends stop at their door, in the corridor",
         DinnerStep.Sleep => "You are so tired. There is a bed in your room",
         _ => "",
     };
 
-    string PuzzleHint
+    // The next thing to do for one guest, and nothing about the rest.
+    string PuzzleHint(int body)
     {
-        get
+        int card = Now.CardFor(body);
+        if (card < 0) return "Lift the lids on the table. Below each lies a card";
+        string guest = DinnerRules.Pictures[card], sign = DinnerRules.Signs[Now.Right[card]];
+        return Now.PartFor(body) switch
         {
-            bool isBig = Net.Me.Physique.IsStrong, isClean = Array.TrueForAll(DinnerRules.GuestOf, g => (Now.Wiped & (1 << g | 1 << g + 4)) != 0);
-            if (!Array.TrueForAll(Now.Lids, l => l)) return "Lift the lids on the table";
-            if (isBig && Now.Tips < 3) return "Tip an empty chair over. There is a sign below";
-            if (!isBig && !isClean) return "Climb on a chair, then on the table. Wipe the chandelier";
-            return $"{Now.CountRight()} of 4 cards lie right. " + "Every guest on the chandelier has a sign. Lay the card at the chair with the same sign";
-        }
+            DinnerPart.Card => $"Take the card with the {guest}",
+            DinnerPart.Board => $"Wipe the boards of the chandelier. One of them shows the {guest}, and the sign of the chair",
+            DinnerPart.Chair => $"The {guest} belongs at the {sign}. Look under the chairs for that sign",
+            _ => $"Put the card with the {guest} at the chair with the {sign}",
+        };
     }
+
+    string FifthHint => Now.Board < DinnerRules.Reachable ? "The bell rings behind the sideboard. Push it aside" : Now.Pulls == 0 ? "Pull the cord that hung behind the sideboard" : "The last lid is up as long as somebody holds the cord. The other one takes the key";
 
     public override void Begin()
     {
         friends.AddRange(new[] { Tourist, Bro });
+        mate = new DinnerMate(Table);
         foreach (DinnerStep step in Enum.GetValues(typeof(DinnerStep))) Tune.Button($"Dinner/Go to/{(int)step} {step}", () => Jump(step), this);
         Tune.Button("Dinner/Go to/1 Fetched, because you were late", () => { Carried.WereLate = true; Jump(DinnerStep.Midnight); }, this);
         Tune.Text("Dinner/Step", () => ((DinnerStep)State.Step).ToString(), this);
@@ -94,15 +104,16 @@ public class Dinner : Teller, IHinted
         if (isPuzzled)
         {
             now.Lids = new[] { true, true, true, true };
-            now.Cards = (int[])DinnerRules.RightChair.Clone();
-            (now.Wiped, now.Cap) = (255, 2);
+            (now.Wiped, now.IsDropped) = (255, true);
         }
-        (now.IsFifthOut, now.IsFifthOpen) = (step > DinnerStep.Fifth, step > DinnerStep.Fifth);
+        (now.IsFifthOut, now.IsFifthOpen, now.HasKey) = (step > DinnerStep.Fifth, step > DinnerStep.Fifth, step > DinnerStep.Fifth);
         now.Board = step > DinnerStep.Fifth ? 1f : 0f;
-        (now.HasKey, now.IsSnoring) = (step > DinnerStep.Reward, step <= DinnerStep.Reward);
+        now.IsSnoring = step <= DinnerStep.Reward;
         now.Crack = step > DinnerStep.Goodnight ? 1 : 0;
         if (step == DinnerStep.Drugged) now.Seats = new[] { DinnerState.BedRight, DinnerState.BedLeft };
         Table.Begin(now);
+        // Only now the castle has chosen the chairs of tonight.
+        if (isPuzzled) Table.Change(s => (s.Cards, s.Signs) = ((int[])s.Right.Clone(), s.Right.Sum(chair => 1 << chair)));
         SeatHost();
         foreach (Door door in WayDoors) door.Lock(false);
         HallDoor.ShutsAfter = DoorWaits;
@@ -132,7 +143,7 @@ public class Dinner : Teller, IHinted
 
     IEnumerator Stop()
     {
-        for (float t = 0f; !IsAnybodyIn(Entrance) && !IsAnybodyIn(Arched); t += Time.deltaTime)
+        for (float t = 0f; !HasLeft; t += Time.deltaTime)
         {
             if (t > 20f)
             {
@@ -141,6 +152,8 @@ public class Dinner : Teller, IHinted
             }
             yield return null;
         }
+        // They leave together, but whoever does not come does not hold up the end.
+        for (float t = 0f; t < Lingers && !Players.TrueForAll(IsOutside); t += Time.deltaTime) yield return null;
         Table.Change(s => s.IsContinued = true);
         while (true) yield return null;
     }
@@ -216,6 +229,7 @@ public class Dinner : Teller, IHinted
 
     protected override void Watch()
     {
+        if (Net.Partner.enabled && State.Step >= (int)DinnerStep.Puzzle && State.Step <= (int)DinnerStep.Reward) mate.Step(Time.deltaTime);
         // Once they think for themselves again they also look for themselves.
         if (State.Step >= (int)DinnerStep.WayBack || Net.Cast.enabled) return;
         SeeWhoSits();
@@ -223,7 +237,8 @@ public class Dinner : Teller, IHinted
         bool isNew = sinceTaken < 4f;
         // The bro cannot take his eyes off the head of the table.
         Look(Bro, isNew ? sitter : State.IsHostHere ? State.HostAt + Vector3.up * 1.45f : Net.Me.Eye.position);
-        Look(Tourist, isNew ? sitter : Nearest(Tourist.transform.position).Eye.position);
+        // The tourist sees it first, whatever moved.
+        Look(Tourist, isNew ? sitter : State.Step == (int)DinnerStep.Puzzle && Now.Nudges > 0 && Rules.Idle > Hint2 ? Show.PlaceOfNudge : Nearest(Tourist.transform.position).Eye.position);
         FollowOnChair();
     }
 
@@ -232,9 +247,8 @@ public class Dinner : Teller, IHinted
         sinceTaken += Time.deltaTime;
         for (int i = 0; i < wasRight.Length; i++)
         {
-            int seat = DinnerRules.RightChair[i];
-            bool isRight = Now.Cards[i] == seat;
-            if (isRight && !wasRight[i]) (taken, sinceTaken) = (seat, 0f);
+            bool isRight = Now.IsRight(i);
+            if (isRight && !wasRight[i]) (taken, sinceTaken) = (Now.Right[i], 0f);
             wasRight[i] = isRight;
         }
     }
@@ -480,7 +494,7 @@ public class Dinner : Teller, IHinted
         yield return new WaitForSeconds(3.4f);
         State.IsHushed = false;
         Table.Change(s => s.Play = DinnerPlay.On);
-        Table.Hint("Four cards are hidden under the lids. Each belongs at one chair", 9f);
+
         Say("dinner.rooms", 0.3f);
     }
 
@@ -525,7 +539,15 @@ public class Dinner : Teller, IHinted
     IEnumerator SetTheTable()
     {
         Rules.News.Clear();
+        (hasTipped, hasWiped) = (false, false);
+        // The castle shows once how it goes: a card, the same guest on the chandelier, the same sign below a chair. Laying it is theirs.
+        yield return Quiet();
+        yield return new WaitForSeconds(0.4f);
+        Table.Change(s => Rules.Shake());
+        yield return new WaitForSeconds(1.6f);
+        Say("dinner.fallen", 0f);
         Say("dinner.seat", 0.5f);
+        Table.Hint("Give all four cards the right chair", 7f);
         bool isLaid = false;
         while (!isLaid)
         {
@@ -537,15 +559,16 @@ public class Dinner : Teller, IHinted
                     case DinnerNews.Laid: isLaid = true; break;
                     case DinnerNews.Right:
                         Once("dinner.permanent", 0.5f);
-                        Table.Hint($"{Now.CountRight()} of 4 cards lie right", 4f);
+                        Table.Hint($"{Now.CountRight()} of 4 guests have their chair", 4f);
                         break;
                     case DinnerNews.Wrong: yield return PunishWrong(); break;
                     case DinnerNews.HostPlace: if (IsQuiet) Once("dinner.hostplace", 0.4f); break;
                     case DinnerNews.Snored: if (IsQuiet) Once("dinner.notthatone", 0.4f); break;
-                    case DinnerNews.CapBack: Say("dinner.capback", 0.5f); break;
+                    case DinnerNews.Tipped: hasTipped = true; break;
+                    case DinnerNews.Wiped: hasWiped = true; break;
                 }
             }
-            if (Array.IndexOf(Now.Cards, DinnerState.InHand) == 3 || Array.IndexOf(Now.Cards, DinnerState.InHand - 1) == 3) Once("dinner.runsback", 0.6f);
+            if (Now.CardOf(0) == 3 || Now.CardOf(1) == 3) Once("dinner.runsback", 0.6f);
             Chat();
             GiveHints();
             yield return null;
@@ -562,54 +585,43 @@ public class Dinner : Teller, IHinted
         // Everything already started again because of the one before.
         if (mistakes == 0) yield break;
         Interrupt();
+        int card = Rules.WrongCard;
+        string guest = DinnerRules.Pictures[card];
+        Table.Hint($"The {guest} does not belong at the {DinnerRules.Signs[Now.Refused]}. " + (Now.IsKnown(card) ? "Look at the chandelier again" : $"Find the {guest} on the chandelier first"), 7f);
         if (mistakes < 4)
         {
             yield return new WaitForSeconds(DinnerLaugh.Answers + DinnerLaugh.Behind(mistakes).length + 0.4f);
             Say("dinner.wrong" + mistakes, 0f);
             if (mistakes < 3) Once("dinner.closer" + mistakes, 0.5f);
-            if (mistakes == 1) Table.Hint("The card is back under its lid", 5f);
+
             yield break;
         }
         yield return new WaitForSeconds(DinnerLaugh.Answers + 1f);
         Table.Change(s => Rules.StartOver());
         yield return new WaitForSeconds(1.2f);
         Say("dinner.wrong4", 0f);
-        said.Remove("dinner.idle");
-        said.Remove("dinner.pee");
+        Table.Hint("What lies right stays right", 5f);
     }
 
     // About what they do at the table, when nobody said anything for a moment.
     void Chat()
     {
         if (!IsQuiet || Time.time < quietSince + ChatRest) return;
-        if (Now.Tips > 0 && Once("dinner.tipped") || Now.Wiped != 0 && Once("dinner.wiped")) return;
-        if (Array.FindAll(new[] { 0, 1, 2, 3 }, Rules.IsRight).Length == 2) Once("dinner.tworight");
+        if (hasTipped && Once("dinner.tipped") || hasWiped && Once("dinner.wiped")) return;
+        if (Now.CountRight() == 2 && Once("dinner.tworight")) return;
+        if (hasTipped || hasWiped) Once("dinner.shower");
     }
 
     void GiveHints()
     {
-        if (!IsQuiet) return;
-        float busy = Rules.PartTime;
-        switch (Rules.Part)
-        {
-            case 1:
-                if (busy > Hint1 && Once("dinner.lids") || busy > Hint2 && Once("dinner.lift")) return;
-                break;
-            case 2:
-                if (busy > Hint1 && Once("dinner.cap")) Table.Change(s => Rules.DropCap());
-                else if (busy > Hint2 && Once("dinner.foot")) return;
-                else if (busy > Hint3 && said.Add("hint low")) Table.Hint($"The big one at a chair: {Prompts.Key(Do.Use)} hold: Tip it over", 8f);
-                break;
-            case 3:
-                if (busy > Hint1 && Once("dinner.drawings") || busy > Hint2 && Once("dinner.tall")) return;
-                if (busy > Hint3 && said.Add("hint high")) Table.Hint($"{Prompts.Key(Do.Jump)} Jump on a chair, then on the table", 8f);
-                break;
-            case 4:
-                if (busy > Hint2 && said.Add("hint lay")) Table.Hint("The same sign is on the chandelier and under a chair", 8f);
-                break;
-        }
-        if (Rules.Idle > IdleAfter && Once("dinner.idle")) return;
-        if (Rules.Idle > IdleAfter * 1.6f) Once("dinner.pee");
+        // Whoever has a card in the hand is the furthest.
+        int body = Now.CardOf(1) >= 0 && Now.CardOf(0) < 0 ? 1 : 0;
+        DinnerPart part = Now.PartFor(body);
+        if (Rules.Idle > Hint2 && said.Add($"hint {part} {Now.CardFor(body)}")) Table.Hint(PuzzleHint(body), 9f);
+        if (!IsQuiet || Rules.Idle < Hint1) return;
+        if (Once(part switch { DinnerPart.Lid => "dinner.lids", DinnerPart.Card => "dinner.take", DinnerPart.Board => "dinner.drawings", DinnerPart.Chair => "dinner.foot", _ => "dinner.same" })) return;
+        if (Rules.Idle > Hint2 && part == DinnerPart.Lid && Once("dinner.lift")) return;
+        if (Rules.Idle > IdleAfter && !Once("dinner.idle")) Once("dinner.pee");
     }
 
     IEnumerator LayTheFifth()
@@ -618,27 +630,37 @@ public class Dinner : Teller, IHinted
         State.IsHushed = true;
         yield return new WaitForSeconds(1.6f);
         Table.StandUp();
+        Rules.News.Clear();
         // The fifth place comes out at the far end: whoever looks there has the head of the table behind them.
         Table.Change(s => s.IsFifthOut = true);
         yield return SitUnseen();
-        yield return new WaitForSeconds(3f);
+        yield return new WaitForSeconds(1.5f);
         State.IsHushed = false;
         Say("dinner.fifth", 0.8f);
-        yield return Quiet();
-        Rules.News.Clear();
-        float since = Time.time, untilRing = 6f;
-        while (!Now.IsFifthOpen)
+        float since = 0f, untilRing = 8f;
+        string hint = FifthHint;
+        while (!Now.HasKey)
         {
-            while (Rules.News.Count > 0) if (Rules.News.Dequeue() == DinnerNews.CordBack && IsQuiet && !Once("dinner.onthree", 0.4f)) Table.Hint("One keeps pushing, the other pulls the cord", 5f);
-            if (Now.Board > 0f && IsQuiet) Once("dinner.pushed", 0.6f);
-            // It hangs behind the sideboard and rings by itself, until somebody looks there.
-            if ((untilRing -= Time.deltaTime) < 0f)
+            while (Rules.News.Count > 0)
             {
-                untilRing = Now.Board > 0f ? 40f : 16f;
+                DinnerNews news = Rules.News.Dequeue();
+                if (news == DinnerNews.Tried) Once("dinner.tried", 0.5f);
+                if (news == DinnerNews.Fell && !Once("dinner.falls", 0.3f)) Once("dinner.onthree", 0.3f);
+            }
+            if (Now.Board > 0f && IsQuiet) Once("dinner.pushed", 0.6f);
+            // It hangs behind the sideboard and rings by itself, until somebody pulls it.
+            if ((untilRing -= Time.deltaTime) < 0f && Now.Pulls == 0)
+            {
+                untilRing = 12f;
                 Table.Change(s => s.Rings++);
             }
-            if (Time.time - since > Hint2 && said.Add("hint board")) Table.Hint("Something rings behind the sideboard", 6f);
-            if (Time.time - since > Hint3 && said.Add("hint together")) Table.Hint("One keeps pushing, the other pulls the cord", 8f);
+            // Plainer as long as nothing changes.
+            (since, hint) = (hint == FifthHint ? since + Time.deltaTime : 0f, FifthHint);
+            if (since > Hint2)
+            {
+                since = 0f;
+                Table.Hint(FifthHint, 8f);
+            }
             yield return null;
         }
     }
@@ -668,32 +690,24 @@ public class Dinner : Teller, IHinted
 
     IEnumerator Reward()
     {
-        yield return new WaitForSeconds(2f);
-        Say("dinner.photo", 0.9f);
-        yield return Quiet();
-        yield return new WaitForSeconds(1.8f);
-        Say("dinner.tomorrow", 0f);
-        yield return Quiet();
-        // The one that snored has stopped as well.
-        State.IsHushed = true;
-        Table.Change(s => s.IsSnoring = false);
-        yield return new WaitForSeconds(3.8f);
-        State.IsHushed = false;
-        Say("dinner.welldone", 0f);
-        yield return Quiet();
-        float waited = 0f;
-        while (!Now.HasKey)
-        {
-            waited += Time.deltaTime;
-            if (waited > 12f)
-            {
-                waited = 0f;
-                Table.Hint("There is a key under the fifth lid", 5f);
-            }
-            yield return null;
-        }
+        // Nobody waits any more: what is still said is for whoever stays to look at the photo.
         HallDoor.Lock(false);
-        yield return UntilUnseen(State.HostAt, 10f);
+        Interrupt();
+        Say("dinner.photo", 0.6f);
+        Say("dinner.tomorrow", 1.4f);
+        yield return new WaitUntil(() => IsQuiet || HasLeft);
+        if (!HasLeft)
+        {
+            // The one that snored has stopped as well.
+            State.IsHushed = true;
+            Table.Change(s => s.IsSnoring = false);
+            for (float t = 0f; t < 2.6f && !HasLeft; t += Time.deltaTime) yield return null;
+            State.IsHushed = false;
+            Say("dinner.welldone", 0f);
+            yield return new WaitUntil(() => IsQuiet || HasLeft);
+        }
+        if (HasLeft) Interrupt();
+        else yield return UntilUnseen(State.HostAt, 4f);
         State.IsHostHere = false;
         Table.Change(s => s.HostSeat = DinnerState.Standing);
         Net.Cast.enabled = true;
@@ -708,6 +722,8 @@ public class Dinner : Teller, IHinted
     // ---- 18: the way back
 
     bool IsAnybodyIn(BoxCollider room) => Players.Exists(p => IsIn(room, p.transform.position));
+    bool IsOutside(Player player) => IsIn(Entrance, player.transform.position) || IsIn(Arched, player.transform.position);
+    bool HasLeft => Players.Exists(IsOutside);
 
     IEnumerator WalkBack()
     {

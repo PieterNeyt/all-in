@@ -4,7 +4,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Goes through the castle on its own: every room once, a picture in each, its game step by step, then doors, then the table until midnight.
+// Goes through the castle on its own: every room once, a picture in each, everything that answers touched once, then doors, then the table until midnight.
 public static class TryCastle
 {
     const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -33,7 +33,7 @@ public static class TryCastle
         var log = new StringBuilder();
         var castle = Object.FindAnyObjectByType<Moving>();
         for (float t = Time.time + 12f; !castle.State.IsBegun && Time.time < t;) await Task.Yield();
-        log.AppendLine($"begun {castle.State.IsBegun}, needed {castle.State.Needed}");
+        log.AppendLine($"begun {castle.State.IsBegun}");
         CastleRules.HourLength = 100000f;
         for (int i = 0; i < castle.Rooms.Length; i++)
         {
@@ -47,18 +47,16 @@ public static class TryCastle
             float fps = (Time.frameCount - frames) / (Time.realtimeSinceStartup - begun);
             ScreenCapture.CaptureScreenshot($"Temp/Shots/castle_{i:00}.png");
             await Wait(0.3f);
-            string games = "";
-            foreach (IRoomPuzzle puzzle in room.GetComponentsInChildren<IRoomPuzzle>(true))
+            string answers = "";
+            var curios = Object.FindAnyObjectByType<Curios>();
+            for (int k = 0; k < curios.All.Length; k++)
             {
-                int steps = 0;
-                for (; !puzzle.IsDone && steps < 40; steps++)
-                {
-                    Find(puzzle.GetType(), "Skip").Invoke(puzzle, null);
-                    await Wait(0.4f);
-                }
-                games += $" {puzzle.GetType().Name} done {puzzle.IsDone} after {steps}";
+                if (!curios.All[k].At.IsChildOf(room.transform)) continue;
+                curios.Use(k);
+                await Wait(0.4f);
+                answers += $" [{curios.PromptOf(k)}] used {curios.State.Used[k]}";
             }
-            log.AppendLine($"{i,2} {room.Name,-20} {fps,4:0} fps, fell {NetStage.Now.Bodies.Any(b => b.transform.position.y < room.transform.position.y - 3f)}, candles {CastleRules.Lit(castle.State)},{games}");
+            log.AppendLine($"{i,2} {room.Name,-20} {fps,4:0} fps, fell {NetStage.Now.Bodies.Any(b => b.transform.position.y < room.transform.position.y - 3f)},{answers}");
         }
         return log.ToString();
     }
@@ -76,7 +74,7 @@ public static class TryCastle
         {
             int room = castle.State.Room, port = room == Ring.Hall ? Random.Range(0, 4) : new[] { 1, 1, 2, 0 }[n % 4];
             ask.Invoke(castle, new object[] { new MovingAsk { Room = room, Port = port, IsOpen = true }, 0 });
-            await Wait(2.2f);
+            await Wait(1f);
             bool isOpen = castle.State.Port >= 0;
             string nook = castle.State.Nook.ToString();
             if (isOpen && castle.State.Behind != Ring.Stone)
@@ -93,7 +91,7 @@ public static class TryCastle
     public static async Task<string> Midnight()
     {
         var castle = Object.FindAnyObjectByType<Moving>();
-        CastleRules.HourLength = 150f;
+        CastleRules.HourLength = 25f;
         Find(typeof(Moving), "GoTo").Invoke(castle, new object[] { Ring.Dining });
         castle.SetClock(24);
         for (float t = Time.time + 60f; castle != null && !castle.State.IsOver && Time.time < t;) await Task.Yield();

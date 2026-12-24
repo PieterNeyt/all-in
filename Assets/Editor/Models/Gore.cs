@@ -967,7 +967,7 @@ public static class Gore
     static Person Gone(Person friend, string name, string skin, float smile) => new Person
     {
         Role = friend.Role, Name = name, Tall = friend.Tall, Wide = friend.Wide, Arms = friend.Arms, Legs = friend.Legs, Head = friend.Head, EyeSize = friend.EyeSize, Nose = friend.Nose,
-        Smile = smile, LidsOpen = -58f, Skin = Paint.Of(skin, 0.22f), Shirt = friend.Shirt.Times(0.62f), Pants = friend.Pants.Times(0.8f), Shoes = friend.Shoes.Times(0.7f), Hair = friend.Hair.Times(0.75f),
+        Smile = smile, LidsOpen = -58f, Skin = Paint.Of(skin, 0.12f), Shirt = friend.Shirt.Times(0.75f), Pants = friend.Pants.Times(0.8f), Shoes = friend.Shoes.Times(0.7f), Hair = friend.Hair.Times(0.75f),
     };
 
     // Turns the joints of a finished prefab. Unlisted joints stay as they are.

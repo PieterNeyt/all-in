@@ -77,6 +77,8 @@ public static partial class HallScene
 
         // On the right as you come in, and it never moves: the dining hall.
         Put("Dining doors", V(13f, 0f, 8f), 90f).name = DiningDoors.Name;
+        Glow("Dining light", parent, V(12f, 3.9f, 8f), 5f, 1.4f, Ember);
+        Glow("Dining light", parent, V(12.3f, 0.25f, 8f), 5f, 1f, Ember);
 
         // Left of the door: the desk, with the keys behind it and the cases of the last guests beside it.
         Put("Reception desk", V(-8.4f, 0f, 5.4f), 90f);
@@ -120,12 +122,8 @@ public static partial class HallScene
         {
             foreach (float z in new[] { 6.2f, 9.8f, 12.8f })
             {
-                // Beside the doors of the dining hall hang its own lanterns.
-                if (side > 0f && z < 12f)
-                {
-                    Glow("Dining lantern", parent, V(12.3f, DiningPortal.LanternHigh, 8f + Mathf.Sign(z - 8f) * DiningPortal.LanternX), 8f, 13f, Amber);
-                    continue;
-                }
+                // Beside the doors of the dining hall it stays dark: they have a light of their own.
+                if (side > 0f && z < 12f) continue;
                 Hang("Wall lamp", V(side * 12.95f, 2.1f, z), side * -90f);
                 Glow("Wall light", parent, V(side * 12.4f, 2.2f, z), 6f, 5f, Candle);
             }

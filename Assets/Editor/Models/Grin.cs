@@ -4,7 +4,7 @@ using UnityEngine;
 // The laugh that the clock and the visitor share: far too wide, with far too many teeth.
 public static class Grin
 {
-    static readonly Paint Dark = Paint.Of("#0b0203", 0.6f), Gums = Paint.Of("#5c1418", 0.7f);
+    static readonly Paint Dark = Paint.Of("#0b0203", 0.15f), Gums = Paint.Of("#35100f", 0.25f);
 
     // Face gives the point and the direction of the surface at x, y. Rise lifts the corners, open is the height in the middle.
     public static void On(Sculpt sculpt, Func<float, float, (Vector3 point, Vector3 normal)> face, float half, float bottom, float rise, float open, int teeth, string enamel, int seed, float drop = 0f)
@@ -24,7 +24,7 @@ public static class Grin
 
         var random = new System.Random(seed);
         float Jitter(float size) => ((float)random.NextDouble() * 2f - 1f) * size;
-        Paint enamelPaint = Paint.Of(enamel, 0.8f);
+        Paint enamelPaint = Paint.Of(enamel, 0.32f);
         for (int row = 0; row < 2; row++)
             for (int i = 0; i < teeth; i++)
             {

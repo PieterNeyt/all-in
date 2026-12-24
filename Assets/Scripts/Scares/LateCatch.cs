@@ -208,7 +208,7 @@ public class LateCatch : Post<CatchState, CatchAsk>
     bool IsWay(int port)
     {
         int behind = CastleRules.Behind(Castle.State.Room, port, Castle.State.Hour, out _);
-        return behind != Ring.Stone && behind != CastleRules.Friends;
+        return behind != Ring.Stone && behind != Ring.Friends;
     }
 
     // The door that is open already, or the one to the table. -1: neither.

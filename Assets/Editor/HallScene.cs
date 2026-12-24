@@ -79,7 +79,7 @@ public static partial class HallScene
         var midnight = clock.gameObject.AddComponent<Midnight>();
         Transform In(string name) => All(clock, n => n == name)[0];
         (midnight.Turn, midnight.HourHand, midnight.MinuteHand, midnight.Pupils, midnight.Jaw) = (In("Turn"), In("Hour hand"), In("Minute hand"), In("Pupils"), In("Jaw"));
-        midnight.Lamps = lamps.Where(l => l.name != "Great clock light" && l.name != "Dining lantern" && !l.name.StartsWith("Moon")).ToArray();
+        midnight.Lamps = lamps.Where(l => l.name != "Great clock light" && l.name != "Dining light" && !l.name.StartsWith("Moon")).ToArray();
         midnight.FaceLight = lamps.First(l => l.name == "Great clock light");
         midnight.Viewers.Add(view);
         midnight.Voice = Sound("Great clock voice", clock, V(0f, 0f, 2f), null, 1f);
@@ -91,9 +91,11 @@ public static partial class HallScene
 
         Transform dining = All(root, n => n == DiningDoors.Name)[0];
         var doors = dining.gameObject.AddComponent<DiningDoors>();
-        doors.Flames = All(dining, n => n == "Candle");
-        doors.Lanterns = doors.Flames.Select(f => lamps.Where(l => l.name == "Dining lantern").OrderBy(l => (l.transform.position - f.position).sqrMagnitude).First()).ToArray();
-        (doors.Waiting, doors.Served) = (All(dining, n => n == "Light waiting")[0].gameObject, All(dining, n => n == "Light served")[0].gameObject);
+        Transform Of(string name) => All(dining, n => n == name)[0];
+        doors.Lamps = lamps.Where(l => l.name == "Dining light").ToArray();
+        (doors.Waiting, doors.Served) = (Of("Light waiting").gameObject, Of("Light served").gameObject);
+        (doors.Gap, doors.Seam, doors.Leaf) = (Of("Gap").gameObject, Of("Seam").gameObject, Of("Leaf L"));
+        doors.Feet = All(dining, n => n == "Feet");
         doors.Murmur = Sound("Murmur", dining, V(0f, 1.2f, 0.1f), "Dinner murmur", 0.8f);
         (doors.Murmur.loop, doors.Murmur.playOnAwake) = (true, true);
 

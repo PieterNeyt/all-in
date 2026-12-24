@@ -1,12 +1,14 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
-// The pen drawings of the guide: candles, and the plan of the castle. The rooms lie around the hall like the hours of a clock; only the dining hall stands still, on its right.
+// The pen drawing of the guide: the plan of the castle. The rooms lie in a ring around the hall; only the dining hall stands still, on its right.
 public static class GuideInk
 {
     public const float Around = 122f, Spot = 17f;
     const int Frames = 3;
-    const float Hall = 40f, Beside = 80f, Line = 2f;
+    public static readonly int[] Rooms = Ring.Order.Append(Ring.Dining).ToArray();
+    const float Hall = 40f, Beside = 80f, Line = 2f, LeftDoor = 9f;
 
     static readonly Pen Dark = new Pen { Color = Paper.Ink }, Red = new Pen { Color = Paper.Red }, Pale = new Pen { Color = Paper.Edge };
 
@@ -35,31 +37,17 @@ public static class GuideInk
     static Vector2 Way(float hour) => V(Mathf.Sin(hour * Mathf.PI / 6f), Mathf.Cos(hour * Mathf.PI / 6f));
 
     // Where a room lies when the castle stands at this hour, from the middle of the plan.
-    public static Vector2 PlaceOf(int room, int hour) => room == Ring.Hall ? Vector2.zero : room == Ring.Dining ? V(Beside, 0f) : Way(room + hour) * Around;
+    public static Vector2 PlaceOf(int room, int hour) => room == Ring.Hall ? Vector2.zero : room == Ring.Dining ? V(Beside, 0f) : Way(LeftDoor + (Ring.PlaceOf(room, hour) - Ring.PlaceOf(Ring.HallDoor.Left)) * 12f / Ring.Order.Length) * Around;
 
-    static void Candle(Ink ink, Vector2 at, bool isLit)
-    {
-        Pen pen = isLit ? Dark : Pale;
-        Path(ink, pen, Line, at + V(-3.5f, -13f), at + V(-3.5f, 1f), at + V(3.5f, 1f), at + V(3.5f, -13f), at + V(-3.5f, -13f));
-        Path(ink, pen, Line, at + V(0f, 1f), at + V(0f, 4f));
-        if (isLit) ink.Curve(Red, new[] { at + V(0f, 4f), at + V(-4f, 8f), at + V(0f, 15f), at + V(4f, 8f), at + V(0f, 4f) }, Line, 0.4f);
-    }
-
-    // Next to each other around the middle.
-    public static Ink[] Candles(int lit, int needed) => Make(ink =>
-    {
-        for (int i = 0; i < needed; i++) Candle(ink, V((i - (needed - 1) / 2f) * 20f, 0f), i < lit);
-    });
-
-    public static Ink[] Plan(CastleState state, int games) => Make(ink =>
+    public static Ink[] Plan(CastleState state) => Make(ink =>
     {
         Round(ink, Dark, Line, Vector2.zero, Hall);
         for (int i = 0; i < 12; i++) Path(ink, Pale, Line, Way(i) * (Hall - 6f), Way(i) * (Hall - 2f));
         Path(ink, Red, 3f, Vector2.zero, Way(state.Hour) * (Hall - 9f));
-        for (int room = 1; room <= Ring.Rooms; room++)
+        foreach (int room in Rooms)
         {
-            if (room != CastleRules.Friends && room != Ring.Dining) Way(ink, state.Hour, room);
-            Mark(ink, PlaceOf(room, state.Hour), GuideRules.LookOf(state, games, room));
+            if (room != Ring.Friends && room != Ring.Dining) Way(ink, state.Hour, room);
+            Mark(ink, PlaceOf(room, state.Hour), GuideRules.LookOf(state, room));
         }
         for (int port = 0; port < CastleRules.Ports(Ring.Hall); port++)
         {
@@ -76,7 +64,7 @@ public static class GuideInk
     {
         int behind = CastleRules.Behind(room, CastleRules.Next, hour, out _);
         Vector2 from = PlaceOf(room, hour), to = PlaceOf(behind, hour);
-        Vector2 bend = Ring.Next(room) != CastleRules.Friends ? (from + to) / 2f : PlaceOf(CastleRules.Friends, hour) * 0.72f;
+        Vector2 bend = Ring.Next(room) != Ring.Friends ? (from + to) / 2f : PlaceOf(Ring.Friends, hour) * 0.72f;
         ink.Curve(Dark, new[] { from + (bend - from).normalized * (Spot + 2f), bend, to + (bend - to).normalized * (Spot + 2f) }, Line, 0.3f);
     }
 
@@ -85,10 +73,7 @@ public static class GuideInk
         Round(ink, look == RoomLook.Dining ? Red : look == RoomLook.Unseen ? Pale : Dark, Line, at, Spot);
         switch (look)
         {
-            case RoomLook.Done:
-            case RoomLook.Open:
-                Candle(ink, at, look == RoomLook.Done);
-                break;
+
             case RoomLook.Unseen:
                 ink.Curve(Pale, new[] { at + V(-5f, 5f), at + V(0f, 10f), at + V(5f, 5f), at + V(0f, -1f), at + V(0f, -4f) }, Line, 0.3f);
                 Path(ink, Pale, 3f, at + V(-1f, -9f), at + V(1f, -9f));

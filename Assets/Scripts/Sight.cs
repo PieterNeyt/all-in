@@ -16,6 +16,10 @@ public static class Sight
             || SeesPoint(eye, place + Vector3.up * Tall * 0.7f + across) || SeesPoint(eye, place + Vector3.up * Tall * 0.7f - across);
     }
 
+    // A face behind an edge, in a chair or behind bars: only what is well before it is in the way.
+    public static bool SeesFace(Transform eye, Vector3 face, float within) => Vector3.Angle(eye.forward, face - eye.position) < within
+        && (!Physics.Linecast(eye.position, Vector3.MoveTowards(face, eye.position, 0.4f), out RaycastHit hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.collider is CharacterController);
+
     // Another player in between hides nobody.
     static bool SeesPoint(Transform eye, Vector3 point) => Vector3.Angle(eye.forward, point - eye.position) < HalfView
         && (!Physics.Linecast(eye.position, point, out RaycastHit hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.collider is CharacterController);
