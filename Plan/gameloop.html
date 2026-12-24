@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All In: de gameloop</title>
+<meta name="claude:search" content="Uitleg van de gameloop van het co-op horrorspel All In. Toont van start tot nacht, loot, verkopen en kamers openen, voor de testversie.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{box-sizing:border-box;--bg:#d9d6cc;--ink:#1c1f1b;--soft:#4d5248;--blood:#7a1620;--line:#8d8f82;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10140f;--ink:#cfcdbf;--soft:#989b8c;--blood:#d0606a;--line:#454b3f}}
+:root[data-theme=dark]{--bg:#10140f;--ink:#cfcdbf;--soft:#989b8c;--blood:#d0606a;--line:#454b3f}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',sans-serif}
+main{max-width:640px;margin:auto;padding:40px 20px}
+h1,h2{font-family:'IM Fell English',Georgia,serif;font-weight:400;line-height:1.15}
+h1{font-size:2.6rem;margin:0 0 8px}h2{font-size:1.6rem;margin:40px 0 12px}
+p{margin:4px 0}.s{color:var(--soft)}
+ol{list-style:none;padding:0;margin:0;counter-reset:n}
+ol li{counter-increment:n;position:relative;padding:0 0 18px 48px}
+ol li:before{content:counter(n);position:absolute;left:0;top:0;width:30px;height:30px;border:1px solid var(--blood);border-radius:50%;text-align:center;line-height:28px;color:var(--blood)}
+ol li:after{content:"";position:absolute;left:15px;top:32px;bottom:2px;border-left:1px solid var(--line)}
+ol li:last-child:after{display:none}
+strong{font-weight:600}
+.loop{border-left:3px solid var(--blood);padding-left:16px}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line);padding:7px 0;vertical-align:top}td:last-child{text-align:right;padding-left:12px}
+h3{font-size:1.05rem;margin:18px 0 4px}
+main{max-width:760px}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin:20px 0;border-block:1px solid var(--line);padding:10px 0}
+a{color:var(--blood)}
+.ring{display:block;width:100%;max-width:440px;margin:24px auto}
+.ring text{fill:var(--ink);font:600 15px 'Source Sans 3',sans-serif;text-anchor:middle}
+.ring rect{fill:var(--bg);stroke:var(--blood)}
+.ring circle{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.wide{overflow-x:auto}
+th{text-align:left;border-bottom:2px solid var(--blood);padding:6px 8px 6px 0}
+details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>All In: de gameloop</h1>
+<p class="s">1 tot 4 spelers zitten vast in een kasteel. Looten, overleven, verkopen en steeds dieper geraken. Testversie.</p>
+<nav><a href="#start">Start</a><a href="#nacht">De nacht</a><a href="#hem">Hij</a><a href="#loot">Loot</a><a href="#kamers">Kamers</a><a href="#shop">Gerald</a><a href="#einde">Einde</a></nav>
+<svg class="ring" viewBox="0 0 400 360" role="img" aria-label="De loop: vertrekken, looten, terugkeren, verkopen, kamer openen"><circle cx="200" cy="180" r="135"/><rect x="142" y="25" width="116" height="40" rx="20"/><text x="200" y="50">Vertrek</text><rect x="270" y="118" width="116" height="40" rx="20"/><text x="328" y="143">Zoek loot</text><rect x="221" y="269" width="116" height="40" rx="20"/><text x="279" y="294">Keer terug</text><rect x="63" y="269" width="116" height="40" rx="20"/><text x="121" y="294">Verkoop</text><rect x="14" y="118" width="116" height="40" rx="20"/><text x="72" y="143">Open kamer</text><text x="200" y="175">Elke nacht</text><text x="200" y="197">opnieuw</text></svg><h2 id="start">De eerste keer</h2>
+<ol>
+<li><strong>Start vanuit het menu</strong><p>Je staat meteen in je kamer. De deur is op slot.</p></li>
+<li><strong>Zoek de sleutel</strong><p>Deurtjes, kastjes, onder het tapijt of in de vent.</p></li>
+<li><strong>Open de deur</strong><p>In de grote hal staat hij eng naar je te kijken, en loopt dan weg.</p></li>
+<li><strong>Ontmoet Gerald</strong><p>Een gevangene achter de tralies van je raam. Hij koopt en verkoopt.</p></li>
+</ol>
+
+<h3>De spelers</h3><p>Nerd, Driver, Pip en Bro. Elk personage is maar één keer te kiezen en iedereen kan alles doen. De Nerd past in smalle spleten, de Driver kruipt onder stoelen.</p><h2 id="nacht">Een nacht van 5 minuten</h2><div class="wide"><table><tr><th>Tijd</th><th>Wat gebeurt er</th></tr><tr><td>0:00 tot 0:45</td><td>Hij jaagt nog niet. Verken en neem het makkelijke mee.</td></tr><tr><td>0:45 tot 2:00</td><td>Hij dwaalt, luistert en onderzoekt geluiden.</td></tr><tr><td>2:00 tot 4:00</td><td>Hij is groter en 10% sneller.</td></tr><tr><td>4:00 tot 5:00</td><td>Nog groter, 15% sneller, de kaarsen doven.</td></tr><tr><td>5:00</td><td>Wie niet in de kamer is, wordt gepakt.</td></tr></table></div><p>De kernkeuze: nu terug met wat je hebt, of nog één deur verder?</p><h3>Kamers wisselen</h3><p>Je kamer en de grote hal blijven vast. De zes kamers krijgen elke nacht een nieuwe volgorde, de eetzaal blijft achter de rode deuren. Wat je opende, blijft open.</p><h2 id="hem">Hij</h2><div class="wide"><table><tr><td>Ziet</td><td>12 m voor zich, in het donker 7 m</td></tr><tr><td>Hoort rennen</td><td>10 m</td></tr><tr><td>Hoort vallende loot</td><td>8 m</td></tr><tr><td>Hoort je stem</td><td>6 m, fluisteren 2 m</td></tr><tr><td>Jaagt</td><td>4,0 m/s; jij rent 4,3</td></tr></table></div><details><summary>Schuilen</summary><p>Iedereen kan met 1 klik in een kast. Zag hij je erin gaan, dan trekt hij je eruit. Anders ademt hij even bij je plek en gaat weg, maar 1 op 5 keer doet hij open.</p></details><details><summary>Gepakt worden</summary><p>Hij sleept je 8 seconden lang weg terwijl de anderen toekijken. Toeter of bezem redt je. Zo niet, dan kijk je toe tot de ochtend en is wat je droeg verloren; vrienden kunnen het oprapen.</p></details><h2 id="loot">Loot dragen</h2><p>Klein en middel gaat in je 3 vakken. Middel maakt trager. Groot hou je met beide armen: 35% trager, niet rennen, niet in een kast, minder zicht.</p><div class="wide"><table><tr><th>Soort</th><th>Voorbeelden</th><th>Waarde</th></tr><tr><td>Klein</td><td>bestek, kunstgebit, zakhorloge</td><td>2</td></tr><tr><td>Middel</td><td>pop, kraai, theepot, kandelaar</td><td>5</td></tr><tr><td>Zeldzaam</td><td>pot met een oog, gouden lijstje</td><td>15</td></tr><tr><td>Zwaar en zeldzaam</td><td>skelet, gouden stoel, klok</td><td>20</td></tr></table></div><h2 id="kamers">Kamers</h2><div class="wide"><table><tr><th>Kamer</th><th>Gevoel</th><th>Toegang</th><th>Loot</th></tr><tr><td>Arched corridor</td><td>Smal en koud, weinig uitwijken</td><td>open</td><td>7</td></tr><tr><td>Portrait gallery</td><td>Lange zichtlijn, ogen die volgen</td><td>open</td><td>8</td></tr><tr><td>Chair room</td><td>Doolhof van draaiende stoelen</td><td>open</td><td>8</td></tr><tr><td>Library</td><td>Twee verdiepingen, het boek schrijft mee</td><td>papiertje 30</td><td>9</td></tr><tr><td>Bath house</td><td>Leeg bad als val, hokjes</td><td>lasser 70</td><td>8</td></tr><tr><td>Dining hall</td><td>Lange tafel, de rijkste kamer</td><td>koevoet 120</td><td>10</td></tr></table></div><p class="s">Elke kamer heeft 30 mogelijke plekken: open, in, onder en achter dingen.</p><h2 id="shop">Gerald</h2><p>Hij zit achter de tralies van je raam bij een lantaarn. Zijn spullen liggen op een plank met prijskaartjes. Je loot gaat in een mand die hij optrekt.</p><div class="wide"><table><tr><th>Item</th><th>Doet</th><th>Prijs</th></tr><tr><td>Zaklamp</td><td>smalle straal, hij ziet het licht</td><td>5</td></tr><tr><td>Bezem</td><td>mep je vrienden, of verdoof hem 1 keer</td><td>10</td></tr><tr><td>Toeter</td><td>2 keer: hij laat los en vlucht</td><td>25</td></tr><tr><td>Nachtbril</td><td>90 seconden per nacht</td><td>40</td></tr><tr><td>Dynamiet</td><td>?</td><td>100</td></tr></table></div><h2 id="einde">Einde</h2><details><summary>Spoiler voor het team</summary><p>De voordeur in de hal is met honderden kettingen, sloten en planken dichtgebonden. Alleen dynamiet opent ze. Het spel zegt nergens dat dit het doel is. Na de knal loop je naar buiten en eindigt de test.</p></details>
+</main>
+</body>
+</html>

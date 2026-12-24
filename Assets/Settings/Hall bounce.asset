@@ -24,7 +24,7 @@ MonoBehaviour:
   singleSceneMode: 1
   dialogNoProbeVolumeInSetShown: 0
   settings:
-    m_Version: 1
+    m_Version: 0
     dilationSettings:
       enableDilation: 0
       dilationDistance: 0
@@ -36,15 +36,14 @@ MonoBehaviour:
       validityThreshold: 0.25
       outOfGeoOffset: 0
       searchMultiplier: 0
-      rayOriginBias: -0.001
+      rayOriginBias: 0
       collisionMask:
         serializedVersion: 2
-        m_Bits: 4294967291
+        m_Bits: 0
   m_SceneGUIDs:
   - a179af8c69565cf418e5e84dc02f5a53
   obsoleteScenesToNotBake: []
-  m_LightingScenarios:
-  - Default
+  m_LightingScenarios: []
   cellDescs:
     m_Keys: 0000000009000000030000000c000000010000000a000000040000000d000000i
     m_Values:

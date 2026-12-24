@@ -1,9 +1,9 @@
 # All In (working title)
 
-Multiplayer horror escape game in a giant castle rented as a holiday home, 2 to 4 players, proximity voice chat, you gamble your own body parts. Unity 6000.7, URP.
+Co-op horror looting game in a castle, 1 to 4 players, proximity voice chat: find loot, be back in your room in time, sell it, open more rooms. Unity 6000.7, URP.
 
 ## Before building any part
-1. Read `Plan/PLAN.md` and `Plan/KAMERS.md` (the game and the rooms, written by the user, leading), then `GAME.md` for what exists and `script.md` for the film.
+1. Read `Plan/BESLIST.md` (wins) and `Plan/MASTERPLAN.md` (leading), then `CHANGES.md`. The older plans, `GAME.md` and `script.md` describe the game before 24-12-2026: only for what exists. Write in `CHANGES.md` after every step.
 2. Look up online whether there are techniques to make the part look better or run lighter, and add what is useful to `techniques.md`.
 3. Read the chapters of `techniques.md` that belong to the part, and use them. Say which ones were used and which were left out, and why. Mark what is done with **[in]**.
 
