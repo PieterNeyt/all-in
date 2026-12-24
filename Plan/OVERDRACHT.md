@@ -29,14 +29,14 @@ Niets bouwen voorbij de eetzaal tot zij het zeggen. Vóór het eten geen puzzels
 De agents zijn gestopt omdat de sessie te traag werd. Start voor elk een nieuwe agent met: lees STATE.md, INTERFACE.md, Plan/HORROR.md, BRIEF.md en werk het af.
 | Naam | Wat |
 |---|---|
-| triangles | minder driehoeken (Slim.cs); eerst afwerken |
-| culling | niet tekenen wat je niet ziet |
-| partner | computerspeler die de andere speler vervangt |
-| stayed | de figuren: de Stayed, de Copy, de Unfolded |
-| headcount | nieuwe eetzaal, `Fate.cs` |
-| stalk | hal en kasteel, vrienden en mimic |
-| dread | geluid en beeld van angst, eigen woorden |
-| boek | het grote PDF-boek |
+| triangles | HALF, nog NIET samenvoegen. Geteld: hal 4,7 naar 1,0 miljoen, kasteel 8,0 naar 2,3, eetzaal 3,8 naar 1,05, maar dat was vóór een herstelling (deurbogen dicht, gezicht host stuk): opnieuw tellen en host, deur, lamp, zetel opnieuw tekenen. Eerst afwerken |
+| culling | GESCHREVEN, nog NIET samenvoegen. 12.816 stralen vanuit de vriendenkamer in de hal onverklaard: daar kan iets onterecht verdwijnen. Eetzaal en twee halkamers niet gecontroleerd. Samen met partner 4 compileerfouten in NoteMate.cs en PartnerMind.cs |
+| partner | WERKT IN SIMULATIE (ketting strak 8,8 naar 1,3 %, vast 5,8 naar 1,1 s). Nog niet met het hele spel gecompileerd; reageren op knallen en naar de stoel lopen ontbreken |
+| stayed | ENKEL ONTWERP en lege stubs, geen model |
+| headcount | ONTWERP klaar (DESIGN.md), `Fate.cs` en `FateLine.cs` geschreven maar nooit gecompileerd. De oude kaartjespuzzel zit nog in het spel |
+| stalk | ENKEL ONTWERP, seconde per seconde, geen code |
+| dread | 70 GELUIDEN gemaakt (wav in `Listen`), nog door niemand beluisterd; Dread.cs, stilte, eigen woorden en beeld ontbreken |
+| boek | GEEN PDF. Klaar: 345 prompts, 160 beelden, opzet per deel, 10 gaten in het verhaal met voorstel. Alle teksten en tekeningen moeten nog. Geen lobbybeelden gebruiken (IP-adres), CellarBook.cs nakijken op een echte voornaam |
 Samenvoegen: `cp -r Drafts/Round10/<naam>/Assets/. Assets/`, `node AgentScripts/fixes.js Drafts/Round10/<naam>/FIXES.md` (droog, 0 miss), dan met `really`, dan `bash AgentScripts/go.sh`. Volgorde: triangles, culling, stayed, headcount (na Fate), stalk, dread, partner; lees telkens NEEDS.md.
 
 ## Metingen (0.5.0, GPU, kwaliteit High, 2560x1280)
