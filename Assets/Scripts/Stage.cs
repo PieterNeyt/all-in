@@ -106,6 +106,9 @@ public class Stage : MonoBehaviour
         if (held != null) held.HasControl = !isHeld;
     }
 
+    // Also with the subtitles off.
+    public bool IsSaying => line.Text != null && since < line.Shown;
+
     void Say(StoryState now)
     {
         Lines.Entry entry = Lines.All[now.Line];
@@ -135,6 +138,7 @@ public class Stage : MonoBehaviour
         Words.enabled = Box.enabled = isShown;
         since += Time.deltaTime;
         if (!isShown) return;
+        Reading.May(Claim.Speech);
         int letters = Mathf.Clamp(Mathf.CeilToInt(since / line.Length * line.Text.Length), 0, line.Text.Length);
         Words.text = Told(letters);
     }

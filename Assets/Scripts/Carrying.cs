@@ -64,22 +64,12 @@ public class Carrying : Post<CarryState, CarryAsk>
 
     string NameOf(int thing) => thing < 0 ? "" : Things[thing].Name;
 
-    // What the two have to know about going up, being up and getting off.
-    public string Together
-    {
-        get
-        {
-            if (State.IsLifted)
-            {
-                bool isAbove = Me == Shoulders.Above;
-                string who = Shoulders.Wobbling > 0.5f ? "Slower, or you both fall." : !isAbove || IsAlone ? "You steer." : "Your friend steers. You look and reach.";
-                return $"{who}      {Shoulders.WayDown} {(isAbove ? "Get off" : "Put your friend down")}";
-            }
-            if (State.Asker == 0) return "";
-            if (State.Asker == Me + 1) return "Asked. Your friend has to say yes.";
-            return (Me == Shoulders.Below ? "Your friend wants to sit on your shoulders." : "Your friend offers you a seat on the shoulders.") + $"      Look at them and press {Prompts.Key(Do.Use)}";
-        }
-    }
+    // What the two have to know about going up and being up.
+    public string Together => State.IsLifted ? Shoulders.Wobbling > 0.5f ? "Slower" : ""
+        : State.Asker == 0 ? ""
+        : State.Asker == Me + 1 ? "Asked. Now wait politely"
+        : Me == Shoulders.Below ? "Your friend wants a ride" : "Your friend offers a ride";
+    public string WayDown => State.IsLifted ? Shoulders.WayDown : "";
 
     OwnBody BodyOf(int i) => Stage.Chain.Bodies[i];
 
@@ -114,7 +104,7 @@ public class Carrying : Post<CarryState, CarryAsk>
     public string PromptFor(Loose thing)
     {
         if (State.Free(Me) >= 0) return "Take " + thing.Name;
-        return HasCase && Mine(CarryWhere.Case) < 0 ? $"Put {thing.Name} in the suitcase" : Prompts.No($"You carry enough.      {Prompts.Key(Do.Put)} Lay something down");
+        return HasCase && Mine(CarryWhere.Case) < 0 ? $"Put {thing.Name} in the suitcase" : Prompts.No("Your hands are full");
     }
 
     public string PromptFor(Player friend)
@@ -123,7 +113,7 @@ public class Carrying : Post<CarryState, CarryAsk>
         int thing = Mine(CarryWhere.Hand);
         if (thing >= 0 && !isInvited) return "Give " + Things[thing].Name;
         if (!canLift || State.Asker == Me + 1) return "";
-        return Me == Shoulders.Below ? isInvited ? "Yes, climb up" : "Offer your shoulders" : isInvited ? "Yes, climb up there" : "Ask to climb up";
+        return Me == Shoulders.Below ? isInvited ? "Lift them up" : "Offer a ride" : isInvited ? "Climb up" : "Ask for a ride";
     }
 
     bool CanLift() => !State.IsLifted && Shoulders.HasRoom && (story == null || !story.State.IsHeld) && (Stage.Me.transform.position - Stage.Other.transform.position).magnitude < Shoulder;

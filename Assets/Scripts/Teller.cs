@@ -191,7 +191,7 @@ public abstract class Teller : MonoBehaviour
             {
                 float before = waited;
                 waited += Time.deltaTime;
-                if (before <= Warned && waited > Warned && IsQuiet) Say("waiting", 0f);
+                if (before <= Warned && waited > Warned && IsQuiet) Quip("waiting", 0f);
                 if (waited > Brought)
                 {
                     waited = 0f;
@@ -241,7 +241,7 @@ public abstract class Teller : MonoBehaviour
             if (!isWarned && t > Warned && IsQuiet)
             {
                 isWarned = true;
-                Say("waiting", 0f);
+                Quip("waiting", 0f);
             }
             yield return null;
         }
@@ -315,6 +315,9 @@ public abstract class Teller : MonoBehaviour
 
     protected WaitUntil Quiet() => new WaitUntil(() => IsQuiet);
 
+    // About something that this part of the story does not know.
+    public void Remark(string group) => Say(group, 0f);
+
     // All lines of a group, each after a pause. One voice at a time.
     protected void Say(string group, float gap)
     {
@@ -339,7 +342,12 @@ public abstract class Teller : MonoBehaviour
         Lines.Entry entry = Lines.All[now.Line];
         if (Time.time < quietSince + (entry.Who == Lines.All[State.Line].Who ? now.Gap : Mathf.Max(now.Gap, Breath))) return;
         next.Dequeue();
-        if (!MayBeHeard(entry.Who)) return;
+        if (!MayBeHeard(entry.Who))
+        {
+            // Nobody answers what nobody heard.
+            if (next.Count > 0 && Lines.All[next.Peek().Line] is Lines.Entry answer && answer.Group == entry.Group && answer.Who != entry.Who) next.Dequeue();
+            return;
+        }
         (State.Line, State.Variant) = (now.Line, Unused(now.Line, entry.Ways));
         Line line = entry.Say(State.Variant);
         // Now and then his mouth is done before he is.
@@ -357,8 +365,15 @@ public abstract class Teller : MonoBehaviour
         return variant;
     }
 
+    // A remark that nobody needs: every way of saying it once in an evening, and then never again.
+    void Quip(string group, float gap)
+    {
+        if (Lines.ByGroup(group).TrueForAll(line => used.Count(u => u.line == line) < Lines.All[line].Ways)) Say(group, gap);
+    }
+
+    // At the start of an evening.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Forget() => used.Clear();
+    protected static void Forget() => used.Clear();
 
     protected void Notice(Act act)
     {
@@ -380,7 +395,7 @@ public abstract class Teller : MonoBehaviour
     {
         if (!isTelling || !Answers || !State.IsHostHere || State.IsHeld || State.IsHushed || State.IsHostRunning || Time.time - feltAt < TugRest) return;
         feltAt = Time.time;
-        Say("tugged", 0f);
+        Quip("tugged", 0f);
     }
 
     // While he tells something he only turns his head to who is loud, and now and then has a word for shouting.
@@ -395,7 +410,7 @@ public abstract class Teller : MonoBehaviour
         (State.HasHeard, State.HeardAt, listensUntil) = (true, sound.From, Time.time + Startled);
         if (!sound.IsVoice || sound.Made < Shouting || !IsQuiet || State.IsHushed || State.IsHostRunning || Time.time - scoldedAt < HeardRest) return;
         scoldedAt = Time.time;
-        Say("heard", 0.8f);
+        Quip("heard", 0.8f);
     }
 
     protected void Creep(bool isOn) => (isCreeping, creepsFrom, unseen) = (isOn, State.HostAt, 0f);

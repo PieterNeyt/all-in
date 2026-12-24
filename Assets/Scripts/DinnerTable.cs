@@ -157,8 +157,8 @@ public class DinnerTable : Post<DinnerState, DinnerAsk>
     string Found(DinnerThing thing) => thing.Kind switch
     {
         DinnerUse.Chair => DinnerRules.IsFriends(thing.Which) ? "This one is taken" : State.CardAt(thing.Which) >= 0 ? $"The {Picture(State.CardAt(thing.Which))} sits here" : $"The chair with the {DinnerRules.Signs[thing.Which]}",
-        DinnerUse.Lid => State.CardUnder(thing.Which) >= 0 ? "You have a card already" : "",
-        DinnerUse.Snorer => "It sleeps. Not this one",
+        DinnerUse.Lid => State.CardUnder(thing.Which) >= 0 ? "One card at a time" : "",
+        DinnerUse.Snorer => "Asleep. Leave it",
         DinnerUse.Guest => Guest(Array.IndexOf(DinnerRules.GuestOf, thing.Which % 4)),
         _ => "",
     };

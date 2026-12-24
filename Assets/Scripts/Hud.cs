@@ -1,20 +1,19 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Bottom right: the three slots and what is in them, the suitcase of whoever has it, and the watch. At the top: what the two have to know
-// about sitting on each other. Below the dot: what can be done there. Above the slots: what the hands can do now.
-// In every scene where somebody walks; the slots only where there are things to carry.
+// Bottom right: what is in the slots and in the suitcase, and only then; above it, now and then, a key that is new. Below the dot: what can
+// be done there. In every scene where somebody walks. Whoever has words asks Reading first.
 public class Hud : MonoBehaviour
 {
     // Everything else on the screen goes over it.
     public const int Order = -2;
-    const float TogetherAt = 270f, Raised = 5f, PromptGlides = 14f, LessonLasts = 7f, LessonRest = 25f;
+    const float Raised = 5f, PromptGlides = 14f, LessonLasts = 6f, LessonRest = 30f;
 
     // One frame on the paper, with a drawing that is only made again when it changes.
     class Frame
     {
         public readonly RectTransform Place;
-        readonly Image rim, sheet;
+        readonly Image rim;
         readonly Text caption;
         Sketch sketch;
         string shown = "";
@@ -23,18 +22,16 @@ public class Hud : MonoBehaviour
         {
             rim = Paper.Block("Slot", parent, at, Vector2.one * HudRules.Slot, Paper.Edge);
             Place = rim.rectTransform;
-            sheet = Paper.Block("Inside", Place, Vector2.zero, Vector2.one * (HudRules.Slot - 4f), Paper.Sheet);
+            Paper.Block("Inside", Place, Vector2.zero, Vector2.one * (HudRules.Slot - 4f), Paper.Sheet);
             caption = Paper.Write(Place, cap, 12, new Vector2(-HudRules.Slot / 2f + 10f, HudRules.Slot / 2f - 10f), new Vector2(20f, 16f), TextAnchor.MiddleCenter, Paper.Faded);
         }
 
         public string Cap { set => caption.text = value; }
 
-        // Faint: nothing in it.
-        public void Show(string what, System.Func<Ink[]> draw, bool isChosen, bool isFaint)
+        public void Show(string what, System.Func<Ink[]> draw, bool isChosen)
         {
-            float strong = isFaint ? 0.55f : 0.95f;
-            Color edge = isChosen ? Paper.Red : Paper.Edge;
-            (rim.color, sheet.color) = (new Color(edge.r, edge.g, edge.b, isChosen ? 1f : strong), new Color(Paper.Sheet.r, Paper.Sheet.g, Paper.Sheet.b, strong));
+            Place.gameObject.SetActive(what != "");
+            rim.color = isChosen ? Paper.Red : Paper.Edge;
             if (what == shown) return;
             shown = what;
             if (sketch != null) Destroy(sketch.gameObject);
@@ -45,29 +42,59 @@ public class Hud : MonoBehaviour
     GameObject page;
     RectTransform corner;
     readonly Frame[] slots = new Frame[CarryRules.Slots];
-    Frame inCase, watch;
-    Text time;
-    KeyLine together, prompt;
-    readonly KeyLine[] rows = new KeyLine[5];
+    Frame inCase;
+    KeyLine prompt;
+    readonly KeyLine[] rows = new KeyLine[3];
     int row;
-    float high, untilLesson = 12f;
+    float high, untilLesson = 0.5f;
     Vector2 promptAt;
     bool hasPrompt;
-    bool isTight;
-    (Do what, string words)? lesson;
+    Lesson lesson;
+    Lesson[] lessons;
     NetStage stage;
     Carrying carrying;
     Guestbook book;
-    SecretNotes notes;
-    EscapeGame escape;
-    Moving castle;
 
-    // What nothing on the screen points at. Each is told a few times, when it is of use, and then never again.
-    static readonly (Do what, string words)[] Lessons =
+    EscapeGame escape;
+
+
+    // What nothing on the screen points at. Each is told twice, when it is of use, and then never again.
+    class Lesson
     {
-        (Do.Focus, " hold: See what you can use"), (Do.Body, " Be the other one"), (Do.Talk, " hold: Talk to your friend"), (Do.Tug, " Tug the chain"),
-        (Do.Note, " Read your note"), (Do.Book, " Look at the map in the guest book"), (Do.Point, " Point at something"),
+        public string Words;
+        public System.Func<string> Keys;
+        public System.Func<bool> IsUseful;
+    }
+
+    static Lesson To(string words, Do what, System.Func<bool> isUseful) => new Lesson { Words = words, Keys = () => Prompts.Key(what), IsUseful = isUseful };
+
+    // The most useful first.
+    Lesson[] Lessons() => new[]
+    {
+        new Lesson { Words = "Walk", Keys = () => Prompts.Key(Do.Forward) + Prompts.Key(Do.Left) + Prompts.Key(Do.Back) + Prompts.Key(Do.Right), IsUseful = () => true },
+        To("Run", Do.Run, () => stage.Me.Speed.magnitude > 1f),
+        new Lesson { Words = "Down, please", Keys = () => carrying.WayDown, IsUseful = () => carrying != null && carrying.WayDown != "" },
+        To("Lay it down", Do.Put, () => IsHolding),
+        To("hold: Throw it", Do.Put, () => IsHolding),
+        new Lesson { Words = "Take it in your hand", Keys = () => Prompts.Key(Keys.IsPad ? Do.NextPage : Do.Slot1 + Filled), IsUseful = () => carrying != null && !IsHolding && Filled >= 0 },
+        To("Into the suitcase", Do.Case, () => IsHolding && carrying.HasCase),
+        To("Out of the suitcase", Do.Case, () => carrying != null && !IsHolding && carrying.HasCase && carrying.NameInCase != ""),
+        To("Read the guest book", Do.Book, () => HasBook && !book.State.IsOpen),
+        new Lesson { Words = "Turn the page", Keys = () => Keys.IsPad ? Prompts.Key(Do.NextPage) : Prompts.Wheel, IsUseful = () => HasBook && book.State.IsOpen },
+        To("Shut it", Do.Book, () => HasBook && book.State.IsOpen),
+        To("hold: Let your friend read", Do.Book, () => HasBook && book.IsFriendNear),
+        To("hold: Show your friend the paper", Do.Note, () => PrivateNotes.Now.CanShow),
+        To("Tug the chain", Do.Tug, () => stage.Me.Chain != null),
+        To("hold: Talk to your friend", Do.Talk, () => Talk.Now != null && Talk.Now.IsListening && Talk.Chosen == Talk.How.Push),
+        To("hold: See what you can touch", Do.Focus, () => stage.Me.Told != ""),
+        To("Point at it", Do.Point, () => !stage.Partner.enabled),
+        To("Be the other one", Do.Body, () => stage.Partner.enabled),
     };
+
+    bool IsHolding => carrying != null && carrying.NameIn(carrying.InHand) != "";
+    bool HasBook => book != null && book.IsMine;
+    // The first slot with something in it, or -1.
+    int Filled => System.Array.FindIndex(slots, s => s.Place.gameObject.activeSelf);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Make() => DontDestroyOnLoad(new GameObject("Hud").AddComponent<Hud>().gameObject);
@@ -84,13 +111,12 @@ public class Hud : MonoBehaviour
 
         for (int i = 0; i < slots.Length; i++) slots[i] = new Frame(corner, At(i, 0), (i + 1).ToString());
         inCase = new Frame(corner, At(0, 1), "");
-        watch = new Frame(corner, At(2, 1), "");
-        Image paper = Paper.Block("Time", corner, At(1, 1) + new Vector2(2f, 0f), new Vector2(HudRules.Slot, 26f), Paper.Sheet);
-        time = Paper.Write(paper.transform, "", 18, Vector2.zero, new Vector2(HudRules.Slot, 26f), TextAnchor.MiddleCenter, Paper.Ink);
 
-        together = new KeyLine("Together", page.transform, new Vector2(0f, TogetherAt), 19);
+
+
         prompt = new KeyLine("Prompt", page.transform, Vector2.zero, 20);
         for (int i = 0; i < rows.Length; i++) rows[i] = new KeyLine("Hands", corner, Vector2.zero, 16, 1f);
+        lessons = Lessons();
         page.SetActive(false);
     }
 
@@ -103,29 +129,27 @@ public class Hud : MonoBehaviour
         if (stage != NetStage.Now)
         {
             stage = NetStage.Now;
-            (carrying, castle) = (FindAnyObjectByType<Carrying>(), FindAnyObjectByType<Moving>());
-            (book, notes, escape) = (FindAnyObjectByType<Guestbook>(), FindAnyObjectByType<SecretNotes>(), FindAnyObjectByType<EscapeGame>());
+            (carrying, book, escape) = (FindAnyObjectByType<Carrying>(), FindAnyObjectByType<Guestbook>(), FindAnyObjectByType<EscapeGame>());
         }
         if (page.activeSelf != (stage != null)) page.SetActive(stage != null);
         if (stage == null) return;
         Player me = stage.Me;
         ShowPrompt(me);
-        float hour = Hour();
-        bool isShown = me.HasControl && (carrying != null || hour >= 0f);
-        if (corner.gameObject.activeSelf != isShown) corner.gameObject.SetActive(isShown);
-        together.Show(isShown && carrying != null ? carrying.Together : "");
-        if (!isShown) return;
+        if (corner.gameObject.activeSelf != me.HasControl) corner.gameObject.SetActive(me.HasControl);
+        if (!me.HasControl) return;
         corner.anchoredPosition = new Vector2(-HudRules.Margin, HudRules.Lift(Screen.width / (float)Screen.height, Settings.SubtitleFont));
-        ShowTime(hour);
+
         ShowThings();
         ShowHands();
     }
 
-    // Near the thing itself. It glides along, so that it can be read while somebody moves.
+    // Near the thing itself. It glides along, so that it can be read while somebody moves. While somebody speaks only the key is left of it.
     void ShowPrompt(Player me)
     {
-        string line = me.Line != "" ? me.Line : me.Told;
-        prompt.Show(line, me.About);
+        string line = me.Line != "" ? me.Line : me.Told != "" || carrying == null ? me.Told : carrying.Together;
+        bool isRead = line == "" || Reading.May(me.Line != "" ? Claim.Prompt : Claim.Hint);
+        if (!isRead) line = Prompts.OnlyKeys(line);
+        prompt.Show(line, isRead ? me.About : "");
         float aspect = Screen.width / (float)Screen.height;
         Vector2 thing = Vector2.zero;
         if (me.Line != "" && me.Spot != null)
@@ -142,106 +166,43 @@ public class Hud : MonoBehaviour
     void ShowHands()
     {
         (row, high) = (0, HudRules.RowsFrom(corner.anchoredPosition.y, Settings.SubtitleFont) - corner.anchoredPosition.y - HudRules.Tall / 2f);
-        if (carrying != null) ShowCarried();
+
         if (escape != null && escape.HasCamera)
         {
-            Row(Do.Use, " Flash");
-            Row(Keys.IsPad ? Do.NextPage : Do.Slot2, " Next photo");
+            Row(Prompts.Key(Do.Use) + " Flash", "Flash");
+            Row(Prompts.Key(Keys.IsPad ? Do.NextPage : Do.Slot2) + " Next photo", "Next photo");
         }
-        if (book != null && book.IsMine)
-        {
-            if (book.State.IsOpen)
-            {
-                Row(Do.Book, " Shut the book");
-                Line((Keys.IsPad ? Prompts.Key(Do.NextPage) : Prompts.Wheel) + " Turn the page", "page");
-            }
-            if (book.IsFriendNear) Row(Do.Book, " hold: Give the book");
-        }
-        if (Keys.Held(Do.Focus)) Row(Do.Point, " Point it out");
-        // Not on and off at the edge.
-        isTight = stage.Me.Chain != null && (stage.Me.transform.position - stage.Other.transform.position).magnitude > Chain.Length * (isTight ? 0.8f : 0.92f);
-        if (isTight) Row(Do.Tug, " Tug the chain");
+
         Teach();
         while (row < rows.Length) rows[row++].Show("");
     }
 
-    void ShowCarried()
+    void Row(string line, string about)
     {
-        bool isHolding = carrying.NameIn(carrying.InHand) != "", isCaseFull = carrying.NameInCase != "";
-        if (isHolding)
-        {
-            Row(Do.Put, " Lay down");
-            Row(Do.Put, " hold: Throw");
-        }
-        else
-            for (int i = 0; i < slots.Length; i++)
-            {
-                if (carrying.NameIn(i) == "") continue;
-                Row(Keys.IsPad ? Do.NextPage : Do.Slot1 + i, " Take in the hand");
-                break;
-            }
-        if (carrying.HasCase && (isHolding || isCaseFull)) Row(Do.Case, !isCaseFull ? " Into the suitcase" : isHolding ? " Swap with the suitcase" : " Out of the suitcase");
-    }
 
-    void Row(Do what, string words) => Line(Prompts.Key(what) + words, what + words);
-
-    void Line(string line, string about)
-    {
-        if (row == rows.Length) return;
         rows[row].Show(line, about);
         rows[row].Place = new Vector2(HudRules.Wide / 2f, high + rows[row].High / 2f);
         high += rows[row++].High + 4f;
     }
 
+    // One at a time. It waits for whatever else there is to read.
     void Teach()
     {
+        if (lesson != null && !lesson.IsUseful()) (lesson, untilLesson) = (null, 1f);
+        if (lesson != null && !Reading.May(Claim.Lesson))
+        {
+            // Still the same lesson, so that it does not count as read.
+            Row("", lesson.Words);
+            return;
+        }
         untilLesson -= Time.deltaTime;
-        if (lesson != null && (untilLesson <= 0f || !IsUseful(lesson.Value.what))) (lesson, untilLesson) = (null, LessonRest);
+        if (lesson != null && untilLesson <= 0f) (lesson, untilLesson) = (null, lesson.Words == "Walk" ? 1f : LessonRest);
         if (lesson == null && untilLesson <= 0f)
         {
-            untilLesson = 1f;
-            foreach ((Do what, string words) next in Lessons)
-            {
-                if (!IsUseful(next.what) || !KeyLine.IsNew(next.what + next.words)) continue;
-                (lesson, untilLesson) = (next, LessonLasts);
-                break;
-            }
+            lesson = System.Array.Find(lessons, l => l.IsUseful() && KeyLine.IsNew(l.Words));
+            untilLesson = lesson == null ? 1f : LessonLasts;
         }
-        if (lesson != null) Row(lesson.Value.what, lesson.Value.words);
-    }
-
-    bool IsUseful(Do what) => what switch
-    {
-        // Somebody needs a hint.
-        Do.Focus => stage.Me.Told != "" && !Keys.Held(Do.Focus),
-        Do.Body => stage.Partner.enabled,
-        Do.Talk => Talk.Now != null && Talk.Now.IsListening && Talk.Chosen == Talk.How.Push,
-        Do.Tug => stage.Me.Chain != null && !isTight,
-        Do.Note => notes != null && notes.HasNote,
-        Do.Book => book != null && book.IsMine && !book.State.IsOpen,
-        Do.Point => !stage.Partner.enabled && !Keys.Held(Do.Focus),
-        _ => throw new System.ArgumentOutOfRangeException(nameof(what)),
-    };
-
-    // Both computers know the step of the story and the clock of the castle, so both watches say the same.
-    float Hour()
-    {
-        if (castle != null) return castle.State.Clock - 12f;
-        if (stage.Story == null) return -1f;
-        StoryState now = stage.Story.State;
-        return HudRules.Hour(stage.gameObject.scene.name, stage.Story is Story ? (int)now.Chapter / (float)Chapter.End : now.Step);
-    }
-
-    void ShowTime(float hour)
-    {
-        bool isKnown = hour >= 0f;
-        watch.Place.gameObject.SetActive(isKnown);
-        time.transform.parent.gameObject.SetActive(isKnown);
-        if (!isKnown) return;
-        int minutes = HudRules.Minutes(hour);
-        string words = HudRules.Words(minutes);
-        watch.Show(words, () => HudThings.Watch(minutes), false, false);
-        time.text = words;
+        if (lesson != null) Row($"{lesson.Keys()} {lesson.Words}", lesson.Words);
     }
 
     void ShowThings()
@@ -249,19 +210,18 @@ public class Hud : MonoBehaviour
         bool hasThings = carrying != null, hasCase = hasThings && carrying.HasCase;
         for (int i = 0; i < slots.Length; i++)
         {
-            slots[i].Place.gameObject.SetActive(hasThings);
-            if (!hasThings) continue;
+            if (!hasThings)
+            {
+                slots[i].Show("", null, false);
+                continue;
+            }
             slots[i].Cap = Keys.IsPad ? "" : Keys.Cap(Do.Slot1 + i);
             string name = carrying.NameIn(i);
             bool isHeld = carrying.InHand == i;
-            slots[i].Show(name, () => HudThings.Draw(name), isHeld, name == "");
+            slots[i].Show(name, () => HudThings.Draw(name), isHeld);
             slots[i].Place.anchoredPosition = At(i, 0) + Vector2.up * (isHeld ? Raised : 0f);
         }
-        inCase.Place.gameObject.SetActive(hasCase);
-        if (hasCase)
-        {
-            string name = carrying.NameInCase;
-            inCase.Show(name == "" ? "suitcase" : name, () => name == "" ? HudThings.Suitcase() : HudThings.Draw(name), false, name == "");
-        }
+        string packed = hasCase ? carrying.NameInCase : "";
+        inCase.Show(packed, () => HudThings.Draw(packed), false);
     }
 }

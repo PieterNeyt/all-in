@@ -32,12 +32,16 @@ public static class Chapters
     {
         (Next, isGoingOn) = (All[part].scene, false);
         Unpack(PlayerPrefs.GetString(CarriedKey + Next, ""));
+        PrivateNotes.GoBack(Next);
     }
 
     // The part of this night, and in it as far as it was kept.
     public static void Continue()
     {
+        // The papers of tonight count, also those of the part that goes on.
+        string papers = PrivateNotes.Kept;
         Choose(Now);
+        PrivateNotes.Kept = papers;
         isGoingOn = true;
     }
 
@@ -68,7 +72,11 @@ public static class Chapters
         before = scene.name;
         int part = IndexOf(scene.name);
         if (part < 1 || !Session.Decides) return;
-        if (!isGoingOn) PlayerPrefs.DeleteKey(KeptKey);
+        if (!isGoingOn)
+        {
+            PlayerPrefs.DeleteKey(KeptKey);
+            PrivateNotes.Remember(scene.name);
+        }
         isGoingOn = false;
         PlayerPrefs.SetInt(NowKey, part);
         PlayerPrefs.SetInt(ReachedKey, Mathf.Max(part, Reached));

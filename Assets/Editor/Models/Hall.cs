@@ -53,7 +53,7 @@ public static class Hall
         public Arch Wider(float by) => new Arch(U, Half + by, Low, Spring, Top + by * 1.5f, Lean);
     }
 
-    static readonly Paint Smooth = Stonework.Weathered("#8f868d", "#6b616a", 0.14f), SmoothTrim = Stonework.Weathered("#968d95", "#70666d", 0.14f), SmoothDeep = Stonework.Weathered("#58525e", "#3f3a45"), Flag = Paint.Of("#625b5c", 0.25f), Slate = Paint.Of("#332f38", 0.4f), Red = Paint.Of("#551019", 0.4f), Moon = Paint.Of("#6f8fc4", 0.3f, 0f, 0.8f), Brass = Paint.Of("#8d6e34", 0.5f, 0.75f);
+    static readonly Paint Smooth = Stonework.Weathered("#8f868d", "#6b616a", 0.14f), SmoothTrim = Stonework.Weathered("#968d95", "#70666d", 0.14f), SmoothDeep = Stonework.Weathered("#58525e", "#3f3a45"), Flag = Paint.Of("#625b5c", 0.25f).With(Pattern.Stone, "#433d3f", 0.55f), Slate = Paint.Of("#332f38", 0.4f).With(Pattern.Stone, "#211e25", 0.55f), Red = Paint.Of("#551019", 0.4f), Moon = Paint.Of("#6f8fc4", 0.3f, 0f, 0.8f), Brass = Paint.Of("#8d6e34", 0.5f, 0.75f);
     // The stones of outside, larger and with softer joints: here you stand close to them.
     static readonly Paint Ashlar = Paint.Of("#7d7580", 0.14f).With(Pattern.Masonry, "#554e5a", 0.72f), Trim = Paint.Of("#9a9196", 0.14f).With(Pattern.Masonry, "#6b636b", 0.6f), Deep = Paint.Of("#544e5a", 0.14f).With(Pattern.Masonry, "#35303b", 0.85f);
     static readonly Paint Runner = Paint.Of("#5c1620", 0.12f).With(Pattern.Cloth, "#38090f", 1.2f), Border = Paint.Of("#7d6634", 0.3f, 0.45f);

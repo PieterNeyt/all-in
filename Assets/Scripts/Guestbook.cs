@@ -34,7 +34,7 @@ public class Guestbook : Post<BookState, BookAsk>, IUsable
     MeshFilter leftInk, rightInk;
     float open, taken = 1f, leaf = 1f, bent, lookBack, sincePressed = float.PositiveInfinity;
     int leafWay, shownSheet = -1, shownHolder = BookState.Desk, here = -1;
-    bool isShownOpen, isLeftOld = true, isRightOld = true, isPressed, isBelow, hasExplained;
+    bool isShownOpen, isLeftOld = true, isRightOld = true, isPressed, isBelow;
     Vector3 from;
     Quaternion fromTurn;
 
@@ -159,16 +159,16 @@ public class Guestbook : Post<BookState, BookAsk>, IUsable
         if (isPressed && !IsMine)
         {
             isPressed = false;
-            if (State.Holder == BookState.Desk) Tell("The guest book is still on the desk.", 2.5f);
+            if (State.Holder == BookState.Desk) Tell("The guest book is on the desk", 2.5f);
             else if (IsAlone) Ask(new BookAsk { What = BookWish.Take });
-            else Tell("Your friend has the guest book.", 2.5f);
+            else Tell("Your friend has it", 2.5f);
         }
         if (!IsMine) return;
         if (isPressed && sincePressed > Held)
         {
             isPressed = false;
             if (IsFriendNear) Ask(new BookAsk { What = BookWish.Give });
-            else Tell("Nobody close enough to give the book to.", 2f);
+            else Tell("Nobody near enough to take it", 2f);
         }
         if (isPressed && Keys.Up(Do.Book))
         {
@@ -203,11 +203,7 @@ public class Guestbook : Post<BookState, BookAsk>, IUsable
             if (shownHolder != BookState.Desk) BodyOf(shownHolder).Gait.Arms = Gait.Posture.Hang;
             shownHolder = State.Holder;
             isLeftOld = true;
-            if (IsMine && !hasExplained)
-            {
-                hasExplained = true;
-                Tell($"{Prompts.Key(Do.Book)} Read      {Prompts.Key(Do.Book)} hold: Give it to your friend", 7f);
-            }
+
         }
         if (State.IsOpen != isShownOpen)
         {

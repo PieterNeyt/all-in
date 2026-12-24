@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public class DinnerScreen : MonoBehaviour
 {
     const float Beside = 0.45f, FlashAt = 1.2f, FlashTime = 0.7f, Falls = 4.5f, StairTime = 0.62f;
+    const float Darkens = 1.5f;
     public const float Dragging = 2.6f, Lifting = 0.9f;
     // Of the last pictures: how long each can be seen. The decider goes on by itself, see Dinner.
     public static readonly float[] SceneTimes = { 3.7f, 3.6f, 4.6f, 5.2f, 4.2f, 1f };
@@ -57,11 +58,17 @@ public class DinnerScreen : MonoBehaviour
         foreach (Pause pause in FindObjectsByType<Pause>()) pause.enabled = false;
         Transform paper = Paper.Screen("To be continued", 800).transform;
         Image dark = Paper.Block("Dark", paper, Vector2.zero, new Vector2(4000f, 2000f), Color.clear);
+        for (float t = 0f; t < Darkens; t += Time.deltaTime)
+        {
+            dark.color = new Color(0f, 0f, 0f, t / Darkens);
+            yield return null;
+        }
+        dark.color = Color.black;
+        yield return PrivateNotes.Now.TellAll();
         Text title = Paper.Write(paper, "TO BE CONTINUED", 64, new Vector2(0f, 24f), new Vector2(1000f, 100f), TextAnchor.MiddleCenter, Color.clear);
         title.font = Fonts.Title;
         for (float t = 0f; t < 8f; t += Time.deltaTime)
         {
-            dark.color = new Color(0f, 0f, 0f, t / 2f);
             title.color = new Color(0.93f, 0.88f, 0.75f, Mathf.Clamp01(t - 0.8f));
             AudioListener.volume = Settings.Loudness * Mathf.Clamp01(1f - t / 6f);
             yield return null;

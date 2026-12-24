@@ -94,7 +94,7 @@ public class Talk : MonoBehaviour
         device = Settings.Microphone.Device;
         if (Microphone.devices.Length == 0)
         {
-            Fail("There is no microphone. The others cannot hear you.");
+            Fail("No microphone. Nobody hears you.");
             return;
         }
         Microphone.GetDeviceCaps(device, out int least, out int most);
@@ -103,7 +103,7 @@ public class Talk : MonoBehaviour
         tape = Microphone.Start(device, true, 2, rate);
         if (tape == null)
         {
-            Fail("The microphone does not open. Does another program use it?");
+            Fail("Another program has your microphone.");
             return;
         }
         // 10 ms at a time.
@@ -148,7 +148,7 @@ public class Talk : MonoBehaviour
         hasSounded |= loudest > 0f;
         // One that worked before is only wrong when it is silent while somebody holds the key.
         silent = loudest > 0f || hasSounded && sinceKey > 0f ? 0f : silent + delta;
-        if (silent > SilentFor) Problem = "The microphone gives no sound. Muted, or blocked by Windows?";
+        if (silent > SilentFor) Problem = "Your microphone is silent. Muted, or blocked by Windows?";
         else if (silent == 0f) Problem = "";
     }
 
@@ -183,7 +183,8 @@ public class Talk : MonoBehaviour
         bool isTold = isWanted && Problem != "" && (shown < 6f || Chosen == How.Push && sinceKey == 0f);
         if (sign.activeSelf != (IsSending || isTold)) sign.SetActive(IsSending || isTold);
         if (!sign.activeSelf) return;
-        string now = isTold ? Problem : "talking";
+        // The dot says enough.
+        string now = isTold && Reading.May(Claim.News) ? Problem : "";
         if (words.text != now) words.text = now;
         dot.rectTransform.sizeDelta = Vector2.one * (10f + Level * 10f);
     }

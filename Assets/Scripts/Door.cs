@@ -52,9 +52,11 @@ public class Door : MonoBehaviour, IUsable
     // From 0 for shut to 1 for wide open.
     public float Swung => swung;
 
-    public string Prompt => Time.time - tried < 2.5f ? Prompts.No(Answer) : Now.IsOpen ? "Close" + Chained : "Open";
+    public string Prompt => Time.time - tried < 2.5f ? Prompts.No(Answer) : Now.IsOpen ? "Close" + Chained : Waits != "" ? Prompts.No(Waits) : "Open";
     // Why nobody fits through while it is open.
     [NonSerialized] public string Chained = "";
+    // Why it does not open yet, although it is not locked.
+    [NonSerialized] public string Waits = "";
 
     void Awake()
     {

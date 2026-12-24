@@ -5,8 +5,8 @@ using UnityEngine;
 // Editor: the few things only the walk through the castle has: three candles above a door, what lies behind the stone, and who is in there.
 public static class CastleThings
 {
-    static readonly Paint Iron = Castle.Iron, Wax = Paint.Of("#cfc3a4", 0.4f), Wick = Paint.Of("#120d0c", 0.2f), Flame = Castle.Light.Times(1.6f), Stone = Paint.Of("#6d6670", 0.1f).With(Pattern.Masonry, "#2f2a33", 1f), Block = Paint.Of("#7a727d", 0.12f),
-        Boards = Paint.Of("#3b291d", 0.15f).With(Pattern.Wood, "#1a110b", 1f), Paper = Paint.Of("#40323a", 0.08f).With(Pattern.Flowers, "#2c2129", 1.6f), Pyjama = Paint.Of("#8d93a3", 0.06f), Stripe = Paint.Of("#4c5570", 0.06f), Skin = Paint.Of("#c9a892", 0.35f),
+    static readonly Paint Iron = Castle.Iron, Wax = Paint.Of("#cfc3a4", 0.4f), Wick = Paint.Of("#120d0c", 0.2f), Flame = Castle.Light.Times(1.6f), Stone = Paint.Of("#6d6670", 0.1f).With(Pattern.Masonry, "#2f2a33", 1f), Block = Paint.Of("#7a727d", 0.12f).With(Pattern.Stone, "#514a53", 0.55f),
+        Boards = Paint.Of("#3b291d", 0.15f).With(Pattern.Wood, "#1a110b", 1f), Paper = Paint.Of("#40323a", 0.08f).With(Pattern.Paper, "#2c2129", 1.6f), Pyjama = Paint.Of("#8d93a3", 0.06f), Stripe = Paint.Of("#4c5570", 0.06f), Skin = Paint.Of("#c9a892", 0.35f),
         Pale = Paint.Of("#b9b3a4", 0.5f), White = Paint.Of("#d9d4c6", 0.95f), Iris = Paint.Of("#6b7a3c", 0.95f), Pupil = Paint.Of("#050404", 0.98f), Linen = Paint.Of("#c6bda9", 0.05f);
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);

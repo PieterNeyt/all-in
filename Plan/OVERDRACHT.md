@@ -1,17 +1,64 @@
-# Overdracht (23/12/2026)
+# Overdracht "All In", 24-12-2026, nacht
+Lees in deze volgorde: dit bestand, `CLAUDE.md`, `Plan/HORROR.md` (de nieuwe richting), `Plan/FEEDBACK-24-12.md`, `Drafts/Round10/BRIEF.md`. Daarna pas `techniques.md` en `Plan/SCRIPT.md` als je ze nodig hebt. Oude versie: `Drafts/OVERDRACHT-oud.md`.
 
-**In `Assets`:** Teller/Story, kettingveer, CheapShadows, lettertypes, TAA/STP, Scares, Talk (stem, Ears, Heard, Echoes), Book, Carry, Notes, Album, Gore (code en modellen, nog niet in een scène), Hunt (scène `Hunt` gemaakt, nooit gespeeld, nog geen menukeuze), alle 14 kamers.
-**Getest in het spel:** Hall met Scares, Talk, Book, Carry, Notes, Album: verhaal speelt door zonder fouten. Netwerk met twee spelers enkel getest vóór Scares.
+## Wat de gebruiker wil (Pieter, antwoord in het Nederlands, kort, geen gedachtestreepjes; Hugo is "die")
+1. **HORROR.** Letterlijk: "goeie HORROR escaperoom. doe met monsters en enge geluiden en echte consequenties etc doe mimics pure zware psychologische horror" en "die lampen schoonvegen is het domste idee ... echt visuele psychologische horror". Ook de computervrienden echt laten meespelen. Ontwerp: `Plan/HORROR.md`. Vegen, kaartjes en tekens gaan volledig weg.
+2. **Minstens 120 fps** op zijn laptop (Intel Arc 140T, scherm 2048x1280 op 120 Hz; het tweede scherm is maar 60 Hz). "Zoveel miljoen driehoeken is niet normaal", "zwaar culling beter toepassen".
+3. Computerspeler die goed speelt (kijk naar andere games en bestaande pakketten).
+4. Geheime briefjes goed uitgewerkt (zit in Assets, nog niet in Unity bekeken).
+5. PDF met verbeterpunten: klaar (`All In verbeterplan.pdf`), nog bij te werken met foto's en fps van na de verbetering (`Drafts/Round10/document`, `node Drafts/Round10/document/maak.mjs`, foto's in `beelden\na\`).
+6. Groot PDF-boek over keuzes, prompts, plot en hoe het uitdraait: `Drafts/Round10/boek`, resultaat `All In het boek.pdf`.
+7. Alles met agents doen, duidelijke statusoverzichten geven.
+Niets bouwen voorbij de eetzaal tot zij het zeggen. Vóór het eten geen puzzels. Geen gokken, geen afgehakte ledematen, geen AI-stemmen, eigen modellen, speltekst in het Engels. Geen spoilers in gewone berichten waar Hugo bij kan zijn. Test zelf vóór je een build geeft.
 
-**Volgende stappen, in deze volgorde**
-1. `patch -p1 < Drafts/Play/Comfort/Comfort.patch` (droogtest op 23/12 zonder geweigerde stukken), `Comfort/*.cs` + `Castle/Carried.cs` naar Assets/Scripts, `Comfort/Editor/*.cs` naar Assets/Editor, menu Hotel > Passage prefab, `MenuScene.Build()`.
-2. Castle (Castle.patch geeft `Resources/Parts` voor regels per deel) en daarna Rooms2 (`RoomPuzzleSetup.Add(rooms[i])` na `Load` in `CastleSetup.Build`).
-3. Dinner, Below1 (Cellar), Below2 (Below), Ending (Escape, Home). Elke opening: `yield return Passage.Through;`. Alle scènes in de buildlijst.
-4. `VoiceSound.Make` ook `Parts/*.json` en `hunt.json` laten lezen.
-5. Per deel: compileren (`bash AgentScripts/go.sh`), doorspelen, daarna NetTest met twee spelers.
-Elke map in `Drafts/Play` heeft een `Sim/run.sh` met de regels. Afspraken: `Drafts/Play/PARTS.md`. Na een gewijzigde Hall: Hunt opnieuw maken.
-Meten: `AgentScripts/Smooth.cs`, `Walkway.cs`, `Listen3.cs`, `SeeChain.cs`.
+## Stand van de code
+- Laatste build: `Build\All In.zip`, versie **0.5.0**. Alles hieronder zit daar NIET in.
+- Herstelpunt: lokale commit 5651efb (kasteel zonder puzzels, aanraken, eetzaal, deuren, mensen, kleine kamers, host kijkt, beeld). Kasteel- en eetzaaltest liepen daar goed door. Niet gepusht.
+- Na die commit in Assets gezet en compileert (0 fouten): **surface, shadows, words, notes**. Zie de volgende commit.
+- **Herbouw halverwege gestopt.** Klaar: vrienden, rest, meubels, slaapkamer, inkomgang, booggang, bibliotheek, krimpgang, badhuis. Nog te doen: Clock room (was bezig, opnieuw doen), Portrait gallery, Dining hall, stemmen, en de scènes Hall, Castle, Dinner, Menu. Tot dan klopt wat je in de scènes ziet niet.
+- Script daarvoor: `bash AgentScripts/whole.sh` (alles, ongeveer 25 minuten of meer) of `bash AgentScripts/whole.sh scenes` (stemmen, scènes en tests, zonder modellen). Log `Temp/whole.log`.
+- Niet twee keer herbouwen: voeg EERST triangles toe als die klaar is, want die verandert elk model.
+- shadows vraagt ook Hunt, Cellar en Escape te herbouwen; Below niet (surface verandert het uitzicht daar).
 
-**Bijgewerkt:** Comfort is ingebouwd. Castle en Rooms2 staan in Assets en compileren, `CastleSetup.Build` stopt in `RoomRays.Of` (regel 45, mesh ontbreekt) vanuit `Vents`. `Story.Run` gaat zolang naar `Session.Home()`, daarna naar `Session.Go("Castle")`. `EndCard` is weg. Dinner, Below2 en Ending zijn geschreven, Below1 nog niet gemeld.
-**Below1 (Cellar) is geschreven, niets gedraaid.** Volgorde: Below.patch (hunk 2 op Partner.cs met de hand: in Update `if (Errand != null) Run(Bodies[Me], Bodies[1 - Me], Time.deltaTime); else Walk(...)`), Cellar.patch, *.cs naar Assets/Scripts, Editor/*.cs naar Assets/Editor (Cellar.cs vervangt Assets/Editor/Models/Cellar.cs), cellar.json naar Resources/Parts, stemmen maken, menu Hotel/Cellar/Rooms en daarna Scene. Naamconflict: `enum Below` in LiftRug.cs tegen `class Below` in Below2, één hernoemen. Dinner.patch overlapt met Below.patch.
-Ending: `Ending.patch`, *.cs naar Assets/Scripts/Ending, Editor/*.cs naar Assets/Editor/Ending, escape.json en home.json naar Resources/Parts (de setup zoekt ze in lines.json, nakijken), daarna Hotel > Ending > Models, Escape, Home.
+## Twee fouten uit de kasteeltest
+- `Flicker.Flames` niet gevuld: de kaarsengroep (Candle cluster) in Portrait gallery.
+- `Face.Shape.Source` mesh weg (Face.cs:19, via Gait). Vermoeden, niet bewezen: scène verwijst naar een oud model van een persoon; opnieuw nakijken na de herbouw.
+- `AgentScripts/Loose.cs` (`Loose.In ["Castle"]`) toont ontbrekende meshes en vlammen. whole.sh doet dat al.
+
+## Onderdelen in de maak: elk heeft `Drafts/Round10/<naam>/STATE.md`
+De agents zijn gestopt omdat de sessie te traag werd. Start voor elk een nieuwe agent met: lees STATE.md, INTERFACE.md, Plan/HORROR.md, BRIEF.md en werk het af.
+| Naam | Wat |
+|---|---|
+| triangles | minder driehoeken (Slim.cs); eerst afwerken |
+| culling | niet tekenen wat je niet ziet |
+| partner | computerspeler die de andere speler vervangt |
+| stayed | de figuren: de Stayed, de Copy, de Unfolded |
+| headcount | nieuwe eetzaal, `Fate.cs` |
+| stalk | hal en kasteel, vrienden en mimic |
+| dread | geluid en beeld van angst, eigen woorden |
+| boek | het grote PDF-boek |
+Samenvoegen: `cp -r Drafts/Round10/<naam>/Assets/. Assets/`, `node AgentScripts/fixes.js Drafts/Round10/<naam>/FIXES.md` (droog, 0 miss), dan met `really`, dan `bash AgentScripts/go.sh`. Volgorde: triangles, culling, stayed, headcount (na Fate), stalk, dread, partner; lees telkens NEEDS.md.
+
+## Metingen (0.5.0, GPU, kwaliteit High, 2560x1280)
+Hal ongeveer 35 ms, kasteel 10 tot 20, eetzaal 15 tot 21. Voor 120 fps is 8,3 nodig. In de hal: zonder schaduw min 10, zonder lampen min 13, schaal 0,5 min 17. Processor is niet de rem.
+Driehoeken op volle detail: hal 4,1 miljoen, kasteel 7,7, eetzaal 3,1.
+Meten: `PERF=1 QUALITY=2 WIDE=2048 HIGH=1280 STAY=2 bash AgentScripts/exe.sh solo Dinner`, log `Temp/Shots/exe_solo.log`. Alleen meten als er verder niets op de GPU draait.
+Nog na te kijken: hoeveel de nieuwe schaduwen en FSR echt opleveren.
+
+## Daarna
+1. Herbouwen, testen (TryCastle, TryDinner, TryLate), van elke kamer een beeld bekijken (helderheid!), zelf doorspelen.
+2. Tour-exe bouwen en meten, verder naar 120 fps.
+3. Test met twee exe's, enkel als niemand speelt (`tasklist | grep -i "all in"`, UDP 7777).
+4. Versie 0.6.0 in `AgentScripts/ForFriends.cs`, `bash AgentScripts/hotfix.sh`, pushen naar github.com/PieterNeyt/all-in (`GH_TOKEN=$(gh auth token --user PieterNeyt)`), zonder Co-Authored-By.
+5. PDF's bijwerken, blauwdrukken, GAME.md (gokken en ledematen eruit, twee spelers), trailershot 27 opnieuw.
+Bij 0.5.0 opgemerkt: badge en riem voor de camera boven aan de trap, stoelleuningen voor het beeld aan tafel, hokje bijna zwart, klok in de hal 11:55 tegen horloge 5:15, tafelkleed gloeit oranje, overal dezelfde baksteen.
+
+## Technische valkuilen
+- Nooit in Assets schrijven terwijl Unity herbouwt, speelt of bouwt. Agents schrijven enkel in hun Drafts-map.
+- `unity command --project-path . script run --file X --entry Y.Z --args '[...]' --timeout N </dev/null`. Play Mode enkel via `editor.playmode start_scenario` / `stop_scenario`.
+- `Make.Friends` en `Make.Rest` hebben de scène Lineup open nodig.
+- GPU Resident Drawer niet aanzetten: crasht in een build. Geen Python op deze pc, wel node.
+- `Temp/` verdwijnt als Unity sluit: niets bewaren in Temp.
+
+## Open vragen voor Pieter
+Host als gast die eeuwig op het ontbijt wacht, namen, naam "All In", extra ontbijtreview, mag Gerald door spelers lopen, hoe was de voicechat, trailermuziek, en de 6 vragen in `Drafts/Round10/vergelijk/vergelijk.json`.

@@ -55,7 +55,7 @@ public static class ClockRoom
     static readonly float[] Sides = { -1f, 1f }, Doors = { 90f, 180f, 270f }, Pillars = { 67.5f, 112.5f, 157.5f, 202.5f, 247.5f, 292.5f }, WallLamps = { 148f, 212f }, Weights = { 48f, 55f, 62f };
     static readonly float DoorAngle = Mathf.Asin(FlatHalf / Radius) / Mathf.Deg2Rad;
 
-    static readonly Paint Stone = Paint.Of("#4d464a", 0.18f), Pale = Paint.Of("#62585a", 0.18f), Joint = Paint.Of("#1b181b", 0.1f), Ashlar = Paint.Of("#494248", 0.16f).With(Pattern.Masonry, "#201c21", 0.72f), Cells = Paint.Of("#3b353b", 0.16f).With(Pattern.Masonry, "#1b181d", 0.9f), Flag = Paint.Of("#474045", 0.3f),
+    static readonly Paint Stone = Paint.Of("#4d464a", 0.18f).With(Pattern.Stone, "#322c30", 0.55f), Pale = Paint.Of("#62585a", 0.18f).With(Pattern.Stone, "#433b3d", 0.55f), Joint = Paint.Of("#1b181b", 0.1f), Ashlar = Paint.Of("#494248", 0.16f).With(Pattern.Masonry, "#201c21", 0.72f), Cells = Paint.Of("#3b353b", 0.16f).With(Pattern.Masonry, "#1b181d", 0.9f), Flag = Paint.Of("#474045", 0.3f).With(Pattern.Stone, "#2e292d", 0.55f),
         Copper = Paint.Of("#b3683c", 0.55f, 0.8f).With(Pattern.Metal, "#4f4034", 0.7f), Dark = Paint.Of("#7a4a30", 0.45f, 0.75f).With(Pattern.Metal, "#33302b", 0.8f), Green = Paint.Of("#8a6a48", 0.4f, 0.6f).With(Pattern.Metal, "#4a6a5c", 1.1f), Iron = Paint.Of("#1f1d21", 0.45f, 0.6f), Plate = Paint.Of("#2a272b", 0.4f, 0.55f), Worn = Paint.Of("#d08a58", 0.75f, 0.9f),
         Glass = Paint.Of("#e6b976", 0.4f, 0f, 1.5f), Enamel = Paint.Of("#b9ad93", 0.45f), Ink = Paint.Of("#151216", 0.35f), Pit = Paint.Of("#0e0c0f", 0.2f), Grip = Paint.Of("#8a1c1c", 0.5f);
 

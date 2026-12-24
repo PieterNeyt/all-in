@@ -29,7 +29,10 @@ public class RoomPlan
         public readonly Vector3 At;
         public readonly float Range, Power;
         public readonly bool HasShadow;
-        public Lamp(string name, string color, Vector3 at, float range, float power, bool hasShadow = false) => (Name, Color, At, Range, Power, HasShadow) = (name, color, at, range, power, hasShadow);
+        // Degrees, and where it points. Without them it shines all around, which costs six times the shadow.
+        public readonly float Wide;
+        public readonly Vector3 To;
+        public Lamp(string name, string color, Vector3 at, float range, float power, bool hasShadow = false, float wide = 0f, Vector3 to = default) => (Name, Color, At, Range, Power, HasShadow, Wide, To) = (name, color, at, range, power, hasShadow, wide, to);
     }
 
     // A place with a meaning for the game: where something stands, hides or can be used.

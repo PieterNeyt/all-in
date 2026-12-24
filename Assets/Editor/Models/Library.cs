@@ -24,7 +24,7 @@ public static class Library
     static readonly float[] Sides = { -1f, 1f };
 
     static readonly Paint Ashlar = Paint.Of("#737370", 0.14f).With(Pattern.Masonry, "#4b4e4b", 0.72f), Trim = Paint.Of("#8f8f88", 0.14f).With(Pattern.Masonry, "#62645e", 0.6f), Deep = Paint.Of("#4a504d", 0.14f).With(Pattern.Masonry, "#2c322f", 0.85f),
-        Smooth = Paint.Of("#83847d", 0.16f), Flag = Paint.Of("#565b56", 0.28f), PaleFlag = Paint.Of("#7d7e74", 0.28f), Marble = Paint.Of("#1c352b", 0.6f),
+        Smooth = Paint.Of("#83847d", 0.16f).With(Pattern.Stone, "#5a5b55", 0.55f), Flag = Paint.Of("#565b56", 0.28f).With(Pattern.Stone, "#393d39", 0.55f), PaleFlag = Paint.Of("#7d7e74", 0.28f).With(Pattern.Stone, "#56574f", 0.55f), Marble = Paint.Of("#1c352b", 0.6f),
         Green = Paint.Of("#23392e", 0.32f), GreenDark = Paint.Of("#17261f", 0.28f), GreenLight = Paint.Of("#33503f", 0.36f), Hollow = Paint.Of("#0a120e", 0.08f),
         Brass = Paint.Of("#99793a", 0.55f, 0.8f).With(Pattern.Metal, "#4a4122", 2f), BrassPlain = Paint.Of("#8d6e34", 0.5f, 0.75f), Iron = Castle.Iron,
         Runner = Paint.Of("#173c2d", 0.1f).With(Pattern.Cloth, "#0a1d15", 2f), Leather = Paint.Of("#1f3a2d", 0.4f).With(Pattern.Leather, "#0c2118", 1f), Slate = Castle.Roof.Times(0.8f),
@@ -70,7 +70,7 @@ public static class Library
         Lamps = new[]
         {
             // Hangs in the lantern above the dome: the round hole cuts the shaft out of its light.
-            new RoomPlan.Lamp("Moon shaft", "#a9c6ff", V(0f, 12.2f, 0f), 17f, 420f, true),
+            new RoomPlan.Lamp("Moon shaft", "#a9c6ff", V(0f, 12.2f, 0f), 17f, 420f, true, 130f, V(0f, 0f, 0f)),
             new RoomPlan.Lamp("Table light right", "#ffd88f", V(TableAt, TableHigh + 0.36f, -TableAt), 6.5f, 8f),
             new RoomPlan.Lamp("Table light left", "#ffd88f", V(-TableAt, TableHigh + 0.36f, -TableAt), 6.5f, 8f),
             // Its light comes out through the gap.

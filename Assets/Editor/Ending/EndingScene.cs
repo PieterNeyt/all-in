@@ -42,6 +42,7 @@ public class EndingScene
         Partner = Root("Partner").GetComponent<Partner>();
         (Host, Actor) = (Root("Host").GetComponent<Gait>(), Root("Host actor").GetComponent<HostActor>());
         (Sun, Air) = (Root("Night").GetComponent<Light>(), Root("Dust").GetComponent<Air>());
+        Air.Indoors = false;
         Screen = Root("Screen").transform;
         Black = Screen.GetComponent<Arrive>().Black;
         Screen.GetComponent<Arrive>().Keys.text = "";

@@ -4,7 +4,7 @@ using UnityEngine;
 // What makes a hotel of the hall: a fire to sit at, a trolley for the cases, a stand for the cloaks, and plants nobody waters.
 public static partial class HallFurniture
 {
-    static readonly Paint Hearth = Paint.Of("#7d7580", 0.14f), HearthDark = Paint.Of("#544e5a", 0.16f), Soot = Paint.Of("#0d0a0a", 0.05f), Ember = Paint.Of("#ff5a14", 0.1f, 0f, 2.2f), Log = Paint.Of("#2a1c14", 0.1f).With(Pattern.Wood, "#120b08", 1f),
+    static readonly Paint Hearth = Paint.Of("#7d7580", 0.14f).With(Pattern.Stone, "#544c56", 0.55f), HearthDark = Paint.Of("#544e5a", 0.16f).With(Pattern.Stone, "#37323b", 0.55f), Soot = Paint.Of("#0d0a0a", 0.05f), Ember = Paint.Of("#ff5a14", 0.1f, 0f, 2.2f), Log = Paint.Of("#2a1c14", 0.1f).With(Pattern.Wood, "#120b08", 1f),
         RugRed = Paint.Of("#57171f", 0.06f).With(Pattern.Cloth, "#2a0a0f", 1.4f), RugDark = Paint.Of("#2a1a1e", 0.06f).With(Pattern.Cloth, "#120b0d", 1.4f), RugGold = Paint.Of("#8a6c37", 0.06f).With(Pattern.Cloth, "#4d3b1d", 1.4f),
         Tan = Paint.Of("#6e4527", 0.4f).With(Pattern.Leather, "#432814", 2f), Bottle = Paint.Of("#2d4a3a", 0.35f).With(Pattern.Leather, "#1b2f25", 2f), Navy = Paint.Of("#28384a", 0.35f).With(Pattern.Leather, "#19242f", 2f),
         CoatCloth = Paint.Of("#3a3129", 0.08f).With(Pattern.Cloth, "#241d18", 2.5f), Scarf = Paint.Of("#6a2029", 0.1f).With(Pattern.Cloth, "#43141a", 3f), Felt = Paint.Of("#26211f", 0.15f),

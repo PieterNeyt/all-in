@@ -7,11 +7,11 @@ using UnityEngine;
 public class Story : Teller
 {
     // Alone with each other, before the hours begin.
-    const float Last = 3.5f;
+    const float Last = 8f;
     // The friends get this long to walk into their room.
     const float FriendsWalk = 7f;
     // Free time in the hall. Whoever calls him sees him sooner.
-    const float FreeTime = 18f, Soonest = 6f, Upstairs = 1.5f;
+    const float FreeTime = 18f, Soonest = 6f, Upstairs = 1.5f, Echo = 4f;
     // How long the story waits for friends who cross the hall, and for guests who look at their room.
     const float FriendsCross = 7f, LookingAround = 5f;
 
@@ -41,6 +41,7 @@ public class Story : Teller
     // Called once on the machine that decides, when everybody can walk.
     public override void Begin()
     {
+        Forget();
         foreach (Chapter chapter in Enum.GetValues(typeof(Chapter))) Tune.Button($"Time/Chapters/{chapter}", () => Jump(chapter), this);
         Tune.Text("Time/Chapter", () => State.Chapter.ToString(), this);
         TuneHost();
@@ -99,6 +100,8 @@ public class Story : Teller
             yield return new WaitForSeconds(BlinkBlack + BlinkOpens);
             State.Fetched = 0;
         }
+        // He is gone, and both find something in their pocket.
+        PrivateNotes.Now.Bring(NotePlace.Chained);
         yield return new WaitForSeconds(Last);
         Session.Go("Castle");
     }
@@ -131,23 +134,18 @@ public class Story : Teller
 
     IEnumerator PlayAround()
     {
-        Say("hall", 0.8f);
+        // The echo of the doors first.
+        yield return new WaitForSeconds(Echo);
+        Say("hall", 0f);
         yield return Quiet();
         yield return new WaitForSeconds(1f);
         Send(AtSofa, NpcAct.Hips, NpcAct.Lift, 6f);
         Say("sofa", 0.5f);
         yield return Until(AtSofa);
-        Say("lift", 0.7f);
-        yield return Quiet();
+
         yield return new WaitForSeconds(1f);
-        Send(AtCases, NpcAct.Photo, NpcAct.Hips, 3f);
-        Say("cases", 0.6f);
-        yield return Until(AtCases);
-        Say("bell", 0.7f);
-        yield return Quiet();
-        yield return new WaitForSeconds(0.5f);
+
         Send(AtCases, NpcAct.Pictures, NpcAct.Squats, 20f);
-        Say("squats", 0.9f);
 
     }
 

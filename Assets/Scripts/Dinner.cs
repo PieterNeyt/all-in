@@ -9,7 +9,7 @@ public class Dinner : Teller, IHinted
 {
     static float LongSilence = 3.6f, EatsFor = 34f, ToastWaits = 9f, WearyAfter = 20f, WearyFor = 12f, IdleAfter = 55f;
     // The first hint is a remark of a friend, the second one plain words. After that the castle points and helps (DinnerRules).
-    const float HeldAtMost = 5.6f, Hint1 = 12f, Hint2 = 25f, NearFront = -11f, ChatRest = 2.5f, StaredAt = 5f, Lingers = 8f;
+    const float FindsPaper = 7f, HeldAtMost = 5.6f, Hint1 = 12f, Hint2 = 25f, NearFront = -11f, ChatRest = 2.5f, StaredAt = 5f, Lingers = 8f;
 
     public DinnerTable Table;
     public DinnerShow Show;
@@ -42,14 +42,14 @@ public class Dinner : Teller, IHinted
 
     public string HintNow => Now.Step switch
     {
-        DinnerStep.Table => Now.Seats[Array.IndexOf(Net.Bodies, Net.Me)] < 0 ? "There are two empty plates in the middle of the table" : "",
-        DinnerStep.Toast => $"{Prompts.Key(Do.Forward)} Stand up and leave the table",
+        DinnerStep.Table => Now.Seats[Array.IndexOf(Net.Bodies, Net.Me)] < 0 ? "Two empty plates, in the middle. Yours" : "",
+        DinnerStep.Toast => $"{Prompts.Key(Do.Forward)} Get up, politely",
         DinnerStep.Puzzle => Now.IsDropped ? PuzzleHint(Array.IndexOf(Net.Bodies, Net.Me)) : "",
         DinnerStep.Fifth => Now.IsFifthOut ? FifthHint : "",
-        DinnerStep.Reward => "The key fits the door you came through",
-        DinnerStep.WayBack => "The key fits the door you came through. The great hall has left: now it is a corridor, with your room at the end",
-        DinnerStep.Goodnight => "Your friends stop at their door, in the corridor",
-        DinnerStep.Sleep => "You are so tired. There is a bed in your room",
+        DinnerStep.Reward => "The key fits the way you came",
+        DinnerStep.WayBack => "The key fits the way you came. The way itself does not",
+        DinnerStep.Goodnight => "Your friends are at their door",
+        DinnerStep.Sleep => "You are so tired. There is a bed",
         _ => "",
     };
 
@@ -57,18 +57,18 @@ public class Dinner : Teller, IHinted
     string PuzzleHint(int body)
     {
         int card = Now.CardFor(body);
-        if (card < 0) return "Lift the lids on the table. Below each lies a card";
+        if (card < 0) return "Under each lid lies a card";
         string guest = DinnerRules.Pictures[card], sign = DinnerRules.Signs[Now.Right[card]];
         return Now.PartFor(body) switch
         {
             DinnerPart.Card => $"Take the card with the {guest}",
-            DinnerPart.Board => $"Wipe the boards of the chandelier. One of them shows the {guest}, and the sign of the chair",
-            DinnerPart.Chair => $"The {guest} belongs at the {sign}. Look under the chairs for that sign",
-            _ => $"Put the card with the {guest} at the chair with the {sign}",
+            DinnerPart.Board => $"Wipe the lamp. Find the {guest} and its sign",
+            DinnerPart.Chair => $"Find the {sign} under a chair",
+            _ => $"The {guest} sits at the {sign}",
         };
     }
 
-    string FifthHint => Now.Board < DinnerRules.Reachable ? "The bell rings behind the sideboard. Push it aside" : Now.Pulls == 0 ? "Pull the cord that hung behind the sideboard" : "The last lid is up as long as somebody holds the cord. The other one takes the key";
+    string FifthHint => Now.Board < DinnerRules.Reachable ? "Something rings behind the sideboard. Push" : Now.Pulls == 0 ? "Pull the cord" : "One holds the cord. The other takes the key";
 
     public override void Begin()
     {
@@ -148,7 +148,7 @@ public class Dinner : Teller, IHinted
             if (t > 20f)
             {
                 t = 0f;
-                Table.Hint("The key fits the door you came through", 5f);
+                Table.Hint("The key fits the way you came", 5f);
             }
             yield return null;
         }
@@ -362,7 +362,7 @@ public class Dinner : Teller, IHinted
 
     IEnumerator Eat()
     {
-        if (Now.Seats[0] < 0) Table.Hint("There are two empty plates in the middle of the table", 6f);
+        if (Now.Seats[0] < 0) Table.Hint("Two empty plates, in the middle. Yours", 6f);
         for (float t = 0f; t < 14f && Now.Seats[0] < 0 && Now.Seats[1] < 0; t += Time.deltaTime)
         {
             if (t > 7f) Once("dinner.sit");
@@ -378,6 +378,9 @@ public class Dinner : Teller, IHinted
         float since = Time.time;
         Say("dinner.serve", 0.7f);
         yield return Eating();
+        // Time to find what lies under the plate.
+        PrivateNotes.Now.Bring(NotePlace.Table);
+        yield return Lull(FindsPaper);
         Say("dinner.taste", 0.8f);
         SayAlone(Speaker.Driver, "dinner.salt", 0.6f);
         Say("dinner.spice", 0.9f);
@@ -389,11 +392,22 @@ public class Dinner : Teller, IHinted
         yield return Quiet();
         State.IsHushed = false;
         yield return Lull(4f);
-        Say("dinner.armour", 0f);
+        LetSlip(0);
+        yield return Eating();
+        Say("dinner.armour", 0.8f);
+        yield return Eating();
+        LetSlip(1);
         yield return Eating();
         yield return Lull(Mathf.Max(3f, EatsFor + since - Time.time));
         if (Now.Bites[0] + Now.Bites[1] == 0) Once("dinner.noteating");
         yield return Quiet();
+    }
+
+    // Half of what one of them was asked in the castle.
+    void LetSlip(int which)
+    {
+        string group = PrivateNotes.Now.Slip(which);
+        if (group != "") Say(group, 0.8f);
     }
 
     IEnumerator Eating()
@@ -733,7 +747,7 @@ public class Dinner : Teller, IHinted
             if (t > 12f)
             {
                 t = 0f;
-                Table.Hint("The key fits the door you came through", 5f);
+                Table.Hint("The key fits the way you came", 5f);
             }
             yield return null;
         }

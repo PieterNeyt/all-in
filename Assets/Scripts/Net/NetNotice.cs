@@ -26,6 +26,9 @@ public class NetNotice : MonoBehaviour
     // Also when whoever is left alone pauses the game.
     void Update()
     {
+        bool isRead = Reading.May(Claim.News);
+        page.gameObject.GetComponent<Canvas>().enabled = isRead;
+        if (!isRead) return;
         left -= Time.unscaledDeltaTime;
         page.alpha = Mathf.Clamp01(Mathf.Min(Lasts - left, left) / Fades);
         if (left <= 0f) Destroy(gameObject);

@@ -3,13 +3,13 @@
     {"id":"castle.hour19.1","speaker":"Host","scene":"castle","trigger":"","text":"Seven o'clock.","variants":[]},
     {"id":"castle.hour19.2","speaker":"Host","scene":"castle","trigger":"","text":"That is the wrong seven.","variants":[]},
 
-    {"id":"castle.hour21.1","speaker":"Host","scene":"castle","trigger":"","text":"Nine. All that walking. It makes such a difference.","variants":[]},
+    {"id":"castle.hour21.1","speaker":"Host","scene":"castle","trigger":"","text":"Nine. Do keep walking. It makes you tender.","variants":[]},
 
 
     {"id":"castle.hour23.1","speaker":"Host","scene":"castle","trigger":"","text":"Eleven. Check-out is at eleven.","variants":[]},
     {"id":"castle.hour23.2","speaker":"Host","scene":"castle","trigger":"","text":"Not this one.","variants":[]},
-    {"id":"castle.hour21.3","speaker":"Host","scene":"castle","trigger":"","text":"Only the red doors stay where they are. They are heavy.","variants":[]},
-    {"id":"castle.midnight.1","speaker":"Host","scene":"castle","trigger":"","text":"Dinner is served. Follow the candles to the red doors. Do not let it get cold. Again.","variants":[]},
+    {"id":"castle.hour21.3","speaker":"Host","scene":"castle","trigger":"","text":"Only the black doors stay put. They know what is behind them.","variants":[]},
+    {"id":"castle.midnight.1","speaker":"Host","scene":"castle","trigger":"","text":"Dinner is served. Follow the candles. Do not let it get cold. Again.","variants":[]},
 
 
 
@@ -17,11 +17,11 @@
     {"id":"castle.pyjamas.1","speaker":"Guest","scene":"castle","trigger":"","text":"Is it seven yet?","variants":[]},
     {"id":"castle.pillows.1","speaker":"Host","scene":"castle","trigger":"","text":"One moment. I am not here yet.","variants":[]},
     {"id":"castle.stain1.1","speaker":"Nerd","scene":"castle","trigger":"","text":"That is not wine. I want it to be wine.","variants":[]},
-    {"id":"castle.stain2.1","speaker":"Driver","scene":"castle","trigger":"","text":"Smells like gravy. Why does it smell like gravy?","variants":[]},
+    {"id":"castle.stain2.1","speaker":"Driver","scene":"castle","trigger":"","text":"Smells like gravy. Worse: I am hungry.","variants":[]},
     {"id":"castle.hatch.1","speaker":"Host","scene":"castle","trigger":"","text":"Occupied. Again.","variants":[]},
     {"id":"castle.empty.1","speaker":"Host","scene":"castle","trigger":"","text":"Come in. Not you.","variants":[]},
-    {"id":"castle.discuss.1","speaker":"Host","scene":"castle","trigger":"","text":"Discuss it. I have all night. So does the night.","variants":[]},
-    {"id":"castle.served.1","speaker":"Host","scene":"castle","trigger":"","text":"Dinner is served. I know you are in here.","variants":[]},
+    {"id":"castle.discuss.1","speaker":"Host","scene":"castle","trigger":"","text":"Do discuss it. The chain has heard worse.","variants":[]},
+    {"id":"castle.served.1","speaker":"Host","scene":"castle","trigger":"","text":"Your chair is asking for you. I know you are in here.","variants":[]},
     {"id":"castle.cold.1","speaker":"Host","scene":"castle","trigger":"","text":"You are cooling down. Do keep moving.","variants":[]}
   ]
 }

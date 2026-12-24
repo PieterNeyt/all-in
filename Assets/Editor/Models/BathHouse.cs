@@ -25,9 +25,9 @@ public static class BathHouse
     static readonly float[] DoorTurns = { 0f, 0f, 0f, 22f, 0f, 158f }, BasinPlaces = { 1.3f, 2.75f, 4.2f };
 
     static readonly Paint Mortar = Paint.Of("#27302a", 0.1f), Stones = Paint.Of("#6f7b72", 0.16f).With(Pattern.Masonry, "#434d46", 0.72f), Vaulting = Paint.Of("#64726a", 0.16f).With(Pattern.Masonry, "#3f4a44", 1.1f),
-        Trim = Paint.Of("#98a096", 0.2f).With(Pattern.Masonry, "#646c63", 0.6f), Coping = Paint.Of("#8f998d", 0.42f), Pale = Paint.Of("#8b9a89", 0.5f), Green = Paint.Of("#2b6a50", 0.78f), Bottle = Paint.Of("#143a2c", 0.8f), Cream = Paint.Of("#b9b896", 0.7f), Pool = Paint.Of("#4d9578", 0.7f);
+        Trim = Paint.Of("#98a096", 0.2f).With(Pattern.Masonry, "#646c63", 0.6f), Coping = Paint.Of("#8f998d", 0.42f).With(Pattern.Stone, "#626b61", 0.55f), Pale = Paint.Of("#8b9a89", 0.5f).With(Pattern.Glazed, "#6b6656", 1f), Green = Paint.Of("#2b6a50", 0.78f).With(Pattern.Glazed, "#a09a86", 1f), Bottle = Paint.Of("#143a2c", 0.8f).With(Pattern.Glazed, "#8a8572", 1f), Cream = Paint.Of("#b9b896", 0.7f).With(Pattern.Glazed, "#7a7360", 1f), Pool = Paint.Of("#4d9578", 0.7f).With(Pattern.Glazed, "#8f8a76", 1f);
     static readonly Paint Copper = Paint.Of("#a8603a", 0.62f, 0.85f).With(Pattern.Metal, "#3f7a66", 1.3f), Brass = Paint.Of("#a07c38", 0.6f, 0.85f).With(Pattern.Metal, "#4f5a3a", 2f), Iron = Paint.Of("#1f2321", 0.45f, 0.6f), Painted = Paint.Of("#5d7f6a", 0.4f).With(Pattern.Metal, "#3a4a3c", 1.4f);
-    static readonly Paint China = Paint.Of("#cfd2c0", 0.82f), Linen = Paint.Of("#b9b39c", 0.06f).With(Pattern.Cloth, "#8d8872", 1f), Red = Paint.Of("#6e1420", 0.06f).With(Pattern.Cloth, "#430c14", 1f), Black = Paint.Of("#0b0e0c", 0.2f), Wet = Paint.Of("#13231c", 0.97f), Sky = Paint.Of("#4fa88a", 0.6f, 0f, 1.5f), Glow = Paint.Of("#ff9238", 0.4f, 0f, 3f);
+    static readonly Paint China = Paint.Of("#cfd2c0", 0.82f).With(Pattern.Glazed, "#8d8672", 1f), Linen = Paint.Of("#b9b39c", 0.06f).With(Pattern.Cloth, "#8d8872", 1f), Red = Paint.Of("#6e1420", 0.06f).With(Pattern.Cloth, "#430c14", 1f), Black = Paint.Of("#0b0e0c", 0.2f), Wet = Paint.Of("#13231c", 0.97f), Sky = Paint.Of("#4fa88a", 0.6f, 0f, 1.5f), Glow = Paint.Of("#ff9238", 0.4f, 0f, 3f);
 
     static System.Random random = new System.Random(5);
 
@@ -98,9 +98,9 @@ public static class BathHouse
         // Cold green from above, one warm lamp.
         plan.Lamps = new[]
         {
-            new RoomPlan.Lamp("Skylight", "#8fe0c0", V(0f, 6f, 0f), 14f, 34f, true),
-            new RoomPlan.Lamp("Skylight west", "#7fd0b4", V(-3.4f, 5.7f, 0f), 10f, 11f),
-            new RoomPlan.Lamp("Skylight east", "#7fd0b4", V(3.4f, 5.7f, 0f), 10f, 11f),
+            new RoomPlan.Lamp("Skylight", "#8fe0c0", V(0f, 6f, 0f), 14f, 34f, true, 140f, V(0f, 0f, 0f)),
+            new RoomPlan.Lamp("Skylight west", "#7fd0b4", V(-3.4f, 5.7f, 0f), 8f, 11f),
+            new RoomPlan.Lamp("Skylight east", "#7fd0b4", V(3.4f, 5.7f, 0f), 8f, 11f),
             new RoomPlan.Lamp("Lantern", "#ff9a48", V(-SideX + 0.6f, 2.1f, LanternZ), 8f, 9f, true),
             new RoomPlan.Lamp("Bounce", "#86b8a4", V(0f, 2.8f, 0.5f), 12f, 3.5f),
             new RoomPlan.Lamp("Fire", "#ff6a28", V(BoilerX + 1f, 0.45f, BoilerZ), 2.4f, 0.8f),

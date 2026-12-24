@@ -13,7 +13,7 @@ public static class PortraitGallery
 
     static readonly Paint Grey = Weathered("#7d7580", "#56505c"), Pale = Weathered("#968d92", "#6c646a"), Dim = Weathered("#544e5a", "#393440"), Joint = Paint.Of("#2a262e", 0.05f), Flag = Weathered("#625b5c", "#453f42", 0.3f),
         Ceiling = Paint.Of("#544e5a", 0.14f).With(Pattern.Masonry, "#35303b", 0.85f), Moon = Paint.Of("#6f8fc4", 0.3f, 0f, 0.8f),
-        Damask = Paint.Of("#1f4638", 0.12f).With(Pattern.Cloth, "#0d211b", 1f), DamaskLight = Paint.Of("#2f5a48", 0.16f).With(Pattern.Cloth, "#173127", 1f),
+        Damask = Paint.Of("#1f4638", 0.12f).With(Pattern.Paper, "#0d211b", -1f), DamaskLight = Paint.Of("#2f5a48", 0.16f).With(Pattern.Paper, "#173127", -1f),
         Gold = Paint.Of("#8c723b", 0.45f, 0.75f).With(Pattern.Metal, "#4a3c22", 5f), GoldDark = Paint.Of("#4f4229", 0.38f, 0.7f), Clean = Paint.Of("#d0a546", 0.75f, 0.9f),
         Ink = Paint.Of("#120d0c", 0.35f), White = Paint.Of("#e9dcae", 0.8f, 0f, 0.35f), Ivory = Paint.Of("#c9bfa3", 0.2f), Chalk = Paint.Of("#8f8a7c", 0.05f), Lips = Paint.Of("#5c1a1a", 0.4f),
         Oak = Paint.Of("#3b2a20", 0.3f).With(Pattern.Wood, "#1c130e", 2f), Velvet = Paint.Of("#5a1822", 0.06f).With(Pattern.Cloth, "#2a0a10", 1f), Linen = Paint.Of("#a39c8a", 0.05f).With(Pattern.Cloth, "#6f6a5c", 1f);
@@ -45,14 +45,14 @@ public static class PortraitGallery
         Solid = Solids().ToArray(),
         Lamps = new[]
         {
-            new RoomPlan.Lamp("Moon 1", "#8fb0ff", V(1.2f, 7.7f, -5.5f), 16f, 60f, true),
-            new RoomPlan.Lamp("Moon 2", "#8fb0ff", V(-1.2f, 7.7f, 5.5f), 16f, 60f, true),
+            new RoomPlan.Lamp("Moon 1", "#8fb0ff", V(1.2f, 7.7f, -5.5f), 16f, 60f, true, 140f, V(0f, 0f, -5.5f)),
+            new RoomPlan.Lamp("Moon 2", "#8fb0ff", V(-1.2f, 7.7f, 5.5f), 16f, 60f, true, 140f, V(0f, 0f, 5.5f)),
             new RoomPlan.Lamp("Fill moon", "#7d94d6", V(0f, 6.4f, 0f), 15f, 22f),
             new RoomPlan.Lamp("Frame light", "#ffc887", V(2.45f, 3.05f, 0f), 5.5f, 11f),
-            new RoomPlan.Lamp("Wall light 1", "#ff9c4a", V(2.8f, 2.35f, -5.55f), 6.5f, 9f),
-            new RoomPlan.Lamp("Wall light 2", "#ff9c4a", V(2.8f, 2.35f, 5.55f), 6.5f, 9f),
-            new RoomPlan.Lamp("Wall light 3", "#ff9c4a", V(-2.8f, 2.35f, -5.55f), 6.5f, 9f),
-            new RoomPlan.Lamp("Wall light 4", "#ff9c4a", V(-2.8f, 2.35f, 5.55f), 6.5f, 9f),
+            new RoomPlan.Lamp("Wall light 1", "#ff9c4a", V(2.8f, 2.35f, -5.55f), 5.5f, 9f),
+            new RoomPlan.Lamp("Wall light 2", "#ff9c4a", V(2.8f, 2.35f, 5.55f), 5.5f, 9f),
+            new RoomPlan.Lamp("Wall light 3", "#ff9c4a", V(-2.8f, 2.35f, -5.55f), 5.5f, 9f),
+            new RoomPlan.Lamp("Wall light 4", "#ff9c4a", V(-2.8f, 2.35f, 5.55f), 5.5f, 9f),
             new RoomPlan.Lamp("Candle light", "#ff9c4a", V(2f, 0.8f, 9.75f), 4.5f, 4f),
         },
         Spots = new[]

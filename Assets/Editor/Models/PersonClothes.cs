@@ -15,7 +15,7 @@ public static class PersonClothes
 
     public static Paint Woven(Paint paint) => paint.Worn(Pattern.Cloth, 0.45f, 4f);
     public static Paint Knitted(Paint paint) => paint.Worn(Pattern.Cloth, 0.38f, 1.5f);
-    public static Paint Hide(Paint skin) => skin.Worn(Pattern.Leather, 0.7f, 8f);
+    public static Paint Hide(Paint skin) => skin.Worn(Pattern.Skin, 0.7f, 8f);
 
     public static Sculpt Torso(Person who, float height, float shoulder)
     {

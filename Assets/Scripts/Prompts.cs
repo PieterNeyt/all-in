@@ -27,6 +27,14 @@ public static class Prompts
         return $"{Key(Do.Use)}{(isHeld ? " hold: " : " ")}{prompt}";
     }
 
+    // While there is something more important to read. A line without a key is nothing then.
+    public static string OnlyKeys(string line)
+    {
+        string keys = "";
+        foreach (char sign in line) if (IsKey(sign)) keys += sign;
+        return keys;
+    }
+
     public static bool IsKey(char sign) => sign == WheelSign || sign >= FirstKey && sign < FirstKey + Keys.Count;
 
     public static string CapOf(char sign) => sign == WheelSign ? "Mouse wheel" : Keys.Cap((Do)(sign - FirstKey));

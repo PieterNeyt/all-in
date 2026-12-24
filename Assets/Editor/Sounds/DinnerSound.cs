@@ -1,7 +1,7 @@
 using UnityEngine;
 using static SoundKit;
 
-// What you hear through the big red doors: a full table that talks with its mouth full, and never a word you can follow.
+// What you hear through the big black doors: a full table that talks with its mouth full, and never a word you can follow.
 public static class DinnerSound
 {
     const float Loop = 24f;

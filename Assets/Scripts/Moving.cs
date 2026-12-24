@@ -302,7 +302,7 @@ public class Moving : Post<MovingState, MovingAsk>
         if (port != null)
         {
             bool isPeep = NookRoom.IsPeep(State.Nook);
-            (doors[State.Room][State.Port].Widest, doors[State.Room][State.Port].Chained) = (isPeep ? Crack : WideOpen, isPeep ? ". It is on a chain, you can only look" : "");
+            (doors[State.Room][State.Port].Widest, doors[State.Room][State.Port].Chained) = (isPeep ? Crack : WideOpen, isPeep ? ". This is as far as it goes" : "");
         }
         if (behind != null) (doors[State.Behind][State.BehindPort].Widest, doors[State.Behind][State.BehindPort].Chained) = (WideOpen, "");
 
@@ -338,11 +338,11 @@ public class Moving : Post<MovingState, MovingAsk>
         {
             RoomDoor door = Doors[i];
             locked[i] = CastleRules.IsLocked(State, door.Room, door.Port);
-            door.Door.Answer = CastleRules.Behind(door.Room, door.Port, State.Hour, out _) == Ring.Friends ? "Locked. The room of your friends." : "Locked.";
+            door.Door.Answer = CastleRules.Behind(door.Room, door.Port, State.Hour, out _) == Ring.Friends ? "Locked. From the outside." : "Locked.";
             door.Shelf.Show(isServed && CastleRules.WayToTable(door.Room, State.Hour) == door.Port);
         }
         Dinner.Show(isServed);
-        doors[Ring.Hall][(int)Ring.HallDoor.Right].Answer = $"Dinner is at midnight. It is only {State.Struck - 12}.";
+        doors[Ring.Hall][(int)Ring.HallDoor.Right].Answer = $"Only {State.Struck - 12}. Dinner is not ready to see you.";
 
     }
 

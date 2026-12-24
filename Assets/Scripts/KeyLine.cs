@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class KeyLine
 {
     const float Widest = 760f, Edge = 10f, Near = 6f, Apart = 22f, Larger = 1.25f, Noticed = 0.5f;
-    const int Lessons = 3;
+    const int Lessons = 2;
 
     readonly Image strip;
     readonly int size;

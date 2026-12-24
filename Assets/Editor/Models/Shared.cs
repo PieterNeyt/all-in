@@ -6,9 +6,9 @@ using UnityEngine;
 // The pieces that every room uses. The iron of the lights, the doors and the vents was made by the same smith.
 public static partial class Shared
 {
-    static readonly Paint Fill = Paint.Of("#7d7580", 0.14f).With(Pattern.Masonry, "#554e5a", 0.72f), Block = Paint.Of("#867d84", 0.14f), DarkBlock = Paint.Of("#575059", 0.16f), Flag = Paint.Of("#625b5c", 0.24f), Joint = Paint.Of("#1c191d", 0.05f),
+    static readonly Paint Fill = Paint.Of("#7d7580", 0.14f).With(Pattern.Masonry, "#554e5a", 0.72f), Block = Paint.Of("#867d84", 0.14f).With(Pattern.Stone, "#5b5359", 0.55f), DarkBlock = Paint.Of("#575059", 0.16f).With(Pattern.Stone, "#3a343c", 0.55f), Flag = Paint.Of("#625b5c", 0.24f).With(Pattern.Stone, "#433d3f", 0.55f), Joint = Paint.Of("#1c191d", 0.05f),
         Black = Paint.Of("#030204", 0f), Iron = Paint.Of("#24232a", 0.5f, 0.65f).With(Pattern.Metal, "#120f12", 3f), WornIron = Paint.Of("#4b4a50", 0.62f, 0.75f).With(Pattern.Metal, "#201d20", 3f), Rust = Paint.Of("#4a2a1c", 0.2f, 0.3f), Gold = Paint.Of("#8d6e34", 0.5f, 0.75f).With(Pattern.Metal, "#443619", 3f),
-        Plank = Paint.Of("#4a3324", 0.22f).With(Pattern.Wood, "#1b110b", 1f), Batten = Paint.Of("#3a271b", 0.22f).With(Pattern.Wood, "#140c08", -1f), Plaster = Paint.Of("#9c9384", 0.06f), Dado = Paint.Of("#3b3a34", 0.1f), Paper = Paint.Of("#5a2229", 0.08f).With(Pattern.Flowers, "#7d6634", 7f), Dust = Paint.Of("#8d8780", 0.03f);
+        Plank = Paint.Of("#4a3324", 0.22f).With(Pattern.Wood, "#1b110b", 1f), Batten = Paint.Of("#3a271b", 0.22f).With(Pattern.Wood, "#140c08", -1f), Plaster = Paint.Of("#9c9384", 0.06f).With(Pattern.Plaster, "#6a5847", 1f), Dado = Paint.Of("#3b3a34", 0.1f), Paper = Paint.Of("#5a2229", 0.08f).With(Pattern.Paper, "#7d6634", 7f), Dust = Paint.Of("#8d8780", 0.03f);
 
     static readonly float[] Sides = { -1f, 1f };
     static System.Random random;

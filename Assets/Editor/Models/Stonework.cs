@@ -77,8 +77,7 @@ public static class Stonework
     public static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
     public static Vector2 H(float x, float y) => new Vector2(x, y);
 
-    // The metal pattern without metal gives stone its large soft blotches.
-    public static Paint Weathered(string hex, string stain, float gloss = 0.16f) => Paint.Of(hex, gloss).With(Pattern.Metal, stain, 0.55f);
+    public static Paint Weathered(string hex, string stain, float gloss = 0.16f) => Paint.Of(hex, gloss).With(Pattern.Stone, stain, 0.55f);
 
     // ---- What the years did
 

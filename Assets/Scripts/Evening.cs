@@ -32,8 +32,8 @@ public class Evening : Teller, IHinted
         {
             bool isInHall = Now.Room == Ring.Hall;
             if (Now.IsOver || Now.Room == Ring.Dining) return "";
-            if (CastleRules.IsServed(Now)) return isInHall ? "Dinner is served. Go in through the big red doors" : "Midnight. Take the door with the candles above it, to the big red doors";
-            return "Look around. Dinner is at midnight, behind the big red doors in the great hall";
+            if (CastleRules.IsServed(Now)) return isInHall ? "The black doors. They are open for you" : "Follow the candles";
+            return "Nothing to solve. Look around. Dinner comes to everybody";
         }
     }
 

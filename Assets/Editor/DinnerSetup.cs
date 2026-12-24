@@ -119,6 +119,9 @@ public static class DinnerSetup
         NetStage net = NetSetup.AddStage(partner, way.Doors, new[] { (tourist.View.Gait, (Behaviour)tourist), (bro.View.Gait, (Behaviour)bro) }, null);
         net.Story = dinner;
         net.Cast = NpcSetup.AddCast(new[] { tourist, bro }, partner, host.transform, way.Rooms, way.Doors, null, 19);
+        CheapShadows.Scene(scene);
+        var shadows = way.Castle.gameObject.AddComponent<LampShadows>();
+        (shadows.Rooms, shadows.Viewer) = (way.Rooms, partner.View.transform);
         EditorSceneManager.SaveScene(scene, ScenePath);
         if (!EditorBuildSettings.scenes.Any(s => s.path == ScenePath)) EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(ScenePath, true)).ToArray();
         Debug.Log($"{ScenePath}: {Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include).Length} parts.");

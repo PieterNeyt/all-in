@@ -77,6 +77,8 @@ public static class CastleSetup
 
         var lamps = moving.gameObject.AddComponent<CastleLamps>();
         (lamps.Castle, lamps.Viewer) = (moving, viewer);
+        var shadows = moving.gameObject.AddComponent<LampShadows>();
+        (shadows.Rooms, shadows.Viewer) = (rooms, viewer);
 
         // Beside the bed, with the eyes on a door.
         for (int i = 0; i < 2; i++)
@@ -110,6 +112,7 @@ public static class CastleSetup
         var nobody = new GameObject("No friends");
         nobody.SetActive(false);
         stage.Cast = nobody.AddComponent<NpcCast>();
+        CheapShadows.Scene(scene);
 
         EditorSceneManager.SaveScene(scene);
         if (!EditorBuildSettings.scenes.Any(s => s.path == ScenePath)) EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(ScenePath, true)).ToArray();

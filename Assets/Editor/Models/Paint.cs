@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum Pattern { Plain, Flowers, Leaf, Masonry, Tiles, Wood, Cloth, Leather, Metal }
+public enum Pattern { Plain, Flowers, Leaf, Masonry, Tiles, Wood, Cloth, Leather, Metal, Stone, Plaster, Paper, Glazed, Skin }
 
 // How a surface looks. Travels with the vertices, so every model shares one material.
 public readonly struct Paint

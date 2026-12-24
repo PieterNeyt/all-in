@@ -67,10 +67,10 @@ public static partial class Bedroom
         Lamps = new[]
         {
             // Behind the bay, so the bars and the ears of the chair fall across the floor and the bed.
-            new Lamp("Moon", "#a9c4ff", new Vector3(-6.2f, 2.9f, 3.12f), 13f, 26f, true),
+            new Lamp("Moon", "#a9c4ff", new Vector3(-6.2f, 2.9f, 3.12f), 13f, 26f, true, 130f, new Vector3(0f, 0.6f, 0.8f)),
             new Lamp("Desk", "#ffb765", new Vector3(3.6f, 1.3f, 3.95f), 3.2f, 5f),
             new Lamp("Fire", "#ff8a3c", new Vector3(4.6f, 0.6f, 2.55f), 8f, 14f, true),
-            new Lamp("Lantern", "#ffb27a", new Vector3(2.4f, 2f, -1.3f), 11f, 22f),
+            new Lamp("Lantern", "#ffb27a", new Vector3(2.4f, 2f, -1.3f), 9f, 22f),
             new Lamp("Candle", "#ffb45e", new Vector3(-2f, 1.05f, 4.1f), 3f, 4f),
             new Lamp("Washing", "#d8e6b0", new Vector3(-3.9f, 2.1f, -4.1f), 6f, 9f),
             new Lamp("Fill", "#5a6a9c", new Vector3(0f, 4.6f, 0f), 11f, 0.8f),
@@ -98,7 +98,7 @@ public static partial class Bedroom
     public const float RugLift = 150f;
 
     // The first three are the colours of the castle outside, for stones that are really there.
-    static readonly Paint Stone = Paint.Of("#7d7580", 0.12f), Pale = Paint.Of("#9a9196", 0.14f), Dark = Paint.Of("#544e5a", 0.12f), Mortar = Paint.Of("#38333d", 0.05f), Flag = Paint.Of("#625b5c", 0.25f), Glaze = Paint.Of("#aca48f", 0.65f), Slate = Paint.Of("#373d3c", 0.6f),
+    static readonly Paint Stone = Paint.Of("#7d7580", 0.12f).With(Pattern.Stone, "#544c56", 0.55f), Pale = Paint.Of("#9a9196", 0.14f).With(Pattern.Stone, "#6d6469", 0.55f), Dark = Paint.Of("#544e5a", 0.12f).With(Pattern.Stone, "#37323b", 0.55f), Mortar = Paint.Of("#38333d", 0.05f), Flag = Paint.Of("#625b5c", 0.25f).With(Pattern.Stone, "#433d3f", 0.55f), Glaze = Paint.Of("#aca48f", 0.65f), Slate = Paint.Of("#373d3c", 0.6f),
         Wood = Paint.Of("#432d20", 0.28f).With(Pattern.Wood, "#1d120c", 1f), Lying = Paint.Of("#432d20", 0.28f).With(Pattern.Wood, "#1d120c", -1f), Plank = Paint.Of("#4a3424", 0.12f).With(Pattern.Wood, "#24170f", -1f), Raw = Paint.Of("#a5855f", 0.1f),
         Hollow = Paint.Of("#0b0706", 0.1f), Soot = Paint.Of("#120f10", 0.05f), Red = Paint.Of("#7d1f2c", 0.2f).With(Pattern.Cloth, "#3a0c14", 1f), Faded = Paint.Of("#8a3a3c", 0.15f).With(Pattern.Cloth, "#4a1a20", 1f), Linen = Paint.Of("#c9c0ab", 0.1f).With(Pattern.Cloth, "#8d846f", 1f),
         Brass = Paint.Of("#87703f", 0.5f, 0.8f), OldGold = Paint.Of("#8a7040", 0.1f).With(Pattern.Cloth, "#4d3c20", 1f), Flame = Paint.Of("#ffb347", 0.3f, 0f, 4f), Dust = Paint.Of("#726b69", 0.02f), Night = Paint.Of("#1a2947", 0f, 0f, 0.8f), Stain = Paint.Of("#2e100c", 0.55f);

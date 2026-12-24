@@ -106,13 +106,22 @@ public static class Settings
     // On a screen that is 720 high.
     public static int SubtitleFont => new[] { 21, 27, 36 }[SubtitleSize.Value];
 
+    // How much of the fine detail of a surface goes, for every quality level.
+    static readonly float[] plain = { 1f, 0.5f, 0f, 0f };
+
+    public static void SetLevel(int level)
+    {
+        if (QualitySettings.GetQualityLevel() != level) QualitySettings.SetQualityLevel(level, true);
+        Shader.SetGlobalFloat("_Plain", plain[level]);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     public static void Apply()
     {
         AudioListener.volume = Loudness;
         // All blood turns into old wine.
         Shader.SetGlobalFloat("_LessGore", Gore.IsOn ? 0f : 1f);
-        if (QualitySettings.GetQualityLevel() != Quality.Value) QualitySettings.SetQualityLevel(Quality.Value, true);
+        SetLevel(Quality.Value);
         // The whole screen always as sharp as the screen is, also when the last game was on another screen. A window always three quarters of it.
         DisplayInfo screen = Screen.mainWindowDisplayInfo;
         (int wide, int high) = (screen.width, screen.height);

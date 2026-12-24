@@ -13,7 +13,7 @@ public static partial class Shared
     // The door of the dining hall is a landmark of its own.
     const string OwnDoor = "Dining hall";
 
-    static readonly Paint Brick = Paint.Of("#8a4a34", 0.08f).With(Pattern.Metal, "#5a2f26", 0.8f), Depth = Paint.Of("#1d1716", 0.03f), Render = Paint.Of("#8b7a66", 0.05f), Chalk = Paint.Of("#c9bda6", 0.04f), Lath = Paint.Of("#8a6a48", 0.12f).With(Pattern.Wood, "#4a3420", 1f),
+    static readonly Paint Brick = Paint.Of("#8a4a34", 0.08f).With(Pattern.Metal, "#5a2f26", 0.8f), Depth = Paint.Of("#1d1716", 0.03f), Render = Paint.Of("#8b7a66", 0.05f).With(Pattern.Plaster, "#5c4e3e", 1f), Chalk = Paint.Of("#c9bda6", 0.04f), Lath = Paint.Of("#8a6a48", 0.12f).With(Pattern.Wood, "#4a3420", 1f),
         Pine = Paint.Of("#a5804f", 0.18f).With(Pattern.Wood, "#6c4c2a", 1f), OldOak = Paint.Of("#4d3625", 0.2f).With(Pattern.Wood, "#24170e", 1f), Rope = Paint.Of("#a08a62", 0.08f).With(Pattern.Cloth, "#6a5638", 0.6f), RedThread = Paint.Of("#6e2028", 0.1f),
         RootBark = Paint.Of("#5b4433", 0.14f).With(Pattern.Metal, "#33241a", 1.4f), Lead = Paint.Of("#5f636b", 0.5f, 0.55f).With(Pattern.Metal, "#3b3d44", 2f), Copper = Paint.Of("#8a5236", 0.55f, 0.7f).With(Pattern.Metal, "#3f6a5c", 1.2f), Rubber = Paint.Of("#1b1a1e", 0.35f),
         Linen = Paint.Of("#b8ac94", 0.05f).With(Pattern.Cloth, "#8b7f69", 1f), Enamel = Paint.Of("#d8cfb8", 0.7f), Ink = Paint.Of("#1d1a1c", 0.3f), ColdLight = Paint.Of("#9fb6c8", 0f, 0f, 1.5f);

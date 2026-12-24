@@ -188,7 +188,8 @@ public static class Keys
         if (button.device is Mouse) return button.name switch { "leftButton" => "Left click", "rightButton" => "Right click", "middleButton" => "Wheel click", _ => button.displayName };
         // On azerty the keyboard calls it "&", but everybody calls it 1.
         if (button.name.Length == 1 && char.IsDigit(button.name[0])) return button.name;
-        return button.displayName;
+        // A letter is where the keyboard of the player has it. Everything longer would come in the language of Windows.
+        return button.device is Keyboard && button.displayName.Length != 1 ? KeyNames.Of(button.name) : button.displayName;
     }
 
     // ---- Choosing ----

@@ -24,19 +24,6 @@ public class Arrive : MonoBehaviour
         Player.HasControl = true;
         // The other computer gets told.
         if (Session.Decides) Story.Begin();
-        yield return Explain();
-    }
 
-    // With the keys of this player.
-    IEnumerator Explain()
-    {
-        string K(Do what) => Prompts.Key(what);
-        var line = new KeyLine("All keys", Keys.transform, Vector2.zero, 18);
-        for (float t = 0f; t < 12f; t += Time.deltaTime)
-        {
-            line.Show($"{K(Do.Forward)}{K(Do.Left)}{K(Do.Back)}{K(Do.Right)} Walk      {K(Do.Run)} Run      {K(Do.Jump)} Jump      {K(Do.Crouch)} Crouch      {K(Do.Use)} Use      {K(Do.Focus)} Focus");
-            yield return null;
-        }
-        line.Show("");
     }
 }

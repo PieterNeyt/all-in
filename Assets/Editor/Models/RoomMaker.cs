@@ -48,6 +48,7 @@ public static class RoomMaker
             foreach (RoomPlan.Spot thing in plan.Things) Put(thing.Name, placed, thing.At, thing.Turn);
             Collide(plan, Group("Solid"));
             foreach (RoomPlan.Lamp lamp in plan.Lamps.Where(l => !IsFill(l))) Shine(lamp, lamps);
+            HallScene.SizeShadows(lamps);
             Flames(placed, lamps.GetComponentsInChildren<Light>());
             foreach (RoomPlan.Spot spot in plan.Spots) Empty(spot.Name, spots, spot.At, spot.Turn);
 
@@ -113,6 +114,9 @@ public static class RoomMaker
         var light = Empty(lamp.Name, parent, lamp.At, 0f).gameObject.AddComponent<Light>();
         (light.type, light.color, light.range, light.intensity) = (LightType.Point, Shade(lamp.Color), lamp.Range, lamp.Power);
         light.shadows = lamp.HasShadow ? LightShadows.Soft : LightShadows.None;
+        if (lamp.Wide == 0f) return;
+        (light.type, light.spotAngle, light.innerSpotAngle) = (LightType.Spot, lamp.Wide, lamp.Wide * 0.7f);
+        light.transform.localRotation = Quaternion.FromToRotation(Vector3.forward, lamp.To - lamp.At);
     }
 
     // Candles lick, and go out together with the nearest lamp.

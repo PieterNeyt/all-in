@@ -9,14 +9,22 @@ public class Air : MonoBehaviour
     public Light Sun;
     [ColorUsage(false, true)] public Color Mist, Glow;
     public float Density, Floor, Height;
+    // The clay shows its age inside, and nothing of it outside.
+    public bool Indoors;
 
     void OnEnable() => Set();
     void OnValidate() { if (isActiveAndEnabled) Set(); }
-    void OnDisable() => Shader.SetGlobalVector(ShapeId, Vector4.zero);
+    void OnDisable()
+    {
+        Shader.SetGlobalVector(ShapeId, Vector4.zero);
+        Shader.DisableKeyword("_INDOORS");
+    }
 
     public void Set()
     {
         if (Sun == null) return;
+        if (Indoors) Shader.EnableKeyword("_INDOORS");
+        else Shader.DisableKeyword("_INDOORS");
         Shader.SetGlobalColor(ColorId, Mist);
         Shader.SetGlobalColor(SunColorId, Glow);
         Shader.SetGlobalVector(SunId, -Sun.transform.forward);

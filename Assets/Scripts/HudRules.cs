@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Where everything in the corner of the screen goes, and what the watch says. No scene, so it can be tried without Unity. The screen is always 720 high.
+// Where everything in the corner of the screen goes. No scene, so it can be tried without Unity. The screen is always 720 high.
 public static class HudRules
 {
     public const float High = 720f, Slot = 50f, Gap = 6f, Margin = 12f;
@@ -26,24 +26,4 @@ public static class HudRules
         return new Vector2(Math.Clamp(thing.x, -side, side), Math.Clamp(thing.y - BelowThing, lowest, -BelowDot));
     }
 
-    // The hour of the scene, from 0 at noon. The step of the story makes it later. Below 0 there is no watch.
-    public static float Hour(string scene, float step) => scene switch
-    {
-        // Step is how far the chapters of the hall are, from 0 to 1. At six the evening in the castle begins.
-        "Hall" => 5.25f + 0.7f * step,
-        "Dinner" => 12f + step / 12f,
-        "Cellar" => 14.5f + step / 12f,
-        "Below" => 15.5f + step / 12f,
-        "Escape" => 17f + step / 12f,
-        _ => -1f,
-    };
-
-    // In whole steps of five minutes, as somebody reads a watch.
-    public static int Minutes(float hour) => (int)Math.Floor(hour * 12f + 0.001f) * 5;
-
-    public static string Words(int minutes)
-    {
-        int hour = minutes / 60 % 12;
-        return $"{(hour == 0 ? 12 : hour)}:{minutes % 60:00}";
-    }
 }

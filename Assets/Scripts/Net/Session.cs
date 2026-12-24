@@ -125,7 +125,7 @@ public class Session : MonoBehaviour
             IsOn = true;
             if (!Manager.IsServer) PlayerPrefs.SetString(KnockedKey, wanted);
         }
-        else if (Manager.IsServer && NetStage.Now != null) NetNotice.Show("Your friend is here.");
+        else if (Manager.IsServer && NetStage.Now != null) NetNotice.Show("You have company.");
     }
 
     void Update()
@@ -291,7 +291,7 @@ public class Session : MonoBehaviour
     async void MakeRoom(ulong id)
     {
         if (isLeaving || Manager.ShutdownInProgress || !Manager.IsServer || id == Manager.LocalClientId || id != guest.Id) return;
-        if (NetStage.Now != null) NetNotice.Show($"Your friend is gone. The computer helps you until they knock again at {Invitation}");
+        if (NetStage.Now != null) NetNotice.Show($"Your friend has left. They can knock again: {Invitation}");
         if (online == null) return;
         IHostSession session = online.AsHost();
         foreach (IReadOnlyPlayer player in online.Players)

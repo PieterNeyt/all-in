@@ -141,12 +141,13 @@ public static partial class HallScene
         CarrySetup.Add();
         // Above everything else: the dark of the beginning.
         black.transform.SetAsLastSibling();
-        NotesSetup.Add();
         NetStage net = NetSetup.AddStage(partner, way.Doors, company.Select(f => (f.View.Gait, (Behaviour)f)).ToArray(), story);
         net.Cast = NpcSetup.AddCast(company, partner, host.transform, way.Rooms, way.Doors, midnight.Voice, 11);
         BitsSetup.Add();
         ScareSetup.Add(way, net, company, unease);
-        CheapShadows.Give(root);
+        CheapShadows.Scene(scene);
+        var shadows = way.Castle.gameObject.AddComponent<LampShadows>();
+        (shadows.Rooms, shadows.Viewer) = (way.Rooms, partner.View.transform);
         AlbumSetup.Add();
         EditorSceneManager.SaveScene(scene, ScenePath);
         return $"{root.GetComponentsInChildren<Renderer>().Length} parts, {root.GetComponentsInChildren<Light>().Length} lights, {root.GetComponentsInChildren<Collider>().Length} colliders, {unease.Eyes.Length} portraits";
@@ -222,7 +223,7 @@ public static partial class HallScene
         (night.color, night.intensity) = (new Color(0.4f, 0.5f, 0.8f), 0.02f);
         var air = new GameObject("Dust").AddComponent<Air>();
         (air.Sun, air.Mist, air.Glow) = (night, new Color(0.012f, 0.01f, 0.012f), new Color(0.012f, 0.01f, 0.012f));
-        (air.Density, air.Floor, air.Height) = (0.012f, 0f, 14f);
+        (air.Density, air.Floor, air.Height, air.Indoors) = (0.012f, 0f, 14f, true);
         air.Set();
         RenderSettings.skybox = null;
         RenderSettings.sun = night;
@@ -230,9 +231,9 @@ public static partial class HallScene
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
         RenderSettings.customReflectionTexture = null;
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.07f, 0.05f, 0.045f);
-        RenderSettings.ambientEquatorColor = new Color(0.085f, 0.055f, 0.042f);
-        RenderSettings.ambientGroundColor = new Color(0.07f, 0.04f, 0.025f);
+        RenderSettings.ambientSkyColor = new Color(0.05f, 0.054f, 0.07f);
+        RenderSettings.ambientEquatorColor = new Color(0.055f, 0.057f, 0.068f);
+        RenderSettings.ambientGroundColor = new Color(0.045f, 0.042f, 0.045f);
 
         AssetDatabase.DeleteAsset(look);
         var profile = ScriptableObject.CreateInstance<VolumeProfile>();
@@ -246,12 +247,12 @@ public static partial class HallScene
         Effect<Tonemapping>().mode.Override(TonemappingMode.ACES);
         var bloom = Effect<Bloom>();
         bloom.threshold.Override(1f);
-        bloom.intensity.Override(0.55f);
+        bloom.intensity.Override(0.35f);
         bloom.scatter.Override(0.7f);
         var color = Effect<ColorAdjustments>();
         color.postExposure.Override(0.7f);
-        color.saturation.Override(-6f);
-        Effect<Vignette>().intensity.Override(0.34f);
+        color.saturation.Override(-18f);
+        Effect<Vignette>().intensity.Override(0.4f);
         new GameObject("Look").AddComponent<UnityEngine.Rendering.Volume>().sharedProfile = profile;
     }
 

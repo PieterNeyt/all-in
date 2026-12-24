@@ -19,12 +19,12 @@ public static class DinnerLook
         (night.color, night.intensity) = (new Color(0.4f, 0.5f, 0.8f), 0.02f);
         var air = new GameObject("Dust").AddComponent<Air>();
         (air.Sun, air.Mist, air.Glow) = (night, new Color(0.012f, 0.01f, 0.012f), new Color(0.012f, 0.01f, 0.012f));
-        (air.Density, air.Floor, air.Height) = (0.012f, 0f, 12f);
+        (air.Density, air.Floor, air.Height, air.Indoors) = (0.012f, 0f, 12f, true);
         air.Set();
         (RenderSettings.skybox, RenderSettings.sun) = (null, night);
         (RenderSettings.defaultReflectionMode, RenderSettings.customReflectionTexture) = (DefaultReflectionMode.Custom, null);
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor) = (new Color(0.07f, 0.05f, 0.045f), new Color(0.085f, 0.055f, 0.042f), new Color(0.07f, 0.04f, 0.025f));
+        (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor) = (new Color(0.05f, 0.054f, 0.07f), new Color(0.055f, 0.057f, 0.068f), new Color(0.045f, 0.042f, 0.045f));
         var look = AssetDatabase.LoadAssetAtPath<VolumeProfile>(LookPath);
         if (look == null) throw new FileNotFoundException($"There is no {LookPath}: build the hall first.");
         new GameObject("Look").AddComponent<UnityEngine.Rendering.Volume>().sharedProfile = look;

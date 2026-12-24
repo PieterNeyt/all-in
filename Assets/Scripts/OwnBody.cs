@@ -20,7 +20,8 @@ public class OwnBody : MonoBehaviour
 
     void Start()
     {
-        head = Gait.Walker.Head.GetComponentsInChildren<Renderer>(true);
+        // What CheapShadows added is only ever a shadow.
+        head = System.Array.FindAll(Gait.Walker.Head.GetComponentsInChildren<Renderer>(true), r => r.name != "Shadow");
         isInside = true;
     }
 
@@ -63,6 +64,9 @@ public class OwnBody : MonoBehaviour
         Gait.HasLook = !isIn;
         Gait.LookAt = Player.Eye.position + Player.Eye.forward * 5f;
     }
+
+    // A camera that looks at you sees your head, also while you look out of it.
+    public void Pose(bool isTaken) => ShowHead(isTaken || !isInside);
 
     void ShowHead(bool isSeen)
     {

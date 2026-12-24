@@ -391,8 +391,8 @@ public static class Corridors
     const int ShrinkBays = 6;
     const float BayLong = 2.7f;
 
-    static readonly Paint Paper = Paint.Of("#5f7488", 0.12f).With(Pattern.Cloth, "#3d4d5c", 1f), PaperLight = Paint.Of("#7d8f9d", 0.14f), Panel = Paint.Of("#8d9296", 0.3f), PanelDeep = Paint.Of("#62696f", 0.25f), Plaster = Paint.Of("#a5a39b", 0.12f),
-        TileLight = Paint.Of("#8d8a84", 0.5f), TileDark = Paint.Of("#2c3440", 0.55f), Plum = Paint.Of("#4d2136", 0.08f).With(Pattern.Cloth, "#27101b", 1f), DoorBlue = Paint.Of("#3a4d5c", 0.4f), Slate = Weathered("#6a6d78", "#4a4c56"), SlateFlag = Weathered("#565761", "#3c3d46", 0.3f);
+    static readonly Paint Paper = Paint.Of("#5f7488", 0.12f).With(Pattern.Paper, "#3d4d5c", -1f), PaperLight = Paint.Of("#7d8f9d", 0.14f).With(Pattern.Paper, "#5a6874", -1f), Panel = Paint.Of("#8d9296", 0.3f), PanelDeep = Paint.Of("#62696f", 0.25f), Plaster = Paint.Of("#a5a39b", 0.12f).With(Pattern.Plaster, "#6f6a60", 1f),
+        TileLight = Paint.Of("#8d8a84", 0.5f).With(Pattern.Glazed, "#6a665e", 1f), TileDark = Paint.Of("#2c3440", 0.55f).With(Pattern.Glazed, "#7a756a", 1f), Plum = Paint.Of("#4d2136", 0.08f).With(Pattern.Cloth, "#27101b", 1f), DoorBlue = Paint.Of("#3a4d5c", 0.4f), Slate = Weathered("#6a6d78", "#4a4c56"), SlateFlag = Weathered("#565761", "#3c3d46", 0.3f);
 
     static float Shrunk(float z) => Mathf.Clamp01((z - ShrinkFrom) / (ShrinkTo - ShrinkFrom));
     static float HalfAt(float z) => Mathf.Lerp(WideHalf, NarrowHalf, Shrunk(z));
@@ -703,7 +703,7 @@ public static class Corridors
 
     const float BentOut = 6.25f, BentIn = 2.25f, BentHigh = 5f, BentCut = 1.2f, BentHall = -2.4f, BentDado = 1.15f, BentCloth = 4.35f;
 
-    static readonly Paint Sand = Weathered("#8b7f72", "#62584e"), SandPale = Weathered("#a5998a", "#776c5f"), SandFlag = Weathered("#6c6258", "#4b433c", 0.3f), Ochre = Paint.Of("#8a6a34", 0.1f).With(Pattern.Flowers, "#6d4f25", 3.2f), SandPlaster = Paint.Of("#75695c", 0.12f), Dust = Paint.Of("#8d8478", 0.05f);
+    static readonly Paint Sand = Weathered("#8b7f72", "#62584e"), SandPale = Weathered("#a5998a", "#776c5f"), SandFlag = Weathered("#6c6258", "#4b433c", 0.3f), Ochre = Paint.Of("#8a6a34", 0.1f).With(Pattern.Paper, "#6d4f25", 3.2f), SandPlaster = Paint.Of("#75695c", 0.12f).With(Pattern.Plaster, "#4d4338", 1f), Dust = Paint.Of("#8d8478", 0.05f);
 
     // Seen from inside, u always runs along the way.
     static readonly WallFace OuterA = new WallFace(V(-BentOut, 0f, 0f), Vector3.forward, Vector3.right), InnerA = new WallFace(V(-BentIn, 0f, 0f), Vector3.forward, Vector3.left),

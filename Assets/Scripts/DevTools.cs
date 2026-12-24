@@ -189,7 +189,7 @@ public class DevTools : MonoBehaviour
     {
         float wanted = scale;
         SetScale(1f);
-        QualitySettings.SetQualityLevel(level, true);
+        Settings.SetLevel(level);
         SetScale(wanted);
     }
 

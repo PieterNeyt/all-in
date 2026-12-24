@@ -24,6 +24,8 @@ public static class PerfTour
         var data = eye.GetUniversalAdditionalCameraData();
         Light[] lamps = UnityEngine.Object.FindObjectsByType<Light>().Where(l => l.isActiveAndEnabled).ToArray();
         LightShadows[] shadows = lamps.Select(l => l.shadows).ToArray();
+        // It would switch the shadows on again halfway through a measurement.
+        foreach (LampShadows chooser in UnityEngine.Object.FindObjectsByType<LampShadows>()) chooser.enabled = false;
         Renderer[] drawn = UnityEngine.Object.FindObjectsByType<Renderer>().Where(r => r.enabled).ToArray();
         MonoBehaviour[] scripts = UnityEngine.Object.FindObjectsByType<MonoBehaviour>().Where(m => m.enabled && m.GetType().Namespace == null && !(m is ExeTour)).ToArray();
         float scale = pipeline.renderScale = 1f;
@@ -59,6 +61,14 @@ public static class PerfTour
         yield return Against(scene, "no sun", () => Off(l => l.type == LightType.Directional, false), () => Off(l => l.type == LightType.Directional, true));
         yield return Against(scene, "lamps reach half", () => Range(0.5f), () => Range(1f));
         yield return Against(scene, "no shadows", () => { foreach (Light l in lamps) l.shadows = LightShadows.None; }, () => { for (int i = 0; i < lamps.Length; i++) lamps[i].shadows = shadows[i]; });
+        void Shadows(Func<Light, bool> stays) { for (int i = 0; i < lamps.Length; i++) lamps[i].shadows = stays(lamps[i]) ? shadows[i] : LightShadows.None; }
+        yield return Against(scene, "no shadow all around", () => Shadows(l => l.type != LightType.Point), () => Shadows(l => true));
+        yield return Against(scene, "no shadow of spots", () => Shadows(l => l.type != LightType.Spot), () => Shadows(l => true));
+        Renderer[] shapes = drawn.Where(r => r.shadowCastingMode != ShadowCastingMode.Off).ToArray();
+        ShadowCastingMode[] modes = shapes.Select(r => r.shadowCastingMode).ToArray();
+        // What is left then is only the reading of the maps.
+        yield return Against(scene, "nothing throws a shadow", () => { foreach (Renderer r in shapes) if (r.shadowCastingMode == ShadowCastingMode.On) r.shadowCastingMode = ShadowCastingMode.Off; else r.enabled = false; }, () => { for (int i = 0; i < shapes.Length; i++) (shapes[i].shadowCastingMode, shapes[i].enabled) = (modes[i], true); });
+        yield return Against(scene, "soft shadows high", () => Soft(3), () => Soft(0));
         yield return Against(scene, "hard shadows", () => { foreach (Light l in lamps) if (l.shadows != LightShadows.None) l.shadows = LightShadows.Hard; }, () => { for (int i = 0; i < lamps.Length; i++) lamps[i].shadows = shadows[i]; });
         yield return Against(scene, "soft shadows low", () => Soft(1), () => Soft(0));
         yield return Against(scene, "no post", () => data.renderPostProcessing = false, () => data.renderPostProcessing = true);

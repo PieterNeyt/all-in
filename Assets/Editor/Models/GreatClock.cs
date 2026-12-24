@@ -7,7 +7,7 @@ public static class GreatClock
     // Everything that turns stays inside Mouth, everything around it outside.
     const float Axis = 1.75f, Mouth = 1.56f, MouthHalf = 1.02f;
 
-    static readonly Paint Block = Paint.Of("#8d8489", 0.12f), Inside = Paint.Of("#17131a", 0.2f), Rim = Paint.Of("#2e1a10", 0.3f), Brass = Paint.Of("#6e5426", 0.5f, 0.8f),
+    static readonly Paint Block = Paint.Of("#8d8489", 0.12f).With(Pattern.Stone, "#5f565b", 0.55f), Inside = Paint.Of("#17131a", 0.2f), Rim = Paint.Of("#2e1a10", 0.3f), Brass = Paint.Of("#6e5426", 0.5f, 0.8f),
         Dial = Paint.Of("#b09c6c", 0.3f), Bone = Paint.Of("#d6c795", 0.55f), Ring = Paint.Of("#1a1012", 0.3f), Ink = Paint.Of("#17110f", 0.4f),
         Skin = Paint.Of("#a39467", 0.35f), Gums = Paint.Of("#4a1014", 0.7f), Hollow = Paint.Of("#070304", 0.4f), Ember = Paint.Of("#c0260c", 0.3f, 0f, 1.6f),
         Glow = Paint.Of("#ffe9a8", 0.5f, 0f, 7f), Iris = Paint.Of("#ff7a1c", 0.4f, 0f, 1.4f), Peep = Paint.Of("#c04a10", 0.4f, 0f, 0.3f), Thread = Paint.Of("#a7a2a0", 0.1f);

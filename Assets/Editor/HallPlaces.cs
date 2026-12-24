@@ -86,12 +86,12 @@ public static partial class HallScene
         Hang("Key board", V(-12.95f, 1.65f, 5.3f), 90f);
         Put("Luggage trolley", V(-8.4f, 0f, 2.7f), 97f);
         Put("Floor lamp", V(-9.6f, 0f, 2.1f), 60f);
-        Glow("Lamp light", parent, V(-9.6f, 1.75f, 2.1f), 9f, 16f, Candle);
+        Glow("Lamp light", parent, V(-9.6f, 1.75f, 2.1f), 7.5f, 16f, Candle);
         Put("Cloak stand", V(4.5f, 0f, 0.75f), 0f);
 
         // Behind it the fire, with the good chairs.
         Hang("Fireplace", V(-12.95f, 0f, 15f), 90f);
-        Glow("Fire light", parent, V(-11.7f, 0.9f, 15f), 9f, 22f, Ember);
+        Glow("Fire light", parent, V(-11.7f, 0.9f, 15f), 8f, 22f, Ember);
         Put("Hall rug", V(-9.9f, 0f, 15f), 90f);
         Put("Low table", V(-10f, 0f, 15f), 20f);
         Put("Armchair", V(-9.4f, 0f, 13.4f), -33f);
@@ -104,7 +104,7 @@ public static partial class HallScene
         Put("Armchair", V(7.6f, 0f, 2.7f), -20f);
         Put("Side table", V(9.4f, 0f, 3.3f), -90f);
         Put("Floor lamp", V(9.8f, 0f, 2.3f), -60f);
-        Glow("Lamp light", parent, V(9.8f, 1.75f, 2.3f), 9f, 16f, Candle);
+        Glow("Lamp light", parent, V(9.8f, 1.75f, 2.3f), 7.5f, 16f, Candle);
         foreach (float side in new[] { -1f, 1f })
         {
             Put("Cabinet", V(side * 12.65f, 0f, 3.6f), side * -90f);
@@ -112,7 +112,7 @@ public static partial class HallScene
             Put("Vase", V(side * 12.68f, 1.5f, 3.1f), 0f).name = "Vase on cabinet";
         }
         Put("Grandfather clock", V(12.7f, 0f, 14.6f), -90f);
-        Glow("Clock light", parent, V(11.6f, 2.6f, 14.6f), 5f, 5f, Candle);
+        Glow("Clock light", parent, V(11.6f, 2.6f, 14.6f), 4f, 5f, Candle);
 
         Hang("Portrait 1", V(-5.6f, 2.3f, 0.05f), 0f);
         Hang("Portrait 2", V(-12.95f, 2.6f, 3.6f), 90f);
@@ -125,11 +125,11 @@ public static partial class HallScene
                 // Beside the doors of the dining hall it stays dark: they have a light of their own.
                 if (side > 0f && z < 12f) continue;
                 Hang("Wall lamp", V(side * 12.95f, 2.1f, z), side * -90f);
-                Glow("Wall light", parent, V(side * 12.4f, 2.2f, z), 6f, 5f, Candle);
+                Glow("Wall light", parent, V(side * 12.4f, 2.2f, z), 5f, 5f, Candle);
             }
             Hang("Wall lamp", V(side * 4f, Upstairs + 2.1f, 26.95f), 180f);
-            Glow("Wall light", parent, V(side * 4f, Upstairs + 2.2f, 26.3f), 7f, 6f, Candle);
-            Glow("Window light", parent, V(side * 2.6f, 9.6f, 25.6f), 12f, 22f, Amber);
+            Glow("Wall light", parent, V(side * 4f, Upstairs + 2.2f, 26.3f), 5.5f, 6f, Candle);
+            Glow("Window light", parent, V(side * 2.6f, 9.6f, 25.6f), 9f, 22f, Amber);
         }
         Put("Chandelier", V(0f, 14f, 9f), 0f);
         // Behind the stairs, below the landing: where dinner is at midnight.
@@ -144,9 +144,9 @@ public static partial class HallScene
         foreach (float side in new[] { -1f, 1f })
         {
             Put("Candle cluster", V(side * 2.9f, 0f, 1f), side * 40f);
-            Glow("Candle light", parent, V(side * 2.9f, 0.8f, 1.2f), 5f, 4f, Candle);
+            Glow("Candle light", parent, V(side * 2.9f, 0.8f, 1.2f), 4f, 4f, Candle);
             Put("Candle cluster", V(side * 5.9f, 0f, 12.3f), side * 100f);
-            Glow("Candle light", parent, V(side * 5.9f, 0.8f, 12.3f), 5f, 4f, Candle);
+            Glow("Candle light", parent, V(side * 5.9f, 0.8f, 12.3f), 4f, 4f, Candle);
             Glow("Lantern light", parent, Hall.FootPost(side) + V(-side * 0.35f, Hall.LanternHeight, -0.35f), 4f, 3f, Candle);
             Put("Torn banner", V(side * 9.95f, 10.6f, 7.8f), side * -90f);
             Put("Torn banner", V(side * 9.95f, 10.6f, 15f), side * -90f);
@@ -160,7 +160,7 @@ public static partial class HallScene
         foreach (float side in new[] { -1f, 1f })
         {
             Put("Tired plant", V(side * 12.53f, Upstairs, side < 0f ? 10f : 12.8f), side * 50f);
-            foreach (float z in new[] { 1.75f, 7.75f, 15f }) Glow("Moon window", parent, V(side * 12f, Upstairs + 2.2f, z), 5f, 5f, Moon);
+            foreach (float z in new[] { 1.75f, 7.75f, 15f }) Glow("Moon window", parent, V(side * 12f, Upstairs + 2.2f, z), 4f, 5f, Moon);
         }
         // In the film nobody comes upstairs.
         if (!isFilm)
@@ -203,7 +203,7 @@ public static partial class HallScene
         }
 
         Light great = Glow("Chandelier light", parent, V(0f, 8.3f, 9f), 24f, 150f, Candle);
-        // A lamp that shines all around draws everything six times for its shadows, so only the large ones do.
+        // LampShadows lets one of these three throw its shadow at a time.
         foreach (Light light in parent.GetComponentsInChildren<Light>())
             if (light == great || light.name == "Great clock light" || light.name == "Cloak light") light.shadows = LightShadows.Soft;
         SizeShadows(parent);
@@ -211,14 +211,14 @@ public static partial class HallScene
         return hall;
     }
 
-    // 14 maps of 512 and 6 of 256 just fit in the atlas of 2048. One larger and URP halves them all. The clock hangs high, so it gets the small ones.
+    // Two spots of 1024 and six sides of 512 fit in the atlas of 2048. More, and URP halves them all.
     public static string SizeShadows(Transform parent)
     {
         Light[] lights = parent.GetComponentsInChildren<Light>().Where(l => l.shadows != LightShadows.None).ToArray();
         foreach (Light light in lights)
         {
             var data = new SerializedObject(light.GetUniversalAdditionalLightData());
-            data.FindProperty("m_AdditionalLightsShadowResolutionTier").intValue = light.name == "Great clock light" ? UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow : UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium;
+            data.FindProperty("m_AdditionalLightsShadowResolutionTier").intValue = light.type == LightType.Spot ? UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh : UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium;
             data.ApplyModifiedPropertiesWithoutUndo();
         }
         return string.Join(", ", lights.Select(l => $"{l.name} {l.GetUniversalAdditionalLightData().additionalLightsShadowResolutionTier}"));

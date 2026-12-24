@@ -13,7 +13,7 @@ public static class PersonHead
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
-    static Paint Hide(Person who) => who.Skin.Worn(Pattern.Leather, 0.6f, 7.5f);
+    static Paint Hide(Person who) => who.Skin.Worn(Pattern.Skin, 0.6f, 7.5f);
 
     static float EyeRadius(Person who) => 0.029f * who.EyeSize;
 

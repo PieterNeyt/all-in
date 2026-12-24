@@ -104,7 +104,7 @@ public class Focus : MonoBehaviour
             untilLook = LookEvery;
             Look(stage);
         }
-        hint.Show(held < FocusRules.HintAfter ? "" : words);
+        hint.Show(held < FocusRules.HintAfter || words == "" || !Reading.May(Claim.Asked) ? "" : words);
         if (strength > 0f) Draw(stage);
     }
 

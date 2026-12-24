@@ -47,7 +47,7 @@ public static class GuideInk
         foreach (int room in Rooms)
         {
             if (room != Ring.Friends && room != Ring.Dining) Way(ink, state.Hour, room);
-            Mark(ink, PlaceOf(room, state.Hour), GuideRules.LookOf(state, room));
+            Mark(ink, PlaceOf(room, state.Hour), GuideRules.LookOf(state, room), room);
         }
         for (int port = 0; port < CastleRules.Ports(Ring.Hall); port++)
         {
@@ -68,15 +68,13 @@ public static class GuideInk
         ink.Curve(Dark, new[] { from + (bend - from).normalized * (Spot + 2f), bend, to + (bend - to).normalized * (Spot + 2f) }, Line, 0.3f);
     }
 
-    static void Mark(Ink ink, Vector2 at, RoomLook look)
+    static void Mark(Ink ink, Vector2 at, RoomLook look, int room)
     {
         Round(ink, look == RoomLook.Dining ? Red : look == RoomLook.Unseen ? Pale : Dark, Line, at, Spot);
         switch (look)
         {
-
-            case RoomLook.Unseen:
-                ink.Curve(Pale, new[] { at + V(-5f, 5f), at + V(0f, 10f), at + V(5f, 5f), at + V(0f, -1f), at + V(0f, -4f) }, Line, 0.3f);
-                Path(ink, Pale, 3f, at + V(-1f, -9f), at + V(1f, -9f));
+            case RoomLook.Seen:
+                Picture(ink, at, room);
                 break;
             case RoomLook.Friends:
                 foreach (float x in new[] { -7f, 0f, 7f }) Path(ink, Dark, Line, at + V(x, -14f), at + V(x, 14f));
@@ -85,6 +83,32 @@ public static class GuideInk
                 Round(ink, Red, Line, at, 7f);
                 foreach (float x in new[] { -12f, 12f }) Path(ink, Red, Line, at + V(x, -7f), at + V(x, 7f));
                 break;
+        }
+    }
+
+    // What somebody remembers of a room, instead of its name.
+    static void Picture(Ink ink, Vector2 at, int room)
+    {
+        void Draw(params Vector2[] points) => Path(ink, Dark, Line, Array.ConvertAll(points, p => at + p));
+        switch (room)
+        {
+            // A bed.
+            case 1: Draw(V(-10f, 8f), V(-10f, -7f)); Draw(V(-10f, -3f), V(10f, -3f), V(10f, -7f)); Draw(V(-10f, 2f), V(-3f, 2f), V(-3f, -3f)); break;
+            // An arch.
+            case 2: Draw(V(-8f, -9f), V(-8f, 2f), V(0f, 10f), V(8f, 2f), V(8f, -9f)); Draw(V(-3f, -9f), V(-3f, 0f), V(0f, 3f), V(3f, 0f), V(3f, -9f)); break;
+            // An open book.
+            case 3: Draw(V(0f, 5f), V(0f, -7f), V(-11f, -4f), V(-11f, 8f), V(0f, 5f), V(11f, 8f), V(11f, -4f), V(0f, -7f)); break;
+            // One in the other, always smaller.
+            case 4: Draw(V(-10f, -9f), V(-10f, 9f), V(10f, 9f), V(10f, -9f), V(-10f, -9f)); Draw(V(-4f, -9f), V(-4f, 0f), V(4f, 0f), V(4f, -9f)); break;
+            // A bath.
+            case 5: Draw(V(-12f, 2f), V(12f, 2f)); Draw(V(-10f, 2f), V(-7f, -7f), V(7f, -7f), V(10f, 2f)); Draw(V(-8f, 2f), V(-8f, 9f), V(-3f, 9f), V(-3f, 6f)); break;
+            // A pendulum.
+            case 8: Draw(V(-6f, 10f), V(6f, 10f)); Draw(V(0f, 10f), V(5f, -4f)); Round(ink, Dark, Line, at + V(6f, -7f), 3.5f); break;
+            // A face in a frame.
+            case 9: Draw(V(-8f, -10f), V(-8f, 10f), V(8f, 10f), V(8f, -10f), V(-8f, -10f)); Round(ink, Dark, Line, at + V(0f, 2f), 3.5f); Draw(V(-5f, -6f), V(0f, -3f), V(5f, -6f)); break;
+            // Coats on a rail.
+            case 11: Draw(V(-11f, 8f), V(11f, 8f)); Draw(V(-5f, 8f), V(-9f, -7f), V(-1f, -7f), V(-5f, 8f)); Draw(V(6f, 8f), V(2f, -7f), V(10f, -7f), V(6f, 8f)); break;
+            default: throw new ArgumentOutOfRangeException(nameof(room));
         }
     }
 }

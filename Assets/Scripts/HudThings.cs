@@ -19,9 +19,6 @@ public static class HudThings
 
     public static Ink[] Draw(string name) => Make(All[name]);
 
-    public static Ink[] Suitcase() => Make(Case);
-
-    public static Ink[] Watch(int minutes) => Make(ink => Watch(ink, minutes));
 
     static Ink[] Make(Action<Ink> draw)
     {
@@ -100,24 +97,4 @@ public static class HudThings
         Stroke(ink, Red, V(0f, -11f), V(-5f, -4f), V(0f, -2f), V(5f, -4f), V(0f, -11f));
     }
 
-    static void Case(Ink ink)
-    {
-        Path(ink, Pale, V(-17f, -14f), V(-17f, 9f), V(17f, 9f), V(17f, -14f), V(-17f, -14f));
-        Round(ink, Pale, V(0f, 9f), 7f, 6f, 0f, 180f);
-        foreach (float strap in new[] { -10f, 10f }) Path(ink, Pale, V(strap, -14f), V(strap, 9f));
-    }
-
-    static void Watch(Ink ink, int minutes)
-    {
-        const float Size = 17f;
-        Vector2 middle = V(0f, -3f);
-        Round(ink, Dark, middle, Size, Size);
-        Round(ink, Dark, V(0f, 17f), 3f, 3f);
-        for (int i = 0; i < 12; i += 3) Path(ink, Dark, middle + Way(i / 12f) * (Size - 4.5f), middle + Way(i / 12f) * (Size - 2f));
-        Path(ink, Dark, middle, middle + Way(minutes / 720f) * 7f);
-        Path(ink, Red, middle, middle + Way(minutes / 60f) * 11f);
-    }
-
-    // Round the clock, from 0 to 1.
-    static Vector2 Way(float gone) => V(Mathf.Sin(gone * 2f * Mathf.PI), Mathf.Cos(gone * 2f * Mathf.PI));
 }

@@ -2,15 +2,15 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The paper of the host: what he expects, and a plan that moves along with the castle.
+// The paper of the host: a plan that moves along with the castle, and two lines. Small, in the corner at the top, beside whatever happens.
 public class GuidePaper
 {
-    const float Wide = 860f, High = 500f, Up = 52f, Below = 720f, Near = 1.22f, Appears = 0.35f, FootAt = -211f;
-    static readonly Vector2 PlanAt = new Vector2(212f, -22f);
+    const float Beyond = 40f, Appears = 0.35f;
 
     readonly CanvasGroup page;
-    readonly RectTransform sheet, card;
-    readonly Text letter, foot;
+    readonly RectTransform card;
+    readonly Text words;
+    readonly KeyLine key;
     RectTransform plan;
     float shownFor;
     int drawn;
@@ -21,15 +21,11 @@ public class GuidePaper
         canvas.transform.SetParent(parent, false);
         page = canvas.gameObject.AddComponent<CanvasGroup>();
         (page.interactable, page.blocksRaycasts) = (false, false);
-        Paper.Block("Dark", canvas.transform, Vector2.zero, new Vector2(4000f, 2000f), new Color(0.02f, 0.01f, 0.02f, 0.6f));
-        sheet = new GameObject("Sheet").AddComponent<RectTransform>();
-        sheet.SetParent(canvas.transform, false);
-        sheet.localScale = Vector3.one * Near;
-        card = Paper.Card(sheet, new Vector2(Wide, High), "DINNER IS AT TWELVE");
-        letter = Paper.Write(card, "", 20, new Vector2(-208f, -22f), new Vector2(370f, 330f), TextAnchor.UpperLeft, Paper.Ink);
-        (letter.resizeTextForBestFit, letter.resizeTextMinSize, letter.resizeTextMaxSize) = (true, 14, 20);
-        foot = Paper.Write(card, "", 17, new Vector2(-208f, FootAt), new Vector2(370f, 24f), TextAnchor.MiddleLeft, Paper.Red);
-        Paper.Write(card, "?: not seen     red ring: you", 14, new Vector2(PlanAt.x, FootAt), new Vector2(420f, 24f), TextAnchor.MiddleCenter, Paper.Faded);
+        card = Paper.Block("Card", canvas.transform, Vector2.zero, GuideRules.Card, Paper.Edge).rectTransform;
+        card.anchorMin = card.anchorMax = card.pivot = Vector2.one;
+        Paper.Block("Inside", card, Vector2.zero, GuideRules.Card - Vector2.one * 4f, Paper.Sheet);
+        words = Paper.Write(card, "", GuideRules.Letters, new Vector2(0f, GuideRules.WordsAt), new Vector2(GuideRules.Card.x - 16f, 44f), TextAnchor.MiddleCenter, Paper.Ink);
+        key = new KeyLine("Key", card, GuideRules.KeyAt, 13);
         canvas.gameObject.SetActive(false);
     }
 
@@ -38,14 +34,17 @@ public class GuidePaper
         shownFor = Mathf.MoveTowards(shownFor, isOpen ? 1f : 0f, delta / Appears);
         if (page.gameObject.activeSelf != shownFor > 0f) page.gameObject.SetActive(shownFor > 0f);
         if (shownFor <= 0f) return;
-        sheet.anchoredPosition = new Vector2(0f, Up - (1f - Mathf.SmoothStep(0f, 1f, shownFor)) * Below);
-        page.alpha = Mathf.Clamp01(shownFor * 4f);
-        letter.text = GuideRules.Letter;
-        foot.text = $"{Keys.Cap(Do.Note)}  put away";
+        card.anchoredPosition = new Vector2((1f - Mathf.SmoothStep(0f, 1f, shownFor)) * (GuideRules.Card.x + Beyond) - HudRules.Margin, -HudRules.Margin);
+        words.text = Reading.May(Claim.Plan) ? CastleRules.IsServed(state) ? GuideRules.Served : GuideRules.Letter : "";
+        key.Show(Prompts.Key(Do.Note));
         int now = HashCode.Combine(state.Room, state.Hour, state.Visited);
         if (plan != null && now == drawn) return;
         drawn = now;
-        Draw(state);
+        if (plan != null) UnityEngine.Object.Destroy(plan.gameObject);
+        plan = new GameObject("Plan").AddComponent<RectTransform>();
+        plan.SetParent(card, false);
+        (plan.anchoredPosition, plan.localScale) = (GuideRules.PlanAt, Vector3.one * GuideRules.PlanSize);
+        Sketch.Add(plan, Vector2.zero, GuideInk.Plan(state));
     }
 
     // At once, for a pause or the end.
@@ -55,22 +54,4 @@ public class GuidePaper
         if (page.gameObject.activeSelf) page.gameObject.SetActive(false);
     }
 
-    void Draw(CastleState state)
-    {
-        if (plan != null) UnityEngine.Object.Destroy(plan.gameObject);
-        plan = new GameObject("Plan").AddComponent<RectTransform>();
-        plan.SetParent(card, false);
-        plan.anchoredPosition = PlanAt;
-        Sketch.Add(plan, Vector2.zero, GuideInk.Plan(state));
-        foreach (int room in GuideInk.Rooms)
-        {
-            RoomLook look = GuideRules.LookOf(state, room);
-            Vector2 at = GuideInk.PlaceOf(room, state.Hour);
-            // On the outside, where no way runs.
-            at += (at.y > 20f ? Vector2.up : Vector2.down) * (GuideInk.Spot + 13f);
-            // Beside the first room of the ring.
-            if (look == RoomLook.Dining) at.x -= 10f;
-            Paper.Write(plan, GuideRules.OnPlan(room, look), 13, at, new Vector2(90f, 18f), TextAnchor.MiddleCenter, look == RoomLook.Dining ? Paper.Red : Paper.Ink);
-        }
-    }
 }

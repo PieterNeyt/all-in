@@ -1,6 +1,11 @@
 // One material for every model: flat colour and gloss come with the vertices.
 Shader "All In/Clay"
 {
+    Properties
+    {
+        [NoScaleOffset] _Grit("Grit", 3D) = "" {}
+    }
+
     SubShader
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
@@ -22,6 +27,7 @@ Shader "All In/Clay"
             #pragma vertex Vertex
             #pragma fragment Fragment
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _INDOORS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
@@ -34,6 +40,10 @@ Shader "All In/Clay"
             #pragma multi_compile_instancing
             #pragma instancing_options renderinglayer
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
+            #if defined(_INDOORS) && defined(_SHADOWS_SOFT_HIGH)
+            #undef _SHADOWS_SOFT_HIGH
+            #define _SHADOWS_SOFT_MEDIUM 1
+            #endif
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes
@@ -126,6 +136,9 @@ Shader "All In/Clay"
             float Course(float row) { return row + 0.28 * (Hash(float3(row, 3.0, 1.0)) - 0.5); }
             float Start(float column, float row) { return column + 0.34 * (Hash(float3(column, row, 9.0)) - 0.5); }
 
+            #if defined(_INDOORS)
+            #include "Indoors.hlsl"
+            #else
             // Masonry and roof tiles: every stone has its own tint and a real edge in the light.
             void Wall(inout Look look, float3 p, float3 dx, float3 dy, float3 normal, float3 mortar, float scale, bool isTiles)
             {
@@ -261,6 +274,7 @@ Shader "All In/Clay"
                 look.gloss = saturate(look.gloss * (1.08 - 0.45 * dull - 0.16 * small));
                 look.height = large * 0.0015 / scale;
             }
+            #endif
 
             float3 Relief(float3 normal, float3 position, float height)
             {
@@ -297,11 +311,38 @@ Shader "All In/Clay"
                         mirror += share * _RoomPower[i] * max(even.rgb + lerp(3.0, 2.0, roughness) * mul(side, mul(turn, away)), 0.0);
                         total += share * even.a;
                         covered = max(covered, share);
+                        if (share >= 1.0) break;
                     }
                 }
                 light /= max(total, 1e-4);
                 mirror /= max(total, 1e-4);
                 return covered;
+            }
+
+            float3 FromLamp(Light light, BRDFData brdf, InputData data, uint layers)
+            {
+                return IsMatchingLightLayer(light, layers) ? LightingPhysicallyBased(brdf, light, data.normalWS, data.viewDirectionWS, true, false) : 0.0;
+            }
+
+            // The same sum as in URP, but the shadow only for a lamp that arrives.
+            float3 FromLamps(BRDFData brdf, InputData inputData, AmbientOcclusionFactor corners)
+            {
+                uint layers = GetMeshRenderingLayer();
+                float3 sum = FromLamp(GetMainLight(inputData, inputData.shadowMask, corners, true, false), brdf, inputData, layers);
+                #if defined(_ADDITIONAL_LIGHTS)
+                #if USE_CLUSTER_LIGHT_LOOP
+                [loop] for (uint i = 0; i < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); i++)
+                    sum += FromLamp(GetAdditionalLight(i, inputData, inputData.shadowMask, corners, true, false), brdf, inputData, layers);
+                #endif
+                uint count = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(count)
+                    Light light = GetAdditionalLight(lightIndex, inputData.positionWS);
+                    // Less than this is not even one step of brightness on the screen.
+                    [branch] if (Max3(light.color.r, light.color.g, light.color.b) * light.distanceAttenuation * dot(inputData.normalWS, light.direction) > 0.0008)
+                        sum += FromLamp(GetAdditionalLight(lightIndex, inputData, inputData.shadowMask, corners, true, false), brdf, inputData, layers);
+                LIGHT_LOOP_END
+                #endif
+                return sum;
             }
 
             half4 Fragment(Varyings input) : SV_Target
@@ -320,6 +361,16 @@ Shader "All In/Clay"
                 look.metal = input.surface.y;
                 look.height = 0.0;
 
+                #if defined(_INDOORS)
+                float3 turnX = ddx(restNormal), turnY = ddy(restNormal);
+                Draw(look, pattern, p, step, restNormal, saturate(dot(smoothNormal, view)), distance(_WorldSpaceCameraPos, input.positionWS), length(abs(turnX) + abs(turnY)) / (length(step) + 1e-5), input.second.rgb, scale);
+                #else
+                // What only shows its age inside: stone is spots without metal here, paper has flowers or a weave, skin is fine leather, the rest is plain.
+                if (pattern > 8)
+                {
+                    pattern = pattern == 9 ? 8 : pattern == 11 ? (scale > 0.0 ? 1 : 6) : pattern == 13 ? 7 : 0;
+                    scale = abs(scale);
+                }
                 [branch] if (pattern < 2)
                 {
                     if (pattern == 1) look.albedo = lerp(look.albedo, input.second.rgb, Flowers(p * scale, max(step.x + step.z * 0.6, step.y) * scale));
@@ -334,6 +385,7 @@ Shader "All In/Clay"
                 else if (pattern == 6) Cloth(look, p, step, restNormal, saturate(dot(smoothNormal, view)), input.second.rgb, scale);
                 else if (pattern == 7) Leather(look, p, step, input.second.rgb, scale);
                 else if (pattern == 8) Metal(look, p, step, input.second.rgb, scale);
+                #endif
                 normal = Relief(normal, input.positionWS, look.height);
 
                 float dust = _Dust * smoothstep(0.5, 0.95, smoothNormal.y);
@@ -371,29 +423,44 @@ Shader "All In/Clay"
                     indirect.viewDirWS = view;
                     indirect.positionSS = input.positionCS.xy;
                     InitializeBakedGI(indirect, data.bakedGI, data.shadowMask);
+                    #if defined(_INDOORS)
+                    // Nothing here is smooth enough to show a picture.
+                    mirror = data.bakedGI;
+                    #else
                     mirror = GlossyEnvironmentReflection(away, data.positionWS, brdf.perceptualRoughness, 1.0, data.normalizedScreenSpaceUV, true);
                     #if defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2)
                     // The reflection was taken in the middle of the room. Where less light arrives than there, less is reflected.
                     half3 middle = GlossyEnvironmentReflection(normal, data.positionWS, 1.0, 1.0, data.normalizedScreenSpaceUV, true);
                     mirror *= saturate(Luminance(data.bakedGI) / max(Luminance(middle), 1e-4));
                     #endif
+                    #endif
                 }
                 data.bakedGI = lerp(data.bakedGI, roomLight, covered) * (1.0 - _Dimmed);
                 mirror = lerp(mirror, roomMirror, covered) * (1.0 - _Dimmed);
+                #if !defined(PROBE_VOLUMES_L1) && !defined(PROBE_VOLUMES_L2)
+                data.shadowMask = unity_ProbesOcclusion;
+                #endif
 
-                half4 color = UniversalFragmentPBR(data, surface, false, true, false, false, true, false, false);
-                // Without reflections URP puts one even colour in their place: that goes out, the mirror comes in.
-                half occlusion = CreateAmbientOcclusionFactor(data, surface, false).indirectAmbientOcclusion;
-                color.rgb += (mirror - _GlossyEnvironmentColor.rgb) * EnvironmentBRDFSpecular(brdf, Pow4(1.0 - saturate(dot(normal, view)))) * occlusion;
+                AmbientOcclusionFactor corners = CreateAmbientOcclusionFactor(data, surface, false);
+                float3 around = data.bakedGI;
+                half occlusion = corners.indirectAmbientOcclusion;
+                #if defined(_INDOORS)
+                // Corners keep more to themselves, and what no lamp reaches is cold.
+                occlusion *= occlusion;
+                around = Cold(around);
+                mirror = Cold(mirror);
+                #endif
+                float3 color = surface.emission + (around * brdf.diffuse + mirror * EnvironmentBRDFSpecular(brdf, Pow4(1.0 - saturate(dot(normal, view))))) * occlusion;
+                color += FromLamps(brdf, data, corners);
 
                 if (pattern == 2)
                 {
                     // The low sun shines through the leaves towards you.
                     Light sun = GetMainLight(data.shadowCoord);
                     float through = 0.25 + pow(saturate(dot(-view, sun.direction)), 3.0);
-                    color.rgb += look.albedo * sun.color * through * lerp(0.35, 1.0, sun.shadowAttenuation) * 0.55;
+                    color += look.albedo * sun.color * through * lerp(0.35, 1.0, sun.shadowAttenuation) * 0.55;
                 }
-                return half4(WithAir(color.rgb, input.positionWS), 1.0);
+                return half4(WithAir(color, input.positionWS), 1.0);
             }
             ENDHLSL
         }

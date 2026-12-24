@@ -49,12 +49,12 @@ public static class HowPages
         // Comes with Drafts/Play/Book.
         new Page("Read the guest book. Hold to hand it over.", Book, Do.Book, Do.LastPage, Do.NextPage),
         // Comes with Drafts/Play/Notes.
-        new Page("A secret note is for you alone. Keep quiet.", Note, Do.Note),
+        new Page("A paper only for you. Do it or do not. Hold to show your friend.", Note, Do.Note),
         // Comes with Drafts/Play/Hurt.cs.
         new Page("Hurt? Stay close to your friend until it passes.", Hurt),
         new Page("Caught? Your friend undoes the straps, one by one.", Caught, Do.Use),
         // Comes with Drafts/Play/Castle.
-        new Page("When the clock strikes, doors lead somewhere else. The big red ones never do.", Clock),
+        new Page("When the clock strikes, doors lead somewhere else. The big black ones never do.", Clock),
     };
 
     public static Ink[] Draw(int page) => Make(page, All[page].Draw);

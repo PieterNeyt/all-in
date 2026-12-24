@@ -41,6 +41,8 @@ public static class HuntSetup
         foreach (Bell bell in Object.FindObjectsByType<Bell>(FindObjectsInactive.Include)) Object.DestroyImmediate(bell);
         Object.DestroyImmediate(Root("Door upstairs").GetComponent<Door>());
         ClearScreen(Root("Screen"));
+        var shadows = hall.gameObject.AddComponent<LampShadows>();
+        (shadows.Rooms, shadows.Viewer) = (new[] { hall.GetComponent<Room>() }, Root("Partner").GetComponent<Partner>().View.transform);
 
         // The figure on the gallery would be a second host, but Unease wants one.
         var unease = hall.GetComponent<Unease>();

@@ -60,8 +60,8 @@ public static class ChairRoom
 
     static readonly float[] Sides = { -1f, 1f }, SidePiers = { -6.75f, -2.45f, 1f }, HallPiers = { -3.6f, 0.6f, 3.9f }, Ribs = { -6.75f, -2.45f, 1f, 4.1f };
 
-    static readonly Paint Stone = Paint.Of("#8b7d7e", 0.14f), Pale = Paint.Of("#a2928f", 0.14f), Joint = Paint.Of("#3d3336", 0.08f), Ashlar = Paint.Of("#8a7a7c", 0.14f).With(Pattern.Masonry, "#574a4e", 0.75f), Cells = Paint.Of("#75666a", 0.12f).With(Pattern.Masonry, "#4a3e43", 0.95f),
-        Paper = Paint.Of("#a8787a", 0.1f).With(Pattern.Flowers, "#8a5a60", 2.4f), Plaster = Paint.Of("#6d5a56", 0.06f), Backing = Paint.Of("#b3a595", 0.06f), Flag = Paint.Of("#6f6262", 0.2f),
+    static readonly Paint Stone = Paint.Of("#8b7d7e", 0.14f).With(Pattern.Stone, "#5f5355", 0.55f), Pale = Paint.Of("#a2928f", 0.14f).With(Pattern.Stone, "#736462", 0.55f), Joint = Paint.Of("#3d3336", 0.08f), Ashlar = Paint.Of("#8a7a7c", 0.14f).With(Pattern.Masonry, "#574a4e", 0.75f), Cells = Paint.Of("#75666a", 0.12f).With(Pattern.Masonry, "#4a3e43", 0.95f),
+        Paper = Paint.Of("#a8787a", 0.1f).With(Pattern.Paper, "#8a5a60", 2.4f), Plaster = Paint.Of("#6d5a56", 0.06f).With(Pattern.Plaster, "#4a3c36", 1f), Backing = Paint.Of("#b3a595", 0.06f), Flag = Paint.Of("#6f6262", 0.2f).With(Pattern.Stone, "#4b4142", 0.55f),
         Runner = Paint.Of("#8c5055", 0.08f).With(Pattern.Cloth, "#5a3a3c", 1f), Border = Paint.Of("#8a7450", 0.2f, 0.2f), Drape = Paint.Of("#8f555c", 0.12f).With(Pattern.Cloth, "#4e2d35", 0.8f), Moon = Paint.Of("#8d7f93", 0.3f, 0f, 0.55f);
 
     static readonly Paint Walnut = Paint.Of("#4c352f", 0.25f), Black = Paint.Of("#2b2326", 0.4f), Chalk = Paint.Of("#958982", 0.15f), Ash = Paint.Of("#79655a", 0.18f), Rose = Paint.Of("#a06c6f", 0.1f).With(Pattern.Cloth, "#6a454a", 1f), Straw = Paint.Of("#8b7a5c", 0.1f), Dull = Paint.Of("#7d6634", 0.4f, 0.6f),

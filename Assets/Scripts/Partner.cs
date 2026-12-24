@@ -21,6 +21,9 @@ public class Partner : MonoBehaviour
     // Where the body of the computer has to be, point by point. Without it, it follows.
     [System.NonSerialized] public List<Vector3> Errand;
 
+    // Low by itself (NoteMate).
+    [System.NonSerialized] public bool Ducks;
+
     readonly List<Vector3> trail = new List<Vector3>();
     readonly List<Player> watching = new List<Player>();
     Door[] doors;
@@ -150,7 +153,7 @@ public class Partner : MonoBehaviour
         if (isLevel && to.magnitude < 0.6f) walk += (to.magnitude > 0.01f ? to.normalized : body.transform.right) * (0.6f - to.magnitude) * 4f;
 
         Turn(leader, body, walk, delta);
-        bool isLow = leader.Crouched > 0.5f || IsLow(body, me + walk.normalized * 0.4f);
+        bool isLow = Ducks || leader.Crouched > 0.5f || IsLow(body, me + walk.normalized * 0.4f);
         Vector3 wish = body.transform.InverseTransformDirection(walk);
         bool isSprinting = !isLow && walk.magnitude > Player.WalkSpeed && wish.z > 0f;
         wish /= isLow ? Player.CrouchSpeed : isSprinting ? Player.SprintSpeed : Player.WalkSpeed;

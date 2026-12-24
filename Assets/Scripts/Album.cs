@@ -37,8 +37,7 @@ public class Album : Post<AlbumState, AlbumAsk>
     int shown = -1;
     float wait, flashing;
     bool isTaking, isFlash;
-    Renderer[] head;
-    ShadowCastingMode[] headWas;
+
     AlbumPages pages;
 
     protected override string Line => "album";
@@ -223,9 +222,7 @@ public class Album : Post<AlbumState, AlbumAsk>
     void Before(ScriptableRenderContext context, Camera camera)
     {
         if (camera != Lens) return;
-        head = Stage.Chain.Bodies[Me].Gait.Walker.Head.GetComponentsInChildren<Renderer>();
-        headWas = Array.ConvertAll(head, r => r.shadowCastingMode);
-        foreach (Renderer part in head) part.shadowCastingMode = ShadowCastingMode.On;
+        Stage.Chain.Bodies[Me].Pose(true);
         foreach (Vector3 place in new[] { Lens.transform.position, Lens.transform.position + Lens.transform.forward * 3f })
         {
             int room = Rooms.At(rooms, place + Vector3.down * 1.2f);
@@ -239,7 +236,7 @@ public class Album : Post<AlbumState, AlbumAsk>
     void After(ScriptableRenderContext context, Camera camera)
     {
         if (camera != Lens) return;
-        for (int i = 0; i < head.Length; i++) head[i].shadowCastingMode = headWas[i];
+        Stage.Chain.Bodies[Me].Pose(false);
         foreach (Room room in opened) room.Show(false);
         opened.Clear();
         if (!isFlash) Flash.enabled = false;
