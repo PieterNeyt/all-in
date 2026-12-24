@@ -1,35 +1,79 @@
-# All In
+<p align="center"><img src="Plan/Pictures/banner.jpg" alt="All In: four guests stand in the great hall, and the host looks at them" width="100%"></p>
 
-**Loot the castle. Be back before midnight. Do not trust the smile of your host.**
+<p align="center">
+<b>A co-op horror looting game for one to four players.</b><br>
+You only hear each other when you are near. So does he.
+</p>
 
-A co-op horror looting game for one to four players, with voices that you only hear when somebody is near. Working title, still being made.
+<p align="center">
+<a href="https://github.com/PieterNeyt/all-in/releases/latest/download/All.In.zip"><img src="https://img.shields.io/badge/DOWNLOAD-Windows%20%C2%B7%20234%20MB-c01f28?style=for-the-badge" alt="Download for Windows, 234 MB"></a>
+<a href="https://github.com/PieterNeyt/all-in/releases"><img src="https://img.shields.io/github/v/release/PieterNeyt/all-in?style=for-the-badge&label=version&color=3a2a24" alt="Newest version"></a>
+<img src="https://img.shields.io/badge/players-1%20to%204-3a2a24?style=for-the-badge" alt="1 to 4 players">
+<img src="https://img.shields.io/badge/Unity-6000.7-3a2a24?style=for-the-badge" alt="Unity 6000.7">
+</p>
 
-![Four guests stand in the great hall, and the host looks at them](Plan/Pictures/host.jpg)
+<p align="center"><sub>Unzip it completely and start <code>All In.exe</code>. Does Windows warn about an unknown publisher? More info, then Run anyway.</sub></p>
 
-## Download
+## One night
 
-**[Download All In 0.8.2 for Windows](https://github.com/PieterNeyt/all-in/releases/latest/download/All.In.zip)** (234 MB, no Unity needed)
+You are guests in a crooked castle, and you cannot leave. The front door only gives way to dynamite, and dynamite costs money. So every night you go stealing.
 
-1. Unzip it completely and start `All In.exe`.
-2. Does Windows warn about an unknown publisher? Choose More info, then Run anyway.
+<table>
+<tr>
+<td width="33%" valign="top"><img src="Plan/Pictures/walk.gif" alt="The big guest carries a skeleton while the host follows" width="100%"><br><b>1. Loot</b><br>Five minutes. Small things fit in your slots, a skeleton takes both arms.</td>
+<td width="33%" valign="top"><img src="Plan/Pictures/hide.gif" alt="The host stands behind a guest who hides" width="100%"><br><b>2. Hide</b><br>He walks around too. He begins slow and polite, and changes while the clock runs.</td>
+<td width="33%" valign="top"><img src="Plan/Pictures/home.gif" alt="A guest comes home and the door shuts" width="100%"><br><b>3. Be back in time</b><br>Shut the bedroom door behind you. The rooms lie in another order every night.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="Plan/Pictures/sell.gif" alt="A basket with a skeleton goes up to Gerald" width="100%"><br><b>4. Sell</b><br>Gerald, behind your window, buys everything and asks no questions.</td>
+<td width="33%" valign="top"><img src="Plan/Pictures/weld.jpg" alt="A guest burns a welded door open" width="100%"><br><b>5. Go deeper</b><br>Buy tools and open the rooms that are sealed, welded and boarded up.</td>
+<td width="33%" valign="top"><img src="Plan/Pictures/tied.jpg" alt="A guest unties a friend in bed" width="100%"><br><b>Caught?</b><br>Then you lie tied to your bed until a friend comes. All tied: the night is over.</td>
+</tr>
+</table>
 
-All versions and what changed: [Releases](https://github.com/PieterNeyt/all-in/releases).
+```mermaid
+flowchart LR
+    A([Open your door]) --> B[Loot the rooms]
+    B --> C{Back in time?}
+    C -- yes --> D[Sell to Gerald]
+    C -- caught --> E[Tied to your bed]
+    E -- a friend unties you --> B
+    D --> F[Buy tools and dynamite]
+    F --> A
+    F --> G([Blow up the front door])
+```
 
-## The game
+## Time is up
 
-You are guests in a crooked castle, and you cannot leave. The way out is a front door that only gives way to dynamite, and dynamite costs money. So every night you go stealing.
+<table>
+<tr>
+<td width="50%"><img src="Plan/Pictures/smile.jpg" alt="The host smiles too widely" width="100%"></td>
+<td width="50%"><img src="Plan/Pictures/turn.gif" alt="The host changes into a demon" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><b>Your host.</b> Very polite.</td>
+<td align="center"><b>Your host after midnight.</b> Run.</td>
+</tr>
+</table>
 
-1. **Go out.** A night lasts five minutes. Behind the great hall the rooms lie in another order every night.
-2. **Loot.** Small things fit in your slots. A skeleton or a golden clock takes both arms, and you see little behind it.
-3. **Hide.** Your host walks around too. He begins slow and polite, and he changes while the clock runs.
-4. **Be back in time.** Shut the bedroom door behind you. When the time is up he is no longer your host.
-5. **Sell and buy.** Gerald, behind the window of your room, buys everything and asks no questions.
+<p align="center"><img src="Plan/Pictures/run.gif" alt="Two guests run through the portrait gallery with the demon behind them" width="80%"></p>
 
-If he catches you, he drags you to your bed and ties you down. A friend can untie you. When everybody is tied, the night is over.
+## The guests
 
-![The big guest carries a skeleton through the corridor, with the host behind them](Plan/Pictures/loot.jpg)
+They are not the same size, and that matters: some hiding places only fit one of them.
 
-### What Gerald sells
+<table>
+<tr>
+<td width="25%" align="center" valign="top"><img src="Plan/Pictures/driver.jpg" alt="The Driver" width="100%"><br><b>The Driver</b><br>Lies down in low places where nobody else fits.</td>
+<td width="25%" align="center" valign="top"><img src="Plan/Pictures/nerd.jpg" alt="The Nerd" width="100%"><br><b>The Nerd</b><br>Slips into gaps that are too narrow for the others.</td>
+<td width="25%" align="center" valign="top"><img src="Plan/Pictures/tourist.jpg" alt="The Tourist" width="100%"><br><b>The Tourist</b><br>Small, and did not book this.</td>
+<td width="25%" align="center" valign="top"><img src="Plan/Pictures/bro.jpg" alt="The Bro" width="100%"><br><b>The Bro</b><br>Would rather take the chair along.</td>
+</tr>
+</table>
+
+## Gerald's shop
+
+<p align="center"><img src="Plan/Pictures/gerald.jpg" alt="Gerald behind his window, with his goods on the table" width="100%"></p>
 
 | | Coins | What it does |
 |---|---|---|
@@ -41,14 +85,6 @@ If he catches you, he drags you to your bed and ties you down. A friend can unti
 | Welder | 70 | Opens the bath house, which is welded shut. |
 | Dynamite | 100 | For the front door. |
 | Crowbar | 120 | Breaks the planks before the dining hall. |
-
-![Gerald behind his window, with his goods on the table](Plan/Pictures/gerald.jpg)
-
-### The guests
-
-The Driver, the Nerd, the Tourist and the Bro. They are not the same size, and that matters: some hiding places only fit one of them.
-
-![Two guests run through the portrait gallery, with the demon behind them](Plan/Pictures/run.jpg)
 
 ## Play together
 
