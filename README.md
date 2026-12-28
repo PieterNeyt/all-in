@@ -135,7 +135,6 @@ Nearly everything is made from code: the models, the rooms, the scenes, the ligh
 | `Plan` | `MASTERPLAN.md` and `BESLIST.md` say what the game has to be (Dutch) |
 | `CHANGES.md`, `techniques.md` | What was done and when, and how things are made to look good and run fast |
 | `AgentScripts` | Tests, builds, the opening film and the trailer |
-| `Drafts` | Drafts and trials. Nothing of it is in the game. |
 
 `GAME.md` and `Blueprints` describe the game from before the nights. Blueprints has spoilers.
 
