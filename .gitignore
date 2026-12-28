@@ -16,9 +16,19 @@
 obj/
 bin/
 *.log
-# Copies of the whole code that agents worked in, and recordings that are not in the game
-/Drafts/Round11/Base/
-/Drafts/Round11/Merged/
-/Drafts/Round11/Merged.next/
-/Drafts/Round11/Merged2/
-/Drafts/Round11/mocap/clips/
+# Work rounds and copies of the code, only on the PC of Pieter
+/Drafts/
+# Plans and drawings of the game from before the nights, only on the PC of Pieter
+/Blueprints
+/Blueprints.zip
+/All In bouwplan.pdf
+/All In verbeterplan.pdf
+/GAME.md
+/script.md
+/Plan/PLAN.md
+/Plan/SCRIPT.md
+/Plan/KAMERS.md
+/Plan/MULTIPLAYER.md
+/Plan/HORROR.md
+/Plan/FEEDBACK-24-12.md
+/Plan/OVERDRACHT.md

@@ -1,1 +1,0 @@
-Done: IDEAS, six built (rules, network, models, grips, icons, prices, sounds), checks, FIXES, NEEDS. Next: only what a first try in Unity shows. Then the swaddled thing and the wind-up monkey: both fit in `Quirks.Calls`.
