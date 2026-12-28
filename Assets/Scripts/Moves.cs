@@ -44,10 +44,11 @@ public static partial class Moves
         readonly float[] sum = new float[Channels], shown = new float[Channels], speed = new float[Channels];
         bool isShown;
         readonly Move[] own;
-        readonly float start;
+        // How many degrees straighter he waits than the actor did, while nothing is after him.
+        readonly float start, upright;
         float time;
 
-        public Pose(Speaker who, int seed) => (own, start) = (who == Speaker.Driver ? Driver : who == Speaker.Nerd ? Nerd : who == Speaker.Tourist ? Tourist : Bro, seed * 1.7f);
+        public Pose(Speaker who, int seed) => (own, start, upright) = (who == Speaker.Driver ? Driver : who == Speaker.Nerd ? Nerd : who == Speaker.Tourist ? Tourist : Bro, seed * 1.7f, who switch { Speaker.Nerd => 6.5f, Speaker.Tourist => 3.5f, _ => 0f });
 
         public Vector3 Hips => new Vector3(shown[0], shown[1], shown[2]);
         public float Pitch => shown[3];
@@ -70,6 +71,7 @@ public static partial class Moves
             Add(own[0], moving * high * (1f - afraid) * (1f - run), step);
             Add(own[1], moving * high * (1f - afraid) * run, step);
             Add(own[2], stands * high * (1f - afraid), wait);
+            sum[3] -= upright * stands * high * (1f - afraid);
             Add(Low[0], moving * low, step);
             Add(Low[2], stands * low, wait);
             sum[18] = 0f;

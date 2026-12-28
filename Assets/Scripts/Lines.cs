@@ -10,6 +10,8 @@ public static class Lines
     public class Entry
     {
         public string id, speaker, scene, trigger, text;
+        // Only of Gerald: what he does with it (Mime), and the id of what he adds after a silence.
+        public string act, then;
         public string[] variants;
 
         public Speaker Who => (Speaker)Enum.Parse(typeof(Speaker), speaker);

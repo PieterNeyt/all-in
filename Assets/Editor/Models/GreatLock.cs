@@ -12,12 +12,12 @@ public static class GreatLock
     public const float Half = 2.2f, High = 3.985f;
 
     static readonly Paint Iron = Paint.Of("#1b1919", 0.25f, 0.4f).With(Pattern.Metal, "#2c1810", 4f), Rust = Paint.Of("#3f2416", 0.1f, 0.2f).With(Pattern.Metal, "#1b110b", 5f), Dull = Paint.Of("#3d3c3a", 0.25f, 0.5f).With(Pattern.Metal, "#2a1810", 4f), Brass = Paint.Of("#4b3c1f", 0.3f, 0.5f).With(Pattern.Metal, "#231c10", 4f),
-        Wood = Paint.Of("#3c2d1e", 0.06f).With(Pattern.Wood, "#19120b", 2f), Pale = Paint.Of("#51402b", 0.06f).With(Pattern.Wood, "#241a11", 2f), Rope = Paint.Of("#4c3f2a", 0.05f), Wax = Paint.Of("#430d0d", 0.3f), Card = Paint.Of("#6d5f43", 0.05f).With(Pattern.Paper, "#4b3f28", 3f), Dark = Paint.Of("#060505", 0.05f),
-        Sign = Paint.Of("#3a0f0c", 0.1f), Glowing = Paint.Of("#ff4a1c", 0f, 0f, 2.6f), Hot = Paint.Of("#ffd9a0", 0f, 0f, 4f), Stone = Paint.Of("#2e2b28", 0.08f).With(Pattern.Stone, "#171513", 1.5f);
+        Wood = Paint.Of("#3c2d1e", 0.06f).With(Pattern.Wood, "#19120b", 2f), Pale = Paint.Of("#51402b", 0.06f).With(Pattern.Wood, "#241a11", 2f), Rope = Paint.Of("#4c3f2a", 0.05f), Wax = Paint.Of("#430d0d", 0.3f), Card = Paint.Of("#6d5f43", 0.05f).With(Pattern.Paper, "#4b3f28", 3f), Dark = Paint.Of("#060505", 0.05f), Morning = Paint.Of("#ffd9a8", 0f, 0f, 1.3f),
+        Sign = Paint.Of("#3a0f0c", 0.1f), Glowing = Paint.Of("#ff4a1c", 0f, 0f, 2.6f), Hot = Paint.Of("#ffd9a0", 0f, 0f, 4f), Heart = Paint.Of("#e8f4ff", 0f, 0f, 6f), Blue = Paint.Of("#2f6dff", 0f, 0f, 2.5f), Stone = Paint.Of("#2e2b28", 0.08f).With(Pattern.Stone, "#171513", 1.5f);
 
     static Vector3[] Bend(int pieces, Func<float, Vector3> at) => Ironwork.Curve(pieces, at);
 
-    public static GameObject[] All() => new[] { Ties(), Porch(), Bundle(), Seal(), Weld(), Planks(), Spark() };
+    public static GameObject[] All() => new[] { Ties(), Porch(), Seal(), Weld(), Planks(), Spark(), Flame() };
 
     // ---- The front door
 
@@ -176,20 +176,12 @@ public static class GreatLock
         var model = new Model("Great door porch");
         var s = new Sculpt();
         s.Box(Stone, V(0f, -0.06f, -1.9f), V(2.9f, 0.06f, 1.9f), 0.02f, null, 1);
-        // Black on all sides, seen from inside.
-        void Wall(Vector3 middle, Vector3 half) => s.Box(Dark, middle, half, 0f, null, 1);
+        // The mist of the morning on all sides, seen from inside.
+        void Wall(Vector3 middle, Vector3 half) => s.Box(Morning, middle, half, 0f, null, 1);
         Wall(V(0f, 2.4f, -3.85f), V(2.95f, 2.6f, 0.05f));
         foreach (float side in Sides) Wall(V(side * 2.95f, 2.4f, -1.95f), V(0.05f, 2.6f, 1.95f));
         Wall(V(0f, 5f, -1.95f), V(2.95f, 0.05f, 1.95f));
         model.Part("Porch", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    // The dynamite between the chains, with its fuse.
-    static GameObject Bundle()
-    {
-        var model = new Model("Great door bundle");
-        model.Part("Bundle", null, Vector3.zero, ShopTools.Dynamite(), Quaternion.Euler(0f, 90f, 0f));
         return model.Save();
     }
 
@@ -233,41 +225,87 @@ public static class GreatLock
         return model.Save();
     }
 
-    public static readonly Vector3[] SeamPath = { new Vector3(-0.8f, 0.25f, 0.07f), new Vector3(-0.8f, 2.55f, 0.07f), new Vector3(0.8f, 2.55f, 0.07f), new Vector3(0.8f, 0.25f, 0.07f) };
-
-    // Plates over the crack and the hinges, all of them melted to the door and to each other.
+    // Plates over the crack and the hinges, all of them melted to the door and to each other. Each is a part of its own that falls by itself; the first two are the plate that WeldAct burns through.
     static GameObject Weld()
     {
         Seed(70);
         var model = new Model("Lock weld");
-        var s = new Sculpt();
+        foreach (float side in Sides)
+        {
+            var half = new Sculpt();
+            half.Box(Dull, V(side * 0.078f, 0f, 0f), V(0.077f, 0.21f, 0.008f), 0.003f, null, 1);
+            foreach (float b in Sides) Ironwork.Rivet(half, Iron, V(side * 0.125f, b * 0.165f, 0.008f), Vector3.forward, 0.02f);
+            for (float u = -0.19f; u < 0.2f; u += 0.05f) half.Lathe(Dull, V(side * 0.155f, u + R(-0.01f, 0.01f), -0.006f), V(side * 0.5f, 0f, 1f), 5, H(R(0.018f, 0.028f), 0f), H(0.014f, 0.011f), H(0f, 0.014f));
+            model.Part(side < 0f ? "Cut plate L" : "Cut plate R", null, V(0f, 1.1f, 0.069f), half);
+        }
+        int count = 0;
         foreach ((float x, float y, float wide, float high, float turn) in new[] { (0f, 1.45f, 0.95f, 0.13f, 2f), (0f, 0.62f, 0.95f, 0.1f, -4f), (0f, 2.3f, 0.95f, 0.11f, -1.5f), (0.03f, 1.45f, 0.14f, 1.22f, 1f), (-0.6f, 1.1f, 0.12f, 0.5f, 33f), (0.62f, 1.9f, 0.1f, 0.46f, 28f) })
         {
             Quaternion q = Quaternion.Euler(0f, 0f, turn);
-            Vector3 at = V(x, y, 0.03f + R(0f, 0.016f));
+            var s = new Sculpt();
+            Vector3 at = Vector3.zero;
             s.Box(R(0f, 1f) < 0.5f ? Dull : Rust, at, V(wide, high, 0.007f), 0.004f, q, 1);
             foreach (float a in Sides) foreach (float b in Sides) Ironwork.Rivet(s, Iron, at + q * V(a * (wide - 0.05f), b * (high - 0.04f), 0.007f), Vector3.forward, 0.022f);
             // The seam: blobs that ran.
             foreach (float b in Sides)
                 for (float u = -wide; u < wide; u += 0.075f) s.Lathe(Dull, at + q * V(u + R(-0.01f, 0.01f), b * high, 0.002f), V(0f, b * 0.5f, 1f), 5, H(R(0.022f, 0.036f), 0f), H(0.018f, 0.014f), H(0f, 0.018f));
+            model.Part("Plate " + count++, null, V(x, y, 0.03f + R(0f, 0.016f)), s);
         }
-        model.Part("Plates", null, Vector3.zero, s);
         return model.Save();
     }
 
-    // Over the red doors of the dining hall: 2.7 wide and 3.35 high. One plank is a part of its own: that is where the crowbar goes.
+    // Over the red doors of the dining hall: 2.7 wide and 3.35 high. The first two parts are the plank that PryAct breaks: each turns around its own nails.
     static GameObject Planks()
     {
         Seed(120);
         var model = new Model("Lock planks");
+        Broken(model);
         for (int i = 0; i < LockBoards.All.Length; i++)
         {
+            if (i == LockBoards.Loose) continue;
             (float half, float wide, float up, float deep, float roll) = LockBoards.All[i];
             var one = new Sculpt();
             Plank(one, half, wide, i % 3 == 1 ? Pale : Wood);
             foreach (float side in Sides) foreach (float edge in Sides) Ironwork.Rivet(one, Rust, V(side * (half - 0.09f), edge * wide * 0.26f, 0.016f), Vector3.forward, 0.016f);
-            model.Part(i == LockBoards.Loose ? "Loose plank" : "Plank " + i, null, V(0f, up, deep), one, Quaternion.Euler(0f, 0f, roll));
+            model.Part("Plank " + i, null, V(0f, up, deep), one, Quaternion.Euler(0f, 0f, roll));
         }
+        return model.Save();
+    }
+
+    // Splinters of both halves lie between each other, so that together they are one plank with a crack.
+    static void Broken(Model model)
+    {
+        const float breaks = 0.14f;
+        const int splinters = 6;
+        (float half, float wide, float up, float deep, float roll) = LockBoards.All[LockBoards.Loose];
+        Quaternion turn = Quaternion.Euler(0f, 0f, roll);
+        float nails = half - 0.09f, thin = wide / splinters;
+        var ends = new float[splinters];
+        for (int i = 0; i < splinters; i++) ends[i] = R(-0.07f, 0.07f);
+        foreach (float side in Sides)
+        {
+            var one = new Sculpt();
+            float from = side * 0.09f, to = breaks - side * nails + side * 0.08f;
+            one.Box(Wood, V((from + to) / 2f, 0f, 0f), V(Mathf.Abs(to - from) / 2f, wide / 2f, 0.016f), 0.004f, null, 1);
+            for (int i = 0; i < splinters; i++)
+            {
+                float y = -wide / 2f + thin * (i + 0.5f), tip = breaks - side * nails + ends[i] - side * 0.003f;
+                one.Prism(i % 2 == 0 ? Wood : Pale, V(to, y, 0f), H(thin * 0.5f, 0.0155f), V(to, y + Mathf.Abs(tip - to), 0f), H(thin * 0.46f, 0.0145f), Quaternion.FromToRotation(Vector3.up, V(-side, 0f, 0f)));
+            }
+            foreach (float edge in Sides) Ironwork.Rivet(one, Rust, V(0f, edge * wide * 0.26f, 0.016f), Vector3.forward, 0.016f);
+            one.Shade(0, (p, n, c) => c * (0.6f + 0.6f * Mathf.PerlinNoise((p.x + side * nails) * 3f + 5f, p.y * 25f)));
+            model.Part(side < 0f ? "Loose plank L" : "Loose plank R", null, V(0f, up, deep) + turn * V(side * nails, 0f, 0f), one, turn);
+        }
+    }
+
+    // Of the burner, along z from its mouth: a white heart and a blue tongue.
+    static GameObject Flame()
+    {
+        var model = new Model("Lock flame");
+        var s = new Sculpt();
+        s.Lathe(Heart, Vector3.zero, Vector3.forward, 8, H(0.0032f, 0f), H(0.0034f, 0.004f), H(0f, 0.013f));
+        s.Lathe(Blue, Vector3.zero, Vector3.forward, 8, H(0.0028f, 0.0065f), H(0.0034f, 0.011f), H(0.002f, 0.022f), H(0f, 0.034f));
+        model.Part("Flame", null, Vector3.zero, s);
         return model.Save();
     }
 

@@ -26,10 +26,11 @@ public static class Crypt
     {
         public readonly Vector3 At, From, To;
         public readonly float Turn;
-        public readonly int Model;
-        public Sleeper(Vector3 at, float turn, int model)
+        // The number of the place on the tray over his legs, 0 without one.
+        public readonly int Model, Tray;
+        public Sleeper(Vector3 at, float turn, int model, int tray)
         {
-            (At, Turn, Model, From) = (at, turn, model, at + Quaternion.Euler(0f, turn, 0f) * Hand);
+            (At, Turn, Model, Tray, From) = (at, turn, model, tray, at + Quaternion.Euler(0f, turn, 0f) * Hand);
             Vector3 way = V(From.x, 0f, From.z).normalized;
             To = way * RingWide + Vector3.up * RingHigh;
         }
@@ -39,8 +40,10 @@ public static class Crypt
     static float BedTurn(int i) => i < 4 ? 180f : 0f;
     // An empty one in the north, a shut one in the south.
     const int Empty = 2, Shut = 6;
+    // The number below a bed, and on its tray.
+    static readonly (int below, int tray)[] Beds = { (8, 0), (0, 5), (9, 3), (0, 6), (29, 0), (0, 7), (10, 4), (0, 0) };
     // In the order of the cords and the bells. The cord goes from From, the hand, to To, the bell.
-    public static readonly Sleeper[] Sleepers = new[] { 0, 1, 3, 4, 5, 7 }.Select((bed, i) => new Sleeper(Bed(bed), BedTurn(bed), i % 3 + 1)).ToArray();
+    public static readonly Sleeper[] Sleepers = new[] { 0, 1, 3, 4, 5, 7 }.Select((bed, i) => new Sleeper(Bed(bed), BedTurn(bed), i % 3 + 1, Beds[bed].tray)).ToArray();
 
     public static readonly Vector3 LampAt = V(0f, 3.86f, 0f);
     static readonly Vector3 GrateAt = V(5.35f, 3.05f, HalfZ);
@@ -72,14 +75,12 @@ public static class Crypt
     static IEnumerable<RoomPlan.Piece> Pieces()
     {
         const float west = -HalfX, east = HalfX, north = HalfZ, south = -HalfZ;
-        // The number below a bed, and on its tray.
-        (int below, int tray)[] beds = { (8, 0), (0, 5), (9, 3), (0, 6), (29, 0), (0, 7), (10, 4), (0, 0) };
-        for (int i = 0; i < beds.Length; i++)
-            yield return i == Empty ? CryptThings.EmptyBed(beds[i].below, beds[i].tray, Bed(i), BedTurn(i)) : i == Shut ? CryptThings.ShutBed(beds[i].below, beds[i].tray, Bed(i), BedTurn(i)) : CryptThings.Bed(beds[i].below, beds[i].tray, Bed(i), BedTurn(i));
+        for (int i = 0; i < Beds.Length; i++)
+            yield return i == Empty ? CryptThings.EmptyBed(Beds[i].below, Beds[i].tray, Bed(i), BedTurn(i)) : i == Shut ? CryptThings.ShutBed(Beds[i].below, Beds[i].tray, Bed(i), BedTurn(i)) : CryptThings.Bed(Beds[i].below, Beds[i].tray, Bed(i), BedTurn(i));
 
-        // Every guest has his own night table. Either the drawer or the top.
-        foreach ((float x, int drawer, int top) in new[] { (-5.2f, 11, 0), (-1.3f, 0, 15), (0.9f, 12, 0), (2.62f, 0, 16) }) yield return CryptThings.NightTable(drawer, top, V(x, 0f, north), 180f);
-        foreach ((float x, int drawer, int top) in new[] { (5.2f, 13, 0), (1.3f, 0, 17), (-0.9f, 14, 0), (-2.62f, 30, 0) }) yield return CryptThings.NightTable(drawer, top, V(x, 0f, south), 0f);
+        // Every guest has his own night table. Either the drawer or the top. Not below a lid that hangs open, unless one can stand beside it.
+        foreach ((float x, int drawer, int top) in new[] { (-5.2f, 11, 0), (0.9f, 12, 0) }) yield return CryptThings.NightTable(drawer, top, V(x, 0f, north), 180f);
+        foreach ((float x, int drawer, int top) in new[] { (5.2f, 13, 0), (-0.9f, 14, 0), (-5.6f, 30, 0) }) yield return CryptThings.NightTable(drawer, top, V(x, 0f, south), 0f);
 
         yield return CryptThings.Desk(1, 2, Vector3.zero, 0f);
         yield return CryptThings.Standing(18, V(west, 0f, 1.2f), 90f);
@@ -91,11 +92,6 @@ public static class Crypt
         yield return CryptThings.Slab(22, V(4.3f, 0f, north), 180f);
         yield return Hideouts.Plinth(21, V(-4.3f, 0f, south + 0.5f), 0f);
         yield return Hideouts.Column(23, V(6.55f, 0f, 5.36f), 0f);
-        yield return Hideouts.Column(24, V(-6.55f, 0f, -5.36f), 180f);
-        yield return Hideouts.Ledge(25, V(west, 1.02f, -1.1f), 90f);
-        yield return Hideouts.Ledge(26, V(east, 1.02f, 1.1f), 270f);
-        yield return CryptThings.Luggage(27, V(-ColumnX, 0f, 0f), 270f);
-        yield return CryptThings.Luggage(28, V(ColumnX, 0f, 0f), 90f);
     }
 
     static IEnumerable<RoomPlan.Box> Solids()

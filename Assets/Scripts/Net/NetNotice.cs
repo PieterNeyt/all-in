@@ -11,6 +11,8 @@ public class NetNotice : MonoBehaviour
     CanvasGroup page;
     float left = Lasts;
 
+    public static bool IsShown => here != null;
+
     public static void Show(string words)
     {
         if (here != null) Destroy(here.gameObject);

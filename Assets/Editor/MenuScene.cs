@@ -60,6 +60,7 @@ public static class MenuScene
         Transform sign = new GameObject("Signpost").transform;
         sign.SetPositionAndRotation(V(at.x, Land.Height(at.x, at.z), at.z), Quaternion.Euler(0f, SignTurn + 6f, 0f));
         Signpost(sign);
+        menu.Stage = LobbySetup.Add(castle);
         (menu.Eye, menu.Windows, menu.Highest) = (eye, house, V(0f, HighestBoard, -0.1f));
         menu.Gates = new[] { Limb(castle, "Gate L"), Limb(castle, "Gate R") };
         menu.Planks = Boards(sign);
@@ -91,10 +92,10 @@ public static class MenuScene
         return item;
     }
 
-    static Transform Limb(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+    public static Transform Limb(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
 
     // A mesh of this scene only.
-    static Transform Part(string name, Transform parent, Vector3 place, Sculpt sculpt)
+    public static Transform Part(string name, Transform parent, Vector3 place, Sculpt sculpt)
     {
         var part = new GameObject(name);
         part.transform.SetParent(parent, false);
@@ -104,7 +105,7 @@ public static class MenuScene
         return part.transform;
     }
 
-    static Light Glow(string name, Transform parent, Vector3 place, float range, float intensity)
+    public static Light Glow(string name, Transform parent, Vector3 place, float range, float intensity)
     {
         var light = new GameObject(name).AddComponent<Light>();
         light.transform.SetParent(parent, false);

@@ -2,25 +2,23 @@ using System;
 using UnityEngine;
 
 // The eyes of whoever plays here: the lids, and the short moments in which you see something else than what your body looks at.
-// You wake up in bed, you are dragged half awake, he leans over you, and at the end he stands in the front door. Only on this computer, and only the view: bodies and rules know nothing of it.
+// You wake up in bed, and he leans over you when he has everybody. Only on this computer, and only the view: bodies and rules know nothing of it.
 // Every moment has its length and ends by itself. After DemonLook, so that this comes on top of how he moves. Crew makes one.
 [DefaultExecutionOrder(47)]
 public class NightEyes : MonoBehaviour
 {
-    enum Moment { None, Waits, Wakes, Leans, Ends }
+    enum Moment { None, Waits, Wakes, Leans, Rises }
 
-    // In seconds: how fast the lids open by themselves, getting up in the morning and for whoever waited in bed, and how long he leans over you, tied and when the night is over.
-    const float Opens = 0.35f, WakesFor = 4.2f, JoinsFor = 0.75f, LeansFor = 3.1f, LeansShort = 1.25f, Settles = 2f, Spare = 0.5f;
-    // Hold the key this long to get up at once. After he lets go: until the ropes are there, and until nobody expects them any more.
-    const float SkipAfter = 0.35f, Lasts = 0.3f, Forgets = 1.5f;
-    // The drag after the scare, for the host and for the demon (HunterRules), and when he looks round (Hunter).
-    const float DragFrom = 2f, DragLong = 8f, DragShort = 4f, LooksBack = 3.4f, LooksOn = 5f, Blinks = 1.9f;
+    // In seconds: how fast the lids open by themselves, getting up in the morning and for whoever waited in bed, and how long he leans over you when the night is over.
+    const float Opens = 0.35f, WakesFor = 3.85f, JoinsFor = 0.75f, LeansFor = 1.25f, RisesFor = 0.9f, Settles = 2f, Spare = 0.5f;
+    // Hold the key this long to get up at once. After he lets go: until nobody expects the end of the night any more.
+    const float SkipAfter = 0.35f, Forgets = 1.5f;
+    const float PillowHigh = 0.3f;
     const float NeckAside = 50f, NeckUp = 30f, CanopyUp = 32f;
 
     // In seconds, and how far shut the lids are then.
-    static readonly Vector2[] Waking = { V(0f, 0.6f), V(1.5f, 0.5f), V(1.75f, 1f), V(1.95f, 1f), V(2.35f, 0.3f), V(2.6f, 0.35f), V(2.75f, 1f), V(2.85f, 1f), V(3.15f, 0f), V(3.85f, 0f), V(4f, 1f), V(WakesFor, 1f) };
-    static readonly Vector2[] Leaning = { V(0f, 1f), V(0.12f, 1f), V(0.5f, 0.28f), V(1.35f, 0.32f), V(1.47f, 1f), V(1.55f, 1f), V(1.8f, 0.12f), V(2.85f, 0.1f), V(2.97f, 1f), V(LeansFor, 1f) };
-    static readonly Vector2[] LeaningShort = { V(0f, 1f), V(0.05f, 1f), V(0.3f, 0.15f), V(1.05f, 0.1f), V(1.17f, 1f), V(LeansShort, 1f) };
+    static readonly Vector2[] Waking = { V(0f, 0.6f), V(1.5f, 0.5f), V(1.75f, 1f), V(1.95f, 1f), V(2.35f, 0.3f), V(2.6f, 0.35f), V(2.75f, 1f), V(2.85f, 1f), V(3.15f, 0f), V(WakesFor, 0f) };
+    static readonly Vector2[] Leaning = { V(0f, 1f), V(0.05f, 1f), V(0.3f, 0.15f), V(1.05f, 0.1f), V(1.17f, 1f), V(LeansFor, 1f) };
 
     public static NightEyes Now { get; private set; }
 
@@ -28,8 +26,12 @@ public class NightEyes : MonoBehaviour
     Evenings evenings;
     Lids lids;
     Moment moment;
-    float since, length, asked, shown, held, sinceHeld = 100f, skipping, fear;
+    float since, length, asked, shown, sinceHeld = 100f, skipping, fear;
+    bool wasHeld;
     Vector2 neck;
+    // Where the view goes from, in the room it is in.
+    Vector3 from;
+    Quaternion looked;
     Renderer[] unseen = Array.Empty<Renderer>();
 
     static Vector2 V(float x, float y) => new Vector2(x, y);
@@ -40,7 +42,7 @@ public class NightEyes : MonoBehaviour
     static bool IsFilm => !Him.enabled;
 
     // He is where these eyes need him, and the hunter does not move him.
-    public static bool HasHim => Now != null && Now.moment is Moment.Leans or Moment.Ends;
+    public static bool HasHim => Now != null && Now.moment is Moment.Leans;
 
     void Awake()
     {
@@ -71,6 +73,16 @@ public class NightEyes : MonoBehaviour
     // Somebody is put elsewhere: shut now, and open again.
     public void Blink() => shown = 1f;
 
+    // In bed, or on the way out of it.
+    public bool IsInBed => moment is Moment.Waits or Moment.Wakes or Moment.Rises;
+
+    // The first look takes the view from here, wherever it was.
+    public void LeaveBed()
+    {
+        if (moment is Moment.Wakes or Moment.Rises) Finish();
+        (asked, shown) = (0f, 0f);
+    }
+
     // The body stands beside the bed already, and gets the keyboard when the eyes are there too.
     public void WakeUp()
     {
@@ -79,22 +91,14 @@ public class NightEyes : MonoBehaviour
         if (hasWaited) Blink();
     }
 
-    // The last picture of the game: the open front door from inside, and he looks out after whoever got away.
-    public void WatchTheDoor()
-    {
-        if (House.Now.Here != NightRing.Hall) return;
-        Begin(Moment.Ends, float.PositiveInfinity);
-        Blink();
-    }
-
     // ---- Every frame
 
     // Whatever goes wrong below: when its time is over everybody plays on.
     void Update()
     {
-        if (moment is not (Moment.Wakes or Moment.Leans) || since < length + Spare) return;
+        if (moment is not (Moment.Wakes or Moment.Leans or Moment.Rises) || since < length + Spare) return;
         if (Night.Now.IsTied(Crew.Now.Me)) Finish();
-        else GetUp();
+        else StandUp();
     }
 
     void LateUpdate()
@@ -104,11 +108,13 @@ public class NightEyes : MonoBehaviour
         if (IsFilm)
         {
             if (moment == Moment.Leans) Finish();
-            (asked, shown, held) = (0f, 0f, 0f);
+            (asked, shown, wasHeld) = (0f, 0f, false);
             lids.Show(0f);
             return;
         }
         LookAtHunter(delta);
+        // A game that was kept can begin with him dead, and the word of it comes later than the morning.
+        if (Spectate.Now.IsOn && moment is Moment.Waits or Moment.Wakes or Moment.Rises) Finish();
         if (moment == Moment.None && !Crew.Now.IsIn && !Passage.IsShut) Begin(Moment.Waits, float.PositiveInfinity);
         switch (moment)
         {
@@ -119,7 +125,7 @@ public class NightEyes : MonoBehaviour
                 break;
             case Moment.Wakes: Wake(delta); break;
             case Moment.Leans: Lean(); break;
-            case Moment.Ends: End(); break;
+            case Moment.Rises: Rise(); break;
         }
         shown = asked > shown ? asked : Mathf.MoveTowards(shown, asked, delta / Opens);
         asked = 0f;
@@ -131,7 +137,6 @@ public class NightEyes : MonoBehaviour
     {
         Finish();
         (moment, this.length, since, skipping, neck) = (next, length, 0f, 0f, Vector2.zero);
-        if (moment == Moment.Leans && Night.Now.IsTied(Crew.Now.Me)) return;
         // The body stands somewhere else meanwhile, and would be in the picture.
         unseen = Array.FindAll(Mine.GetComponentsInChildren<Renderer>(true), part => !part.forceRenderingOff);
         foreach (Renderer part in unseen) part.forceRenderingOff = true;
@@ -151,12 +156,35 @@ public class NightEyes : MonoBehaviour
         unseen = Array.Empty<Renderer>();
     }
 
-    // With the keyboard, unless somebody else has it by now.
+    void Leave(Transform place) => (from, looked) = (place.InverseTransformPoint(View.position), Quaternion.Inverse(place.rotation) * View.rotation);
+
+    // Out of bed, without a black moment. A calm camera does not travel.
     void GetUp()
     {
+        if (Settings.CalmCamera.IsOn)
+        {
+            StandUp();
+            Blink();
+            return;
+        }
+        Leave(House.Now.Rooms[Night.Now.Bedroom].transform);
+        Begin(Moment.Rises, RisesFor);
+    }
+
+    void Rise()
+    {
+        Mine.HasControl = false;
+        Transform room = House.Now.Rooms[Night.Now.Bedroom].transform;
+        float gone = Mathf.SmoothStep(0f, 1f, since / RisesFor);
+        View.SetPositionAndRotation(Vector3.Lerp(room.TransformPoint(from), Mine.Eye.position, gone), Quaternion.Slerp(room.rotation * looked, Mine.Eye.rotation, gone));
+        if (since >= RisesFor) StandUp();
+    }
+
+    // With the keyboard, unless somebody else has it by now.
+    void StandUp()
+    {
         Finish();
-        Blink();
-        Mine.HasControl = Night.Now.State.Phase != NightPhase.Stare && !Hunter.Now.HoldsMe && !GreatDoor.IsEnd;
+        Mine.HasControl = !Night.Now.IsDead(Crew.Now.Me) && Night.Now.State.Phase != NightPhase.Stare && !Hunter.Now.HoldsMe && !GreatDoor.IsEnd;
     }
 
     // ---- In bed
@@ -168,7 +196,7 @@ public class NightEyes : MonoBehaviour
         return keys[keys.Length - 1].y;
     }
 
-    Vector3 Pillow => bed.Heads[Crew.Now.Me].position + Vector3.up * NightTied.EyesHigh;
+    Vector3 Pillow => bed.Heads[Crew.Now.Me].position + Vector3.up * PillowHigh;
 
     // The head on the pillow turns with the mouse. Sits is how far somebody has come up.
     void LieInBed(float up, float sits = 0f)
@@ -191,7 +219,6 @@ public class NightEyes : MonoBehaviour
         Mine.HasControl = false;
         if (length == JoinsFor)
         {
-            Hold(since > JoinsFor - 0.15f ? 1f : 0f);
             LieInBed(6f, Mathf.SmoothStep(0f, 1f, since / JoinsFor));
             return;
         }
@@ -207,51 +234,34 @@ public class NightEyes : MonoBehaviour
     {
         if (Hunter.Now.HoldsMe)
         {
-            held += delta;
-            (sinceHeld, fear) = (0f, Night.Now.Looks);
-            if (moment != Moment.Ends) Finish();
-            Hold(Dragged());
+            (wasHeld, sinceHeld, fear) = (true, 0f, Night.Now.Looks);
+            Finish();
             return;
         }
         sinceHeld += delta;
-        bool isTied = Night.Now.IsTied(Crew.Now.Me);
-        if (held > 0f && (isTied && sinceHeld > Lasts / 2f || Night.Now.State.Phase == NightPhase.Home))
+        if (wasHeld && Night.Now.State.Phase == NightPhase.Home)
         {
-            held = 0f;
-            Begin(Moment.Leans, isTied ? LeansFor : LeansShort);
+            wasHeld = false;
+            Begin(Moment.Leans, LeansFor);
             Him.gameObject.SetActive(true);
             Blink();
         }
-        // He let go, and the word of the bed comes a moment later.
-        else if (held > 0f && sinceHeld < Lasts) Hold(shown);
-        else if (sinceHeld > Forgets) held = 0f;
-    }
-
-    // Half awake on the floor: the lids get heavier, and only when he looks round they are wide open. The scare itself holds them too, see DemonLook.
-    float Dragged()
-    {
-        float all = Night.Now.State.Phase == NightPhase.Demon ? DragShort : DragLong;
-        if (held < DragFrom) return 0f;
-        if (all == DragLong && held > LooksBack && held < LooksOn) return 0.08f;
-        float blink = Mathf.Clamp01(1.4f - Mathf.Abs(Mathf.Repeat(held, Blinks) - Blinks / 2f) / 0.09f);
-        return Mathf.Max(Mathf.Lerp(0.2f, 0.62f, Mathf.InverseLerp(DragFrom, all, held)), 0.95f * blink, Mathf.InverseLerp(all - 0.35f, all, held));
+        else if (sinceHeld > Forgets) wasHeld = false;
     }
 
     // Over whoever lies there, from the side of the bed. Closer after every blink, and then he is gone.
     void Lean()
     {
-        bool isTied = Night.Now.IsTied(Crew.Now.Me), isShort = length == LeansShort;
-        // Untied by a friend, the end of the night, somebody opened the door: play goes on at once.
-        if (since >= length || isTied == isShort || isShort && Night.Now.State.Phase != NightPhase.Home || !isShort && Hunter.Now.State.Mood == HunterMood.Away || GreatDoor.IsEnd)
+        // Somebody opened the door: play goes on at once.
+        if (since >= length || Night.Now.State.Phase != NightPhase.Home || GreatDoor.IsEnd)
         {
-            if (isShort) GetUp();
-            else Finish();
+            GetUp();
             Blink();
             return;
         }
-        if (isShort) Mine.HasControl = false;
-        Hold(At(isShort ? LeaningShort : Leaning, since));
-        bool isNear = isShort ? since > 0.6f : since > 1.5f, isFewer = !Settings.JumpScares.IsOn;
+        Mine.HasControl = false;
+        Hold(At(Leaning, since));
+        bool isNear = since > 0.6f, isFewer = !Settings.JumpScares.IsOn;
         if (since >= 0.2f && since - Time.deltaTime < 0.2f) Mixer.Here.Play("Demon growls", Pillow, isFewer ? 0.35f : 0.7f);
         Transform head = bed.Heads[Crew.Now.Me], room = House.Now.Rooms[Night.Now.Bedroom].transform;
         float side = Mathf.Sign(room.InverseTransformPoint(head.position).x);
@@ -265,21 +275,7 @@ public class NightEyes : MonoBehaviour
         Vector3[] hands = { eye + across * 0.3f + way * 0.12f + Vector3.down * 0.16f, eye - across * 0.3f + way * 0.12f + Vector3.down * 0.16f };
         CatchPose.Bend(Him.Walker, face, eye, room.position.y, 12f + 6f * Mathf.Sin(since * 1.7f), hands);
         Quaternion lies = head.rotation * Quaternion.Euler(-12f, 0f, 0f), towards = Quaternion.LookRotation(face + Vector3.up * 0.04f - eye);
-        View.SetPositionAndRotation(eye, Quaternion.Slerp(lies, towards, Mathf.SmoothStep(0.45f, 1f, since / (isShort ? 0.5f : 0.9f))));
-    }
-
-    // ---- The end
-
-    void End()
-    {
-        const float turns = 3.2f, turned = 2.6f;
-        Transform door = GreatDoor.Now.transform;
-        View.SetPositionAndRotation(door.TransformPoint(0.5f, 1.45f, 9.5f - 1.6f * (1f - Mathf.Exp(-since / 5f))), Quaternion.LookRotation(door.TransformPoint(0f, 1.6f, 0f) - door.TransformPoint(0.5f, 1.45f, 9.5f)));
-        if (!Him.gameObject.activeSelf) Him.gameObject.SetActive(true);
-        // First only his head comes round, and then the rest of him.
-        Him.transform.SetPositionAndRotation(door.TransformPoint(0f, 0f, 1.6f), door.rotation * Quaternion.Euler(0f, 180f + 180f * Mathf.SmoothStep(0f, 1f, (since - turns - 0.7f) / turned), 0f));
-        Him.Become(1f);
-        Him.Move(Vector3.zero, since < turns ? door.TransformPoint(0f, 1.8f, -9f) : View.position, HunterMood.Stares);
+        View.SetPositionAndRotation(eye, Quaternion.Slerp(lies, towards, Mathf.SmoothStep(0.45f, 1f, since / 0.5f)));
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

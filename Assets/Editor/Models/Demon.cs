@@ -45,7 +45,7 @@ public static class Demon
             Skin(model, "Calf" + which, shin, k => LowerLeg(k, side));
             Skin(model, "Shoe" + which, foot, k => Foot(k, side));
         }
-        Loose(model, "Slime", head, DemonGore.Slime());
+        Loose(model, "Slime", head, DemonGore.Slime(DemonMouth.Threads.Length));
         Loose(model, "Splash", null, DemonGore.Splash());
         Loose(model, "Shade", null, DemonGore.Shade());
         Loose(model, "Blood drop", null, DemonGore.Drop());
@@ -62,8 +62,8 @@ public static class Demon
 
     static void Face(Model model, Transform head)
     {
-        Living(model, "Face", head, DemonHead.Face);
-        Living(model, "Mouth", head, DemonMouth.Build);
+        Living(model, "Face", head, (k, isOpen) => DemonHead.Face(k, isOpen), () => DemonHead.Face(0, false, 1f));
+        Living(model, "Mouth", head, (k, isOpen) => DemonMouth.Build(k, isOpen), () => DemonMouth.Build(0, false, 1f));
         Living(model, "Scare flesh", head, DemonFlesh.Build);
         flesh = parts[parts.Count - 1];
         parts.Remove(flesh);
@@ -94,12 +94,12 @@ public static class Demon
         Keep(model, name, parent, shut, new Sculpt[0], shut[Last], roots);
     }
 
-    static void Living(Model model, string name, Transform parent, Func<int, bool, Sculpt> make)
+    static void Living(Model model, string name, Transform parent, Func<int, bool, Sculpt> make, Func<Sculpt> grin = null)
     {
         Func<int, Sculpt> closed = Bloody(name, k => make(k, false), out List<int> roots), wide = Bloody(name, k => make(k, true), out _);
         Sculpt[] shut = { closed(0), closed(1), closed(2), closed(Last) }, open = { wide(0), wide(1), wide(2), wide(Last) };
         // Only the widest one has all its triangles.
-        Keep(model, name, parent, shut, open, open[Last], roots);
+        Keep(model, name, parent, shut, open, open[Last], roots, grin == null ? null : Bloody(name, _ => grin(), out _)(0));
     }
 
     // With the blood that ran down it, the same runs at every stage.
@@ -115,7 +115,7 @@ public static class Demon
         };
     }
 
-    static void Keep(Model model, string name, Transform parent, Sculpt[] shut, Sculpt[] open, Sculpt fullest, List<int> roots)
+    static void Keep(Model model, string name, Transform parent, Sculpt[] shut, Sculpt[] open, Sculpt fullest, List<int> roots, Sculpt grin = null)
     {
         var filter = model.Living(name, parent, shut[0], fullest).GetComponent<MeshFilter>();
         Mesh shown = filter.sharedMesh;
@@ -128,7 +128,7 @@ public static class Demon
             return mesh;
         }
         Mesh[] All(Sculpt[] from, string kind) { var made = new Mesh[from.Length]; for (int i = 0; i < made.Length; i++) made[i] = Stage(from[i], kind, i); return made; }
-        var part = new DemonPart { Filter = filter, Shut = All(shut, "shut"), Open = All(open, "open"), Late = DemonGore.Late(name, shut[Last], roots), Roots = roots.ToArray() };
+        var part = new DemonPart { Filter = filter, Shut = All(shut, "shut"), Open = All(open, "open"), Grin = grin == null ? null : Stage(grin, "grin", 0), Late = DemonGore.Late(name, shut[Last], roots), Roots = roots.ToArray() };
         (shown.normals, shown.colors) = (part.Shut[0].normals, part.Shut[0].colors);
         // Large enough for all of him, because he is not measured again when he changes.
         Bounds room = shown.bounds;

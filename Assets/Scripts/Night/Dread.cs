@@ -18,6 +18,8 @@ public class Dread : MonoBehaviour
     // How far a portrait leans, and beside the picture from here on.
     const float Leans = 9f, Beside = 62f;
     const float LampOut = 4f;
+    // In seconds: whoever comes into a room sees the room first.
+    const float Settles = 3f;
 
     public static Dread Now { get; private set; }
 
@@ -32,14 +34,16 @@ public class Dread : MonoBehaviour
     DreadRules rules;
     DreadShape shape;
     Portrait[] portraits;
-    float going, untilLook, walked, hidden, deedAt = float.NegativeInfinity, doorAt = float.NegativeInfinity, dark, leaningFor;
+    float going, untilLook, walked, hidden, deedAt = float.NegativeInfinity, doorAt = float.NegativeInfinity, dark, leaningFor, inRoom;
     Vector3 way;
-    int loot, doorRoom, doorPort;
+    int loot, doorRoom, doorPort, room;
     bool isLeaning, isAnyLeaning, isTrying, isOut;
     Light lamp;
 
     // Another scare asks this first, and says so when it came.
-    public bool MayStartle => isOut && rules.IsRested && !rules.IsHushed;
+    public bool MayStartle => isOut && inRoom >= Settles && rules.IsRested && !rules.IsHushed;
+    // He is near: everything holds its breath.
+    public bool IsHushed => rules.IsHushed;
     public void Startled() => rules.Startled();
 
     void Awake()
@@ -100,6 +104,8 @@ public class Dread : MonoBehaviour
     {
         if (!Crew.Now.IsIn) return;
         float delta = Time.deltaTime;
+        inRoom = House.Now.Here == room ? inRoom + delta : 0f;
+        room = House.Now.Here;
         Watch(delta);
         untilLook -= delta;
         if (untilLook <= 0f)
@@ -158,7 +164,7 @@ public class Dread : MonoBehaviour
             shape.Go();
             isLeaning = false;
         }
-        if (rules.Ready is Fright what && Comes(what)) rules.Happened(what);
+        if (inRoom >= Settles && rules.Ready is Fright what && Comes(what)) rules.Happened(what);
     }
 
     DreadSense Sense()
@@ -169,14 +175,14 @@ public class Dread : MonoBehaviour
         bool isHidden = Hunter.Now.IsHidden(me);
         return new DreadSense
         {
-            IsOut = Night.Now.State.Phase == NightPhase.Out && House.Now.Here != Night.Now.Bedroom && (crew.Mine.HasControl || isHidden) && !Night.Now.IsTied(me) && !Hunter.Now.HoldsMe && !GreatDoor.IsEnd && !Passage.IsShut,
+            IsOut = Night.Now.State.Phase == NightPhase.Out && House.Now.Here != Night.Now.Bedroom && (crew.Mine.HasControl || isHidden) && Night.Now.IsLoose(me) && !Hunter.Now.HoldsMe && !GreatDoor.IsEnd && !Passage.IsShut,
             Far = him.Mood != HunterMood.Away && House.Now.Hear(him.At, out Vector3 from, out float length, out _) ? length + Vector3.Distance(from, crew.Mine.transform.position) : float.PositiveInfinity,
-            IsHunted = him.Mood == HunterMood.Hunts && him.Prey == me,
+            IsHunted = him.Chased == me,
             IsBusy = him.Mood is HunterMood.Away or HunterMood.Hunts or HunterMood.Drags,
             IsHidden = isHidden,
             IsAlone = IsAlone(),
             HasDeed = HasDeed(),
-            Late = Night.Now.Danger,
+            Late = LastDay.Now.IsUnderway ? 1f : Night.Now.Danger,
         };
     }
 
@@ -187,7 +193,7 @@ public class Dread : MonoBehaviour
         for (int i = 0; i < crew.Playing.Count; i++)
         {
             int body = crew.Playing[i];
-            if (body == crew.Me) continue;
+            if (body == crew.Me || Night.Now.IsDead(body)) continue;
             RoomSpot at = crew.At(body);
             if (at.Room == mine.Room && Vector3.Distance(at.At, mine.At) < Company) return false;
         }

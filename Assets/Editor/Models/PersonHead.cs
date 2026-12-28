@@ -13,11 +13,11 @@ public static class PersonHead
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
-    static Paint Hide(Person who) => who.Skin.Worn(Pattern.Skin, 0.6f, 7.5f);
+    public static Paint Hide(Person who) => who.Skin.Worn(Pattern.Skin, 0.6f, 7.5f);
 
     static float EyeRadius(Person who) => 0.029f * who.EyeSize;
 
-    static Vector3 EyeAt(Person who, float side) => V(side * Mathf.Max(0.045f, EyeRadius(who) + 0.004f), 0.181f, 0.1f - EyeRadius(who) * 0.42f);
+    public static Vector3 EyeAt(Person who, float side) => V(side * Mathf.Max(0.045f, EyeRadius(who) + 0.004f), 0.181f, 0.1f - EyeRadius(who) * 0.42f);
 
     public static void Build(Model model, Transform joint, Person who)
     {
@@ -49,25 +49,34 @@ public static class PersonHead
             Transform eye = model.Joint("Eye" + which, joint, EyeAt(who, side));
             (string iris, float pupil) = who.Role switch { Role.Tourist => ("#434c38", 13f), Role.Belly => ("#4d6470", 15f), Role.Bro => ("#5d6a62", 13f), _ => ("#4a2f1a", 16f) };
             // The nerd's eyes do not agree with each other.
-            model.Part("Ball", eye, Vector3.zero, Eye(size, White, Paint.Of(iris, 0.45f), Black, 29f, pupil), Quaternion.Euler(0f, who.Role == Role.Nerd ? side * -8f : side * -3f, 0f));
+            Sculpt ball = Eye(size, White.Stained("#cbc3aa", 0.5f * who.Rested), Paint.Of(iris, 0.45f), Black, 29f, pupil, Mathf.Lerp(0.85f, 0.4f, who.Rested));
+            if (who.Rested > 0f) Glint(ball, size);
+            model.Part("Ball", eye, Vector3.zero, ball, Quaternion.Euler(0f, who.Role == Role.Nerd ? side * -8f : side * -3f, 0f));
             // Turning the lid closes the eye.
             var lid = new Sculpt();
             new Volume().Ball(Vector3.zero, Vector3.one * (size + 0.0042f)).Cut(Vector3.zero, Vector3.down).Skin(lid, Hide(who), Tiny * who.EyeSize);
             // Thin skin: darker in the fold, nearly black along the edge.
-            lid.Shade(0, (p, _, c) => c * (0.62f - 0.4f * Mathf.SmoothStep(1f, 0f, p.y / 0.008f)));
+            lid.Shade(0, (p, _, c) => c * (Mathf.Lerp(0.62f, 0.82f, who.Rested) - 0.4f * Mathf.SmoothStep(1f, 0f, p.y / 0.008f)));
             model.Part("Lid" + which, eye, Vector3.zero, lid, Quaternion.Euler(-who.LidsOpen, 0f, side * (who.Role == Role.Tourist ? 7f : -5f)));
         }
     }
 
-    // A ball with a painted iris. Yellowed, and red where it goes into the head.
-    public static Sculpt Eye(float size, Paint white, Paint iris, Paint black, float irisWide, float pupil)
+    // The light of a candle in his eye.
+    static void Glint(Sculpt eye, float size)
+    {
+        Vector3 way = V(-0.17f, 0.2f, 1f).normalized;
+        eye.Lathe(Paint.Of("#e8d6b4", 0.6f, 0f, 0.35f), way * (size + 0.0012f), way, 8, new Vector2(size * 0.1f, 0f), new Vector2(0f, 0.0008f));
+    }
+
+    // A ball with a painted iris. Yellowed, and red where it goes into the head: sore is how much, from 0 to 1.
+    public static Sculpt Eye(float size, Paint white, Paint iris, Paint black, float irisWide, float pupil, float sore)
     {
         var eye = new Sculpt();
         Vector2 On(float degrees, float lift) => new Vector2(Mathf.Sin(degrees * Mathf.Deg2Rad), Mathf.Cos(degrees * Mathf.Deg2Rad)) * (size + lift);
         var ball = new Vector2[13];
         for (int i = 0; i < ball.Length; i++) ball[i] = On(180f - i * 15f, 0f);
         eye.Lathe(white, Vector3.zero, Vector3.forward, 20, ball);
-        eye.Shade(0, (p, _, c) => Color.Lerp(c, Paint.Of("#3a1d16").Color, 0.85f * Mathf.SmoothStep(0f, 1f, (Mathf.Acos(Mathf.Clamp(p.z / size, -1f, 1f)) * Mathf.Rad2Deg - 18f) / 48f)));
+        eye.Shade(0, (p, _, c) => Color.Lerp(c, Paint.Of("#3a1d16").Color, sore * Mathf.SmoothStep(0f, 1f, (Mathf.Acos(Mathf.Clamp(p.z / size, -1f, 1f)) * Mathf.Rad2Deg - 18f) / 48f)));
         int from = eye.Count;
         eye.Lathe(iris, Vector3.zero, Vector3.forward, 22, On(irisWide, 0.0002f), On(irisWide * 0.8f, 0.0008f), On(irisWide * 0.55f, 0.0008f), On(1f, 0.0008f));
         eye.Shade(from, (p, _, c) =>
@@ -79,7 +88,7 @@ public static class PersonHead
         return eye;
     }
 
-    static Volume Shape(Person who)
+    public static Volume Shape(Person who)
     {
         float jaw = who.Role switch { Role.Belly => 1.22f, Role.Bro => 1.24f, Role.Nerd => 0.8f, _ => 0.95f }, neck = who.Role switch { Role.Bro => 0.088f, Role.Belly => 0.075f, Role.Nerd => 0.034f, _ => 0.042f };
         var head = new Volume()
@@ -116,10 +125,11 @@ public static class PersonHead
             head.Ball(ear, V(0.014f, 0.034f * ears, 0.024f * ears), 0.012f, turn);
             head.CarveBall(ear + turn * V(side * 0.014f, 0.004f, 0.004f), V(0.009f, 0.022f * ears, 0.013f * ears), 0.006f, turn);
             // Sunken eyes under a heavy brow, hollow cheeks.
-            head.Limb(V(side * 0.018f, 0.216f, 0.108f), V(side * 0.078f, 0.213f, 0.078f), 0.012f, 0.01f, 0.024f);
+            float lift = 0.004f * who.Rested, hollow = Mathf.Lerp(0.9f, 0.55f, who.Rested);
+            head.Limb(V(side * 0.018f, 0.216f + lift, 0.108f), V(side * 0.078f, 0.213f + lift, 0.078f), 0.012f - 0.5f * lift, 0.01f, 0.024f);
             Vector3 eye = EyeAt(who, side);
-            head.CarveBall(V(eye.x, 0.18f, 0.126f), V(0.036f, 0.028f, 0.036f) * Mathf.Lerp(1f, who.EyeSize, 0.8f), 0.014f);
-            if (who.Role == Role.Nerd || who.Role == Role.Bro) head.CarveBall(V(side * 0.092f * Mathf.Lerp(1f, jaw, 0.7f), 0.088f, 0.085f), V(0.022f, 0.03f, 0.03f) * 0.9f, 0.04f);
+            head.CarveBall(V(eye.x, 0.18f, 0.126f + 0.006f * who.Rested), V(0.036f, 0.028f, 0.036f) * Mathf.Lerp(1f, who.EyeSize, 0.8f), 0.014f);
+            if (who.Role == Role.Nerd || who.Role == Role.Bro) head.CarveBall(V(side * 0.092f * Mathf.Lerp(1f, jaw, 0.7f), 0.088f, 0.085f), V(0.022f, 0.03f, 0.03f) * hollow, 0.04f);
         }
         // A nose with a bridge, wings and holes.
         float nose = who.Nose;
@@ -133,7 +143,7 @@ public static class PersonHead
         if (who.Role == Role.Nerd || who.Role == Role.Bro) head.CarveBall(V(0f, 0.09f, 0.125f), V(0.036f, 0.018f, 0.02f), 0.012f);
 
         // What a face gets from worrying. Taken from the shape without creases.
-        float old = who.Role switch { Role.Belly => 1.25f, Role.Tourist => 0.4f, _ => 0.75f };
+        float old = who.Role switch { Role.Belly => 1.25f, Role.Tourist => 0.4f, _ => 0.75f } * Mathf.Lerp(1f, 0.55f, who.Rested);
         foreach (float side in Sides)
         {
             float outer = who.Role == Role.Belly || who.Role == Role.Bro ? 1.15f : 1f;
@@ -162,12 +172,12 @@ public static class PersonHead
     };
 
     // Colours that a life leaves in a face.
-    static void Weather(Sculpt skin, Person who)
+    public static void Weather(Sculpt skin, Person who)
     {
         foreach (float side in Sides)
         {
             Vector3 eye = EyeAt(who, side);
-            skin.Stain(0, "#1a0d0e", 0.72f, V(eye.x, 0.176f, 0.115f), V(0.052f, 0.042f, 0.05f));
+            skin.Stain(0, "#1a0d0e", Mathf.Lerp(0.72f, 0.36f, who.Rested), V(eye.x, 0.176f, 0.115f), V(0.052f, 0.042f, 0.05f));
             skin.Stain(0, "#5a241c", 0.28f, V(side * 0.12f, 0.155f, 0f), V(0.03f, 0.05f, 0.04f));
         }
         skin.Stain(0, "#5f261d", who.Role == Role.Belly ? 0.5f : 0.22f, V(0f, 0.14f, 0.135f), V(0.03f, 0.025f, 0.035f));
@@ -193,9 +203,9 @@ public static class PersonHead
         float size = EyeRadius(who);
         int from = sculpt.Count;
         Vector3 eye = EyeAt(who, side);
-        float high = who.Role == Role.Tourist ? 0.5f : 0.42f;
-        new Volume().Ball(eye, Vector3.one * (size + 0.0038f)).Cut(eye - Vector3.up * size * high, V(side * 0.16f, 1f, 0.12f)).Cut(eye, Vector3.back).Skin(sculpt, Hide(who).Stained("#4a1f1c", 0.35f), Tiny);
-        sculpt.Shade(from, (_, normal, c) => c * (normal.y > 0.6f ? 0.45f : 0.72f));
+        float high = who.Role == Role.Tourist ? 0.5f : Mathf.Lerp(0.42f, 0.5f, who.Rested);
+        new Volume().Ball(eye, Vector3.one * (size + 0.0038f)).Cut(eye - Vector3.up * size * high, V(side * 0.16f, 1f, 0.12f)).Cut(eye, Vector3.back).Skin(sculpt, Hide(who).Stained("#4a1f1c", Mathf.Lerp(0.35f, 0.15f, who.Rested)), Tiny);
+        sculpt.Shade(from, (_, normal, c) => c * (normal.y > 0.6f ? 0.45f : Mathf.Lerp(0.72f, 0.9f, who.Rested)));
     }
 
     static float Lip(Person who, float u) => LipHeight + who.Smile * 0.018f * (u * u - 0.4f) + who.Role switch { Role.Tourist => 0.0012f * Mathf.Sin(u * 9f), Role.Nerd => 0.0035f * u, Role.Belly => -0.002f * u, _ => 0f };
@@ -255,7 +265,7 @@ public static class PersonHead
     }
 
     // What stays in place while the mouth moves.
-    static void TeethOn(Sculpt sculpt, Volume head, Person who)
+    public static void TeethOn(Sculpt sculpt, Volume head, Person who)
     {
         Vector3 On(float x, float y) => head.Touch(V(x, y, 0.5f), Vector3.back);
         if (who.Role == Role.Nerd)
@@ -269,7 +279,7 @@ public static class PersonHead
         var moustache = new Volume();
         foreach (float side in Sides)
         {
-            Vector3 a = On(side * 0.008f, 0.114f), b = On(side * 0.045f, 0.1f), c = On(side * 0.072f, 0.072f);
+            Vector3 a = On(side * 0.008f, 0.114f), b = On(side * 0.045f, 0.1f), c = On(side * 0.072f, 0.072f + 0.012f * who.Rested);
             moustache.Limb(a, b, 0.0165f, 0.018f, 0.006f).Limb(b, c, 0.018f, 0.006f, 0.008f);
             for (int i = 0; i < 6; i++)
             {
@@ -280,10 +290,12 @@ public static class PersonHead
         moustache.Dress(sculpt, who.Hair.Worn(Pattern.Cloth, 0.4f, 2.5f), 0.0092f, 1.2f);
     }
 
-    static void Brow(Sculpt sculpt, Volume head, Person who, float side)
+    public static void Brow(Sculpt sculpt, Volume head, Person who, float side)
     {
         // Height and slant towards the nose: frightened goes up, tough goes down.
         (float lift, float slant, float thick) = who.Role switch { Role.Tourist => (0.014f, 0.019f, 0.006f), Role.Bro => (-0.01f, -0.008f, 0.0085f), Role.Nerd => (0.016f, 0.01f, 0.0075f), _ => (0f, 0.009f, 0.0095f) };
+        // Nobody who slept keeps them up or down for long.
+        (lift, slant) = (Mathf.Lerp(lift, 0.009f, 0.6f * who.Rested), Mathf.Lerp(slant, 0.007f, 0.7f * who.Rested));
         // Short threads, one beside the other.
         const int Hairs = 11;
         for (int i = 0; i < Hairs; i++)
@@ -294,7 +306,7 @@ public static class PersonHead
         }
     }
 
-    static void HairOn(Sculpt sculpt, Volume head, Person who)
+    public static void HairOn(Sculpt sculpt, Volume head, Person who)
     {
         Vector3 skull = V(0f, 0.185f, -0.002f);
         Paint yarn = who.Hair.Worn(Pattern.Cloth, 0.35f, 1.7f);
@@ -359,7 +371,7 @@ public static class PersonHead
         }
     }
 
-    static void GlassesOn(Sculpt sculpt)
+    public static void GlassesOn(Sculpt sculpt)
     {
         foreach (float side in Sides)
         {

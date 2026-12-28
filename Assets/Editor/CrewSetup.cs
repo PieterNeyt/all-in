@@ -1,9 +1,12 @@
+using UnityEditor;
 using UnityEngine;
 
 // Editor: the four bodies of the night and the one camera. Without Partner, Chain and NetStage.
 public static class CrewSetup
 {
     static readonly string[] Models = { "2 The big one", "1 The IT nerd", "3 The tiny tourist", "4 The gym bro" };
+
+    public static string ModelOf(Speaker who) => $"{Model.Folder}/{Models[(int)who]}.prefab";
 
     // The player is finished already, with its camera as the Eye and with its Hint (HallScene.Me); the others copy from it.
     // Starts: four points on the floor of the bedroom, below that room, z the way they look.
@@ -20,7 +23,7 @@ public static class CrewSetup
             eye.localPosition = Vector3.up * body.EyeHeight;
             body.Eye = eye;
             body.transform.SetPositionAndRotation(starts[i].position, starts[i].rotation);
-            OwnBody own = FriendSetup.AddOwnBody(body, $"{Model.Folder}/{Models[i]}.prefab", body.Who);
+            OwnBody own = FriendSetup.AddOwnBody(body, ModelOf(body.Who), body.Who);
             own.View = crew.View;
             // Others see this face.
             own.Gait.Face = own.Gait.Walker.gameObject.AddComponent<Face>();
@@ -29,6 +32,7 @@ public static class CrewSetup
             crew.Bodies[i] = body;
         }
         crew.View.name = "View";
+        crew.Glow = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/NightGlow.shader");
         crew.View.transform.SetParent(player.Eye, false);
         crew.View.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         return crew;

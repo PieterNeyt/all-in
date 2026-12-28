@@ -1,15 +1,18 @@
 using UnityEngine;
 
-// His face between the bars. Everybody clicks on it some day.
+// The window of Gerald, above his goods. A click opens the shop; whoever keeps the key down pokes him.
 public class GeraldFace : MonoBehaviour, IUsable
 {
-    // Without a key, so that whatever he sells goes before it.
-    public string Prompt => Prompts.No(!HasLoot ? "Gerald" : Shop.Now.IsTrading ? "Gerald. Lay it in the basket" : "Gerald. Shut the door first");
-    static bool HasLoot => Goods.IsLoot(Bags.Now.Held(Crew.Now.Me));
+    static BagThing Part => Bags.Now.Holds(Crew.Now.Me) is BagThing held && Goods.IsPart(held.What) ? held : null;
+
+    public string Prompt => Shop.Now.IsGiving ? "" : Part == null ? "Trade with Gerald. Keep it down to poke him" : Shop.Now.IsTrading ? $"Give Gerald his {Quirks.PartName(Part.What)}" : Prompts.No("Shut the door first");
+    public string More => "Poke him";
 
     public void Use(Player player)
     {
-        if (HasLoot) Shop.Now.Sell();
-        else Shop.Now.Poke();
+        if (Shop.Now.IsGiving) return;
+        if (Part == null) ShopPage.Open();
+        else Shop.Now.GivePart(Part.Id);
     }
+    public void UseMore(Player player) => Shop.Now.Poke();
 }

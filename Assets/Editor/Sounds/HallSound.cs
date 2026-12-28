@@ -41,8 +41,6 @@ public static class HallSound
         }
         Short("Hall clock", Clock(), 0.4f);
         Short("Hall door", Door(), 0.69f);
-        for (int i = 1; i <= 4; i++) Short($"Step wood {i}", InRoom(StepWood(), 0.7f, 0.9f, 0.3f), 0.3f);
-        for (int i = 1; i <= 4; i++) Short($"Step stone {i}", InRoom(StepStone(), 0.7f, 1.1f, 0.3f), 0.5f);
         Short("Creak 1", InRoom(Creak(1.7f, 34f, 78f, 1f), 2.8f, 1.8f, 0.35f), 0.26f);
         Short("Creak 2", InRoom(Creak(0.65f, 95f, 48f, 1.25f), 1.8f, 1.8f, 0.35f), 0.26f);
         Short("Creak 3", InRoom(Creak(2.6f, 21f, 44f, 0.72f), 3.8f, 1.8f, 0.35f), 0.26f);
@@ -313,38 +311,6 @@ public static class HallSound
             door.Right[i] *= fade;
         }
         return door;
-    }
-
-    // Parquet over an empty space: the boards sound, not the shoe.
-    static float[] StepWood()
-    {
-        float[] sound = Empty(0.4f);
-        float pitch = R(0.92f, 1.08f), toe = R(0.075f, 0.105f);
-        foreach ((float at, float size, float higher) in new[] { (0.002f, 1f, 1f), (toe, R(0.35f, 0.5f), 1.16f) })
-        {
-            foreach ((float tone, float fall, float loud) in new[] { (98f, 26f, 0.7f), (187f, 34f, 0.5f), (329f, 48f, 0.28f), (540f, 70f, 0.14f) })
-                Ring(sound, at, tone * pitch * higher * R(0.97f, 1.03f), fall, loud * size * R(0.8f, 1.2f));
-            Burst(sound, at, 420f * pitch, 1.2f, 85f, 0.8f * size);
-            Burst(sound, at, 1700f * pitch, 1.2f, 200f, 0.3f * size);
-        }
-        return sound;
-    }
-
-    // Marble gives nothing back: a hard heel, a softer sole and a little sand.
-    static float[] StepStone()
-    {
-        float[] sound = Empty(0.4f);
-        float pitch = R(0.93f, 1.07f), toe = R(0.07f, 0.1f);
-        foreach ((float at, float size) in new[] { (0.002f, 1f), (toe, R(0.28f, 0.42f)) })
-        {
-            Ring(sound, at, 165f * pitch, 75f, 0.16f * size);
-            Ring(sound, at, 1180f * pitch, 170f, 0.22f * size);
-            Ring(sound, at, 2350f * pitch, 230f, 0.14f * size);
-            Burst(sound, at, 950f * pitch, 1.1f, 190f, 0.9f * size);
-            Burst(sound, at, 3100f * pitch, 1f, 260f, 0.6f * size);
-        }
-        Burst(sound, toe + 0.01f, 4200f, 1.2f, 38f, 0.05f * R(0.6f, 1.3f));
-        return sound;
     }
 
     // Dry wood sticks and slips like a hinge, but the plank around it is dull and hollow. Slips per second go from one pace to the other.

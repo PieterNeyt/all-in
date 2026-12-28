@@ -45,7 +45,7 @@ public static class RoomMaker
             Transform Group(string group) => Empty(group, root.transform, Vector3.zero, 0f);
             Put(plan.Name, root.transform, Vector3.zero, 0f).name = "Shell";
             Transform placed = Group("Things"), lamps = Group("Lamps"), spots = Group("Spots"), ports = Group("Ports");
-            foreach (RoomPlan.Spot thing in plan.Things) Put(thing.Name, placed, thing.At, thing.Turn);
+            foreach (RoomPlan.Spot thing in plan.Things) Put(thing.Name, placed, thing.At, thing.Turn).localRotation *= Quaternion.Euler(0f, 0f, thing.IsOver ? 180f : 0f);
             Collide(plan, Group("Solid"));
             foreach (RoomPlan.Lamp lamp in plan.Lamps.Where(l => !IsFill(l))) Shine(lamp, lamps);
             HallScene.SizeShadows(lamps);
@@ -128,6 +128,12 @@ public static class RoomMaker
         {
             Transform[] flames = thing.GetComponentsInChildren<Transform>().Where(t => t != thing && t.name == "Candle").ToArray();
             if (flames.Length == 0) continue;
+            foreach (Transform flame in flames)
+            {
+                // Flicker turns and scales it around its origin: anywhere else it would jump about.
+                Bounds burning = flame.GetComponent<MeshFilter>().sharedMesh.bounds;
+                if (burning.SqrDistance(Vector3.zero) > 0.05f * 0.05f) throw new InvalidOperationException($"{thing.name}: the origin of a Candle is not at its own flame.");
+            }
             var flicker = thing.gameObject.AddComponent<Flicker>();
             (flicker.Flames, flicker.Lamp) = (flames, lamps.OrderBy(l => (l.transform.position - thing.position).sqrMagnitude).First());
         }
@@ -137,7 +143,7 @@ public static class RoomMaker
     static RoomRays RaysOf(Transform root)
     {
         const float outwards = 0.53f;
-        Transform[] leaves = root.Find("Ports").GetComponentsInChildren<Transform>().Where(t => t.name == "Leaf").ToArray();
+        Transform[] leaves = root.Find("Ports").GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Leaf")).ToArray();
         Vector3[] shut = leaves.Select(l => l.localPosition).ToArray();
         foreach (Transform leaf in leaves) leaf.localPosition += Vector3.forward * outwards;
         RoomRays rays = RoomRays.Of(root);
@@ -153,7 +159,7 @@ public static class RoomMaker
         Bounds all = root.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
         float low = all.min.y - 0.5f, high = all.max.y + 0.5f;
         var light = root.AddComponent<RoomLight>();
-        (light.Middle, light.Size) = (new Vector3(0f, (low + high) / 2f, 0f), new Vector3(plan.Size.x, high - low, plan.Size.z));
+        (light.Middle, light.Size) = (plan.Middle + new Vector3(0f, (low + high) / 2f, 0f), new Vector3(plan.Size.x, high - low, plan.Size.z));
         var bounce = new RoomBounce(rays, light.Middle, light.Size, plan.Lamps.Where(l => !IsFill(l)).Select(l =>
         {
             Color color = Shade(l.Color).linear * l.Power;
@@ -180,7 +186,7 @@ public static class RoomMaker
         room.Ports = plan.Ports.Select(p => new Room.Port { Name = p.Name, At = ports.Find(p.Name) }).ToArray();
         // A basin lies below the floor.
         float low = root.GetComponentsInChildren<Renderer>().Min(r => r.bounds.min.y);
-        room.Bounds = new Bounds(new Vector3(0f, (plan.Size.y + low) / 2f, 0f), new Vector3(plan.Size.x, plan.Size.y - low, plan.Size.z));
+        room.Bounds = new Bounds(plan.Middle + new Vector3(0f, (plan.Size.y + low) / 2f, 0f), new Vector3(plan.Size.x, plan.Size.y - low, plan.Size.z));
         room.Lamps = root.transform.Find("Lamps").GetComponentsInChildren<Light>();
         room.Things = root.transform.Find("Things");
     }

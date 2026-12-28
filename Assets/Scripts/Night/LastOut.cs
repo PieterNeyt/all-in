@@ -1,12 +1,14 @@
 // When the last night is over, apart from the scene. Bodies are bits by number. Whoever is out can go back in for a friend until then.
 public static class LastOut
 {
-    // Seconds that they wait outside: for whoever still walks about in there, and for whoever only lies tied to a bed.
-    public const float ForLoose = 60f, ForTied = 15f;
+    // Seconds that they wait outside for whoever is still in there. Whoever hangs can get loose and walk out in it.
+    public const float Waits = 60f;
 
     // True when something changed that everybody has to know.
-    public static bool Step(GreatDoorState state, float delta, int playing, int outside, int tied)
+    public static bool Step(GreatDoorState state, float delta, int playing, int outside)
     {
+        // Whoever lived left the game.
+        if (playing == 0) return Finish(state, 0, 0);
         if (outside == 0)
         {
             bool wasWaiting = state.Ends >= 0f;
@@ -14,10 +16,9 @@ public static class LastOut
             return wasWaiting;
         }
         if (outside == playing) return Finish(state, playing, outside);
-        bool onlyTied = (playing & ~outside & ~tied) == 0;
-        if (state.Ends < 0f || onlyTied != state.OnlyTied)
+        if (state.Ends < 0f)
         {
-            (state.Ends, state.OnlyTied) = (onlyTied ? ForTied : ForLoose, onlyTied);
+            state.Ends = Waits;
             return true;
         }
         state.Ends -= delta;

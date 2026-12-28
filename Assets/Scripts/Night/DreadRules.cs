@@ -21,10 +21,10 @@ public struct DreadSense
 // it lets that grow, chooses one small thing, and lets go again. It never touches him: he stays as fair as he was.
 public class DreadRules
 {
-    // Silence means one thing: he is this near, by the way he has to walk. It ends a little further away, so that it does not stutter.
+    // It falls silent when he is this near, by the way he has to walk, and ends a little further away, so that it does not stutter. Once or twice a night it does so without him: or a night full of noise would be safe.
     public const float HushFrom = 11f, HushTo = 14f;
     // In seconds: nothing before this, after this much of the night the clock does it, and the rest after he was near or after a fright.
-    public const float First = 30f, Rests = 20f, RestsAfterHim = 12f;
+    public const float First = 30f, Rests = 30f, RestsAfterHim = 35f;
     public const float Last = 0.8f;
     // What has to grow before the next one, how much slower it grows among friends and how much faster late in the night.
     const float Least = 5f, Most = 20f, Together = 0.6f, Later = 1.6f;
@@ -32,8 +32,11 @@ public class DreadRules
     const float Patience = 9f;
     // Near for this long before the silence falls, and then at least this long.
     const float Notices = 0.5f, HushLeast = 5f;
+    // Without him: how long after the last one at least and at most, how long it lasts, and how often in a night.
+    const float FalseLeast = 80f, FalseMost = 200f, FalseFor = 7f;
+    const int MostFalse = 2;
     // In one night.
-    const int MostOfAll = 5, MostOfFewer = 2;
+    const int MostOfAll = 9, MostOfFewer = 4;
     static readonly Fright[] all = (Fright[])Enum.GetValues(typeof(Fright));
 
     readonly Random chance;
@@ -42,7 +45,8 @@ public class DreadRules
     readonly bool[] isUsed = new bool[all.Length];
     float outside, rest, grown, wanted, waits;
     float near, hushed, calm;
-    int count;
+    float untilFalse, inFalse;
+    int count, falses;
     Fright? last;
 
     public DreadRules(int seed)
@@ -62,8 +66,12 @@ public class DreadRules
     {
         Array.Clear(isUsed, 0, isUsed.Length);
         (outside, rest, near, hushed, calm, count, Ready, IsHushed) = (0f, 0f, 0f, 0f, Rests, 0, null, false);
+        (falses, inFalse) = (0, 0f);
+        DrawFalse();
         Draw();
     }
+
+    void DrawFalse() => untilFalse = FalseLeast + (FalseMost - FalseLeast) * (float)chance.NextDouble();
 
     void Draw() => (grown, wanted) = (0f, Least + (Most - Least) * (float)chance.NextDouble());
 
@@ -108,7 +116,12 @@ public class DreadRules
         bool mayBe = now.IsOut && !now.IsHunted && !now.IsBusy;
         near = mayBe && now.Far < HushFrom ? near + delta : 0f;
         hushed = IsHushed ? hushed + delta : 0f;
-        IsHushed = mayBe && (IsHushed ? now.Far < HushTo || hushed < HushLeast : near > Notices);
+        IsHushed = mayBe && (IsHushed ? now.Far < HushTo || hushed < HushLeast || inFalse > 0f : near > Notices);
+        inFalse -= delta;
+        if (!mayBe || IsHushed || falses >= MostFalse || (untilFalse -= delta) > 0f) return;
+        falses++;
+        DrawFalse();
+        (IsHushed, inFalse) = (true, FalseFor);
     }
 
     static bool Fits(Fright one, DreadSense now, bool isFewer)

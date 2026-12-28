@@ -38,12 +38,23 @@ public class FarBody
         float at = now - apart - Late;
         while (heard.Count > 1 && heard[1].At <= at) heard.RemoveAt(0);
         Moved a = heard[0];
-        if (!House.Now.IsPlaced(a.Room)) return false;
-        state = RoomBody.InWorld(a.Body, a.Room);
-        if (heard.Count < 2 || !House.Now.IsPlaced(heard[1].Room)) return true;
+        if (!Look(a, out state)) return false;
+        if (heard.Count < 2 || !Look(heard[1], out BodyState next)) return true;
         Moved b = heard[1];
-        BodyState next = RoomBody.InWorld(b.Body, b.Room);
         if ((next.Place - state.Place).magnitude < Jump) state = BodyState.Between(state, next, Mathf.InverseLerp(a.At, b.At, at));
+        return true;
+    }
+
+    static bool Look(Moved moved, out BodyState state)
+    {
+        state = default;
+        if (Ducts.Now.Leads(new RoomSpot(moved.Room, moved.Body.Place), out bool isHere, out Pose room))
+        {
+            if (isHere) state = RoomBody.InWorld(moved.Body, room);
+            return isHere;
+        }
+        if (!House.Now.IsPlaced(moved.Room)) return false;
+        state = RoomBody.InWorld(moved.Body, moved.Room);
         return true;
     }
 }

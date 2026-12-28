@@ -15,6 +15,7 @@ namespace UnityEngine
         public static float Abs(float x) => Math.Abs(x);
         public static float Sign(float x) => x >= 0f ? 1f : -1f;
         public static float Floor(float x) => (float)Math.Floor(x);
+        public static float Round(float x) => (float)Math.Round(x);
         public static float Min(float a, float b) => a < b ? a : b;
         public static int Min(int a, int b) => a < b ? a : b;
         public static float Max(float a, float b) => a > b ? a : b;

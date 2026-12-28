@@ -2,32 +2,32 @@
 // from the other computer is shown with the keys of whoever reads it. KeyLine draws them.
 public static class Prompts
 {
-    const char FirstKey = '\uE000', WheelSign = '\uE0F0', NoSign = '\uE0F1', OtherSign = '\uE0F2';
+    const char FirstKey = '\uE000', WheelSign = '\uE0F0', NoSign = '\uE0F1', LastSign = '\uE0F3', NextSign = '\uE0F4', SkipSign = '\uE0F5';
 
-    public static readonly string Wheel = WheelSign.ToString();
+    // The key of SkipVote, that nobody can choose.
+    public static readonly string Wheel = WheelSign.ToString(), SkipKey = SkipSign.ToString();
+    // To the side with an arrow or a shoulder button, see Press.Side.
+    public static readonly string Last = LastSign.ToString(), Next = NextSign.ToString();
 
     public static string Key(Do what) => ((char)(FirstKey + (int)what)).ToString();
 
     // There is nothing to press.
     public static string No(string why) => NoSign + why;
 
-    // Only the other body can do it.
-    public static string Other(string why) => OtherSign + why;
-
-    public static bool IsRefusal(string prompt) => prompt != "" && (prompt[0] == NoSign || prompt[0] == OtherSign);
+    public static bool IsRefusal(string prompt) => prompt != "" && prompt[0] == NoSign;
 
     // Without the sign in front.
     public static string Words(string prompt) => IsRefusal(prompt) ? prompt.Substring(1) : prompt;
 
-    // What is shown below the dot. Whoever plays alone can become the other body.
-    public static string Line(string prompt, bool isHeld, bool canChange)
+    // What is shown below the dot.
+    public static string Line(string prompt, bool isHeld)
     {
         if (prompt == "") return "";
-        if (IsRefusal(prompt)) return Words(prompt) + (canChange && prompt[0] == OtherSign ? $"      {Key(Do.Body)} Be the other one" : "");
+        if (IsRefusal(prompt)) return Words(prompt);
         return $"{Key(Do.Use)}{(isHeld ? " hold: " : " ")}{prompt}";
     }
 
-    public static bool IsKey(char sign) => sign == WheelSign || sign >= FirstKey && sign < FirstKey + Keys.Count;
+    public static bool IsKey(char sign) => sign is WheelSign or LastSign or NextSign or SkipSign || sign >= FirstKey && sign < FirstKey + Keys.Count;
 
-    public static string CapOf(char sign) => sign == WheelSign ? "Mouse wheel" : Keys.Cap((Do)(sign - FirstKey));
+    public static string CapOf(char sign) => sign == WheelSign ? "Mouse wheel" : sign == SkipSign ? Keys.IsPad ? "A" : "Space" : sign == LastSign ? Press.SideCap(-1) : sign == NextSign ? Press.SideCap(1) : Keys.Cap((Do)(sign - FirstKey));
 }

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Is it too dark or too bright? Pictures and numbers of the scene Night in Play Mode. Needs the open editor with the Game view in front.
-#   night-look.sh                 the nine rooms, the shop, the demon and the scare
+#   night-look.sh                 every room and corridor, the shop, the demon and the scare
 #   night-look.sh library [20]    one of them (a part of the name is enough), with 20 seconds left in the pictures of the last minute
 #   night-look.sh lamps [Library] every lamp with the file and line of its strength; does not touch Unity
 # Table: Temp/Shots/look.txt. One sheet for each: Temp/Shots/sheet look_*.png
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.." || exit 1
 if [ "$1" = lamps ]; then
   cd "${ROOT:-.}/Assets/Editor" || exit 1
   # Of the corridors only the arched one is in the night. Fill lamps are left out by RoomMaker.IsFill.
-  for f in HallPlaces.cs Models/{Bedroom,Corridors,Library,BathHouse,ChairRoom,PortraitGallery,Crypt,DiningHall}.cs; do
+  for f in HallPlaces.cs Models/{Bedroom,Corridors,Library,BathHouse,ChairRoom,PortraitGallery,Crypt,DrugRoom,DiningHall,RitualRoom,ThroneRoom}.cs; do
     case "$f" in *"${2:-}"*) ;; *) continue ;; esac
     awk -v f="Assets/Editor/$f" '
       /static readonly RoomPlan [A-Za-z]+ = new/ { plan = $0 }
@@ -26,7 +26,7 @@ if [ "$1" = lamps ]; then
 fi
 
 what="${1:-all}"; mkdir -p Temp/Shots; log=Temp/Shots/look.txt; list=Temp/Shots/look_sheets.txt; rm -f "$log" "$list"
-said=$(bash AgentScripts/trial.sh Night NightLook NightLook.Run "[\"$what\",${2:-20}]" 580 2>&1)
+said=$(bash AgentScripts/trial.sh Night NightLook NightLook.Run "[\"$what\",${2:-20}]" 1200 2>&1)
 if [ ! -s "$log" ]; then echo "it did not begin:"; echo "$said" | head -20; exit 1; fi
 cat "$log"; echo "$said" | grep -E '"(message|stackTrace)":' | head -6
 

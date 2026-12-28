@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Collects the geometry of one part. Metres, y up, z forward, around the joint it turns on.
-public class Sculpt
+public partial class Sculpt
 {
     List<Vector3> points = new List<Vector3>(), normals = new List<Vector3>();
     List<Color> colors = new List<Color>();
@@ -187,15 +187,37 @@ public class Sculpt
         for (int i = from; i < points.Count; i++) colors[i] = how(points[i], normals[i], colors[i]);
     }
 
+    // The same for both colours of a pattern, so that a stain also covers what is printed on it.
+    public void Stain(int from, Func<Vector3, Vector3, Color, Color> how)
+    {
+        Shade(from, how);
+        for (int i = from; i < points.Count; i++)
+        {
+            Color second = how(points[i], normals[i], new Color(seconds[i].x, seconds[i].y, seconds[i].z));
+            seconds[i] = new Vector4(second.r, second.g, second.b, seconds[i].w);
+        }
+    }
+
     // Everything from this point on goes to another place.
     public void Move(int from, Vector3 place, Quaternion turn, float size)
     {
         for (int i = from; i < points.Count; i++) (points[i], normals[i]) = (place + turn * (points[i] * size), turn * normals[i]);
     }
 
+    // Points and normals from this one on go where they are told.
+    public void Reshape(int from, int to, Func<Vector3, Vector3, (Vector3 point, Vector3 normal)> how)
+    {
+        for (int i = from; i < to; i++) (points[i], normals[i]) = how(points[i], normals[i]);
+    }
+
+    // Another shape of the same thing: its points hang together in the same way.
+    public void TrianglesOf(Sculpt other) => triangles = new List<int>(other.triangles);
+
     public int Count => points.Count;
 
     public List<Vector3> Points => points;
+
+    public List<Vector3> Normals => normals;
 
     // By squares of the floor of about this size. What hangs together stays together, so no slit can open.
     public IEnumerable<Sculpt> Apart(float square)

@@ -14,33 +14,36 @@ public class DemonSkull
 
     public readonly int K;
     public readonly float G, Open;
+    // How far the host smiles too wide, only before he changes.
+    readonly float grins;
     readonly Func<Vector3, float> field;
     Volume mask, own, hair;
 
-    public DemonSkull(int stage, bool isOpen)
+    public DemonSkull(int stage, bool isOpen, float grins = 0f)
     {
+        this.grins = grins;
         (K, G, Open) = (stage, Growth[stage], isOpen ? 1f : 0f);
         field = stage == 0 ? Before() : After().At;
     }
 
     public float M(float before, float after) => Mathf.LerpUnclamped(before, after, G);
     public float Falling => Falls[K] * Open;
-    public float Wide => Wides[K];
+    public float Wide => Wides[K] + 38f * grins;
 
     // ---- The lips: u from -1 to 1 is from corner to corner ----
 
     float Gape(float u) => Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(u), M(2f, 2.3f))), M(0.62f, 0.72f));
     // One corner is torn a little higher than the other.
-    float Rest(float u) => Lows[K] + Rises[K] * Mathf.Pow(Mathf.Abs(u), M(2f, 2.3f)) + 0.012f * G * u * Mathf.Abs(u) + 0.004f * G * Mathf.Sin(u * 9f);
+    float Rest(float u) => Lows[K] + (Rises[K] + 0.062f * grins) * Mathf.Pow(Mathf.Abs(u), M(2f, 2.3f)) + 0.012f * G * u * Mathf.Abs(u) + 0.004f * G * Mathf.Sin(u * 9f);
     public float Lower(float u) => Rest(u) - Falling * Gape(u) * (1f + 0.05f * G * Mathf.Sin(u * 7f + 1f));
-    public float Upper(float u) => Rest(u) + Gapes[K] * Gape(u) * (1f - Open * 0.3f * G) + Lifts[K] * Open * Gape(u) * (1f + 0.35f * Mathf.Cos(u * 11f) * G);
+    public float Upper(float u) => Rest(u) + (Gapes[K] + 0.013f * grins) * Gape(u) * (1f - Open * 0.3f * G) + Lifts[K] * Open * Gape(u) * (1f + 0.35f * Mathf.Cos(u * 11f) * G);
 
     // How far the lids close over the eye, from 0 to 1. The upper one is lower on the side of the nose, and the right eye is narrower than the left.
     public float Hood(float side, float inwards) => new[] { 0f, 0.05f, 0.4f, 0.54f }[K] * (side < 0f ? 0.85f : 1.2f) * (1f + 0.7f * inwards);
     public float Sag(float side) => new[] { 0f, 0f, 0.18f, 0.27f }[K] * (side < 0f ? 0.7f : 1.5f);
 
     // How far the teeth stand apart while the mouth is shut.
-    public float Clenched(float u) => Gapes[K] * Gape(u);
+    public float Clenched(float u) => (Gapes[K] + 0.013f * grins) * Gape(u);
 
     // How far from the lips, in metres along the skin.
     public float FromLips(float turn, float high, bool isUpper)

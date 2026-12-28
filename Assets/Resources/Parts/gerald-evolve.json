@@ -1,0 +1,409 @@
+{
+  "lines": [
+    {
+      "id": "gerald.part.Brain.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Brain",
+      "text": "Oh! It fits. Everything has a name again. You are the ones who bring me things.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.Brain.4",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Brain",
+      "text": "Cold. Then warm. Then I remembered Tuesday. All of them.",
+      "act": "LooksUp",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.Brain.5",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Brain",
+      "text": "I have thoughts. Please hold. There is a queue.",
+      "act": "SlowBlink",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.Leg.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Leg",
+      "text": "It clicked. Did you hear it click? That was my favourite sound for years.",
+      "act": "LooksDown",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.Leg.4",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Leg",
+      "text": "I am standing. So this is the weather up here.",
+      "act": "LooksUp",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.Leg.5",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Leg",
+      "text": "Left, right. Left, right. Do not worry. I am not going anywhere. Yet.",
+      "act": "LooksDown",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.GeraldHeart.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.GeraldHeart",
+      "text": "There. It remembers the way in. It pulls a little.",
+      "act": "LooksDown",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.GeraldHeart.4",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.GeraldHeart",
+      "text": "It is beating for you. It is beating quite fast for you.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.GeraldHeart.5",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.GeraldHeart",
+      "text": "Warm. All of me is warm. I had forgotten that I am hungry.",
+      "act": "SlowBlink",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.Behind.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Behind",
+      "text": "Ahhh. Do you know what this is? This is sitting.",
+      "act": "Sigh",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.Behind.4",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Behind",
+      "text": "A chair is only half of it. I brought the other half. You did, I mean.",
+      "act": "Nod",
+      "variants": []
+    },
+    {
+      "id": "gerald.part.Behind.5",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.part.Behind",
+      "text": "Lovely. Now I can wait as long as I like.",
+      "act": "Sigh",
+      "variants": []
+    },
+    {
+      "id": "gerald.grown1.2",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.grown1",
+      "text": "My hands stopped shaking. Look. Look at them. Nearly.",
+      "act": "LooksDown",
+      "variants": []
+    },
+    {
+      "id": "gerald.grown1.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.grown1",
+      "text": "That is one. I will remember who gave me the first one.",
+      "act": "Nod",
+      "variants": []
+    },
+    {
+      "id": "gerald.grown2.2",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.grown2",
+      "text": "The ceiling is closer. Or the ceiling always was a coward.",
+      "act": "LooksUp",
+      "variants": []
+    },
+    {
+      "id": "gerald.grown2.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.grown2",
+      "text": "My sleeves were a gift. They were a small gift.",
+      "act": "LooksDown",
+      "variants": []
+    },
+    {
+      "id": "gerald.grown3.2",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.grown3",
+      "text": "Come closer! I will not bite. I have all the teeth for it, but I will not.",
+      "act": "Lean",
+      "variants": []
+    },
+    {
+      "id": "gerald.grown3.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.grown3",
+      "text": "Dressed up a little. For you. You are nearly family.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.grown4.2",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.grown4",
+      "text": "Thank you. That will be all.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.grown4.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.grown4",
+      "text": "How small this window is.",
+      "act": "LooksUp",
+      "variants": []
+    },
+    {
+      "id": "gerald.taller.1",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.taller",
+      "text": "Whatever you need. I can reach it now. Most things, I can reach now.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.taller.2",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.taller",
+      "text": "I walked to the end of the ledge and back. There is no end.",
+      "act": "LooksAway",
+      "variants": []
+    },
+    {
+      "id": "gerald.taller.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.taller",
+      "text": "One of the bars is loose. I would not tell anybody. I am telling you.",
+      "act": "Stops",
+      "variants": []
+    },
+    {
+      "id": "gerald.taller.4",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.taller",
+      "text": "He walks slower when he passes here. Have you noticed? Him?",
+      "act": "Squint",
+      "variants": []
+    },
+    {
+      "id": "gerald.taller.5",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.taller",
+      "text": "I used to look up at you. Funny.",
+      "act": "SlowBlink",
+      "variants": []
+    },
+    {
+      "id": "gerald.taller.6",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.taller",
+      "text": "Sleep well tonight. I will watch the door. I will watch all of it.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.friend.1",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.friend",
+      "text": "My favourite guests! I say that to everybody. There is nobody else.",
+      "act": "Lean",
+      "variants": []
+    },
+    {
+      "id": "gerald.friend.2",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.friend",
+      "text": "You look tired. You should sleep nearer to the window.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.friend.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.friend",
+      "text": "I know which stair creaks. Ask me anything. I know all of your steps, too.",
+      "act": "Nod",
+      "variants": []
+    },
+    {
+      "id": "gerald.friend.4",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.friend",
+      "text": "When this is over you must all stay for dinner. I will not hear no.",
+      "act": "Lean",
+      "variants": []
+    },
+    {
+      "id": "gerald.friend.5",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.friend",
+      "text": "That bar was always like that.",
+      "act": "LooksAway",
+      "variants": []
+    },
+    {
+      "id": "gerald.friend.6",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.friend",
+      "text": "I made a list of things we will do together. It is a short list.",
+      "act": "Write",
+      "variants": []
+    },
+    {
+      "id": "gerald.friend.7",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.friend",
+      "text": "You smell of the third floor. And a little of soap. Do go on.",
+      "act": "SlowBlink",
+      "variants": []
+    },
+    {
+      "id": "gerald.quiet.1",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.quiet",
+      "text": "You did well. All of you.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.quiet.2",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.quiet",
+      "text": "The house is listening again. It always did have good manners.",
+      "act": "LooksUp",
+      "variants": []
+    },
+    {
+      "id": "gerald.quiet.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.quiet",
+      "text": "No hurry. I have waited longer.",
+      "act": "SlowBlink",
+      "variants": []
+    },
+    {
+      "id": "gerald.quiet.4",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.quiet",
+      "text": "He was only looking after the place, you know.",
+      "act": "LooksAway",
+      "variants": []
+    },
+    {
+      "id": "gerald.quiet.5",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.quiet",
+      "text": "It fits me again. All of it.",
+      "act": "LooksDown",
+      "variants": []
+    },
+    {
+      "id": "gerald.quiet.6",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.quiet",
+      "text": "Leave the lantern. I see you very well.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.clear.1",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.clear",
+      "text": "I have been thinking. One does, with the equipment.",
+      "act": "Stare",
+      "variants": []
+    },
+    {
+      "id": "gerald.clear.2",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.clear",
+      "text": "He counts the doors every night. He never counts the windows.",
+      "act": "LooksAway",
+      "variants": []
+    },
+    {
+      "id": "gerald.clear.3",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.clear",
+      "text": "You turn left more often than right. I would change that.",
+      "act": "Squint",
+      "variants": []
+    },
+    {
+      "id": "gerald.clear.4",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.clear",
+      "text": "The portraits were moved. Somebody did not want one of them seen.",
+      "act": "Stops",
+      "variants": []
+    },
+    {
+      "id": "gerald.clear.5",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.clear",
+      "text": "I remember signing the guest book. I remember the pen being mine.",
+      "act": "SlowBlink",
+      "variants": []
+    },
+    {
+      "id": "gerald.clear.6",
+      "speaker": "Gerald",
+      "scene": "night",
+      "trigger": "gerald.clear",
+      "text": "Four parts. Somebody was very careful to keep them apart. I wonder why.",
+      "act": "Stare",
+      "variants": []
+    }
+  ]
+}

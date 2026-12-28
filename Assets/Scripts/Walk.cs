@@ -3,7 +3,6 @@ using UnityEngine;
 // One way that somebody goes in one shot, over the ground plan of the courtyard.
 public struct Walk
 {
-    public Speaker Who;
     public float Start, Go, Speed, Stride, Stop, TurnsAround;
     public Vector2[] Path; // x, z
 

@@ -181,7 +181,7 @@ public static class Host
         {
             // Far behind the holes, and never quite where they should be. One looks at you, the other at whoever stands behind you.
             Vector3 at = V(side * 0.044f, 0.2f, 0.086f);
-            model.Part(side < 0f ? "Eye L" : "Eye R", joint, at, PersonHead.Eye(0.029f, White, Iris, Pupil, 24f, 8.5f), Quaternion.Euler(side > 0f ? -4f : 2f, side > 0f ? 9f : 1f, 0f));
+            model.Part(side < 0f ? "Eye L" : "Eye R", joint, at, PersonHead.Eye(0.029f, White, Iris, Pupil, 24f, 8.5f, 0.85f), Quaternion.Euler(side > 0f ? -4f : 2f, side > 0f ? 9f : 1f, 0f));
             var lid = new Sculpt();
             new Volume().Ball(Vector3.zero, Vector3.one * 0.0325f).Cut(Vector3.zero, Vector3.down).Skin(lid, Own.Times(0.6f), Tiny);
             model.Part(side < 0f ? "Lid L" : "Lid R", joint, at, lid, Quaternion.Euler(side > 0f ? -36f : -26f, 0f, 0f));

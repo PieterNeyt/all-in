@@ -42,7 +42,9 @@ public class RoomPlan
         public readonly string Name;
         public readonly Vector3 At;
         public readonly float Turn;
-        public Spot(string name, Vector3 at, float turn = 0f) => (Name, At, Turn) = (name, at, turn);
+        // Hangs with its feet up.
+        public readonly bool IsOver;
+        public Spot(string name, Vector3 at, float turn = 0f, bool isOver = false) => (Name, At, Turn, IsOver) = (name, at, turn, isOver);
     }
 
     // Where loot can lie: its underside stands at At. A lid is a part of a thing or of the shell, by name: the one of that name nearest to At.
@@ -79,7 +81,7 @@ public class RoomPlan
         public Hide(HideKind kind, Vector3 at, float turn, string leaf = null) => (Kind, At, Turn, Leaf) = (kind, at, turn, leaf);
     }
 
-    // A floor that is heard Reach metres away, also below somebody who crouches. At is the middle.
+    // A floor that is heard Reach metres away, but not below somebody who crouches. At is the middle.
     public readonly struct Loud
     {
         public readonly Vector3 At, Size;
@@ -114,6 +116,8 @@ public class RoomPlan
 
     public string Name;
     public Vector3 Size;
+    // Of its floor, for a room that goes on further to one side.
+    public Vector3 Middle;
     public Port[] Ports = Array.Empty<Port>();
     public Box[] Solid = Array.Empty<Box>();
     public Lamp[] Lamps = Array.Empty<Lamp>();

@@ -63,6 +63,11 @@ Film(){
     mkdir -p "$SHOTS"
     node "$HERE/cards.mjs" film "$F" "$SHOTS" "$SIZE"
     rm -rf "$SHOTS/words"; node "$HERE/cards.mjs" words "$SHOTS/words" "$SIZE"
+    # The last joke is seen through the peephole of the door.
+    if [ -f "$SHOTS/23 guys.mp4" ] && [ ! "$SHOTS/peephole done" -nt "$SHOTS/23 guys.mp4" ]; then
+        "$F" -loglevel error -y -i "$SHOTS/23 guys.mp4" -i "$HERE/peephole.png" -filter_complex "[1:v]format=yuva420p[m];[0:v][m]overlay=format=yuv420,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" -c:v libx264 -preset veryfast -crf 10 -bf 0 -r 60 -video_track_timescale 60000 "$SHOTS/busy.mp4"
+        mv "$SHOTS/busy.mp4" "$SHOTS/23 guys.mp4"; touch "$SHOTS/peephole done"
+    fi
     bash "$HERE/score.sh" "$HOME_OF/sound.wav"
     # Every shot has to be there with exactly its own frames.
     Say "for(const s of p.shots)console.log(Math.round(s.end*60)-Math.round(s.start*60)+' '+s.name)" | while read -r frames name; do

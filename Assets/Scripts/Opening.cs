@@ -1,14 +1,18 @@
+using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-// Plays the plan: everything follows from one clock, so any moment can be shown.
+// Plays the plan with whoever is there: everything follows from one clock, so any moment can be shown. Intro lets it play in the game, film.sh records it.
 public class Opening : MonoBehaviour
 {
     // Any less and the van drives through the right gate.
     const float GatesOpen = 88f;
     const float Hold = 0.7f;
+    // The music, the engine and the wind while somebody talks.
+    const float UnderTalk = 0.5f;
 
     public Drive Van;
     public Camera Eye;
@@ -29,17 +33,75 @@ public class Opening : MonoBehaviour
     public GameObject Hall;
     public UnityEngine.Rendering.Volume Look;
     public float LampLight;
+    public Light PeopleLight;
+    public float PeopleBright = 4.2f;
     public Text Words, Title;
     public Image Box, Black;
     public CanvasGroup Review;
-    public AudioSource World, Voices;
+    public AudioSource World;
+    // The steps and cases of each of them, in the order of Speaker.
+    public AudioSource[] Voices;
+    // Everything that is said comes out of this one, in the order of DriveTalk.Lines.
+    public AudioSource Speech;
+    public AudioClip[] Said;
+    public AudioClip Case;
 
     float time;
+    // Who sits in the van, and in whose seat each of them sits.
+    readonly bool[] isHere = { true, true, true, true, true };
+    readonly int[] seats = { 0, 1, 2, 3, 4 };
+    // The numbers of the lines that are said by those who are here.
+    int[] said = Of(new[] { 0, 1, 2, 3 });
+    int spoken = -1, moved;
 
-    void Start()
+    public float At => time;
+    // It stands still from this second on, and here the sound stops.
+    [NonSerialized] public float Last = Plan.Duration;
+    [NonSerialized] public float Loudness = 1f;
+
+    bool IsHere(Speaker who) => isHere[(int)who];
+
+    // Only these are in the van. Before Play.
+    public void Take(int[] crew)
     {
+        for (int i = 0; i < Crew.Most; i++) isHere[i] = crew.Contains(i);
+        said = Of(crew);
+        // Somebody has to drive.
+        if (!IsHere(Speaker.Driver))
+        {
+            int first = crew.Min();
+            seats[first] = (int)Speaker.Driver;
+            Transform driver = Seated[first].transform;
+            driver.localPosition += Plan.Seats[0] - Plan.Seats[first];
+            Rest(driver, true);
+        }
+        Show(0f);
+    }
+
+    Walker[] Unloading => Unpacking.Order(Walkers.Where(w => IsHere(w.Who)).ToArray());
+
+    static int[] Of(int[] crew) => DriveTalk.For(crew).SelectMany(t => t.Lines).ToArray();
+
+    // The arms of somebody who sits: at the wheel or in the lap.
+    public static void Rest(Transform friend, bool isDriving)
+    {
+        foreach (string side in new[] { " L", " R" })
+        {
+            float inward = side == " L" ? 1f : -1f;
+            Limb(friend, "Upper arm" + side).localRotation = Quaternion.Euler(isDriving ? -52f : -22f, 0f, inward * -4f);
+            Limb(friend, "Lower arm" + side).localRotation = Quaternion.Euler(isDriving ? -30f : -50f, 0f, inward * 14f);
+        }
+    }
+
+    static Transform Limb(Transform friend, string name) => friend.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+
+    void Awake() => enabled = false;
+
+    public void Play()
+    {
+        enabled = true;
+        foreach (AudioSource voice in Voices) voice.Play();
         World.Play();
-        Voices.Play();
     }
 
     void Update()
@@ -47,7 +109,38 @@ public class Opening : MonoBehaviour
         time += Time.deltaTime;
         // The sound leads when a slow frame makes the picture fall behind.
         if (World.isPlaying && Mathf.Abs(World.time - time) > 0.08f) time = World.time;
-        Show(Mathf.Min(time, Plan.Duration));
+        Show(Mathf.Min(time, Last));
+        int line = LineAt(time);
+        World.volume = Loudness * Mathf.Lerp(1f, UnderTalk, TalkAt(time));
+        for (int i = 0; i < Voices.Length; i++) Voices[i].volume = isHere[i] ? Loudness : 0f;
+        Speech.volume = Loudness;
+        float[] cases = Unpacking.StartsOf(Unloading);
+        if (moved < cases.Length && time >= Plan.Unload + cases[moved] / Unpacking.Pace)
+        {
+            moved++;
+            Speech.PlayOneShot(Case);
+        }
+        if (line == spoken) return;
+        spoken = line;
+        Speech.PlayOneShot(Said[line]);
+    }
+
+    // How much somebody is talking, without hard edges.
+    float TalkAt(float at)
+    {
+        float most = 0f;
+        foreach (int i in said)
+        {
+            Line line = DriveTalk.Lines[i];
+            most = Mathf.Max(most, Mathf.Min(Mathf.InverseLerp(line.Start - 0.35f, line.Start - 0.05f, at), Mathf.InverseLerp(line.Start + line.Length + 0.5f, line.Start + line.Length, at)));
+        }
+        return most;
+    }
+
+    int LineAt(float at)
+    {
+        int last = Array.FindLastIndex(said, line => DriveTalk.Lines[line].Start <= at);
+        return last < 0 ? -1 : said[last];
     }
 
     public void Show(float at)
@@ -72,6 +165,7 @@ public class Opening : MonoBehaviour
         // The lamps at the door lose their courage for a second.
         bool isFailing = at > Plan.LightsFail && at < Plan.LightsFail + 1.3f;
         foreach (Light lamp in Lamps) lamp.intensity = LampLight * (isFailing ? Mathf.PerlinNoise(at * 14f, 3f) > 0.52f ? 0.9f : 0.06f : 0.92f + 0.16f * Mathf.PerlinNoise(at * 5f, 1f));
+        PeopleLight.intensity = PeopleBright * (isFailing && Mathf.PerlinNoise(at * 14f, 3f) <= 0.52f ? 0.2f : 1f);
         for (int i = 0; i < Candles.Length; i++)
         {
             // A draught: all of them duck together with the lamps, each in its own way.
@@ -101,9 +195,11 @@ public class Opening : MonoBehaviour
         float shown = Ease((at - Plan.ReviewShown) / 0.3f) * Ease((Plan.ReviewGone - at) / 0.3f);
         Review.alpha = shown;
         var card = (RectTransform)Review.transform;
-        card.anchoredPosition = new Vector2(300f, 200f + 40f * (1f - shown));
-        card.localScale = Vector3.one * 1.4f;
-        Black.color = new Color(0f, 0f, 0f, at < Plan.DoorsShut ? Mathf.Clamp01(1f - at / 1.8f) : 1f);
+        // Beside the driver, or small between the two in front: never over a face.
+        bool isTwoInFront = IsHere(Speaker.Driver) && IsHere(Speaker.Nerd);
+        card.anchoredPosition = new Vector2(isTwoInFront ? -10f : -300f, (isTwoInFront ? 262f : 200f) + 40f * (1f - shown));
+        card.localScale = Vector3.one * (isTwoInFront ? 1f : 1.4f);
+        Black.color = new Color(0f, 0f, 0f, at < Plan.DoorsShut ? 0f : 1f);
     }
 
     static float Ease(float t) => Mathf.SmoothStep(0f, 1f, t);
@@ -117,6 +213,9 @@ public class Opening : MonoBehaviour
         { -24f, -6f, -38f, 0f, -5f },
         { 0f, 0f, 0f, 0f, 0f },
     };
+
+    // The radio is in the middle in front, and only talks with whoever drives alone.
+    float Toward(int from, Speaker who) => who == Speaker.Radio ? Looks[0, 1] : Looks[seats[from], seats[(int)who]];
 
     static float Chance(float seed) => Mathf.Abs(Mathf.Sin(seed * 127.1f + 3.7f) * 43758.5453f) % 1f;
 
@@ -137,18 +236,18 @@ public class Opening : MonoBehaviour
     // Whoever talks opens the mouth on every syllable; the eyes of the rest go to them first, the heads follow.
     void Move(float at)
     {
-        int line = Plan.LineAt(at);
+        int line = LineAt(at), before = said.LastOrDefault(l => l < line);
         for (int i = 0; i < Heads.Length; i++)
         {
             float talk = 0f, since = 0f, seed = i * 13f, look = 0f, target = 0f, open = 0f, round = 0f;
             bool isHost = i == (int)Speaker.Host;
             if (line >= 0)
             {
-                Line now = Plan.Lines[line];
+                Line now = DriveTalk.Lines[line];
                 since = at - now.Start;
-                float before = line == 0 ? 0f : Looks[i, (int)Plan.Lines[line - 1].Who], after = Looks[i, (int)now.Who];
-                look = Mathf.Lerp(before, after, Ease((since - 0.1f) / 0.75f));
-                target = Mathf.Lerp(before, after, Ease(since / 0.12f));
+                float from = line == said[0] ? 0f : Toward(i, DriveTalk.Lines[before].Who), after = Toward(i, now.Who);
+                look = Mathf.Lerp(from, after, Ease((since - 0.1f) / 0.75f));
+                target = Mathf.Lerp(from, after, Ease(since / 0.12f));
                 if ((int)now.Who == i)
                 {
                     talk = Ease((since + 0.2f) / 0.4f) * Ease((now.Length + 0.4f - since) / 0.5f);
@@ -161,14 +260,14 @@ public class Opening : MonoBehaviour
             Heads[i].localRotation = Quaternion.Euler(0f, look, 0f) * Quaternion.Euler(HeadTurns[i]) * Quaternion.Euler(idle.x * 4f + nod, idle.y * 7f, idle.z * 4f + tilt);
             Vector2 eyes = isHost ? Vector2.zero : Dart(at, seed) + new Vector2(Mathf.Clamp(target - look, -22f, 22f) + Mathf.Clamp(target * 0.3f, -9f, 9f), 0f);
             // The host does not blink. Not once.
-            Faces[i].Show(open, round, isHost ? talk * 0.6f : talk * (0.35f + 0.5f * Mathf.Abs(Mathf.Sin(since * 1.9f))) + (since < 1.2f && line >= 0 && Plan.Lines[line].Text.EndsWith("?") ? 0.4f : 0f), eyes, isHost ? 0f : Blink(at, seed));
+            Faces[i].Show(open, round, isHost ? talk * 0.6f : talk * (0.35f + 0.5f * Mathf.Abs(Mathf.Sin(since * 1.9f))) + (since < 1.2f && line >= 0 && DriveTalk.Lines[line].Text.EndsWith("?") ? 0.4f : 0f), eyes, isHost ? 0f : Blink(at, seed));
         }
         ShowHost(at);
     }
 
     void ShowHost(float at)
     {
-        Walk way = System.Array.Find(Plan.Walks, w => w.Who == Speaker.Host);
+        Walk way = Plan.HostWalk;
         Host.gameObject.SetActive(at < Plan.DoorsShut);
         if (at >= way.Start) HostWalker.Show(way, at);
         else
@@ -188,36 +287,39 @@ public class Opening : MonoBehaviour
     void Walk(float at)
     {
         bool isSeen = at >= Plan.Unload && at < Plan.DoorsShut, isUnpacking = at < Plan.Stairs;
-        foreach (GameObject friend in Seated) friend.SetActive(at < Plan.Unload);
+        for (int i = 0; i < Seated.Length; i++) Seated[i].SetActive(isHere[i] && at < Plan.Unload);
         foreach (Walker walker in Walkers)
         {
-            walker.gameObject.SetActive(isSeen);
-            foreach (Transform item in walker.Cases) item.gameObject.SetActive(isSeen);
+            bool isShown = isSeen && IsHere(walker.Who);
+            walker.gameObject.SetActive(isShown);
+            foreach (Transform item in walker.Cases) item.gameObject.SetActive(isShown);
         }
         if (!isSeen) return;
-        Walker Of(Speaker who) => System.Array.Find(Walkers, w => w.Who == who);
-        if (isUnpacking) Unpacking.Show(Of(Speaker.Driver), Of(Speaker.Bro), Of(Speaker.Tourist), Of(Speaker.Nerd), Tailgate, at - Plan.Unload);
-        int line = Plan.LineAt(at);
+        if (isUnpacking) Unpacking.Show(Unloading, Tailgate, at - Plan.Unload);
+        int place = 0, count = Walkers.Count(w => IsHere(w.Who));
+        int line = LineAt(at);
         for (int i = 0; i < Walkers.Length; i++)
         {
             Walker walker = Walkers[i];
+            if (!IsHere(walker.Who)) continue;
             if (!isUnpacking)
             {
-                walker.Show(System.Array.FindLast(Plan.Walks, w => w.Who == walker.Who && w.Start <= at), at);
+                int mine = Plan.PlaceInRow(place++, count);
+                walker.Show(at < Plan.Leave ? Plan.Climb(mine) : Plan.Enter(mine), at);
                 walker.Head.localRotation = Quaternion.Euler(-10f + Mathf.Sin(at * 0.9f + i * 2f) * 4f, Mathf.Sin(at * 0.7f + i * 1.7f) * 16f, Mathf.Sin(at * 0.8f + i) * 3f);
             }
-            (float open, float round) = Plan.Lines[line].Who == walker.Who ? Plan.MouthAt(line, at - Plan.Lines[line].Start) : (0f, 0f);
+            (float open, float round) = line >= 0 && DriveTalk.Lines[line].Who == walker.Who ? Plan.MouthAt(line, at - DriveTalk.Lines[line].Start) : (0f, 0f);
             WalkingFaces[i].Show(Mathf.Max(open, 0.1f), round, isUnpacking ? 0f : 0.7f, Dart(at, i * 5f + 2f), Blink(at, i * 5f + 2f));
         }
     }
 
     void Write(float at)
     {
-        int line = Plan.LineAt(at);
-        bool isShown = line >= 0 && at < Plan.Lines[line].Start + Plan.Lines[line].Length + Hold;
+        int line = LineAt(at);
+        bool isShown = line >= 0 && at < DriveTalk.Lines[line].Start + DriveTalk.Lines[line].Length + Hold;
         Words.enabled = Box.enabled = isShown;
         if (!isShown) return;
-        Line now = Plan.Lines[line];
+        Line now = DriveTalk.Lines[line];
         // The rest of the sentence is already there, unseen, so nothing jumps.
         int shown = Mathf.Clamp(Mathf.CeilToInt((at - now.Start) / now.Length * now.Text.Length), 0, now.Text.Length);
         Words.text = $"<size=17><b><color={Plan.Colors[(int)now.Who]}>{Plan.Names[(int)now.Who]}</color></b></size>\n{now.Text.Substring(0, shown)}<color=#00000000>{now.Text.Substring(shown)}</color>";

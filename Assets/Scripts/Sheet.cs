@@ -31,6 +31,12 @@ public abstract class Sheet : MonoBehaviour
         });
     }
 
+    // The game can begin while something lies on top of this one.
+    void OnDestroy()
+    {
+        if (above != null) Destroy(above.gameObject);
+    }
+
     // One step back: the sheet on top first.
     public void Back()
     {

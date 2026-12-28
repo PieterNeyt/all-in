@@ -158,7 +158,6 @@ public static class BathHouse
         Put("BathHouse towel rail", SideX, 1.75f, 4.35f, 270f);
 
         Put("BathHouse towels", 6.8f, 1.6f, -3.99f, 318f);
-        Put("BathHouse towels", 5.91f, 1.6f, -4.87f, 309f);
 
         Put("BathHouse shelf", 6.5f, 1.6f, -4.5f, 315f);
 
@@ -998,7 +997,7 @@ public static class BathHouse
         for (int i = 0; i < boards; i++)
         {
             // Between the two middle boards one can look out.
-            float a = i * wide + (i == boards / 2 ? 0.014f : 0.002f), b = (i + 1f) * wide - (i == boards / 2 - 1 ? 0.014f : 0.002f), foot = low + R(0f, 0.018f);
+            float a = i * wide + (i == boards / 2 ? 0.028f : 0.002f), b = (i + 1f) * wide - (i == boards / 2 - 1 ? 0.028f : 0.002f), foot = low + R(0f, 0.018f);
             Vector2[] outline = { H(a, foot), H(b, foot), H(b, Top(b)), H((a + b) / 2f, Top((a + b) / 2f)), H(a, Top(a)) };
             Paint paint = Painted.Times(R(0.88f, 1.1f));
             Plate(s, paint, front, outline, -0.001f, 0.018f, 0.007f);

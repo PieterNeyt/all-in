@@ -2,11 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// One line on a strip of paper, with the keys in it drawn as caps. The first times that something new can be done it is a little larger.
+// One line of light words with a dark edge, straight on the picture, with the keys in it drawn as caps. The first times that something new can be done it is a little larger.
 public class KeyLine
 {
     const float Widest = 760f, Edge = 10f, Near = 6f, Apart = 22f, Larger = 1.25f, Noticed = 0.5f;
     const int Lessons = 2;
+
+    public static readonly Color Dark = new Color(0f, 0f, 0f, 0.65f);
 
     readonly Image strip;
     readonly int size;
@@ -20,11 +22,13 @@ public class KeyLine
     public KeyLine(string name, Transform parent, Vector2 place, int size, float side = 0.5f)
     {
         this.size = size;
-        strip = Paper.Block(name, parent, place, Vector2.zero, Paper.Sheet);
+        strip = Paper.Block(name, parent, place, Vector2.zero, Color.clear);
         strip.rectTransform.pivot = new Vector2(side, 0.5f);
         strip.gameObject.SetActive(false);
     }
 
+    // On paper light words need something dark.
+    public Color Behind { set => strip.color = value; }
     public Vector2 Place { set => strip.rectTransform.anchoredPosition = value; }
     // On the screen, with everything.
     public float High => (size + 15f) * strip.transform.localScale.y;
@@ -101,7 +105,8 @@ public class KeyLine
 
     RectTransform Words(string words)
     {
-        Text text = Paper.Write(strip.transform, words, size, Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, Paper.Ink);
+        Text text = Bare.Write(strip.transform, words, size, Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, Bare.White).Words;
+        text.resizeTextForBestFit = false;
         Fit(text);
         return text.rectTransform;
     }

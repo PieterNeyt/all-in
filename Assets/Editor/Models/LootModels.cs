@@ -7,7 +7,7 @@ using UnityEngine;
 // The nineteen pieces of loot. Each stands on its origin and looks along z, is one mesh of flat colours, and nothing about it shines.
 public static partial class LootModels
 {
-    static readonly Paint
+    public static readonly Paint
         Silver = Paint.Of("#57554f", 0.28f, 0.35f).With(Pattern.Metal, "#12100e", 9f), Black = Paint.Of("#171513", 0.2f), Brass = Paint.Of("#6a5227", 0.25f, 0.35f), Gold = Paint.Of("#6f5420", 0.25f, 0.3f).With(Pattern.Metal, "#1f130c", 5f), Iron = Paint.Of("#3b3431", 0.2f, 0.3f).With(Pattern.Metal, "#3a1d10", 6f),
         Bone = Paint.Of("#9a8c69", 0.12f), Wood = Paint.Of("#2f1d14", 0.18f).Worn(Pattern.Wood, 0.5f, 4f), Leather = Paint.Of("#46301f", 0.18f).Worn(Pattern.Leather, 0.5f, 5f), Cord = Paint.Of("#6b5a3c", 0.05f),
         Wax = Paint.Of("#8d8468", 0.2f), Hollow = Paint.Of("#060504", 0.05f), Dried = Paint.Of("#3a0d0a", 0.2f);
@@ -18,15 +18,15 @@ public static partial class LootModels
     // In the order of the catalogue.
     public static GameObject[] All() => new[]
     {
-        Cutlery(), Dentures(), Receiver(), PocketWatch(), RoomKeys(), Doll(), Teapot(), Crow(), MusicBox(), Suitcase(), Candlestick(), Helmet(), Basin(), EyeJar(), GoldFrame(), Skeleton(), GoldChair(), GoldClock(), Bust(),
-        WarmEgg(), Mask(), Heart(), SmallCoffin(),
-    };
+        LootTrinkets.Cutlery(), LootOldies.Dentures(), LootOldies.Receiver(), LootTrinkets.PocketWatch(), LootTrinkets.RoomKeys(), LootStuffed.Doll(), LootBoxes.Teapot(), LootStuffed.Crow(), LootBoxes.MusicBox(), LootBoxes.Suitcase(), LootMetals.Candlestick(), LootMetals.Helmet(), LootMetals.Basin(), LootRare.EyeJar(), LootRare.GoldFrame(), LootBodies.Skeleton(), LootGold.GoldChair(), LootGold.GoldClock(), LootBodies.Bust(),
+        LootStrange.WarmEgg(), LootStrange.Mask(), LootGrave.Heart(), LootGrave.SmallCoffin(),
+    }.Concat(LootGore.All()).Concat(LootCurious.All()).Concat(LootDead.All()).Concat(LootStately.All()).Concat(LootLast.All()).Concat(LootGrown.All()).ToArray();
 
-    static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
-    static Vector2 P(float x, float y) => new Vector2(x, y);
-    static readonly float[] Sides = { -1f, 1f };
+    public static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+    public static Vector2 P(float x, float y) => new Vector2(x, y);
+    public static readonly float[] Sides = { -1f, 1f };
 
-    static GameObject Save(Good what, Sculpt s, float dirt)
+    public static GameObject Save(Good what, Sculpt s, float dirt)
     {
         var model = new Model(Goods.Of(what).Name);
         Soil(s, 0, dirt);
@@ -35,7 +35,7 @@ public static partial class LootModels
     }
 
     // Years of it: darker where it stands and below, and in patches everywhere.
-    static void Soil(Sculpt s, int from, float dirt)
+    public static void Soil(Sculpt s, int from, float dirt)
     {
         float high = s.Points.Skip(from).Max(p => p.y);
         s.Shade(from, (p, n, c) =>
@@ -47,7 +47,7 @@ public static partial class LootModels
     }
 
     // What is below it comes through: bare wood, rust, green on copper.
-    static void Flake(Sculpt s, int from, string hex, float part, float size)
+    public static void Flake(Sculpt s, int from, string hex, float part, float size)
     {
         Paint below = Paint.Of(hex);
         s.Shade(from, (p, n, c) =>
@@ -58,10 +58,10 @@ public static partial class LootModels
     }
 
     // From 0 to 1, without a direction.
-    static float Patches(Vector3 p, float size) => Mathf.Clamp01((Mathf.PerlinNoise(p.x * size + 40f, p.y * size + p.z * size * 0.7f + 40f) + Mathf.PerlinNoise(p.z * size + 71f, p.y * size * 0.8f - p.x * size * 0.6f + 90f)) * 0.5f);
+    public static float Patches(Vector3 p, float size) => Mathf.Clamp01((Mathf.PerlinNoise(p.x * size + 40f, p.y * size + p.z * size * 0.7f + 40f) + Mathf.PerlinNoise(p.z * size + 71f, p.y * size * 0.8f - p.x * size * 0.6f + 90f)) * 0.5f);
 
     // An egg.
-    static void Egg(Sculpt s, Paint paint, Vector3 middle, Vector3 half, Quaternion? turn = null, int rows = 6, int sides = 8)
+    public static void Egg(Sculpt s, Paint paint, Vector3 middle, Vector3 half, Quaternion? turn = null, int rows = 6, int sides = 8)
     {
         Quaternion way = turn ?? Quaternion.identity;
         s.Sheet(paint, (r, c) =>
@@ -73,7 +73,7 @@ public static partial class LootModels
     }
 
     // Sculpt.Tube with a point at both ends instead of a dome: a third of the triangles, and nobody sees the ends of a finger.
-    static void Rod(Sculpt s, Paint paint, IReadOnlyList<Vector3> path, Func<float, float> radius, int sides)
+    public static void Rod(Sculpt s, Paint paint, IReadOnlyList<Vector3> path, Func<float, float> radius, int sides)
     {
         int last = path.Count - 1;
         var ways = new Vector3[path.Count];
@@ -93,17 +93,17 @@ public static partial class LootModels
         }, path.Count + 2, sides + 1);
     }
 
-    static void Rod(Sculpt s, Paint paint, float radius, int sides, params Vector3[] path) => Rod(s, paint, path, _ => radius, sides);
+    public static void Rod(Sculpt s, Paint paint, float radius, int sides, params Vector3[] path) => Rod(s, paint, path, _ => radius, sides);
 
     // A block with a turn, twelve triangles.
-    static void Block(Sculpt s, Paint paint, Vector3 middle, Vector3 half, Quaternion? turn = null)
+    public static void Block(Sculpt s, Paint paint, Vector3 middle, Vector3 half, Quaternion? turn = null)
     {
         Quaternion way = turn ?? Quaternion.identity;
         s.Prism(paint, middle - way * V(0f, half.y, 0f), P(half.x, half.z), middle - way * V(0f, half.y, 0f) + V(0f, half.y * 2f, 0f), P(half.x, half.z), way);
     }
 
     // A flat scratch or stroke that lies on something.
-    static void Stroke(Sculpt s, Paint paint, Vector3 from, Vector3 to, Vector3 out_, float wide)
+    public static void Stroke(Sculpt s, Paint paint, Vector3 from, Vector3 to, Vector3 out_, float wide)
     {
         Vector3 aside = Vector3.Cross(to - from, out_).normalized * wide;
         int a = s.Add(from - aside * 0.4f, out_, paint), b = s.Add(from + aside * 0.4f, out_, paint), c = s.Add((from + to) / 2f - aside, out_, paint), d = s.Add((from + to) / 2f + aside, out_, paint), e = s.Add(to, out_, paint);
@@ -112,11 +112,11 @@ public static partial class LootModels
         s.Triangle(c, d, e);
     }
 
-    static Vector3[] Circle(Vector3 middle, Vector3 x, Vector3 y, int points, float from = 0f, float to = 360f) =>
+    public static Vector3[] Circle(Vector3 middle, Vector3 x, Vector3 y, int points, float from = 0f, float to = 360f) =>
         Enumerable.Range(0, points + 1).Select(i => Mathf.Lerp(from, to, i / (float)points) * Mathf.Deg2Rad).Select(a => middle + x * Mathf.Cos(a) + y * Mathf.Sin(a)).ToArray();
 
     // Thick at both ends.
-    static void Long(Sculpt s, Vector3 a, Vector3 b, float thick, int sides = 5)
+    public static void Long(Sculpt s, Vector3 a, Vector3 b, float thick, int sides = 5)
     {
         Vector3[] path = new[] { 0.01f, 0.14f, 0.5f, 0.86f, 0.99f }.Select(t => Vector3.Lerp(a, b, t)).ToArray();
         float[] round = { 1.65f, 0.98f, 0.82f, 0.98f, 1.65f };

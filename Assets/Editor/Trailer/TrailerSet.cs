@@ -11,7 +11,7 @@ public static class TrailerSet
 {
     public const string Eye = "Trailer eye";
     const string Key = "Trailer set is open";
-    static readonly HashSet<Type> Kept = new HashSet<Type> { typeof(Room), typeof(RoomLight), typeof(Air), typeof(Flicker), typeof(Ground), typeof(Glass), typeof(Written), typeof(Leaves), typeof(TornSeam), typeof(Prisoner), typeof(Face) };
+    static readonly HashSet<Type> Kept = new HashSet<Type> { typeof(Room), typeof(RoomLight), typeof(Air), typeof(Flicker), typeof(Ground), typeof(Glass), typeof(Written), typeof(Leaves), typeof(TornSeam), typeof(GeraldMoves), typeof(Face), typeof(Hook), typeof(TiedRope) };
 
     public static bool IsOpen => SessionState.GetBool(Key, false);
 

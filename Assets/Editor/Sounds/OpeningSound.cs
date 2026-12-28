@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -6,7 +7,16 @@ using static Instruments;
 // All sound of the opening, calculated from the same plan as the picture. Placeholders, every note our own.
 public static class OpeningSound
 {
-    public const string WorldPath = "Assets/Sounds/Opening world.wav", VoicesPath = "Assets/Sounds/Opening voices.wav";
+    public const string WorldPath = "Assets/Sounds/Opening world.wav";
+    // Of everybody apart, because not everybody comes along: his steps and his cases.
+    public const string CasePath = "Assets/Sounds/Opening case.wav";
+    public static string VoicePath(int who) => $"Assets/Sounds/Opening voice {who}.wav";
+    const string LineFolder = "Assets/Sounds/Opening";
+    // The same words of the same friend are made once.
+    public static string LinePath(int line) => $"{LineFolder}/Opening line {Array.FindIndex(DriveTalk.Lines, l => l.Who == DriveTalk.Lines[line].Who && l.Text == DriveTalk.Lines[line].Text)}.wav";
+    // For film.sh, that records with everybody.
+    const string TalkPath = "Temp/Opening talk.wav";
+    const int Cast = (int)Speaker.Host + 1;
     const int Rate = Track.Rate;
 
     static float Rise(float from, float to, float at) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, at));
@@ -17,24 +27,17 @@ public static class OpeningSound
 
     public static string Make()
     {
-        var voices = new Track(Plan.Duration);
-        for (int i = 0; i < Plan.Lines.Length; i++)
-        {
-            Line line = Plan.Lines[i];
-            float side = line.Who switch { Speaker.Driver => 0.2f, Speaker.Nerd => -0.2f, Speaker.Tourist => 0.12f, Speaker.Bro => -0.12f, _ => 0f };
-            voices.Add(line.Start, Babble.Say(line, i + 1), 0.46f, side);
-        }
-        voices.Mix(voices.Echo(1.6f), at => at > Plan.EngineOff ? 0.28f : 0.06f);
-        voices.Save(VoicesPath);
+        Track[] New() => Enumerable.Range(0, Cast).Select(_ => new Track(Plan.Duration)).ToArray();
+        Track[] voices = New(), deeds = New();
+        Talk();
 
         var world = new Track(Plan.Duration);
-        Track music = Score.Make(), things = Things();
-        // The music sinks far below whoever talks.
-        float Under(float at) => Mathf.Lerp(0.5f, 0.2f, Plan.TalkAt(at));
-        world.Mix(Van(), at => VanLoud(at) * Mathf.Lerp(1f, 0.6f, Plan.TalkAt(at)));
-        world.Mix(Air(), at => (Plan.ShotAt(at).View == View.Van ? 0.6f : 1.3f) * Mathf.Lerp(1f, 0.6f, Plan.TalkAt(at)));
-        world.Mix(music, Under);
-        world.Mix(music.Echo(2.4f), at => Under(at) * 0.45f);
+        Track music = Score.Make(), things = Things(deeds);
+        // All of it sinks below whoever talks, see Opening.
+        world.Mix(Van(), VanLoud);
+        world.Mix(Air(), at => Plan.ShotAt(at).View == View.Van ? 0.6f : 1.3f);
+        world.Mix(music, _ => 0.5f);
+        world.Mix(music.Echo(2.4f), _ => 0.22f);
         world.Mix(things, _ => 1f);
         world.Mix(things.Echo(3f), _ => 0.35f);
         for (int i = 0; i < world.Length; i++)
@@ -44,19 +47,72 @@ public static class OpeningSound
             world.Right[i] *= fade;
         }
         world.Save(WorldPath);
+        for (int i = 0; i < Cast; i++)
+        {
+            voices[i].Mix(deeds[i], _ => 1f);
+            voices[i].Mix(deeds[i].Echo(3f), _ => 0.35f);
+            voices[i].Save(VoicePath(i));
+        }
 
-        foreach (string path in new[] { WorldPath, VoicesPath })
+        foreach (string path in Enumerable.Range(0, Cast).Select(VoicePath).Prepend(WorldPath).Append(CasePath).Concat(Enumerable.Range(0, DriveTalk.Lines.Length).Select(LinePath).Distinct()))
         {
             AssetDatabase.ImportAsset(path);
             var importer = (AudioImporter)AssetImporter.GetAtPath(path);
             AudioImporterSampleSettings settings = importer.defaultSampleSettings;
-            settings.loadType = AudioClipLoadType.Streaming;
+            settings.loadType = path.StartsWith(LineFolder) ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.Streaming;
             settings.compressionFormat = AudioCompressionFormat.Vorbis;
             settings.quality = 0.7f;
             importer.defaultSampleSettings = settings;
             importer.SaveAndReimport();
         }
-        return string.Join(", ", new[] { ("voices", voices), ("world", world) }.Select(t => $"{t.Item1}: peak {t.Item2.Left.Max(Mathf.Abs):F2}, average {Mathf.Sqrt(t.Item2.Left.Average(x => x * x)):F3}"));
+        return string.Join(", ", voices.Select((voice, i) => ($"voice {i}", voice)).Append(("world", world)).Select(t => $"{t.Item1}: peak {t.Item2.Left.Max(Mathf.Abs):F2}, average {Mathf.Sqrt(t.Item2.Left.Average(x => x * x)):F3}"));
+    }
+
+    // Every line apart, because every group in the van says something else.
+    static void Talk()
+    {
+        System.IO.Directory.CreateDirectory(LineFolder);
+        foreach (string old in System.IO.Directory.GetFiles(LineFolder, "*.wav")) System.IO.File.Delete(old);
+        var film = new Track(Plan.Duration);
+        int[] everybody = DriveTalk.For(new[] { 0, 1, 2, 3 }).SelectMany(t => t.Lines).ToArray();
+        for (int i = 0; i < DriveTalk.Lines.Length; i++)
+        {
+            Line line = DriveTalk.Lines[i];
+            float side = line.Who switch { Speaker.Driver => 0.2f, Speaker.Nerd => -0.2f, Speaker.Tourist => 0.12f, Speaker.Bro => -0.12f, _ => 0f };
+            float[] words = Babble.Say(line, i + 1);
+            if (line.Who == Speaker.Radio) Wire(words);
+            var said = new Track(line.Length + 0.8f);
+            said.Add(0f, words, 0.46f, side);
+            said.Mix(said.Echo(1.6f), _ => line.Start > Plan.EngineOff ? 0.28f : 0.06f);
+            said.Save(LinePath(i));
+            if (everybody.Contains(i)) film.Add(line.Start, words, 0.46f, side);
+        }
+        var luggage = new Track(1.6f);
+        Luggage(luggage, 0f);
+        luggage.Save(CasePath);
+        foreach (float start in new[] { 1.05f, 2f, 2.9f }) Luggage(film, Plan.Unload + start / Unpacking.Pace);
+        film.Save(TalkPath);
+    }
+
+    // One case out of the van and into a hand.
+    static void Luggage(Track into, float at)
+    {
+        into.Add(at, Rush(0.25f, 500f, 900f), 0.05f, 0.3f);
+        into.Add(at + 0.35f / Unpacking.Pace, Tap(150f, 0.12f), 0.14f, 0.2f);
+        into.Add(at + 0.85f / Unpacking.Pace, Tap(105f, 0.16f), 0.2f, -0.2f);
+    }
+
+    // Out of a small speaker: no lows, no highs, and it crackles.
+    static void Wire(float[] words)
+    {
+        Filter band = new Filter(), hiss = new Filter();
+        for (int i = 0; i < words.Length; i++)
+        {
+            band.Pass(words[i], 1500f, 1.1f);
+            hiss.Pass(R(-1f, 1f), 3200f, 1.5f);
+            float edge = Mathf.Clamp01(i / 1500f) * Mathf.Clamp01((words.Length - i) / 1500f);
+            words[i] = (float)Math.Tanh(band.Band * 3f) * 0.6f + hiss.Band * 0.05f * edge + (R(0f, 1f) < 0.0004f ? R(-0.3f, 0.3f) : 0f);
+        }
     }
 
     // An old engine: four uneven bangs, tyres on gravel, things that rattle.
@@ -91,7 +147,7 @@ public static class OpeningSound
     }
 
     // Everything that happens once: brakes, the gate, bells, crows, luggage, steps and doors.
-    static Track Things()
+    static Track Things(Track[] deeds)
     {
         var things = new Track(Plan.Duration);
         things.Add(Plan.GateMoves, GateSwing(Plan.GateShut - Plan.GateMoves), 0.33f, -0.1f);
@@ -103,26 +159,27 @@ public static class OpeningSound
         // The boot, the luggage, every single step, and the doors.
         float Moment(float t) => Plan.Unload + t / Unpacking.Pace;
         things.Add(Moment(Unpacking.Gate + 0.4f), BootDrop(), 0.2f, 0.3f);
-        foreach (float start in new[] { Unpacking.First, Unpacking.Second, Unpacking.Third })
-        {
-            things.Add(Moment(start), Rush(0.25f, 500f, 900f), 0.05f, 0.3f);
-            things.Add(Moment(start + 0.35f), Tap(150f, 0.12f), 0.14f, 0.2f);
-            things.Add(Moment(start + 0.85f), Tap(105f, 0.16f), 0.2f, -0.2f);
-        }
-        foreach (Walk walk in Plan.Walks)
-        {
-            int shot = Plan.ShotIndex(walk.Start + 0.01f);
-            float end = shot + 1 < Plan.Shots.Length ? Plan.Shots[shot + 1].Start : Plan.DoorsMove, stride = walk.Stride > 0f ? walk.Stride : walk.Who == Speaker.Tourist ? 0.84f : 1.2f, before = walk.Gone(walk.Start);
-            for (float at = walk.Start; at < end && walk.At(before).z < -13.4f; at += 0.01f)
-            {
-                float gone = walk.Gone(at);
-                if (Mathf.Floor(gone / stride * 2f - 0.8f) > Mathf.Floor(before / stride * 2f - 0.8f)) things.Add(at, Tap(walk.Who == Speaker.Tourist ? 260f : walk.Who == Speaker.Nerd ? 190f : 110f, 0.07f), (walk.Who == Speaker.Driver ? 0.09f : 0.06f) * (walk.Start == Plan.Leave ? 0.6f : 1f), walk.Path[0].x * 0.4f);
-                before = gone;
-            }
-        }
+        // Those in front stop sooner, so the steps go on for whoever is last.
+        foreach (Speaker who in new[] { Speaker.Driver, Speaker.Nerd, Speaker.Tourist, Speaker.Bro }) Steps(deeds[(int)who], who, Plan.Climb(Plan.LastInRow), Plan.Enter(Plan.LastInRow));
+        Steps(deeds[(int)Speaker.Host], Speaker.Host, Plan.HostWalk);
         things.Add(Plan.DoorsMove, Creak(Plan.DoorsShut - Plan.DoorsMove), 0.13f);
         things.Add(Plan.DoorsShut, DoorShut(), 0.36f);
         return things;
+    }
+
+    static void Steps(Track own, Speaker who, params Walk[] walks)
+    {
+        foreach (Walk walk in walks)
+        {
+            int shot = Plan.ShotIndex(walk.Start + 0.01f);
+            float end = shot + 1 < Plan.Shots.Length ? Plan.Shots[shot + 1].Start : Plan.DoorsMove, stride = walk.Stride > 0f ? walk.Stride : who == Speaker.Tourist ? 0.84f : 1.2f, before = walk.Gone(walk.Start);
+            for (float at = walk.Start; at < end && walk.At(before).z < -13.4f; at += 0.01f)
+            {
+                float gone = walk.Gone(at);
+                if (Mathf.Floor(gone / stride * 2f - 0.8f) > Mathf.Floor(before / stride * 2f - 0.8f)) own.Add(at, Tap(who == Speaker.Tourist ? 260f : who == Speaker.Nerd ? 190f : 110f, 0.07f), (who == Speaker.Driver ? 0.09f : 0.06f) * (walk.Start == Plan.Leave ? 0.6f : 1f), walk.Path[0].x * 0.4f);
+                before = gone;
+            }
+        }
     }
 
     // Wind in the branches and dry leaves on every gust.

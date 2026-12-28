@@ -64,7 +64,7 @@ Shader "All In/Water"
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
-                output.positionWS = TransformObjectToWorld(input.position.xyz);
+                output.positionWS = TripBend(TransformObjectToWorld(input.position.xyz));
                 output.cut = CutByDoorway(output.positionWS);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.rest = input.position.xyz;
@@ -130,7 +130,7 @@ Shader "All In/Water"
                 uint pixelLightCount = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(pixelLightCount)
                     Light light = GetAdditionalLight(lightIndex, input.positionWS);
-                    float3 arriving = light.color * light.distanceAttenuation;
+                    float3 arriving = light.color * light.distanceAttenuation * ThroughDoorway(light.layerMask, input.positionWS, light.direction);
                     float facing = saturate(dot(normal, normalize(light.direction + view)));
                     scatter += arriving * (0.25 + 0.75 * saturate(light.direction.y));
                     shine += arriving * (pow(facing, 900.0) * 5.0 + pow(facing, 90.0) * 0.06);
@@ -156,7 +156,7 @@ Shader "All In/Water"
                 }
                 float bend = 0.06 + 0.94 * Pow4(1.0 - saturate(dot(normal, view)));
                 float3 water = body * (1.0 - bend) + seen * min(bend, isAbove ? 0.85 : 0.4) + shine;
-                water = WithAir(water, input.positionWS);
+                water = WithAir(TripColor(water, input.positionWS, normal, view), input.positionWS);
                 return half4(lerp(clear, water, smoothstep(0.0, _Edge, shallow)), 1.0);
             }
             ENDHLSL

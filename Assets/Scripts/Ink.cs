@@ -34,7 +34,8 @@ public class Ink
         + "04:1A 08 05 13 35 38 1A|13:08 08 1A 1A 13|24:08 1A 39 37 03 03 33|34:09 1A 38 17 17 35 13 04|45:2A 2A 05 05 45,37 33|54:3A 3A 0A 0A 07 27 35 13 04|64:3A 08 05 13 34 16 05|74:0A 0A 3A 3A 13|84:28 1A 08 26 35 13 04 16 28|94:37 17 09 2A 39 37 13|"
         + ".2:03|,2:14 02|'2:0A 08|\"3:0A 08,1A 18|!2:0A 05,03|?4:09 1A 38 16 15,13|::06,03|-3:05 25|(3:2A 07 05 22|)3:0A 27 25 02|/4:03 3A|;2:06,14 02";
 
-    public const float LineHigh = 11f;
+    // The middle of a tall letter is this far below the corner where Write begins.
+    public const float LineHigh = 11f, TallMiddle = 4.5f;
     const float Space = 3f, Under = 3f;
     const int Smooth = 2;
 
@@ -78,6 +79,8 @@ public class Ink
         foreach (char letter in words) wide += letter == ' ' ? Space : Of(letter).Wide;
         return wide;
     }
+
+    public static bool Knows(char letter) => All.ContainsKey(letter);
 
     static Letter Of(char letter) => All.TryGetValue(letter, out Letter known) ? known : throw new ArgumentException($"Nobody can write '{letter}' by hand yet.");
 

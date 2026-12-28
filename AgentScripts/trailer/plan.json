@@ -1,10 +1,1398 @@
 {
- "duration": 45,
+ "duration": 58.5,
  "shots": [
   {
-   "name": "01 skeleton",
+   "name": "01 smile",
    "start": 0,
    "end": 2.5,
+   "set": "Night",
+   "room": "Hall",
+   "camera": {
+    "from": {
+     "x": 1.3,
+     "y": 1.75,
+     "z": 7.95
+    },
+    "to": {
+     "x": 5,
+     "y": 1.82,
+     "z": 8.1
+    },
+    "fromEnd": {
+     "x": 1.3,
+     "y": 1.75,
+     "z": 7.95
+    },
+    "toEnd": {
+     "x": 5,
+     "y": 1.86,
+     "z": 8.1
+    },
+    "fov": 13.5,
+    "fovEnd": 10.5,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 5,
+       "y": 0,
+       "z": 8.1,
+       "turn": 270,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 3.4,
+      "y": 2.5,
+      "z": 8.6
+     },
+     "power": 1,
+     "range": 5,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Demon",
+     "from": 0,
+     "to": 2.5
+    }
+   ],
+   "runsOut": "",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "02 black",
+   "start": 2.5,
+   "end": 3,
+   "set": "Card",
+   "room": "",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fov": 0,
+    "fovEnd": 0,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "03 stare",
+   "start": 3,
+   "end": 5.5,
+   "set": "Night",
+   "room": "Hall",
+   "camera": {
+    "from": {
+     "x": -8.9,
+     "y": 1.85,
+     "z": 8
+    },
+    "to": {
+     "x": 5,
+     "y": 0.75,
+     "z": 8.05
+    },
+    "fromEnd": {
+     "x": -8.5,
+     "y": 1.85,
+     "z": 8
+    },
+    "toEnd": {
+     "x": 5,
+     "y": 0.35,
+     "z": 8.05
+    },
+    "fov": 42,
+    "fovEnd": 40,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Driver",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -4.5,
+       "y": 0,
+       "z": 6.2,
+       "turn": 90,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -4.5,
+       "y": 0,
+       "z": 7.3,
+       "turn": 90,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -4.5,
+       "y": 0,
+       "z": 8.7,
+       "turn": 90,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Demon"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -4.5,
+       "y": 0,
+       "z": 9.8,
+       "turn": 90,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 5,
+       "y": 0,
+       "z": 8.1,
+       "turn": 270,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 3.6,
+      "y": 2.9,
+      "z": 8.1
+     },
+     "power": 3,
+     "range": 6,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": -6.4,
+      "y": 2.6,
+      "z": 8
+     },
+     "power": 1.6,
+     "range": 5,
+     "color": {
+      "x": 0.55,
+      "y": 0.68,
+      "z": 1
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Driver",
+     "from": 0,
+     "to": 2.5
+    },
+    {
+     "who": "Nerd",
+     "from": 0,
+     "to": 2.5
+    },
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 2.5
+    },
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 2.5
+    },
+    {
+     "who": "Demon",
+     "from": 0,
+     "to": 2.5
+    }
+   ],
+   "runsOut": "",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 1.5
+  },
+  {
+   "name": "04 seven",
+   "start": 5.5,
+   "end": 7.5,
+   "set": "Night",
+   "room": "Hall",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 8.2,
+     "z": 16.4
+    },
+    "to": {
+     "x": 0,
+     "y": 8.3,
+     "z": 27
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 8.2,
+     "z": 16.4
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 8.3,
+     "z": 27
+    },
+    "fov": 46,
+    "fovEnd": 43,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [
+    {
+     "name": "Minute hand",
+     "near": {
+      "x": 0,
+      "y": 9.4,
+      "z": 25
+     },
+     "marks": [
+      {
+       "t": 0,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": -6
+       }
+      },
+      {
+       "t": 0.4,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": -6
+       }
+      },
+      {
+       "t": 0.52,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hour hand",
+     "near": {
+      "x": 0,
+      "y": 9.4,
+      "z": 25
+     },
+     "marks": [
+      {
+       "t": 0,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": -150
+       }
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 0,
+      "y": 8.4,
+      "z": 22
+     },
+     "power": 7,
+     "range": 9,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0.6
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "09 gerald",
+   "start": 7.5,
+   "end": 10.5,
+   "set": "Night",
+   "room": "Bedroom",
+   "camera": {
+    "from": {
+     "x": -4.1,
+     "y": 1.62,
+     "z": 3.2
+    },
+    "to": {
+     "x": -5.45,
+     "y": 1.42,
+     "z": 4.4
+    },
+    "fromEnd": {
+     "x": -4.1,
+     "y": 1.62,
+     "z": 3.2
+    },
+    "toEnd": {
+     "x": -5.45,
+     "y": 1.42,
+     "z": 4.4
+    },
+    "fov": 42,
+    "fovEnd": 37,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "Stare",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": -4.2,
+      "y": 2.2,
+      "z": 3.4
+     },
+     "power": 2.5,
+     "range": 4,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Gerald",
+     "from": 0,
+     "to": 3
+    }
+   ],
+   "runsOut": "he goes on looking at us",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "05 parade",
+   "start": 10.5,
+   "end": 12.5,
+   "set": "Night",
+   "room": "Library",
+   "camera": {
+    "from": {
+     "x": -2.4,
+     "y": 1.2,
+     "z": 4
+    },
+    "to": {
+     "x": 0.6,
+     "y": 0.95,
+     "z": 2.6
+    },
+    "fromEnd": {
+     "x": -2.4,
+     "y": 1.2,
+     "z": 4
+    },
+    "toEnd": {
+     "x": -0.1,
+     "y": 0.95,
+     "z": 2.6
+    },
+    "fov": 44,
+    "fovEnd": 44,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "Bust of the host",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.6,
+       "z": 0.45
+      },
+      "turned": {
+       "x": 0,
+       "y": 180,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.17,
+       "y": 0.22,
+       "z": 0.03
+      },
+      "wraps": 14,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.1,
+       "y": 0,
+       "z": 2.6,
+       "turn": -90,
+       "turns": 0
+      },
+      {
+       "t": 2,
+       "x": -1,
+       "y": 0,
+       "z": 2.6,
+       "turn": -90,
+       "turns": 0.25
+      }
+     ]
+    },
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "Golden chair",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.4,
+       "z": 0.6
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.225,
+       "y": 0.8,
+       "z": -0.26
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 1.75,
+       "y": 0,
+       "z": 2.6,
+       "turn": -90,
+       "turns": 0
+      },
+      {
+       "t": 2,
+       "x": 0.6,
+       "y": 0,
+       "z": 2.6,
+       "turn": -90,
+       "turns": 0.25
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 0.3,
+      "y": 2.6,
+      "z": 4.2
+     },
+     "power": 6,
+     "range": 7,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 2
+    }
+   ],
+   "runsOut": "they walk on",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 3
+  },
+  {
+   "name": "06 clock",
+   "start": 12.5,
+   "end": 14,
+   "set": "Night",
+   "room": "Dining hall",
+   "camera": {
+    "from": {
+     "x": 4.6,
+     "y": 1.3,
+     "z": -1.6
+    },
+    "to": {
+     "x": 2.7,
+     "y": 1.05,
+     "z": 1.6
+    },
+    "fromEnd": {
+     "x": 4.6,
+     "y": 1.3,
+     "z": -1.6
+    },
+    "toEnd": {
+     "x": 2.7,
+     "y": 1.05,
+     "z": 1.6
+    },
+    "fov": 46,
+    "fovEnd": 46,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "Golden clock",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.3,
+       "z": 0.5
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.17,
+       "y": 1,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 3.4,
+       "y": 0,
+       "z": 2.2,
+       "turn": 180,
+       "turns": 0
+      },
+      {
+       "t": 1.5,
+       "x": 3.4,
+       "y": 0,
+       "z": 1.3,
+       "turn": 180,
+       "turns": 0.25
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 3.6,
+      "y": 2.6,
+      "z": 0.4
+     },
+     "power": 7,
+     "range": 8,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Nerd",
+     "from": 0,
+     "to": 1.5
+    }
+   ],
+   "runsOut": "he walks on",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 2
+  },
+  {
+   "name": "07 skeleton",
+   "start": 14,
+   "end": 16,
    "set": "Night",
    "room": "Arched corridor",
    "camera": {
@@ -61,6 +1449,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -83,13 +1473,14 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
        "to": "camera"
       },
       {
-       "t": 1.5,
+       "t": 1.1,
        "to": "Nerd"
       }
      ],
@@ -103,12 +1494,12 @@
        "turns": 0
       },
       {
-       "t": 2.5,
+       "t": 2,
        "x": 0.5,
        "y": 0,
        "z": -0.4,
        "turn": 0,
-       "turns": 2.5
+       "turns": 2
       }
      ]
     },
@@ -137,6 +1528,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -159,6 +1552,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -225,6 +1619,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -247,6 +1643,7 @@
      "danger": 0,
      "mood": "Wanders",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -263,7 +1660,7 @@
        "turns": 0
       },
       {
-       "t": 2.5,
+       "t": 2,
        "x": -0.45,
        "y": 0,
        "z": -2.6,
@@ -278,7 +1675,17 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [
     {
      "low": {
@@ -293,6 +1700,9 @@
      }
     }
    ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
@@ -343,315 +1753,60 @@
     {
      "who": "Driver",
      "from": 0,
-     "to": 2.5
+     "to": 2
     },
     {
      "who": "Nerd",
      "from": 0,
-     "to": 1.1
+     "to": 1
     },
     {
      "who": "Demon",
-     "from": 1.7,
-     "to": 2.5
+     "from": 1.4,
+     "to": 2
     }
    ],
-   "runsOut": "the hook stops hard while he is still coming",
+   "runsOut": "the cut comes while he is still coming",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
-   "name": "03 stare",
-   "start": 2.5,
-   "end": 4,
+   "name": "08 rats",
+   "start": 16,
+   "end": 17.5,
    "set": "Night",
-   "room": "Hall",
+   "room": "Arched corridor",
    "camera": {
     "from": {
-     "x": -8.9,
-     "y": 1.85,
-     "z": 8
+     "x": 0.15,
+     "y": 0.16,
+     "z": 2.6
     },
     "to": {
-     "x": 5,
-     "y": 1.2,
-     "z": 8.05
+     "x": -0.05,
+     "y": 0.42,
+     "z": -4
     },
     "fromEnd": {
-     "x": -8.6,
-     "y": 1.82,
-     "z": 8
+     "x": 0.15,
+     "y": 0.16,
+     "z": 2.6
     },
     "toEnd": {
-     "x": 5,
-     "y": 1.2,
-     "z": 8.05
+     "x": -0.05,
+     "y": 0.42,
+     "z": -4
     },
-    "fov": 42,
-    "fovEnd": 38,
-    "shake": 0,
+    "fov": 50,
+    "fovEnd": 50,
+    "shake": 0.15,
     "roll": 0,
     "eyes": "",
     "isEven": false
    },
    "cast": [
     {
-     "who": "Driver",
-     "pose": "Stand",
-     "holds": "",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": "Demon"
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": -4.5,
-       "y": 0,
-       "z": 6.2,
-       "turn": 90,
-       "turns": 0
-      }
-     ]
-    },
-    {
-     "who": "Nerd",
-     "pose": "Stand",
-     "holds": "",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": "Demon"
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": -4.5,
-       "y": 0,
-       "z": 7.3,
-       "turn": 90,
-       "turns": 0
-      }
-     ]
-    },
-    {
-     "who": "Tourist",
-     "pose": "Stand",
-     "holds": "",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": "Demon"
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": -4.5,
-       "y": 0,
-       "z": 8.7,
-       "turn": 90,
-       "turns": 0
-      }
-     ]
-    },
-    {
-     "who": "Bro",
-     "pose": "Stand",
-     "holds": "",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": "Demon"
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": -4.5,
-       "y": 0,
-       "z": 9.8,
-       "turn": 90,
-       "turns": 0
-      }
-     ]
-    },
-    {
      "who": "Demon",
      "pose": "Stand",
      "holds": "",
@@ -676,6 +1831,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -696,8 +1853,9 @@
      "touches": [],
      "reachesFrom": 0,
      "danger": 0,
-     "mood": "Stares",
+     "mood": "Wanders",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -707,11 +1865,19 @@
      "marks": [
       {
        "t": 0,
-       "x": 5,
+       "x": 0.1,
        "y": 0,
-       "z": 8.1,
-       "turn": 270,
+       "z": -4.6,
+       "turn": 0,
        "turns": 0
+      },
+      {
+       "t": 1.5,
+       "x": 0.1,
+       "y": 0,
+       "z": -3,
+       "turn": 0,
+       "turns": 0.25
       }
      ]
     }
@@ -721,17 +1887,118 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
-   "grounds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [
+    {
+     "low": {
+      "x": -1.08,
+      "y": -1,
+      "z": -8.4
+     },
+     "high": {
+      "x": 1.08,
+      "y": 0.022,
+      "z": 7.7
+     }
+    }
+   ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [
+    {
+     "count": 4,
+     "from": -0.5,
+     "apart": 0.17,
+     "isScared": true,
+     "points": [
+      {
+       "x": -0.5,
+       "y": 0.03,
+       "z": -1.6
+      },
+      {
+       "x": -0.35,
+       "y": 0.03,
+       "z": 0.6
+      },
+      {
+       "x": -0.55,
+       "y": 0.03,
+       "z": 4
+      }
+     ]
+    },
+    {
+     "count": 4,
+     "from": -0.4,
+     "apart": 0.2,
+     "isScared": true,
+     "points": [
+      {
+       "x": 0.6,
+       "y": 0.03,
+       "z": -1.3
+      },
+      {
+       "x": 0.75,
+       "y": 0.03,
+       "z": 0.6
+      },
+      {
+       "x": 0.6,
+       "y": 0.03,
+       "z": 4
+      }
+     ]
+    },
+    {
+     "count": 3,
+     "from": -0.2,
+     "apart": 0.24,
+     "isScared": true,
+     "points": [
+      {
+       "x": 0.1,
+       "y": 0.03,
+       "z": -2
+      },
+      {
+       "x": 0,
+       "y": 0.03,
+       "z": -0.4
+      },
+      {
+       "x": 0.25,
+       "y": 0.03,
+       "z": 1.6
+      },
+      {
+       "x": 0.5,
+       "y": 0.03,
+       "z": 4
+      }
+     ]
+    }
+   ],
    "joins": [],
    "lights": [
     {
      "at": {
-      "x": 3.6,
-      "y": 2.9,
-      "z": 8.1
+      "x": 0.2,
+      "y": 2,
+      "z": 0.6
      },
-     "power": 3,
+     "power": 5,
      "range": 6,
      "color": {
       "x": 1,
@@ -744,16 +2011,16 @@
     },
     {
      "at": {
-      "x": -6.4,
-      "y": 2.6,
-      "z": 8
+      "x": -0.4,
+      "y": 2.3,
+      "z": -2.4
      },
-     "power": 1.6,
-     "range": 5,
+     "power": 3,
+     "range": 4,
      "color": {
-      "x": 0.55,
-      "y": 0.68,
-      "z": 1
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
      },
      "on": 0,
      "off": 99,
@@ -765,78 +2032,53 @@
    "lamps": [
     {
      "t": 0,
-     "level": 1
+     "level": 0.8
     }
    ],
    "basket": [],
-   "watch": [
-    {
-     "who": "Driver",
-     "from": 0,
-     "to": 1.5
-    },
-    {
-     "who": "Nerd",
-     "from": 0,
-     "to": 1.5
-    },
-    {
-     "who": "Tourist",
-     "from": 0,
-     "to": 1.5
-    },
-    {
-     "who": "Bro",
-     "from": 0,
-     "to": 1.5
-    },
-    {
-     "who": "Demon",
-     "from": 0,
-     "to": 1.5
-    }
-   ],
-   "runsOut": "",
+   "watch": [],
+   "runsOut": "they run on",
+   "jolts": false,
    "darkFrom": 99,
-   "faces": 1.5
+   "faces": 4
   },
   {
-   "name": "04 smile",
-   "start": 4,
-   "end": 5.5,
+   "name": "10 eats",
+   "start": 17.5,
+   "end": 19.5,
    "set": "Night",
-   "room": "Hall",
+   "room": "Drug room",
    "camera": {
     "from": {
-     "x": 1.3,
-     "y": 1.75,
-     "z": 7.95
+     "x": -1.05,
+     "y": 1.62,
+     "z": -2.75
     },
     "to": {
-     "x": 5,
-     "y": 1.82,
-     "z": 8.1
+     "x": -0.35,
+     "y": 1.5,
+     "z": -0.6
     },
     "fromEnd": {
-     "x": 1.3,
-     "y": 1.75,
-     "z": 7.95
+     "x": -1.05,
+     "y": 1.62,
+     "z": -2.75
     },
     "toEnd": {
-     "x": 5,
-     "y": 1.82,
-     "z": 8.1
+     "x": -0.35,
+     "y": 1.5,
+     "z": -0.6
     },
-    "fov": 12.5,
-    "fovEnd": 11,
-    "shake": 0,
+    "fov": 40,
+    "fovEnd": 33,
+    "shake": 0.12,
     "roll": 0,
     "eyes": "",
     "isEven": false
    },
    "cast": [
     {
-     "who": "Demon",
+     "who": "Bro",
      "pose": "Stand",
      "holds": "",
      "holdsFrom": 0,
@@ -860,6 +2102,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 1,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -882,19 +2126,91 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
+       "to": ""
+      },
+      {
+       "t": 1.35,
        "to": "camera"
       }
      ],
      "marks": [
       {
        "t": 0,
-       "x": 5,
+       "x": -0.3,
        "y": 0,
-       "z": 8.1,
-       "turn": 270,
+       "z": -0.7,
+       "turn": 200,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.75,
+       "y": 0,
+       "z": -0.35,
+       "turn": 235,
        "turns": 0
       }
      ]
@@ -905,22 +2221,52 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
      "at": {
-      "x": 3.4,
-      "y": 2.5,
-      "z": 8.6
+      "x": -1.3,
+      "y": 2,
+      "z": -1.9
      },
-     "power": 1,
-     "range": 5,
+     "power": 3,
+     "range": 4,
      "color": {
       "x": 1,
       "y": 0.74,
       "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": 0.9,
+      "y": 1.6,
+      "z": -1.2
+     },
+     "power": 3,
+     "range": 4,
+     "color": {
+      "x": 0.62,
+      "y": 1,
+      "z": 0.42
      },
      "on": 0,
      "off": 99,
@@ -938,19 +2284,762 @@
    "basket": [],
    "watch": [
     {
-     "who": "Demon",
+     "who": "Bro",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 2
+    }
+   ],
+   "runsOut": "he goes on chewing",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 3
+  },
+  {
+   "name": "10 wrong",
+   "start": 19.5,
+   "end": 21,
+   "set": "Night",
+   "room": "Drug room",
+   "camera": {
+    "from": {
+     "x": -1.4,
+     "y": 1.5,
+     "z": -3.3
+    },
+    "to": {
+     "x": 0.25,
+     "y": 1.5,
+     "z": 0
+    },
+    "fromEnd": {
+     "x": -1.4,
+     "y": 1.5,
+     "z": -3.3
+    },
+    "toEnd": {
+     "x": 0.25,
+     "y": 1.5,
+     "z": 0
+    },
+    "fov": 52,
+    "fovEnd": 58,
+    "shake": 0.3,
+    "roll": 5,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      },
+      {
+       "t": 0.45,
+       "to": "far"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -0.3,
+       "y": 0,
+       "z": -0.7,
+       "turn": 200,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      },
+      {
+       "t": 0.8,
+       "to": "up"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.75,
+       "y": 0,
+       "z": -0.5,
+       "turn": 225,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 1.6,
+       "y": 0,
+       "z": -0.6,
+       "turn": 230,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": true,
+    "from": {
+     "Breath": 0.02,
+     "Melt": 0,
+     "Color": 0.05,
+     "Trails": 0.1,
+     "Split": 0.1,
+     "Swirl": 0.1
+    },
+    "to": {
+     "Breath": 0.12,
+     "Melt": 0.12,
+     "Color": 0.5,
+     "Trails": 0.4,
+     "Split": 0.5,
+     "Swirl": 0.6
+    }
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": -1.3,
+      "y": 2,
+      "z": -1.9
+     },
+     "power": 3,
+     "range": 4,
+     "color": {
+      "x": 1,
+      "y": 0.45,
+      "z": 0.85
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": 0.9,
+      "y": 1.6,
+      "z": -1.2
+     },
+     "power": 4,
+     "range": 5,
+     "color": {
+      "x": 0.62,
+      "y": 1,
+      "z": 0.42
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Tourist",
+     "from": 0,
+     "to": 1.5
+    },
+    {
+     "who": "Nerd",
      "from": 0,
      "to": 1.5
     }
    ],
-   "runsOut": "",
+   "runsOut": "the walls go on breathing",
+   "jolts": false,
    "darkFrom": 99,
-   "faces": 4
+   "faces": 3
   },
   {
-   "name": "05 loot",
-   "start": 5.5,
-   "end": 7,
+   "name": "19 roof",
+   "start": 21,
+   "end": 25,
+   "set": "Night",
+   "room": "Drug room",
+   "camera": {
+    "from": {
+     "x": 3.5,
+     "y": 1.05,
+     "z": -2.2
+    },
+    "to": {
+     "x": -6,
+     "y": 3.2,
+     "z": -0.9
+    },
+    "fromEnd": {
+     "x": 3,
+     "y": 1,
+     "z": -2.1
+    },
+    "toEnd": {
+     "x": -6,
+     "y": 3.75,
+     "z": -0.7
+    },
+    "fov": 62,
+    "fovEnd": 53,
+    "shake": 0.5,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      },
+      {
+       "t": 0.35,
+       "to": "up"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -1.5,
+       "y": 0,
+       "z": -1.5,
+       "turn": 90,
+       "turns": 0
+      },
+      {
+       "t": 0.5,
+       "x": -1.5,
+       "y": 0,
+       "z": -1.5,
+       "turn": 90,
+       "turns": 0.5
+      },
+      {
+       "t": 1,
+       "x": -1.5,
+       "y": 0,
+       "z": -1.5,
+       "turn": 265,
+       "turns": 0.5
+      },
+      {
+       "t": 2.8,
+       "x": -1.5,
+       "y": 0,
+       "z": -1.5,
+       "turn": 265,
+       "turns": 1.7999999999999998
+      },
+      {
+       "t": 3.6,
+       "x": -0.9,
+       "y": 0,
+       "z": -1.7,
+       "turn": 270,
+       "turns": 0.8000000000000003
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      },
+      {
+       "t": 0.4,
+       "to": "up"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -1.9,
+       "y": 0,
+       "z": -3,
+       "turn": 262,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      },
+      {
+       "t": 0.3,
+       "to": "up"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -2.4,
+       "y": 0,
+       "z": -0.1,
+       "turn": 280,
+       "turns": 0
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [
+    {
+     "t": -0.1,
+     "level": 4.6
+    },
+    {
+     "t": 0,
+     "level": 4.66
+    },
+    {
+     "t": 1.45,
+     "level": 5.58
+    },
+    {
+     "t": 2.75,
+     "level": 8
+    },
+    {
+     "t": 4,
+     "level": 9.2
+    }
+   ],
+   "tilt": [
+    {
+     "t": 0,
+     "level": 0
+    },
+    {
+     "t": 0.12,
+     "level": 2.4
+    },
+    {
+     "t": 0.4,
+     "level": 1.8
+    },
+    {
+     "t": 1.4,
+     "level": 3
+    },
+    {
+     "t": 1.65,
+     "level": 11
+    },
+    {
+     "t": 2,
+     "level": 22
+    },
+    {
+     "t": 2.6,
+     "level": 26
+    },
+    {
+     "t": 4,
+     "level": 31
+    }
+   ],
+   "feels": 1.75,
+   "grabs": 2.75,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 1,
+      "y": 1.9,
+      "z": -2.8
+     },
+     "power": 2.5,
+     "range": 5,
+     "color": {
+      "x": 1,
+      "y": 0.5,
+      "z": 0.8
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "the fingers come on",
+   "jolts": true,
+   "darkFrom": 99,
+   "faces": 1.5
+  },
+  {
+   "name": "19 gone",
+   "start": 25,
+   "end": 25.5,
    "set": "Card",
    "room": "",
    "camera": {
@@ -987,8 +3076,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [],
@@ -1002,38 +3104,39 @@
    "basket": [],
    "watch": [],
    "runsOut": "",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
-   "name": "07 parade",
-   "start": 7,
-   "end": 8.5,
+   "name": "11 hears",
+   "start": 25.5,
+   "end": 27.5,
    "set": "Night",
-   "room": "Library",
+   "room": "Arched corridor",
    "camera": {
     "from": {
-     "x": -2.4,
-     "y": 1.2,
-     "z": 4
+     "x": 0.2,
+     "y": 1.45,
+     "z": 3.4
     },
     "to": {
-     "x": 0.6,
-     "y": 0.95,
-     "z": 2.6
+     "x": 0,
+     "y": 1.5,
+     "z": -3
     },
     "fromEnd": {
-     "x": -2.4,
-     "y": 1.2,
-     "z": 4
+     "x": 0.2,
+     "y": 1.45,
+     "z": 3.4
     },
     "toEnd": {
-     "x": 0.05,
-     "y": 0.95,
-     "z": 2.6
+     "x": 0,
+     "y": 1.68,
+     "z": -3
     },
-    "fov": 44,
-    "fovEnd": 44,
+    "fov": 30,
+    "fovEnd": 17,
     "shake": 0,
     "roll": 0,
     "eyes": "",
@@ -1041,303 +3144,7 @@
    },
    "cast": [
     {
-     "who": "Tourist",
-     "pose": "Stand",
-     "holds": "Bust of the host",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0.6,
-       "z": 0.45
-      },
-      "turned": {
-       "x": 0,
-       "y": 180,
-       "z": 0
-      },
-      "hand": {
-       "x": 0.17,
-       "y": 0.22,
-       "z": 0.03
-      },
-      "wraps": 14,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": ""
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": 0.1,
-       "y": 0,
-       "z": 2.6,
-       "turn": -90,
-       "turns": 0
-      },
-      {
-       "t": 1.5,
-       "x": -0.75,
-       "y": 0,
-       "z": 2.6,
-       "turn": -90,
-       "turns": 0.25
-      }
-     ]
-    },
-    {
-     "who": "Bro",
-     "pose": "Stand",
-     "holds": "Golden chair",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0.4,
-       "z": 0.6
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0.225,
-       "y": 0.8,
-       "z": -0.26
-      },
-      "wraps": 19,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": "camera"
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": 1.75,
-       "y": 0,
-       "z": 2.6,
-       "turn": -90,
-       "turns": 0
-      },
-      {
-       "t": 1.5,
-       "x": 0.9,
-       "y": 0,
-       "z": 2.6,
-       "turn": -90,
-       "turns": 0.25
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "moves": [],
-   "props": [],
-   "sparks": [],
-   "welds": [],
-   "cords": [],
-   "grounds": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": 0.3,
-      "y": 2.6,
-      "z": 4.2
-     },
-     "power": 6,
-     "range": 7,
-     "color": {
-      "x": 1,
-      "y": 0.74,
-      "z": 0.5
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
-    }
-   ],
-   "hides": [],
-   "shows": [],
-   "lamps": [
-    {
-     "t": 0,
-     "level": 1
-    }
-   ],
-   "basket": [],
-   "watch": [
-    {
-     "who": "Tourist",
-     "from": 0,
-     "to": 1.5
-    },
-    {
-     "who": "Bro",
-     "from": 0,
-     "to": 1.5
-    }
-   ],
-   "runsOut": "they walk on",
-   "darkFrom": 99,
-   "faces": 3
-  },
-  {
-   "name": "06 weld",
-   "start": 8.5,
-   "end": 10.5,
-   "set": "Night",
-   "room": "Library",
-   "camera": {
-    "from": {
-     "x": 1.75,
-     "y": 1.45,
-     "z": -7.2
-    },
-    "to": {
-     "x": -0.8,
-     "y": 1.2,
-     "z": -7.35
-    },
-    "fromEnd": {
-     "x": 1.55,
-     "y": 1.45,
-     "z": -7.2
-    },
-    "toEnd": {
-     "x": -0.8,
-     "y": 1.2,
-     "z": -7.35
-    },
-    "fov": 42,
-    "fovEnd": 42,
-    "shake": 0.1,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "pose": "Stand",
-     "holds": "Welder",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0.95,
-       "z": 0.42
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0.115,
-       "y": 0.17,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": ""
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": -0.8,
-       "y": 0,
-       "z": -7.6,
-       "turn": 180,
-       "turns": 0
-      }
-     ]
-    },
-    {
-     "who": "Tourist",
+     "who": "Demon",
      "pose": "Stand",
      "holds": "",
      "holdsFrom": 0,
@@ -1361,6 +3168,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -1383,24 +3192,45 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
        "to": "far"
       },
       {
-       "t": 1.2,
+       "t": 0.36,
+       "to": ""
+      },
+      {
+       "t": 0.7,
        "to": "camera"
       }
      ],
      "marks": [
       {
        "t": 0,
-       "x": -1,
+       "x": 0,
        "y": 0,
-       "z": -6.55,
-       "turn": 60,
+       "z": -2.4,
+       "turn": 180,
        "turns": 0
+      },
+      {
+       "t": 0.85,
+       "x": 0,
+       "y": 0,
+       "z": -2.4,
+       "turn": 180,
+       "turns": 0.85
+      },
+      {
+       "t": 1.2,
+       "x": 0,
+       "y": 0,
+       "z": -2.4,
+       "turn": 352,
+       "turns": 0.35
       }
      ]
     }
@@ -1408,48 +3238,49 @@
    "doors": [],
    "moves": [],
    "props": [],
-   "sparks": [
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [
     {
-     "at": {
-      "x": -0.8,
-      "y": 1.2,
-      "z": -8.2
+     "low": {
+      "x": -1.08,
+      "y": -1,
+      "z": -8.4
      },
-     "atEnd": {
-      "x": -0.8,
-      "y": 1.35,
-      "z": -8.2
-     },
-     "way": {
-      "x": 0,
-      "y": 0.2,
-      "z": 1
-     },
-     "speed": 2.4,
-     "lasts": 0.5,
-     "count": 40,
-     "on": 0,
-     "off": 99
+     "high": {
+      "x": 1.08,
+      "y": 0.022,
+      "z": 7.7
+     }
     }
    ],
-   "welds": [
-    "Hall"
-   ],
-   "cords": [],
-   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
      "at": {
-      "x": -0.75,
-      "y": 1.3,
-      "z": -8
+      "x": 0.9,
+      "y": 2.3,
+      "z": -1.2
      },
      "power": 3,
      "range": 4,
      "color": {
-      "x": 0.75,
-      "y": 0.86,
+      "x": 0.55,
+      "y": 0.68,
       "z": 1
      },
      "on": 0,
@@ -1458,11 +3289,11 @@
     },
     {
      "at": {
-      "x": 0.6,
-      "y": 2.4,
-      "z": -6.4
+      "x": -0.6,
+      "y": 2.2,
+      "z": -4.6
      },
-     "power": 2.5,
+     "power": 3.5,
      "range": 5,
      "color": {
       "x": 1,
@@ -1479,294 +3310,26 @@
    "lamps": [
     {
      "t": 0,
-     "level": 0.7
+     "level": 0.22
     }
    ],
    "basket": [],
    "watch": [
     {
-     "who": "Nerd",
+     "who": "Demon",
      "from": 0,
      "to": 2
-    },
-    {
-     "who": "Tourist",
-     "from": 0,
-     "to": 2
-    }
-   ],
-   "runsOut": "the sparks fly on",
-   "darkFrom": 99,
-   "faces": 2
-  },
-  {
-   "name": "06 clock",
-   "start": 10.5,
-   "end": 12,
-   "set": "Night",
-   "room": "Dining hall",
-   "camera": {
-    "from": {
-     "x": 4.6,
-     "y": 1.3,
-     "z": -1.6
-    },
-    "to": {
-     "x": 2.7,
-     "y": 1.05,
-     "z": 1.6
-    },
-    "fromEnd": {
-     "x": 4.6,
-     "y": 1.3,
-     "z": -1.6
-    },
-    "toEnd": {
-     "x": 2.7,
-     "y": 1.05,
-     "z": 1.6
-    },
-    "fov": 46,
-    "fovEnd": 46,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Nerd",
-     "pose": "Stand",
-     "holds": "Golden clock",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0.3,
-       "z": 0.5
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0.17,
-       "y": 1,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": ""
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": 3.4,
-       "y": 0,
-       "z": 2.2,
-       "turn": 180,
-       "turns": 0
-      },
-      {
-       "t": 1.5,
-       "x": 3.4,
-       "y": 0,
-       "z": 1.3,
-       "turn": 180,
-       "turns": 0.25
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "moves": [],
-   "props": [],
-   "sparks": [],
-   "welds": [],
-   "cords": [],
-   "grounds": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": 3.6,
-      "y": 2.6,
-      "z": 0.4
-     },
-     "power": 7,
-     "range": 8,
-     "color": {
-      "x": 1,
-      "y": 0.74,
-      "z": 0.5
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
-    }
-   ],
-   "hides": [],
-   "shows": [],
-   "lamps": [
-    {
-     "t": 0,
-     "level": 1
-    }
-   ],
-   "basket": [],
-   "watch": [
-    {
-     "who": "Nerd",
-     "from": 0,
-     "to": 1.5
-    }
-   ],
-   "runsOut": "he walks on",
-   "darkFrom": 99,
-   "faces": 2
-  },
-  {
-   "name": "08 gerald",
-   "start": 12,
-   "end": 14.5,
-   "set": "Night",
-   "room": "Bedroom",
-   "camera": {
-    "from": {
-     "x": -3.6,
-     "y": 1.7,
-     "z": 2.78
-    },
-    "to": {
-     "x": -5.57,
-     "y": 1.5,
-     "z": 3.56
-    },
-    "fromEnd": {
-     "x": -3.7,
-     "y": 1.7,
-     "z": 2.84
-    },
-    "toEnd": {
-     "x": -5.57,
-     "y": 1.5,
-     "z": 3.56
-    },
-    "fov": 55,
-    "fovEnd": 55,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "moves": [],
-   "props": [
-    {
-     "model": "Skeleton",
-     "at": {
-      "x": 0,
-      "y": 0.02,
-      "z": 0
-     },
-     "turn": {
-      "x": 0,
-      "y": 0,
-      "z": 0
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": "Gerald basket",
-     "big": 0.49
-    }
-   ],
-   "sparks": [],
-   "welds": [],
-   "cords": [],
-   "grounds": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": -4.2,
-      "y": 2.2,
-      "z": 3.4
-     },
-     "power": 3,
-     "range": 4,
-     "color": {
-      "x": 1,
-      "y": 0.74,
-      "z": 0.5
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
-    }
-   ],
-   "hides": [],
-   "shows": [],
-   "lamps": [
-    {
-     "t": 0,
-     "level": 1
-    }
-   ],
-   "basket": [
-    {
-     "t": 0.1,
-     "height": 0
-    },
-    {
-     "t": 1.1,
-     "height": 1
-    }
-   ],
-   "watch": [
-    {
-     "who": "Gerald",
-     "from": 0,
-     "to": 2.5
     }
    ],
    "runsOut": "",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
-   "name": "11 cupboard",
-   "start": 14.5,
-   "end": 19,
+   "name": "12 cupboard",
+   "start": 27.5,
+   "end": 32,
    "set": "Night",
    "room": "Arched corridor",
    "camera": {
@@ -1823,6 +3386,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -1845,13 +3410,14 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
        "to": "camera"
       },
       {
-       "t": 3.1,
+       "t": 3.75,
        "to": "Demon"
       }
      ],
@@ -1891,6 +3457,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -1913,6 +3481,7 @@
      "danger": 0,
      "mood": "Wanders",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -1945,7 +3514,7 @@
        "turns": 0.25
       },
       {
-       "t": 3.1,
+       "t": 3.2,
        "x": 1.2,
        "y": 0,
        "z": 5.1,
@@ -1953,12 +3522,12 @@
        "turns": 0.25
       },
       {
-       "t": 3.3,
+       "t": 3.5,
        "x": 1.2,
        "y": 0,
        "z": 5.1,
        "turn": 285,
-       "turns": 0.19999999999999973
+       "turns": 0.2999999999999998
       }
      ]
     }
@@ -1974,7 +3543,7 @@
      },
      "marks": [
       {
-       "t": 3.75,
+       "t": 4.25,
        "shift": {
         "x": 0,
         "y": 0,
@@ -1987,7 +3556,7 @@
        }
       },
       {
-       "t": 4.25,
+       "t": 4.5,
        "shift": {
         "x": 0,
         "y": 0,
@@ -1995,7 +3564,7 @@
        },
        "turned": {
         "x": 0,
-        "y": 0,
+        "y": -5,
         "z": 0
        }
       }
@@ -2005,7 +3574,17 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [
     {
      "low": {
@@ -2020,6 +3599,9 @@
      }
     }
    ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
@@ -2045,7 +3627,7 @@
       "y": 1.9,
       "z": 5.4
      },
-     "power": 0.35,
+     "power": 0.8,
      "range": 3,
      "color": {
       "x": 0.55,
@@ -2070,7 +3652,7 @@
     },
     {
      "t": 1.9,
-     "level": 0.3
+     "level": 0.42
     }
    ],
    "basket": [],
@@ -2078,17 +3660,90 @@
     {
      "who": "Bro",
      "from": 0.1,
-     "to": 3.5
+     "to": 4.2
     }
    ],
-   "runsOut": "",
-   "darkFrom": 4,
+   "runsOut": "the leaf falls shut",
+   "jolts": false,
+   "darkFrom": 4.3,
    "faces": 3
   },
   {
-   "name": "12 dragged",
-   "start": 19,
-   "end": 20.5,
+   "name": "12 shut",
+   "start": 32,
+   "end": 32.5,
+   "set": "Card",
+   "room": "",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fov": 0,
+    "fovEnd": 0,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "13 dragged",
+   "start": 32.5,
+   "end": 34,
    "set": "Night",
    "room": "Arched corridor",
    "camera": {
@@ -2145,6 +3800,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -2164,9 +3821,10 @@
      },
      "touches": [],
      "reachesFrom": 0,
-     "danger": 0,
+     "danger": 0.6,
      "mood": "Drags",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -2217,6 +3875,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -2239,6 +3899,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -2280,7 +3941,17 @@
    ],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [
     {
      "low": {
@@ -2295,6 +3966,9 @@
      }
     }
    ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
@@ -2354,38 +4028,39 @@
     }
    ],
    "runsOut": "he is dragged on",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
-   "name": "15 tied",
-   "start": 20.5,
-   "end": 22.5,
+   "name": "14 tied",
+   "start": 34,
+   "end": 35.5,
    "set": "Night",
-   "room": "Bedroom",
+   "room": "Library",
    "camera": {
     "from": {
-     "x": -0.55,
-     "y": 1.95,
-     "z": 1.75
+     "x": -1.6,
+     "y": 1.3,
+     "z": 0.95
     },
     "to": {
-     "x": 1.15,
+     "x": 0,
      "y": 1.2,
-     "z": 3.4
+     "z": 0.35
     },
     "fromEnd": {
-     "x": -0.45,
-     "y": 1.9,
-     "z": 1.85
+     "x": -1.6,
+     "y": 1.3,
+     "z": 0.95
     },
     "toEnd": {
-     "x": 1.15,
+     "x": 0,
      "y": 1.2,
-     "z": 3.4
+     "z": 0.35
     },
-    "fov": 42,
-    "fovEnd": 42,
+    "fov": 70,
+    "fovEnd": 66,
     "shake": 0,
     "roll": 0,
     "eyes": "",
@@ -2394,7 +4069,7 @@
    "cast": [
     {
      "who": "Bro",
-     "pose": "Bed",
+     "pose": "Tied",
      "holds": "",
      "holdsFrom": 0,
      "grasp": {
@@ -2417,6 +4092,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -2439,23 +4116,24 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
        "to": "camera"
       },
       {
-       "t": 0.7,
+       "t": 0.5,
        "to": "Nerd"
       }
      ],
      "marks": [
       {
        "t": 0,
-       "x": 0.92,
-       "y": 0.9,
-       "z": 3.9,
-       "turn": 180,
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "turn": 0,
        "turns": 0
       }
      ]
@@ -2484,7 +4162,9 @@
       "wraps": 0,
       "load": 0
      },
-     "reaches": "Night ropes 3",
+     "reaches": "",
+     "eats": 0,
+     "frees": "Bro",
      "rest": {
       "at": {
        "x": 0,
@@ -2502,35 +4182,25 @@
       "from": 0,
       "speed": 0
      },
-     "touches": [
-      {
-       "x": 0.02,
-       "y": 0.32,
-       "z": 0.2
-      },
-      {
-       "x": -0.12,
-       "y": 0.31,
-       "z": 0.06
-      }
-     ],
+     "touches": [],
      "reachesFrom": 0,
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
-       "to": "Bro"
+       "to": ""
       }
      ],
      "marks": [
       {
        "t": 0,
-       "x": 1.62,
+       "x": 0,
        "y": 0,
-       "z": 2.95,
-       "turn": 285,
+       "z": 0,
+       "turn": 0,
        "turns": 0
       }
      ]
@@ -2541,430 +4211,45 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [
     {
-     "points": [
-      {
-       "x": 1.34,
-       "y": 0.82,
-       "z": 3.661
-      },
-      {
-       "x": 1.323,
-       "y": 0.987,
-       "z": 3.66
-      },
-      {
-       "x": 1.302,
-       "y": 1.087,
-       "z": 3.6590000000000003
-      },
-      {
-       "x": 1.222,
-       "y": 1.143,
-       "z": 3.6550000000000002
-      },
-      {
-       "x": 1.122,
-       "y": 1.1680000000000001,
-       "z": 3.6500000000000004
-      },
-      {
-       "x": 1.0210000000000001,
-       "y": 1.187,
-       "z": 3.645
-      },
-      {
-       "x": 0.918,
-       "y": 1.193,
-       "z": 3.64
-      },
-      {
-       "x": 0.8150000000000001,
-       "y": 1.198,
-       "z": 3.6350000000000002
-      },
-      {
-       "x": 0.7160000000000001,
-       "y": 1.1760000000000002,
-       "z": 3.6300000000000003
-      },
-      {
-       "x": 0.6180000000000001,
-       "y": 1.145,
-       "z": 3.625
-      },
-      {
-       "x": 0.537,
-       "y": 1.087,
-       "z": 3.621
-      },
-      {
-       "x": 0.517,
-       "y": 0.986,
-       "z": 3.62
-      },
-      {
-       "x": 0.49900000000000005,
-       "y": 0.82,
-       "z": 3.619
-      }
-     ]
+     "t": 0,
+     "level": 2
     },
     {
-     "points": [
-      {
-       "x": 1.34,
-       "y": 0.82,
-       "z": 3.6350000000000002
-      },
-      {
-       "x": 1.323,
-       "y": 0.987,
-       "z": 3.6340000000000003
-      },
-      {
-       "x": 1.302,
-       "y": 1.087,
-       "z": 3.6330000000000005
-      },
-      {
-       "x": 1.222,
-       "y": 1.143,
-       "z": 3.6290000000000004
-      },
-      {
-       "x": 1.122,
-       "y": 1.1680000000000001,
-       "z": 3.6240000000000006
-      },
-      {
-       "x": 1.0210000000000001,
-       "y": 1.187,
-       "z": 3.619
-      },
-      {
-       "x": 0.918,
-       "y": 1.193,
-       "z": 3.6140000000000003
-      },
-      {
-       "x": 0.8150000000000001,
-       "y": 1.198,
-       "z": 3.6090000000000004
-      },
-      {
-       "x": 0.7160000000000001,
-       "y": 1.1760000000000002,
-       "z": 3.6040000000000005
-      },
-      {
-       "x": 0.6180000000000001,
-       "y": 1.145,
-       "z": 3.599
-      },
-      {
-       "x": 0.537,
-       "y": 1.087,
-       "z": 3.595
-      },
-      {
-       "x": 0.517,
-       "y": 0.986,
-       "z": 3.5940000000000003
-      },
-      {
-       "x": 0.49900000000000005,
-       "y": 0.82,
-       "z": 3.5930000000000004
-      }
-     ]
+     "t": 0.65,
+     "level": 2
     },
     {
-     "points": [
-      {
-       "x": 1.399,
-       "y": 0.82,
-       "z": 3.321
-      },
-      {
-       "x": 1.371,
-       "y": 0.983,
-       "z": 3.3230000000000004
-      },
-      {
-       "x": 1.308,
-       "y": 1.052,
-       "z": 3.327
-      },
-      {
-       "x": 1.21,
-       "y": 1.081,
-       "z": 3.333
-      },
-      {
-       "x": 1.113,
-       "y": 1.11,
-       "z": 3.338
-      },
-      {
-       "x": 1.0150000000000001,
-       "y": 1.139,
-       "z": 3.3440000000000003
-      },
-      {
-       "x": 0.916,
-       "y": 1.155,
-       "z": 3.35
-      },
-      {
-       "x": 0.8160000000000001,
-       "y": 1.138,
-       "z": 3.3560000000000003
-      },
-      {
-       "x": 0.718,
-       "y": 1.111,
-       "z": 3.362
-      },
-      {
-       "x": 0.6200000000000001,
-       "y": 1.083,
-       "z": 3.3680000000000003
-      },
-      {
-       "x": 0.522,
-       "y": 1.055,
-       "z": 3.374
-      },
-      {
-       "x": 0.461,
-       "y": 0.983,
-       "z": 3.378
-      },
-      {
-       "x": 0.43600000000000005,
-       "y": 0.82,
-       "z": 3.379
-      }
-     ]
+     "t": 0.75,
+     "level": 3.1
     },
     {
-     "points": [
-      {
-       "x": 1.399,
-       "y": 0.82,
-       "z": 3.2950000000000004
-      },
-      {
-       "x": 1.371,
-       "y": 0.983,
-       "z": 3.2970000000000006
-      },
-      {
-       "x": 1.308,
-       "y": 1.052,
-       "z": 3.301
-      },
-      {
-       "x": 1.21,
-       "y": 1.081,
-       "z": 3.3070000000000004
-      },
-      {
-       "x": 1.113,
-       "y": 1.11,
-       "z": 3.3120000000000003
-      },
-      {
-       "x": 1.0150000000000001,
-       "y": 1.139,
-       "z": 3.3180000000000005
-      },
-      {
-       "x": 0.916,
-       "y": 1.155,
-       "z": 3.3240000000000003
-      },
-      {
-       "x": 0.8160000000000001,
-       "y": 1.138,
-       "z": 3.3300000000000005
-      },
-      {
-       "x": 0.718,
-       "y": 1.111,
-       "z": 3.3360000000000003
-      },
-      {
-       "x": 0.6200000000000001,
-       "y": 1.083,
-       "z": 3.3420000000000005
-      },
-      {
-       "x": 0.522,
-       "y": 1.055,
-       "z": 3.3480000000000003
-      },
-      {
-       "x": 0.461,
-       "y": 0.983,
-       "z": 3.3520000000000003
-      },
-      {
-       "x": 0.43600000000000005,
-       "y": 0.82,
-       "z": 3.353
-      }
-     ]
-    },
-    {
-     "points": [
-      {
-       "x": 1.275,
-       "y": 0.82,
-       "z": 2.975
-      },
-      {
-       "x": 1.252,
-       "y": 0.9530000000000001,
-       "z": 2.9730000000000003
-      },
-      {
-       "x": 1.207,
-       "y": 1.002,
-       "z": 2.97
-      },
-      {
-       "x": 1.141,
-       "y": 1.03,
-       "z": 2.9650000000000003
-      },
-      {
-       "x": 1.075,
-       "y": 1.059,
-       "z": 2.9610000000000003
-      },
-      {
-       "x": 1.0050000000000001,
-       "y": 1.069,
-       "z": 2.9560000000000004
-      },
-      {
-       "x": 0.933,
-       "y": 1.069,
-       "z": 2.951
-      },
-      {
-       "x": 0.861,
-       "y": 1.069,
-       "z": 2.946
-      },
-      {
-       "x": 0.79,
-       "y": 1.068,
-       "z": 2.9410000000000003
-      },
-      {
-       "x": 0.726,
-       "y": 1.0350000000000001,
-       "z": 2.936
-      },
-      {
-       "x": 0.663,
-       "y": 1,
-       "z": 2.9320000000000004
-      },
-      {
-       "x": 0.615,
-       "y": 0.9520000000000001,
-       "z": 2.9290000000000003
-      },
-      {
-       "x": 0.589,
-       "y": 0.82,
-       "z": 2.927
-      }
-     ]
-    },
-    {
-     "points": [
-      {
-       "x": 1.125,
-       "y": 0.82,
-       "z": 2.56
-      },
-      {
-       "x": 1.111,
-       "y": 0.933,
-       "z": 2.56
-      },
-      {
-       "x": 1.097,
-       "y": 0.982,
-       "z": 2.561
-      },
-      {
-       "x": 1.069,
-       "y": 1.018,
-       "z": 2.563
-      },
-      {
-       "x": 1.0190000000000001,
-       "y": 1.0190000000000001,
-       "z": 2.5650000000000004
-      },
-      {
-       "x": 0.9690000000000001,
-       "y": 1.02,
-       "z": 2.568
-      },
-      {
-       "x": 0.919,
-       "y": 1.02,
-       "z": 2.5700000000000003
-      },
-      {
-       "x": 0.868,
-       "y": 1.021,
-       "z": 2.5730000000000004
-      },
-      {
-       "x": 0.8180000000000001,
-       "y": 1.022,
-       "z": 2.575
-      },
-      {
-       "x": 0.768,
-       "y": 1.022,
-       "z": 2.5780000000000003
-      },
-      {
-       "x": 0.7430000000000001,
-       "y": 0.982,
-       "z": 2.579
-      },
-      {
-       "x": 0.73,
-       "y": 0.934,
-       "z": 2.58
-      },
-      {
-       "x": 0.7170000000000001,
-       "y": 0.82,
-       "z": 2.58
-      }
-     ]
+     "t": 1.5,
+     "level": 3.4
     }
    ],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
      "at": {
-      "x": 0.2,
+      "x": -0.8,
       "y": 2.3,
-      "z": 2.4
+      "z": 1.6
      },
      "power": 2,
      "range": 5,
@@ -2991,80 +4276,23 @@
     {
      "who": "Bro",
      "from": 0,
-     "to": 2
+     "to": 1.5
     },
     {
      "who": "Nerd",
      "from": 0,
-     "to": 2
+     "to": 1.5
     }
    ],
-   "runsOut": "",
+   "runsOut": "he is not down yet",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 2
   },
   {
-   "name": "09 twelve",
-   "start": 22.5,
-   "end": 24.5,
-   "set": "Card",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "moves": [],
-   "props": [],
-   "sparks": [],
-   "welds": [],
-   "cords": [],
-   "grounds": [],
-   "joins": [],
-   "lights": [],
-   "hides": [],
-   "shows": [],
-   "lamps": [
-    {
-     "t": 0,
-     "level": 1
-    }
-   ],
-   "basket": [],
-   "watch": [],
-   "runsOut": "",
-   "darkFrom": 99,
-   "faces": 4
-  },
-  {
-   "name": "10 strike",
-   "start": 24.5,
-   "end": 25.5,
+   "name": "15 hours",
+   "start": 35.5,
+   "end": 38,
    "set": "Night",
    "room": "Hall",
    "camera": {
@@ -3075,7 +4303,7 @@
     },
     "to": {
      "x": 0,
-     "y": 9.4,
+     "y": 8.3,
      "z": 27
     },
     "fromEnd": {
@@ -3085,11 +4313,11 @@
     },
     "toEnd": {
      "x": 0,
-     "y": 9.4,
+     "y": 8.3,
      "z": 27
     },
-    "fov": 36,
-    "fovEnd": 33,
+    "fov": 46,
+    "fovEnd": 42,
     "shake": 0,
     "roll": 0,
     "eyes": "",
@@ -3116,11 +4344,11 @@
        "turned": {
         "x": 0,
         "y": 0,
-        "z": -354
+        "z": 0
        }
       },
       {
-       "t": 0.3,
+       "t": 0.17916666666666667,
        "shift": {
         "x": 0,
         "y": 0,
@@ -3129,11 +4357,11 @@
        "turned": {
         "x": 0,
         "y": 0,
-        "z": -354
+        "z": 75
        }
       },
       {
-       "t": 0.42,
+       "t": 0.2583333333333333,
        "shift": {
         "x": 0,
         "y": 0,
@@ -3142,7 +4370,329 @@
        "turned": {
         "x": 0,
         "y": 0,
-        "z": -360
+        "z": 150
+       }
+      },
+      {
+       "t": 0.33749999999999997,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 225
+       }
+      },
+      {
+       "t": 0.41666666666666663,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 300
+       }
+      },
+      {
+       "t": 0.49583333333333335,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 375
+       }
+      },
+      {
+       "t": 0.575,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 450
+       }
+      },
+      {
+       "t": 0.6541666666666666,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 525
+       }
+      },
+      {
+       "t": 0.7333333333333333,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 600
+       }
+      },
+      {
+       "t": 0.8124999999999999,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 675
+       }
+      },
+      {
+       "t": 0.8916666666666666,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 750
+       }
+      },
+      {
+       "t": 0.9708333333333332,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 825
+       }
+      },
+      {
+       "t": 1.0499999999999998,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 900
+       }
+      },
+      {
+       "t": 1.1291666666666667,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 975
+       }
+      },
+      {
+       "t": 1.2083333333333333,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1050
+       }
+      },
+      {
+       "t": 1.2875,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1125
+       }
+      },
+      {
+       "t": 1.3666666666666667,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1200
+       }
+      },
+      {
+       "t": 1.4458333333333333,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1275
+       }
+      },
+      {
+       "t": 1.525,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1350
+       }
+      },
+      {
+       "t": 1.6041666666666667,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1425
+       }
+      },
+      {
+       "t": 1.6833333333333333,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1500
+       }
+      },
+      {
+       "t": 1.7625,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1575
+       }
+      },
+      {
+       "t": 1.8416666666666666,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1650
+       }
+      },
+      {
+       "t": 1.9208333333333332,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1725
+       }
+      },
+      {
+       "t": 1.9999999999999998,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 1800
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hour hand",
+     "near": {
+      "x": 0,
+      "y": 9.4,
+      "z": 25
+     },
+     "marks": [
+      {
+       "t": 0,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": -150
+       }
+      },
+      {
+       "t": 2,
+       "shift": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "turned": {
+        "x": 0,
+        "y": 0,
+        "z": 0
        }
       }
      ]
@@ -3151,8 +4701,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
@@ -3169,6 +4732,23 @@
       "z": 0.5
      },
      "on": 0,
+     "off": 2,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": 0,
+      "y": 8.4,
+      "z": 22
+     },
+     "power": 7,
+     "range": 9,
+     "color": {
+      "x": 1,
+      "y": 0.25,
+      "z": 0.14
+     },
+     "on": 2,
      "off": 99,
      "hangsOn": ""
     }
@@ -3179,18 +4759,27 @@
     {
      "t": 0,
      "level": 0.6
+    },
+    {
+     "t": 2,
+     "level": 0.6
+    },
+    {
+     "t": 2.1,
+     "level": 0.35
     }
    ],
    "basket": [],
    "watch": [],
    "runsOut": "",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
    "name": "16 still",
-   "start": 25.5,
-   "end": 26.5,
+   "start": 38,
+   "end": 39,
    "set": "Night",
    "room": "Portrait gallery",
    "camera": {
@@ -3247,6 +4836,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -3269,6 +4860,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -3292,8 +4884,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [
@@ -3312,13 +4917,14 @@
    "basket": [],
    "watch": [],
    "runsOut": "he goes on breaking",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
    "name": "16 neck",
-   "start": 26.5,
-   "end": 27.5,
+   "start": 39,
+   "end": 40,
    "set": "Night",
    "room": "Portrait gallery",
    "camera": {
@@ -3375,6 +4981,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -3397,6 +5005,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -3420,8 +5029,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [
@@ -3440,13 +5062,14 @@
    "basket": [],
    "watch": [],
    "runsOut": "he goes on breaking",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
    "name": "16 ribs",
-   "start": 27.5,
-   "end": 28.5,
+   "start": 40,
+   "end": 41,
    "set": "Night",
    "room": "Portrait gallery",
    "camera": {
@@ -3503,6 +5126,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -3525,6 +5150,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -3548,8 +5174,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [
@@ -3568,13 +5207,14 @@
    "basket": [],
    "watch": [],
    "runsOut": "he goes on breaking",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
    "name": "16 snap",
-   "start": 28.5,
-   "end": 29,
+   "start": 41,
+   "end": 41.5,
    "set": "Night",
    "room": "Portrait gallery",
    "camera": {
@@ -3631,6 +5271,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -3653,6 +5295,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -3676,136 +5319,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
-   "grounds": [],
-   "joins": [],
-   "lights": [],
-   "hides": [
-    "Portrait gallery bench",
-    "Portrait gallery bench cloth",
-    "Portrait gallery flap",
-    "Skylights"
-   ],
-   "shows": [],
-   "lamps": [
-    {
-     "t": 0,
-     "level": 0
-    }
-   ],
-   "basket": [],
-   "watch": [],
-   "runsOut": "he goes on breaking",
-   "darkFrom": 99,
-   "faces": 4
-  },
-  {
-   "name": "17 jaw",
-   "start": 29,
-   "end": 30,
-   "set": "Night",
-   "room": "Portrait gallery",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 1.4,
-     "z": 3
-    },
-    "to": {
-     "x": 0,
-     "y": 1.4,
-     "z": 0
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 1.4,
-     "z": 3
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 1.4,
-     "z": 0
-    },
-    "fov": 40,
-    "fovEnd": 40,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
    },
-   "cast": [
-    {
-     "who": "Demon",
-     "pose": "Stand",
-     "holds": "",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 5.1,
-      "speed": 1
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": ""
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 0,
-       "z": 0,
-       "turn": 0,
-       "turns": 0
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "moves": [],
-   "props": [],
-   "sparks": [],
-   "welds": [],
-   "cords": [],
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [
@@ -3824,13 +5352,14 @@
    "basket": [],
    "watch": [],
    "runsOut": "he goes on breaking",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
    "name": "17 falls",
-   "start": 30,
-   "end": 30.5,
+   "start": 41.5,
+   "end": 42,
    "set": "Night",
    "room": "Portrait gallery",
    "camera": {
@@ -3887,6 +5416,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -3909,6 +5440,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -3932,8 +5464,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [
@@ -3952,13 +5497,14 @@
    "basket": [],
    "watch": [],
    "runsOut": "he goes on breaking",
+   "jolts": true,
    "darkFrom": 99,
    "faces": 4
   },
   {
    "name": "17 back",
-   "start": 30.5,
-   "end": 31.5,
+   "start": 42,
+   "end": 43,
    "set": "Night",
    "room": "Portrait gallery",
    "camera": {
@@ -4015,6 +5561,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -4037,6 +5585,7 @@
      "danger": 1,
      "mood": "Hunts",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -4068,7 +5617,17 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [
     {
      "low": {
@@ -4083,6 +5642,9 @@
      }
     }
    ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
@@ -4129,7 +5691,7 @@
    "lamps": [
     {
      "t": 0,
-     "level": 0.5
+     "level": 1
     }
    ],
    "basket": [],
@@ -4141,13 +5703,14 @@
     }
    ],
    "runsOut": "on the run",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
    "name": "18 run",
-   "start": 31.5,
-   "end": 33,
+   "start": 43,
+   "end": 44.5,
    "set": "Night",
    "room": "Portrait gallery",
    "camera": {
@@ -4204,6 +5767,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -4226,6 +5791,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -4276,6 +5842,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -4298,6 +5866,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -4356,6 +5925,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -4378,6 +5949,7 @@
      "danger": 1,
      "mood": "Hunts",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -4397,7 +5969,7 @@
        "t": 1.5,
        "x": 0.05,
        "y": 0,
-       "z": 2.4,
+       "z": 3.3,
        "turn": 0,
        "turns": 0.25
       }
@@ -4409,7 +5981,17 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [
     {
      "low": {
@@ -4424,6 +6006,9 @@
      }
     }
    ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [
     {
@@ -4470,7 +6055,7 @@
    "lamps": [
     {
      "t": 0,
-     "level": 0.9
+     "level": 1.4
     }
    ],
    "basket": [],
@@ -4487,54 +6072,55 @@
     }
    ],
    "runsOut": "on the run",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
-   "name": "19 door",
-   "start": 33,
-   "end": 36,
+   "name": "18 bro",
+   "start": 44.5,
+   "end": 45.5,
    "set": "Night",
-   "room": "Bedroom",
+   "room": "Arched corridor",
    "camera": {
     "from": {
-     "x": 0.55,
-     "y": 1.4,
-     "z": 1.5
+     "x": -0.35,
+     "y": 2.3,
+     "z": 2.6
     },
     "to": {
-     "x": 0.35,
-     "y": 0.92,
-     "z": -5.5
+     "x": 0.2,
+     "y": 1.2,
+     "z": -1
     },
     "fromEnd": {
-     "x": 0.5,
-     "y": 1.4,
-     "z": 1.3
+     "x": -0.35,
+     "y": 2.3,
+     "z": 6.1
     },
     "toEnd": {
-     "x": 0.35,
-     "y": 0.92,
-     "z": -5.5
+     "x": 0.2,
+     "y": 1.2,
+     "z": 2.6
     },
-    "fov": 43,
-    "fovEnd": 43,
-    "shake": 0.2,
+    "fov": 52,
+    "fovEnd": 52,
+    "shake": 0.8,
     "roll": 0,
     "eyes": "",
-    "isEven": false
+    "isEven": true
    },
    "cast": [
     {
-     "who": "Driver",
+     "who": "Bro",
      "pose": "Stand",
-     "holds": "Skeleton",
+     "holds": "Golden chair",
      "holdsFrom": 0,
      "grasp": {
       "at": {
-       "x": -0.2,
-       "y": 0.42,
-       "z": 0.59
+       "x": 0,
+       "y": 0.4,
+       "z": 0.6
       },
       "turned": {
        "x": 0,
@@ -4542,14 +6128,16 @@
        "z": 0
       },
       "hand": {
-       "x": 0.17,
-       "y": 0.7,
-       "z": -0.05
+       "x": 0.225,
+       "y": 0.8,
+       "z": -0.26
       },
       "wraps": 19,
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -4572,6 +6160,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -4581,195 +6170,19 @@
      "marks": [
       {
        "t": 0,
-       "x": 0.5,
-       "y": 0,
-       "z": -5.4,
-       "turn": -2.4,
-       "turns": 0
-      },
-      {
-       "t": 1.5,
        "x": 0.35,
        "y": 0,
-       "z": -1.85,
-       "turn": -2.4,
-       "turns": 0.25
-      },
-      {
-       "t": 1.8,
-       "x": 0.35,
-       "y": 0,
-       "z": -1.6,
+       "z": -0.6,
        "turn": 0,
-       "turns": 0.30000000000000004
-      }
-     ]
-    },
-    {
-     "who": "Nerd",
-     "pose": "Stand",
-     "holds": "",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": "Demon"
-      },
-      {
-       "t": 1.75,
-       "to": "Driver"
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": -1,
-       "y": 0,
-       "z": -3.1,
-       "turn": 150,
        "turns": 0
       },
       {
-       "t": 0.95,
-       "x": -1,
+       "t": 1,
+       "x": 0.35,
        "y": 0,
-       "z": -3.1,
-       "turn": 150,
-       "turns": 0.95
-      },
-      {
-       "t": 1.5,
-       "x": -0.95,
-       "y": 0,
-       "z": -2.75,
-       "turn": 120,
-       "turns": 0.55
-      }
-     ]
-    },
-    {
-     "who": "Tourist",
-     "pose": "Stand",
-     "holds": "",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "wraps": 0,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": "Demon"
-      },
-      {
-       "t": 1.75,
-       "to": "Driver"
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": 1.75,
-       "y": 0,
-       "z": -1.35,
-       "turn": 215,
-       "turns": 0
-      },
-      {
-       "t": 0.95,
-       "x": 1.75,
-       "y": 0,
-       "z": -1.35,
-       "turn": 215,
-       "turns": 0.95
-      },
-      {
-       "t": 1.4,
-       "x": 1.85,
-       "y": 0,
-       "z": -1,
-       "turn": 215,
-       "turns": 0.44999999999999996
+       "z": 3.3,
+       "turn": 0,
+       "turns": 0.25
       }
      ]
     },
@@ -4798,6 +6211,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -4820,6 +6235,209 @@
      "danger": 1,
      "mood": "Hunts",
      "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -0.2,
+       "y": 0,
+       "z": -5.4,
+       "turn": 0,
+       "turns": 0
+      },
+      {
+       "t": 1,
+       "x": -0.2,
+       "y": 0,
+       "z": -0.4,
+       "turn": 0,
+       "turns": 0.25
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [
+    {
+     "low": {
+      "x": -1.08,
+      "y": -1,
+      "z": -8.4
+     },
+     "high": {
+      "x": 1.08,
+      "y": 0.022,
+      "z": 7.7
+     }
+    }
+   ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 0.6,
+      "y": 2.2,
+      "z": 1.6
+     },
+     "power": 7,
+     "range": 7,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": "Bro"
+    },
+    {
+     "at": {
+      "x": 0.4,
+      "y": 2.2,
+      "z": 1.2
+     },
+     "power": 9,
+     "range": 6,
+     "color": {
+      "x": 1,
+      "y": 0.36,
+      "z": 0.2
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": "Demon"
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 0.6
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 1
+    }
+   ],
+   "runsOut": "on the run",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 3
+  },
+  {
+   "name": "18 hunts",
+   "start": 45.5,
+   "end": 46.5,
+   "set": "Night",
+   "room": "Portrait gallery",
+   "camera": {
+    "from": {
+     "x": -0.9,
+     "y": 2.2,
+     "z": 8.6
+    },
+    "to": {
+     "x": -0.1,
+     "y": 0.9,
+     "z": 2.5
+    },
+    "fromEnd": {
+     "x": -0.83,
+     "y": 2,
+     "z": 3.53
+    },
+    "toEnd": {
+     "x": -0.03,
+     "y": 0.83,
+     "z": -2.9
+    },
+    "fov": 54,
+    "fovEnd": 54,
+    "shake": 1.1,
+    "roll": 0,
+    "eyes": "",
+    "isEven": true
+   },
+   "cast": [
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 1,
+     "mood": "Hunts",
+     "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -4829,17 +6447,580 @@
      "marks": [
       {
        "t": 0,
-       "x": 1.6,
+       "x": 0.3,
        "y": 0,
-       "z": -16,
+       "z": 5.6,
+       "turn": 180,
+       "turns": 0
+      },
+      {
+       "t": 1,
+       "x": 0.3,
+       "y": 0,
+       "z": 0.13,
+       "turn": 180,
+       "turns": 0.25
+      }
+     ]
+    },
+    {
+     "who": "Driver",
+     "pose": "Stand",
+     "holds": "Skeleton",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": -0.2,
+       "y": 0.42,
+       "z": 0.59
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.17,
+       "y": 0.7,
+       "z": -0.05
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": ""
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -0.5,
+       "y": 0,
+       "z": 1.2,
+       "turn": 180,
+       "turns": 0
+      },
+      {
+       "t": 1,
+       "x": -0.5,
+       "y": 0,
+       "z": -3.2,
+       "turn": 180,
+       "turns": 0.25
+      }
+     ]
+    }
+   ],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [
+    {
+     "low": {
+      "x": -1.13,
+      "y": -1,
+      "z": -10.3
+     },
+     "high": {
+      "x": 1.13,
+      "y": 0.022,
+      "z": 10.3
+     }
+    }
+   ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [
+    {
+     "at": {
+      "x": 0.8,
+      "y": 2.4,
+      "z": -1.4
+     },
+     "power": 9,
+     "range": 8,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": "Driver"
+    },
+    {
+     "at": {
+      "x": 0.6,
+      "y": 2.4,
+      "z": 0.4
+     },
+     "power": 10,
+     "range": 6,
+     "color": {
+      "x": 1,
+      "y": 0.36,
+      "z": 0.2
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": "Demon"
+    }
+   ],
+   "hides": [
+    "Portrait gallery bench",
+    "Portrait gallery bench cloth",
+    "Portrait gallery flap"
+   ],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1.4
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "on the run",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 3
+  },
+  {
+   "name": "20 door",
+   "start": 46.5,
+   "end": 49,
+   "set": "Night",
+   "room": "Bedroom",
+   "camera": {
+    "from": {
+     "x": 0.35,
+     "y": 1.6,
+     "z": -0.6
+    },
+    "to": {
+     "x": 0.4,
+     "y": 1.1,
+     "z": -5.5
+    },
+    "fromEnd": {
+     "x": 0.37,
+     "y": 1.6,
+     "z": -0.68
+    },
+    "toEnd": {
+     "x": 0.4,
+     "y": 1.1,
+     "z": -5.5
+    },
+    "fov": 48,
+    "fovEnd": 47.5,
+    "shake": 0.2,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Driver",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      },
+      {
+       "t": 2.05,
+       "to": "Nerd"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 1.52,
+       "y": 0,
+       "z": -2.8,
+       "turn": 215,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Nerd",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      },
+      {
+       "t": 2.1,
+       "to": "Driver"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": -0.85,
+       "y": 0,
+       "z": -3.2,
+       "turn": 150,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Tourist",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      },
+      {
+       "t": 2.15,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.95,
+       "y": 0,
+       "z": -2.3,
+       "turn": 205,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "Golden chair",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.4,
+       "z": 0.6
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.225,
+       "y": 0.8,
+       "z": -0.26
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.1,
+       "y": 0,
+       "z": -10.4,
+       "turn": 0,
+       "turns": 0
+      },
+      {
+       "t": 1.9,
+       "x": 0.1,
+       "y": 0,
+       "z": -5.7,
+       "turn": 0,
+       "turns": 0.25
+      }
+     ]
+    },
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 1,
+     "mood": "Hunts",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "Bro"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 1.5,
+       "y": 0,
+       "z": -15,
        "turn": -4.4,
        "turns": 0
       },
       {
-       "t": 1.6,
-       "x": 0.95,
+       "t": 1.9,
+       "x": 0.85,
        "y": 0,
-       "z": -7.55,
+       "z": -6.6,
        "turn": -4.4,
        "turns": 0.25
       }
@@ -4851,16 +7032,16 @@
      "room": "Hall",
      "name": "Left",
      "opens": -2,
-     "shuts": 1.7,
-     "takes": 0.3,
+     "shuts": 1.75,
+     "takes": 0.25,
      "wide": 84
     },
     {
      "room": "Bedroom",
      "name": "Hall",
      "opens": -2,
-     "shuts": 1.7,
-     "takes": 0.3,
+     "shuts": 1.75,
+     "takes": 0.25,
      "wide": 84
     }
    ],
@@ -4868,7 +7049,17 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [
     {
      "low": {
@@ -4883,6 +7074,9 @@
      }
     }
    ],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [
     {
      "room": "Hall",
@@ -4914,7 +7108,7 @@
       "y": 2.6,
       "z": -8.5
      },
-     "power": 5,
+     "power": 6,
      "range": 7,
      "color": {
       "x": 1,
@@ -4922,11 +7116,30 @@
       "z": 0.25
      },
      "on": 0,
-     "off": 1.9,
+     "off": 1.95,
      "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": 0.5,
+      "y": 2.3,
+      "z": 1.4
+     },
+     "power": 9,
+     "range": 6,
+     "color": {
+      "x": 1,
+      "y": 0.36,
+      "z": 0.2
+     },
+     "on": 0,
+     "off": 1.95,
+     "hangsOn": "Demon"
     }
    ],
-   "hides": [],
+   "hides": [
+    "Bricked door"
+   ],
    "shows": [],
    "lamps": [
     {
@@ -4938,28 +7151,34 @@
    "watch": [
     {
      "who": "Driver",
-     "from": 0.2,
-     "to": 3
+     "from": 0,
+     "to": 2.5
     },
     {
      "who": "Nerd",
      "from": 0,
-     "to": 3
+     "to": 2.5
     },
     {
      "who": "Tourist",
      "from": 0,
-     "to": 3
+     "to": 2.5
+    },
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 1.7
     }
    ],
    "runsOut": "",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 1.5
   },
   {
-   "name": "20 black",
-   "start": 36,
-   "end": 36.75,
+   "name": "21 black",
+   "start": 49,
+   "end": 49.5,
    "set": "Card",
    "room": "",
    "camera": {
@@ -4996,8 +7215,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [],
@@ -5011,13 +7243,453 @@
    "basket": [],
    "watch": [],
    "runsOut": "",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
-   "name": "20 scream",
-   "start": 36.75,
-   "end": 37.5,
+   "name": "22 title",
+   "start": 49.5,
+   "end": 53,
+   "set": "Card",
+   "room": "",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fov": 0,
+    "fovEnd": 0,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "23 guys",
+   "start": 53,
+   "end": 56,
+   "set": "Night",
+   "room": "Bedroom",
+   "camera": {
+    "from": {
+     "x": 0.45,
+     "y": 1.5,
+     "z": -5.75
+    },
+    "to": {
+     "x": 0.5,
+     "y": 1.42,
+     "z": -9
+    },
+    "fromEnd": {
+     "x": 0.45,
+     "y": 1.5,
+     "z": -5.75
+    },
+    "toEnd": {
+     "x": 0.5,
+     "y": 1.42,
+     "z": -9
+    },
+    "fov": 58,
+    "fovEnd": 58,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [
+    {
+     "who": "Bro",
+     "pose": "Stand",
+     "holds": "Golden chair",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0.4,
+       "z": 0.6
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0.225,
+       "y": 0.8,
+       "z": -0.26
+      },
+      "wraps": 19,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 0,
+     "mood": "Stares",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 0.5,
+       "y": 0,
+       "z": -7.35,
+       "turn": 0,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "who": "Demon",
+     "pose": "Stand",
+     "holds": "",
+     "holdsFrom": 0,
+     "grasp": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "hand": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "wraps": 0,
+      "load": 0
+     },
+     "reaches": "",
+     "eats": 0,
+     "frees": "",
+     "rest": {
+      "at": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "turned": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "takes": 0
+     },
+     "reel": {
+      "from": 0,
+      "speed": 0
+     },
+     "touches": [],
+     "reachesFrom": 0,
+     "danger": 1,
+     "mood": "Wanders",
+     "crouch": 0,
+     "isHeadless": false,
+     "looks": [
+      {
+       "t": 0,
+       "to": "camera"
+      }
+     ],
+     "marks": [
+      {
+       "t": 0,
+       "x": 1.35,
+       "y": 0,
+       "z": -11.2,
+       "turn": 0,
+       "turns": 0
+      },
+      {
+       "t": 0.9,
+       "x": 1.35,
+       "y": 0,
+       "z": -11.2,
+       "turn": 0,
+       "turns": 0.25
+      },
+      {
+       "t": 2.4,
+       "x": 1.02,
+       "y": 0,
+       "z": -8.5,
+       "turn": -7,
+       "turns": 0.25
+      },
+      {
+       "t": 2.6,
+       "x": 1.02,
+       "y": 0,
+       "z": -8.5,
+       "turn": 350,
+       "turns": 0.20000000000000018
+      }
+     ]
+    }
+   ],
+   "doors": [
+    {
+     "room": "Hall",
+     "name": "Left",
+     "opens": -2,
+     "shuts": 99,
+     "takes": 0.45,
+     "wide": 84
+    },
+    {
+     "room": "Bedroom",
+     "name": "Hall",
+     "opens": -2,
+     "shuts": 99,
+     "takes": 0.45,
+     "wide": 84
+    }
+   ],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [
+    {
+     "room": "Hall",
+     "port": "Left",
+     "to": "Hall"
+    }
+   ],
+   "lights": [
+    {
+     "at": {
+      "x": 0.4,
+      "y": 2.3,
+      "z": -6.4
+     },
+     "power": 2.5,
+     "range": 4,
+     "color": {
+      "x": 1,
+      "y": 0.74,
+      "z": 0.5
+     },
+     "on": 0,
+     "off": 99,
+     "hangsOn": ""
+    },
+    {
+     "at": {
+      "x": -0.3,
+      "y": 2.3,
+      "z": 1.3
+     },
+     "power": 9,
+     "range": 5,
+     "color": {
+      "x": 1,
+      "y": 0.4,
+      "z": 0.22
+     },
+     "on": 1.7,
+     "off": 99,
+     "hangsOn": "Demon"
+    }
+   ],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [
+    {
+     "who": "Bro",
+     "from": 0,
+     "to": 3
+    }
+   ],
+   "runsOut": "it goes black before he is there",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 2
+  },
+  {
+   "name": "23 gone",
+   "start": 56,
+   "end": 57,
+   "set": "Card",
+   "room": "",
+   "camera": {
+    "from": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fromEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "toEnd": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    "fov": 0,
+    "fovEnd": 0,
+    "shake": 0,
+    "roll": 0,
+    "eyes": "",
+    "isEven": false
+   },
+   "cast": [],
+   "doors": [],
+   "moves": [],
+   "props": [],
+   "sparks": [],
+   "welds": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
+   "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
+   "joins": [],
+   "lights": [],
+   "hides": [],
+   "shows": [],
+   "lamps": [
+    {
+     "t": 0,
+     "level": 1
+    }
+   ],
+   "basket": [],
+   "watch": [],
+   "runsOut": "",
+   "jolts": false,
+   "darkFrom": 99,
+   "faces": 4
+  },
+  {
+   "name": "24 scream",
+   "start": 57,
+   "end": 57.75,
    "set": "Night",
    "room": "Portrait gallery",
    "camera": {
@@ -5074,6 +7746,8 @@
       "load": 0
      },
      "reaches": "",
+     "eats": 0,
+     "frees": "",
      "rest": {
       "at": {
        "x": 0,
@@ -5096,6 +7770,7 @@
      "danger": 0,
      "mood": "Stares",
      "crouch": 0,
+     "isHeadless": false,
      "looks": [
       {
        "t": 0,
@@ -5119,8 +7794,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [
@@ -5139,13 +7827,14 @@
    "basket": [],
    "watch": [],
    "runsOut": "he goes on breaking",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   },
   {
-   "name": "21 title",
-   "start": 37.5,
-   "end": 41,
+   "name": "24 end",
+   "start": 57.75,
+   "end": 58.5,
    "set": "Card",
    "room": "",
    "camera": {
@@ -5182,8 +7871,21 @@
    "props": [],
    "sparks": [],
    "welds": [],
-   "cords": [],
+   "dream": {
+    "isOn": false,
+    "from": {},
+    "to": {}
+   },
+   "roof": [],
+   "tilt": [],
+   "feels": 0,
+   "grabs": 0,
+   "worn": [],
+   "mime": "",
    "grounds": [],
+   "sells": "",
+   "sellsAt": 0,
+   "rats": [],
    "joins": [],
    "lights": [],
    "hides": [],
@@ -5197,337 +7899,37 @@
    "basket": [],
    "watch": [],
    "runsOut": "",
-   "darkFrom": 99,
-   "faces": 4
-  },
-  {
-   "name": "22 dynamite",
-   "start": 41,
-   "end": 44,
-   "set": "Night",
-   "room": "Hall",
-   "camera": {
-    "from": {
-     "x": 1.12,
-     "y": 1.42,
-     "z": 1.02
-    },
-    "to": {
-     "x": -1.2,
-     "y": 1.3,
-     "z": 0.8
-    },
-    "fromEnd": {
-     "x": 1.12,
-     "y": 1.42,
-     "z": 1.02
-    },
-    "toEnd": {
-     "x": -1.2,
-     "y": 1.3,
-     "z": 0.8
-    },
-    "fov": 48,
-    "fovEnd": 48,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [
-    {
-     "who": "Bro",
-     "pose": "Stand",
-     "holds": "Golden chair",
-     "holdsFrom": 0,
-     "grasp": {
-      "at": {
-       "x": 0,
-       "y": 0.4,
-       "z": 0.6
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "hand": {
-       "x": 0.225,
-       "y": 0.8,
-       "z": -0.26
-      },
-      "wraps": 19,
-      "load": 0
-     },
-     "reaches": "",
-     "rest": {
-      "at": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "turned": {
-       "x": 0,
-       "y": 0,
-       "z": 0
-      },
-      "takes": 0
-     },
-     "reel": {
-      "from": 0,
-      "speed": 0
-     },
-     "touches": [],
-     "reachesFrom": 0,
-     "danger": 0,
-     "mood": "Stares",
-     "crouch": 0,
-     "looks": [
-      {
-       "t": 0,
-       "to": ""
-      },
-      {
-       "t": 0.6,
-       "to": "camera"
-      },
-      {
-       "t": 2.2,
-       "to": "up"
-      }
-     ],
-     "marks": [
-      {
-       "t": 0,
-       "x": -1.55,
-       "y": 0,
-       "z": 1.45,
-       "turn": 185,
-       "turns": 0
-      },
-      {
-       "t": 0.3,
-       "x": -1.55,
-       "y": 0,
-       "z": 1.45,
-       "turn": 185,
-       "turns": 0.3
-      },
-      {
-       "t": 0.75,
-       "x": -1.55,
-       "y": 0,
-       "z": 1.45,
-       "turn": 88,
-       "turns": 0.45
-      }
-     ]
-    }
-   ],
-   "doors": [],
-   "moves": [],
-   "props": [],
-   "sparks": [
-    {
-     "at": {
-      "x": 0.34,
-      "y": 1.23,
-      "z": 0.47
-     },
-     "atEnd": {
-      "x": 0.34,
-      "y": 1.23,
-      "z": 0.47
-     },
-     "way": {
-      "x": 0.5,
-      "y": 0.6,
-      "z": 0.6
-     },
-     "speed": 0.9,
-     "lasts": 0.3,
-     "count": 16,
-     "on": 0,
-     "off": 99
-    }
-   ],
-   "welds": [],
-   "cords": [],
-   "grounds": [],
-   "joins": [],
-   "lights": [
-    {
-     "at": {
-      "x": 0.45,
-      "y": 1.35,
-      "z": 0.8
-     },
-     "power": 2.5,
-     "range": 2.5,
-     "color": {
-      "x": 1,
-      "y": 0.6,
-      "z": 0.25
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
-    },
-    {
-     "at": {
-      "x": -0.3,
-      "y": 2.3,
-      "z": 2.6
-     },
-     "power": 3,
-     "range": 5,
-     "color": {
-      "x": 1,
-      "y": 0.74,
-      "z": 0.5
-     },
-     "on": 0,
-     "off": 99,
-     "hangsOn": ""
-    },
-    {
-     "at": {
-      "x": 0,
-      "y": 1.6,
-      "z": 0.9
-     },
-     "power": 40,
-     "range": 26,
-     "color": {
-      "x": 1,
-      "y": 0.74,
-      "z": 0.42
-     },
-     "on": 2.9,
-     "off": 99,
-     "hangsOn": ""
-    }
-   ],
-   "hides": [],
-   "shows": [
-    "Great door bundle"
-   ],
-   "lamps": [
-    {
-     "t": 0,
-     "level": 0.6
-    }
-   ],
-   "basket": [],
-   "watch": [
-    {
-     "who": "Bro",
-     "from": 0.75,
-     "to": 3
-    }
-   ],
-   "runsOut": "the fuse burns, and the cut is the bang",
-   "darkFrom": 99,
-   "faces": 2
-  },
-  {
-   "name": "23 end",
-   "start": 44,
-   "end": 45,
-   "set": "Card",
-   "room": "",
-   "camera": {
-    "from": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "to": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fromEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    "toEnd": {
-     "x": 0,
-     "y": 0,
-     "z": 1
-    },
-    "fov": 0,
-    "fovEnd": 0,
-    "shake": 0,
-    "roll": 0,
-    "eyes": "",
-    "isEven": false
-   },
-   "cast": [],
-   "doors": [],
-   "moves": [],
-   "props": [],
-   "sparks": [],
-   "welds": [],
-   "cords": [],
-   "grounds": [],
-   "joins": [],
-   "lights": [],
-   "hides": [],
-   "shows": [],
-   "lamps": [
-    {
-     "t": 0,
-     "level": 1
-    }
-   ],
-   "basket": [],
-   "watch": [],
-   "runsOut": "",
+   "jolts": false,
    "darkFrom": 99,
    "faces": 4
   }
  ],
  "lines": [
   {
-   "shot": "08 gerald",
-   "start": 12.2,
+   "shot": "09 gerald",
+   "start": 7.8,
    "who": "Gerald",
-   "text": "I know whose this was.",
-   "stays": 2
+   "text": "One night, I booked. One.",
+   "stays": 2.4
   },
   {
-   "shot": "11 cupboard",
-   "start": 15,
+   "shot": "12 cupboard",
+   "start": 28,
    "who": "Bro",
    "text": "Room for two?",
    "stays": 1.5
   },
   {
-   "shot": "22 dynamite",
-   "start": 41.9,
+   "shot": "23 guys",
+   "start": 53.8,
    "who": "Bro",
    "text": "Guys?",
-   "stays": 1.5
+   "stays": 1.4
   }
  ],
  "cards": [
   {
-   "name": "05 loot",
-   "rows": [
-    "Loot everything."
-   ]
-  },
-  {
-   "name": "09 twelve",
-   "rows": [
-    "Back by",
-    "midnight."
-   ]
-  },
-  {
-   "name": "21 title",
+   "name": "22 title",
    "rows": [
     "Co-op horror",
     "1 to 4 players"

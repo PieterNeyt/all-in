@@ -22,7 +22,7 @@ public class DemonGait
     // How much of a step is before him, how far his hips may sink for it in legs, and how high a heel then comes at most.
     const float Before = 0.4f, Sinks = 0.02f, HeelMost = 72f, SinksMost = 0.13f;
     // How far he hangs into it when he drags somebody.
-    const float Hauls = 15f;
+    const float Hauls = 15f, Askew = 12f;
     public static readonly Quaternion ChestLies = Quaternion.Euler(5f, 0f, 0f);
 
     // The points of his toes and of his claws, from the ankle and from the wrist: on those he turns when he leaves the floor. And how a foot lies when toes and heel both touch.
@@ -63,6 +63,8 @@ public class DemonGait
     public DemonGait(Walker walker, int seed) => (this.walker, chest, chance) = (walker, walker.Body.Find("Chest"), new System.Random(seed));
 
     public float Breath => breath;
+    readonly DemonPoses poses = new DemonPoses();
+    float headSpeed;
     // The ankle of whoever he drags.
     public Vector3 Held;
 
@@ -73,7 +75,7 @@ public class DemonGait
     // Somebody who is put elsewhere does not walk there.
     public void Forget() => isPlaced = false;
 
-    public void Show(float delta, float danger, Vector3 speed, Vector3 lookAt, HunterMood mood)
+    public void Show(float delta, float danger, Vector3 speed, Vector3 lookAt, HunterMood mood, in DemonAct act = default)
     {
         Vector3 place = walker.transform.position;
         Quaternion tilted = walker.transform.rotation;
@@ -98,9 +100,10 @@ public class DemonGait
         // Whoever waits for you does not even breathe.
         if (mood != HunterMood.Waits && mood != HunterMood.Stares) seconds += delta;
         moves.Mix(danger, Mathf.SmoothStep(0f, 1f, runs), Mathf.SmoothStep(0f, 1f, still), four);
+        poses.Step(delta, act, danger, heading, going, turning, place, leg, arm);
 
         Step(delta, place, heading, ahead, pace, leg, arm, four, wild, limp, danger);
-        Twitch(delta, wild, mood);
+        Twitch(delta, danger, wild, mood);
         breath += delta / Mathf.Lerp(4.6f, isHunting ? 0.9f : 2.1f, danger);
 
         // His arms hang: the upper arm follows the legs, the lower one the upper one, the hand comes last.
@@ -115,21 +118,23 @@ public class DemonGait
 
         Vector3 hips = moves.Three(clock, seconds, DemonMoves.Hips) * leg, body = moves.Three(clock, seconds, DemonMoves.Body);
         // The faster he goes the further he hangs over.
-        Quaternion upright = Quaternion.Euler(body.x + Mathf.Max(0f, pace - 1.5f) * Mathf.Lerp(1f, 3.5f, wild) + twitch.x + Hauls * pull * (1f + 0.25f * Mathf.Abs(upper)), body.y + twitch.y + ChestTurns * upper + 14f * pull, body.z + twitch.z - 2.5f * over);
+        // At eleven the long arm hangs from him like a sack, most when he stands on that side.
+        float askew = Mathf.Clamp01(DemonHalf.Left(danger) - DemonHalf.Right(danger)), pulls = askew * (Askew - 3f * over);
+        Quaternion upright = Quaternion.Euler(body.x + Mathf.Max(0f, pace - 1.5f) * Mathf.Lerp(1f, 3.5f, wild) + twitch.x + poses.Bow + Hauls * pull * (1f + 0.25f * Mathf.Abs(upper)), body.y + twitch.y + poses.Twist - 6f * askew + ChestTurns * upper + 14f * pull, body.z + twitch.z + poses.Aside + pulls - 2.5f * over);
         // Upright and half round, otherwise his own back hides his face.
         round = Mathf.MoveTowards(round, mood == HunterMood.Drags && Vector3.Dot(lookAt - place, heading * Vector3.forward) < 0f ? 1f : 0f, delta * 2.5f);
         upright = Quaternion.Slerp(upright, Quaternion.Euler(-6f, 62f, 0f), Mathf.SmoothStep(0f, 1f, round));
         // His back folds when the feet come under him and stretches when they push off.
-        Quaternion fallen = Quaternion.Euler(FourLies + (moves.Gallop(clock, DemonMoves.Body) - WolfLower) * FourFolds, 0f, 5f * Mathf.Sin(clock * 2f * Mathf.PI + 1f));
+        Quaternion fallen = Quaternion.Euler(0f, 0f, poses.Bank) * Quaternion.Euler(poses.Lean + FourLies + (moves.Gallop(clock, DemonMoves.Body) - WolfLower) * FourFolds, 0f, 5f * Mathf.Sin(clock * 2f * Mathf.PI + 1f));
         hips = Vector3.Lerp(hips, new Vector3(0f, leg * (0.7f + 0.6f * (moves.Gallop(clock, DemonMoves.Hips + 1) - 1f)), 0f), four);
-        hips += new Vector3(HipsOver * over, -0.05f * pull, -0.1f * pull) * (leg * loose);
+        hips += new Vector3(HipsOver * over + 0.05f * askew, -0.05f * pull - poses.Sink, -0.1f * pull - poses.Back) * (leg * loose);
         // The hips go with the legs, the chest against them.
-        Quaternion whole = Quaternion.Slerp(upright, fallen, four), pelvis = Quaternion.Slerp(whole, Quaternion.Euler(body.x * 0.5f, -HipsTurn * upper, 3.5f * over), loose * (1f - Mathf.SmoothStep(0f, 1f, round)));
+        Quaternion whole = Quaternion.Slerp(upright, fallen, four), pelvis = Quaternion.Slerp(whole, Quaternion.Euler(body.x * 0.5f + poses.Bow * 0.4f, poses.Twist * 0.3f - HipsTurn * upper, 3.5f * over + poses.Aside * 0.4f - pulls * 0.3f), loose * (1f - Mathf.SmoothStep(0f, 1f, round)));
         Stand(place, heading, hips, pelvis, leg, four, delta);
         Bend(Quaternion.Inverse(pelvis) * whole);
 
         Look(delta, heading, lookAt, wild, Mathf.Clamp01(pace / 0.8f), mood);
-        for (int i = 0; i < 2; i++) Hand(i, heading, place, arm, danger, wild, four, mood);
+        for (int i = 0; i < 2; i++) Hand(i, delta, heading, place, Long(walker.Arms[i]), i == 0 ? DemonHalf.Left(danger) : DemonHalf.Right(danger), wild, four, mood);
         walker.transform.rotation = tilted;
     }
 
@@ -143,7 +148,8 @@ public class DemonGait
         }
         bool isLow = mayBeLow && speed.magnitude > RunsLow;
         for (int i = 0; i < 2; i++) (hands[i].At, hands[i].Through, hands[i].Turn, hands[i].Pitch) = (Ground(place + heading * new Vector3(Side(i) * 0.24f, 0f, 0.66f)), 1f, ahead, -74f);
-        (head, going, low, turned, turning, steep) = (heading, speed, isLow ? 1f : 0f, ahead, 0f, 0f);
+        (head, headSpeed, going, low, turned, turning, steep) = (heading, 0f, speed, isLow ? 1f : 0f, ahead, 0f, 0f);
+        poses.Forget(speed);
         (isPlaced, wasGoing) = (true, false);
     }
 
@@ -297,14 +303,15 @@ public class DemonGait
     static float Arc(float t) { float half = (2f * t - 1f) * (2f * t - 1f); return 1f - half * half; }
 
     // Something in him pulls the wrong string.
-    void Twitch(float delta, float wild, HunterMood mood)
+    void Twitch(float delta, float danger, float wild, HunterMood mood)
     {
         pulled = Vector3.Lerp(pulled, Vector3.zero, 1f - Mathf.Exp(-TwitchEnds * delta));
         twitch = Vector3.Lerp(twitch, pulled, 1f - Mathf.Exp(-TwitchBegins * delta));
         untilTwitch -= delta;
         if (untilTwitch > 0f) return;
         // Whoever waits for you does not move at all.
-        float much = mood == HunterMood.Waits || mood == HunterMood.Stares ? 0f : wild;
+        // A little already while he still is the host.
+        float much = mood == HunterMood.Waits || mood == HunterMood.Stares ? 0f : Mathf.Max(wild, Mathf.Min(danger, DemonHalf.Faults));
         pulled += new Vector3(Between(-5f, 9f), Between(-16f, 16f), Between(-11f, 11f)) * much;
         untilTwitch = Between(0.12f, Mathf.Lerp(3f, 0.9f, wild));
     }
@@ -324,11 +331,15 @@ public class DemonGait
         float around = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, most = mood == HunterMood.Drags ? 168f : 80f;
         if (mood == HunterMood.Drags && around < -90f) around += 360f;
         float aside = Mathf.Clamp(around, -most, most), up = Mathf.Clamp(Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg, -45f, 40f);
-        head = Quaternion.RotateTowards(head, heading * Quaternion.Euler(-up, aside, 0f), delta * Mathf.Lerp(160f, 540f, wild));
-        walker.Head.rotation = head * Quaternion.Euler(moves.At(clock, seconds, DemonMoves.Head) * Nods, 0f, tilt + moves.At(clock, seconds, DemonMoves.Head + 2) * Nods);
+        Quaternion aim = heading * Quaternion.Slerp(Quaternion.Euler(-up, aside, 0f), Quaternion.Euler(poses.Head.x, poses.Head.y, 0f), poses.HeadMuch);
+        // It gets going and comes to rest, like anything with a skull in it.
+        float quickest = Mathf.Lerp(200f, 640f, wild) * poses.HeadQuick;
+        headSpeed = Mathf.Min(Mathf.MoveTowards(headSpeed, quickest, quickest * 6f * delta), Quaternion.Angle(head, aim) * 9f);
+        head = Quaternion.RotateTowards(head, aim, delta * headSpeed);
+        walker.Head.rotation = head * Quaternion.Euler(moves.At(clock, seconds, DemonMoves.Head) * Nods, 0f, tilt * (1f - poses.HeadMuch) + poses.Head.z + moves.At(clock, seconds, DemonMoves.Head + 2) * Nods);
     }
 
-    void Hand(int i, Quaternion heading, Vector3 place, float arm, float danger, float wild, float four, HunterMood mood)
+    void Hand(int i, float delta, Quaternion heading, Vector3 place, float arm, float danger, float wild, float four, HunterMood mood)
     {
         Walker.Limb limb = walker.Arms[i];
         Vector3 shoulder = limb.Upper.position;
@@ -347,6 +358,8 @@ public class DemonGait
         at.y = Mathf.Max(at.y, Mathf.Min(place.y + HandLow, shoulder.y - arm * 0.3f));
         Vector3 bend = heading * (moves.Three(clock, seconds, DemonMoves.Elbows + 3 * i) + new Vector3(side * 0.06f, 0f, -0.12f));
         bend = Vector3.Lerp(bend, elbow, hangs);
+        float does = poses.Hand(i, delta, walker, chest, arm, danger, at, ref bend, out Quaternion turned) * (1f - four);
+        at = Vector3.Lerp(at, poses.Reached(i), 1f - four);
         Quaternion? holds = null;
         if (mood == HunterMood.Drags && i == 1)
         {
@@ -367,6 +380,7 @@ public class DemonGait
         limb.Reach(at, bend, heading * Vector3.forward);
         Gait.Hinge(limb, Vector3.Slerp(Vector3.Cross(at - shoulder, bend).normalized, heading * Vector3.right, four));
         Quaternion open = limb.Lower.rotation * Quaternion.Euler(Mathf.Lerp(-3f, -16f, wild), side * Mathf.Lerp(-8f, -20f, wild), side * 6f * wild) * Quaternion.Euler(hangs * (-side * wrist * 18f + 6f), hangs * side * 8f, 0f);
+        if (does > 0f) open = Quaternion.Slerp(open, DemonPoses.Wrist(limb.Lower.rotation, turned), does);
         limb.End.rotation = Quaternion.Slerp(holds ?? open, Quaternion.Euler(paw.Pitch, paw.Turn, 0f), four * 2f);
     }
 }

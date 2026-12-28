@@ -65,9 +65,6 @@ public class LibraryThings : Post<LibraryThingsState, LibraryTouch>, IHandled
 
     public void LetGo(int handle) { }
 
-    // As with Post.Me: the old castle has no Crew.
-    static Player[] Bodies => Crew.Now != null ? Crew.Now.Bodies : Stage.Bodies;
-
     public void Use(int handle)
     {
         if (PromptOf(handle) == "") return;
@@ -79,8 +76,7 @@ public class LibraryThings : Post<LibraryThingsState, LibraryTouch>, IHandled
     protected override void Judge(LibraryTouch ask, int body)
     {
         if (ask.Which == CaseHandle) State.IsOpen = true;
-        // The body of a guest does not stand here when the library does not.
-        else if (ask.Which == LadderHandle) Push(Crew.Now != null ? House.Now.World(Crew.Now.At(body)) : Bodies[body].transform.position);
+        else if (ask.Which == LadderHandle) Push(House.Now.World(Crew.Now.At(body)));
         else State.Fallen |= 1 << ask.Which - FirstBook;
         Changed();
     }
@@ -137,7 +133,7 @@ public class LibraryThings : Post<LibraryThingsState, LibraryTouch>, IHandled
     {
         if (isLoose == isMoving) return;
         isLoose = isMoving;
-        foreach (Player body in Bodies)
+        foreach (Player body in Crew.Now.Bodies)
             if (body.TryGetComponent(out CharacterController person) && person.enabled) Physics.IgnoreCollision(solid, person, isMoving);
     }
 

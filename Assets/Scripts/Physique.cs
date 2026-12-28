@@ -10,6 +10,8 @@ public class Physique
     public readonly float Radius, Waist;
     // In kilos: who drags whom along at the chain.
     public readonly float Mass;
+    // Of the steps: the big one sounds lower than the small one.
+    public float Pitch => Mathf.Pow(70f / Mass, 0.2f);
     // Pushes heavy things out of the way.
     public readonly bool IsStrong;
 

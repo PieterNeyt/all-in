@@ -133,10 +133,10 @@ public static class DemonGore
 
     // ---- Loose things. DemonSlime, DemonSplash and DemonDrops move them.
 
-    public static Sculpt Slime()
+    public static Sculpt Slime(int threads)
     {
         var sculpt = new Sculpt();
-        int all = DemonMouth.Threads.Length + DemonSlime.Drops, rows = DemonSlime.Rows, around = DemonSlime.Around;
+        int all = threads + DemonSlime.Drops, rows = DemonSlime.Rows, around = DemonSlime.Around;
         for (int i = 0; i < all; i++)
         {
             int first = sculpt.Count;

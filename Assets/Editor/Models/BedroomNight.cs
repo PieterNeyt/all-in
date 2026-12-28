@@ -1,10 +1,10 @@
 using System.Linq;
 using UnityEngine;
 
-// What the nights add to the bedroom: places where the key can lie, the ropes on the bed, the scratches inside the door and the stains on the blanket.
+// What the nights add to the bedroom: places where the key can lie, the scratches inside the door and the stains on the blanket.
 public static partial class Bedroom
 {
-    static readonly Paint Rope = Paint.Of("#8a7a5a", 0.05f).With(Pattern.Cloth, "#4c4029", 0.6f), RopeEnd = Paint.Of("#a0906c", 0.02f), Splinter = Paint.Of("#9b7b57", 0.05f), Gouge = Paint.Of("#1a100a", 0.05f), OldBlood = Paint.Of("#2a0d0b", 0.1f);
+    static readonly Paint Rope = Paint.Of("#8a7a5a", 0.05f).With(Pattern.Cloth, "#4c4029", 0.6f), Splinter = Paint.Of("#9b7b57", 0.05f), Gouge = Paint.Of("#1a100a", 0.05f), OldBlood = Paint.Of("#2a0d0b", 0.1f);
 
     public static GameObject[] NightThings() => new[]
     {
@@ -22,11 +22,36 @@ public static partial class Bedroom
         // In the apron of the writing desk, in the turned desk's own places: the front looks along +z there, so along -z here.
         Single("Night desk drawer", m => m.Part("Drawer", null, Vector3.zero, Drawer(0.27f, 0.043f, 0.3f, Painted.Times(1.15f), Lying))),
         Single("Night box", m => m.Part("Box", null, Vector3.zero, Box())),
-        // By number of the body, as thick as each of them is on the chest, the belly, the knees and the shins.
-        Single("Night ropes 0", m => BedRopes.Add(m, 0, Rope, RopeEnd)),
-        Single("Night ropes 1", m => BedRopes.Add(m, 1, Rope, RopeEnd)),
-        Single("Night ropes 2", m => BedRopes.Add(m, 2, Rope, RopeEnd)),
-        Single("Night ropes 3", m => BedRopes.Add(m, 3, Rope, RopeEnd)),
+        Single("Night pillow", m =>
+        {
+            Sculpt s = Pillow(false);
+            for (int i = 0; i < s.Count; i++) s.Points[i] *= 0.5f;
+            m.Part("Pillow", null, Vector3.zero, s);
+        }),
+        // Hangs on its left side, before a hole that nobody filled. Looks along +z.
+        Single("Night painting", m =>
+        {
+            var hole = new Sculpt();
+            Flat(hole, Hollow, Vector3.forward, V(-0.17f, -0.2f, 0.004f), V(0.15f, -0.23f, 0.004f), V(0.18f, 0.17f, 0.004f), V(-0.14f, 0.21f, 0.004f));
+            m.Part("Hole", null, Vector3.zero, hole);
+            m.Part("Frame", null, V(-0.25f, 0f, 0.02f), Painting(), Quaternion.Euler(0f, 0f, 2f));
+        }),
+        // Somebody mended the floor with three boards, and the middle one was never nailed down.
+        Single("Night planks", m =>
+        {
+            var s = new Sculpt();
+            Flat(s, Hollow, Vector3.up, V(-0.12f, 0.004f, -0.33f), V(-0.12f, 0.004f, 0.33f), V(0.12f, 0.004f, 0.33f), V(0.12f, 0.004f, -0.33f));
+            foreach (float side in Sides)
+            {
+                s.Box(Plank.Times(0.9f + 0.1f * side), V(side * 0.19f, 0.013f, side * 0.02f), V(0.088f, 0.011f, 0.38f), 0.004f, Quaternion.Euler(0f, side * 0.8f, 0f), 1);
+                foreach (float end in Sides) s.Lathe(Castle.Iron, V(side * 0.19f, 0.023f, end * 0.32f), Vector3.up, 8, H(0.009f, 0f), H(0.006f, 0.004f), H(0f, 0.005f));
+            }
+            m.Part("Floor", null, Vector3.zero, s);
+            var loose = new Sculpt();
+            loose.Box(Plank.Times(1.2f), V(0f, 0.018f, 0.35f), V(0.09f, 0.011f, 0.36f), 0.004f, Quaternion.Euler(-0.8f, 1.5f, 0f), 1);
+            m.Part("Loose", null, V(0f, 0f, -0.35f), loose);
+        }),
+
         Single("Night scratches", m => m.Part("Scratches", null, Vector3.zero, Scratches())),
         Single(BricksName, m => m.Part("Bricks", null, Vector3.zero, Bricks())),
     };
@@ -41,6 +66,27 @@ public static partial class Bedroom
         s.Box(inside, V(0f, -0.006f, deep), V(half - 0.01f, high - 0.012f, 0.006f), 0.002f, null, 1);
         s.Box(inside, V(0f, 0.006f - high, deep / 2f), V(half - 0.01f, 0.005f, deep / 2f), 0.002f, null, 1);
         s.Lathe(Brass, V(0f, 0f, -0.009f), Vector3.back, 10, H(0.009f, 0f), H(0.007f, 0.01f), H(0.016f, 0.018f), H(0.014f, 0.027f), H(0f, 0.031f));
+        return s;
+    }
+
+    // The castle at night, by somebody who could not leave it. Hinge at x 0.
+    static Sculpt Painting()
+    {
+        var s = new Sculpt();
+        const float wide = 0.5f, half = 0.32f, edge = 0.03f;
+        foreach (float side in Sides)
+        {
+            s.Box(OldGold, V(wide / 2f, side * (half - edge), 0f), V(wide / 2f, edge, 0.018f), 0.008f, null, 2);
+            s.Box(OldGold, V(wide / 2f + side * (wide / 2f - edge), 0f, 0f), V(edge, half, 0.018f), 0.008f, null, 2);
+        }
+        s.Box(Night.Times(0.5f), V(wide / 2f, 0f, -0.004f), V(wide / 2f - edge, half - edge, 0.006f), 0.002f, null, 1);
+        s.Lathe(Linen, V(0.34f, 0.15f, 0.002f), Vector3.forward, 24, H(0.05f, 0f), H(0.048f, 0.002f), H(0f, 0.0025f));
+        foreach ((float x, float w, float top) in new[] { (0.13f, 0.035f, 0.1f), (0.22f, 0.06f, 0f), (0.31f, 0.03f, 0.05f), (0.39f, 0.04f, -0.06f) })
+        {
+            s.Box(Hollow, V(x, (top - 0.28f) / 2f, 0.004f), V(w, (top + 0.28f) / 2f, 0.003f), 0.001f, null, 1);
+            Flat(s, Hollow, Vector3.forward, V(x - w - 0.008f, top, 0.0075f), V(x + w + 0.008f, top, 0.0075f), V(x, top + w * 2.4f, 0.0075f));
+        }
+        s.Box(Flame, V(0.22f, -0.08f, 0.0075f), V(0.007f, 0.012f, 0.001f), 0.0005f, null, 1);
         return s;
     }
 

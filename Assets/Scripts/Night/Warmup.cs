@@ -185,13 +185,13 @@ public class Warmup : MonoBehaviour
 
     void DrawGoggles()
     {
-        var green = new GameObject("Goggles").AddComponent<UnityEngine.Rendering.Volume>();
-        green.transform.SetParent(transform, false);
-        (green.isGlobal, green.priority, green.sharedProfile) = (true, 1000f, Tools.Now.Green);
+        var thermal = new GameObject("Goggles").AddComponent<UnityEngine.Rendering.Volume>();
+        thermal.transform.SetParent(transform, false);
+        (thermal.isGlobal, thermal.priority, thermal.sharedProfile) = (true, 1000f, Tools.Now.Thermal);
         Room home = House.Now.Rooms[NightRing.Bedroom];
         Vector3 middle = home.transform.TransformPoint(home.Bounds.center);
         Draw(middle, middle + Vector3.forward, true);
-        green.enabled = false;
+        thermal.enabled = false;
     }
 
     void Draw(Vector3 from, Vector3 to, bool hasShadows)

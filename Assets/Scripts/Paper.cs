@@ -40,7 +40,8 @@ public static class Paper
         RectTransform card = Block("Card", parent, Vector2.zero, size, Sheet).rectTransform;
         Block("Line", card, Vector2.zero, size - Vector2.one * 18f, Edge);
         Block("Inside", card, Vector2.zero, size - Vector2.one * 21f, Sheet);
-        Write(card, title, 40, new Vector2(0f, size.y / 2f - 46f), new Vector2(size.x - 60f, 50f), TextAnchor.MiddleCenter, Red).font = Fonts.Title;
+        // A space of this letter is hardly there.
+        Write(card, title.Replace(" ", "  "), 40, new Vector2(0f, size.y / 2f - 46f), new Vector2(size.x - 60f, 50f), TextAnchor.MiddleCenter, Red).font = Fonts.Title;
         Block("Rule", card, new Vector2(0f, size.y / 2f - 76f), new Vector2(120f, 2f), Red);
         return card;
     }

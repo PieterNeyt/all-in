@@ -24,6 +24,10 @@ public static class DiningPortal
     {
         var model = new Model("Dining doors");
         model.Part("Portal", null, Vector3.zero, Portal());
+        // Loose: in the nights it leads to another room each time.
+        var name = new Sculpt();
+        Write(name, "DINING HALL", V(0f, 3.46f, 0.03f - TableOut), 0.14f);
+        model.Part("Name", null, Vector3.zero, name);
         model.Part("Guests", null, Vector3.zero, Guests());
         // The leaves turn on their front edge, into the great hall.
         foreach (float side in Sides) model.Part(side < 0f ? "Leaf L" : "Leaf R", null, V(side * Half, 0f, LeafIn), Leaf(side));
@@ -96,7 +100,6 @@ public static class DiningPortal
         s.Box(StoneDeep, V(0f, High + 0.23f, 0.24f), V(1.5f, 0.224f, 0.25f), 0.004f, null, 1);
         s.Box(Stone, V(0f, (High + 0.01f + Table - 0.04f) / 2f, -TableOut / 2f + 0.03f), V(Jamb + 0.01f, (Table - 0.05f - High) / 2f, TableOut / 2f), 0.015f);
         s.Box(StoneDeep, V(0f, Table - 0.02f, -TableOut / 2f + 0.02f), V(Jamb + 0.015f, 0.02f, TableOut / 2f + 0.025f), 0.012f);
-        Write(s, "DINING HALL", V(0f, 3.46f, 0.03f - TableOut), 0.14f);
         return s;
     }
 

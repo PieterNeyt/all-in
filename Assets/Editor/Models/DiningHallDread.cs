@@ -168,7 +168,7 @@ public static partial class DiningHall
             Vector3 middle = At(r, 4) + Vector3.up * 0.006f;
             Flat(s, CarpetGold.Times(0.6f + 0.4f * Own(middle, 32)), Vector3.up, middle + V(0f, 0f, -0.42f), middle + V(0.33f, 0f, 0f), middle + V(0f, 0f, 0.42f), middle + V(-0.33f, 0f, 0f));
         }
-        foreach ((float x, float z, float size) in new[] { (0.75f, -13.1f, 0.3f), (-0.95f, -11.2f, 0.22f), (0.3f, -9.3f, 0.34f), (-0.4f, -14.2f, 0.2f) }) Filth.Stain(s, Black, TopAt(0.0205f), x, z, 0f, size, size * 0.6f);
+        foreach ((float x, float z, float size) in new[] { (0.75f, -13.1f, 0.3f), (0.3f, -9.3f, 0.34f) }) Filth.Stain(s, Black, TopAt(0.0205f), x, z, 0f, size, size * 0.6f);
         Filth.Stain(s, DryBlood, TopAt(0.0215f), 2.75f, -9.75f, 0f, 0.55f, 0.45f);
         Dragged.Trail(s, 0.36f, _ => 0.022f, H(2.8f, -9.9f), H(2.85f, -11.4f), H(4.3f, -12.6f), H(6.35f, -13.4f));
         // Under the others it still drips.

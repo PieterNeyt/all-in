@@ -106,9 +106,9 @@ public static class ChairRoom
         Lamps = new[]
         {
             // Shines down: what is above it stays black, and its shadow costs one picture instead of six.
-            new RoomPlan.Lamp("Bare lamp", "#ffb56a", LampAt + Vector3.down * (LampLength + 0.12f), 12f, 24f, true, 150f, LampAt + Vector3.down * 9f),
+            new RoomPlan.Lamp("Bare lamp", "#ffb56a", LampAt + Vector3.down * (LampLength + 0.12f), 12f, 36f, true, 150f, LampAt + Vector3.down * 9f),
             new RoomPlan.Lamp("Clean chair spot", "#f4e6cc", SpotAt, 11f, 90f, true, 24f, CleanAt + Vector3.up * 0.5f),
-            new RoomPlan.Lamp("Window", "#7f92bd", V(0f, 4.3f, 6.4f), 10f, 12f),
+            new RoomPlan.Lamp("Window", "#7f92bd", V(0f, 4.3f, 6.4f), 10f, 18f),
         },
         Spots = new[]
         {
@@ -172,7 +172,7 @@ public static class ChairRoom
         model.Spread(name, null, place + Vector3.down * Dry, s, turn);
     }
 
-    public static GameObject[] Things() => new[] { Make(Ladder, LadderChair), Make(Bentwood, BentwoodChair), Make(Windsor, SpindleChair), Make(Medallion, s => MedallionChair(s, Chalk, Rose, Chalk)), Make(Pointed, PointedChair), Make(Child, HighChair), Make(Clean, s => MedallionChair(s, CleanGold, CleanRose, CleanGold)), Shrouded.GuestModel() }.Concat(ChairPlaces.Things()).ToArray();
+    public static GameObject[] Things() => new[] { Make(Ladder, LadderChair), Make(Bentwood, BentwoodChair), Make(Windsor, SpindleChair), Make(Medallion, Medal), Make(Pointed, PointedChair), Make(Child, HighChair), Make(Clean, s => MedallionChair(s, CleanGold, CleanRose, CleanGold)), Shrouded.GuestModel() }.Concat(ChairPlaces.Things()).ToArray();
 
     static GameObject Make(string name, System.Action<Sculpt> shape)
     {
@@ -874,6 +874,9 @@ public static class ChairRoom
             Rung(s, Chalk.Times(0.92f), V(x, SeatHigh - 0.01f, -0.172f), Bow(Mathf.PI / 2f + Mathf.Atan2(x, 0.11f)), 0.009f);
         }
     }
+
+    // The same chair for a room where it does not stand upright.
+    public static void Medal(Sculpt s) => MedallionChair(s, Chalk, Rose, Chalk);
 
     static void MedallionChair(Sculpt s, Paint frame, Paint cloth, Paint trim)
     {

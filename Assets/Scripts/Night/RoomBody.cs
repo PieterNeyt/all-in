@@ -12,9 +12,12 @@ public static class RoomBody
 
     public static BodyState InWorld(BodyState inside, int room)
     {
-        Vector3 ahead = House.Now.World(new RoomSpot(room, Vector3.forward)) - House.Now.World(new RoomSpot(room, Vector3.zero));
-        return Turned(inside, House.Now.World(new RoomSpot(room, inside.Place)), Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg);
+        Transform stands = House.Now.Rooms[room].transform;
+        return InWorld(inside, new Pose(stands.position, stands.rotation));
     }
+
+    // Of a room that would stand like that.
+    public static BodyState InWorld(BodyState inside, Pose room) => Turned(inside, room.position + room.rotation * inside.Place, room.rotation.eulerAngles.y);
 
     static BodyState Turned(BodyState state, Vector3 place, float turn)
     {

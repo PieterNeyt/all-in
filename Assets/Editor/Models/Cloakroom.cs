@@ -15,13 +15,13 @@ public static class Cloakroom
         Card = Paint.Of("#e2dac4", 0.1f), OldCard = Paint.Of("#8f8268", 0.05f), Ink = Paint.Of("#17120f", 0.2f), Web = Paint.Of("#8f8b88", 0.05f), Black = Paint.Of("#030204", 0f), Pupil = Paint.Of("#070608", 0.95f),
         Amber = Paint.Of("#8a5a20", 0.3f, 0f, 0.9f), LampInside = Paint.Of("#e8d890", 0.3f, 0f, 2.2f), Bulb = Paint.Of("#ffd48a", 0.3f, 0f, 5f), Stare = Paint.Of("#ffc21c", 0.6f, 0f, 3.2f);
 
-    // In the great hall. The rack and the pile stand against the back wall, the shoes against the back of the stairs.
+    // In the great hall. They stand against the back wall: in the back of the stairs there is a door.
     public static readonly (string Name, Vector3 Place, float Turn)[] Places =
     {
         ("Coat rack", new Vector3(0f, 0f, 26.95f), 180f),
         ("Luggage pile", new Vector3(-3.45f, 0f, 26.95f), 180f),
         ("Umbrella stand", new Vector3(2.75f, 0f, 26.6f), 180f),
-        ("Shoe row", new Vector3(0f, 0f, 22.35f), 0f),
+        ("Shoe row", new Vector3(5.35f, 0f, 26.62f), 180f),
         ("Cloak lamp", new Vector3(0f, 4.4f, 24.6f), 0f),
         ("Cellar hatch", new Vector3(-3.6f, 0f, 24f), 0f)
     };

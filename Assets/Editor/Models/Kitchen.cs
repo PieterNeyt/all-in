@@ -6,7 +6,7 @@ using static Stonework;
 using static Ironwork;
 
 // The Kitchen. The host is proud of how clean it is. There are only a few places where that did not work out.
-// 16 x 10 m over the walls, 15 x 9 m inside. The hall lies towards -z, the range stands along +z, the cold store in the corner of +x and +z.
+// 16 x 10 m over the walls, 15 x 9 m inside. The hall lies towards -z, the range stands along +z, the cold store in the corner of +x and +z. The middle stays free: there the meat runs, see MeatChase.
 public static class Kitchen
 {
     const float SideX = 7.5f, SideZ = 4.5f, Thick = RoomPlan.WallThick, HallX = -2.5f, PrevZ = 1.4f, NextZ = -2f, Spring = 4.05f, Top = 5.6f, TileHigh = 2.1f;
@@ -16,21 +16,23 @@ public static class Kitchen
     const float ColdWest = 3.6f, ColdFront = 1f, ColdThick = 0.4f, ColdHigh = 3.9f, ColdRoof = 3.75f, DoorFrom = 1.5f, DoorTo = 2.6f, DoorHigh = 2.2f, StripLow = 0.95f, StripHigh = 3.65f, StripHalf = 0.45f;
     const float RailHigh = 3.5f, OutX = 4.7f, InX = 6.6f, LaneFront = 0f, LaneBack = -1.2f, LaneWest = -4.8f, LaneCold = 3f;
 
-    static readonly Vector3 Chopping = V(-1f, 0f, -0.6f), Drain = V(0.15f, 0f, -0.6f), Pantry = V(-SideX, 0f, -2.5f), Grinder = V(4.1f, 0f, -3.75f), Trolley = V(-5.2f, 0f, -2.1f), Washing = V(-5.9f, 0f, -SideZ);
+    static readonly Vector3 Chopping = V(-1f, 0f, -0.6f), Drain = V(0.15f, 0f, -0.6f), Pantry = V(-SideX, 0f, -2.5f), Washing = V(-5.9f, 0f, -SideZ), IceAt = V(6.4f, 0f, 4.1f);
     static readonly Rect DrainHole = Rect.MinMaxRect(Drain.x - 0.3f, Drain.z - 0.3f, Drain.x + 0.3f, Drain.z + 0.3f), HatchHole = Rect.MinMaxRect(2.1f, 1f, 3.1f, 1.8f);
 
     // What hangs on the rail goes round this loop, in this order and back to the first point: out of the cold store, past the block, and home again.
     public static readonly Vector3[] RailPath = Loop(V(OutX, RailHigh, LaneCold), V(OutX, RailHigh, LaneFront), V(LaneWest, RailHigh, LaneFront), V(LaneWest, RailHigh, LaneBack), V(InX, RailHigh, LaneBack), V(InX, RailHigh, LaneCold));
 
-    static readonly Paint Stones = Paint.Of("#8a7463", 0.12f), Pale = Paint.Of("#a08c78", 0.14f), Joint = Paint.Of("#2b211c", 0.05f), Tile = Paint.Of("#d6c9ae", 0.75f), Grout = Paint.Of("#7d705c", 0.1f), Cream = Paint.Of("#e0d6c0", 0.7f), Flag = Paint.Of("#b8ab98", 0.5f), Vault = Paint.Of("#7a675a", 0.1f).With(Pattern.Masonry, "#463a33", 0.9f);
-    static readonly Paint Ice = Paint.Of("#9fb9c8", 0.75f), IceJoint = Paint.Of("#4e6675", 0.3f), Frost = Paint.Of("#d3e4ec", 0.6f), Red = Paint.Of("#7c1822", 0.5f), Ember = Paint.Of("#ff7a22", 0.3f, 0f, 2.6f), Slate = Paint.Of("#1e2422", 0.15f), Chalk = Paint.Of("#d9d8cc", 0.05f), Rope = Paint.Of("#8a7048", 0.1f).With(Pattern.Cloth, "#574527", 4f), Soup = Paint.Of("#7a3f1c", 0.9f), Meat = Paint.Of("#8e3d38", 0.55f);
+    static readonly Paint Stones = Paint.Of("#53443a", 0.12f), Pale = Paint.Of("#625344", 0.14f), Joint = Paint.Of("#2b211c", 0.05f), Tile = Paint.Of("#776b56", 0.75f), Grout = Paint.Of("#40382d", 0.1f), Cream = Paint.Of("#857a67", 0.7f), Flag = Paint.Of("#574e44", 0.5f), Vault = Paint.Of("#483b33", 0.1f).With(Pattern.Masonry, "#261f1b", 0.9f), Upper = Stones.With(Pattern.Masonry, "#2b211c", 1.2f);
+    static readonly Paint Ice = Paint.Of("#9fb9c8", 0.75f), IceJoint = Paint.Of("#4e6675", 0.3f), Frost = Paint.Of("#d3e4ec", 0.6f), Red = Paint.Of("#7c1822", 0.5f), Ember = Paint.Of("#ff7a22", 0.3f, 0f, 2.6f), Rope = Paint.Of("#8a7048", 0.1f).With(Pattern.Cloth, "#574527", 4f), Soup = Paint.Of("#7a3f1c", 0.9f), Meat = Paint.Of("#8e3d38", 0.55f);
 
     static readonly WallFace South = new WallFace(V(0f, 0f, -SideZ), Vector3.right, Vector3.forward), North = new WallFace(V(0f, 0f, SideZ), Vector3.right, Vector3.back), West = new WallFace(V(-SideX, 0f, 0f), Vector3.forward, Vector3.right), East = new WallFace(V(SideX, 0f, 0f), Vector3.forward, Vector3.left);
     // Up is +z here.
     static readonly WallFace Ground = new WallFace(V(0f, 0f, -10f), Vector3.right, Vector3.forward, Vector3.up);
 
-    // Herbs, all of them. The last four jars are washed and waiting.
-    static readonly string[] Names = { "BASIL", "ROSEMARY", "OLIVE", "GINGER", "HERB", "SAGE", "POPPY", "LAUREL", "JUNIPER", "ANGELICA", "CICELY", "PATTY", "FRANK", "BARB", "COLBY" };
+    // Herbs, all of them: five on a shelf, and nothing where a name is missing.
+    static readonly string[] Names = { "BASIL", "ROSEMARY", "", "GINGER", "HERB", "", "POPPY", "", "JUNIPER", "ANGELICA", "PATTY", "", "FRANK", "", "COLBY" };
+    static readonly float[] Shelves = { 0.12f, 0.66f, 1.18f, 1.7f };
+    static float JarAt(int column) => 1.4f - column * 0.7f;
 
     static float High(float z) => Spring + (Top - Spring) * (1f - Mathf.Pow(Mathf.Min(1f, Mathf.Abs(z) / SideZ), 2f));
 
@@ -80,24 +82,53 @@ public static class Kitchen
         Lamps = new[]
         {
             new RoomPlan.Lamp("Range fire", "#ff8436", V(-1.4f, 1.3f, 2.6f), 12f, 22f, true),
-            new RoomPlan.Lamp("Cold store", "#8cc6ff", V(5.7f, 3.1f, 3.1f), 9f, 22f, true),
+            new RoomPlan.Lamp("Cold store", "#8cc6ff", V(5.7f, 3.1f, 3.1f), 9f, 10f, true),
             new RoomPlan.Lamp("Block lamp", "#fff0d8", V(Chopping.x, 2.95f, Chopping.z), 7f, 8f),
-            new RoomPlan.Lamp("Torch washing", "#ff9f58", V(-4.5f, 2.9f, -SideZ + 0.4f), 6f, 7f),
-            new RoomPlan.Lamp("Torch blackboard", "#ff9f58", V(2.6f, 2.9f, -SideZ + 0.4f), 7f, 9f),
-            new RoomPlan.Lamp("Torch next door", "#ff9f58", V(SideX - 0.4f, 3f, -4f), 7f, 8f),
-            new RoomPlan.Lamp("Hatch glow", "#ffb066", V(2.6f, 1.6f, 4.2f), 3.5f, 2.5f),
+            new RoomPlan.Lamp("Torch washing", "#ff9f58", V(-4.5f, 2.9f, -SideZ + 0.4f), 6f, 5f),
+            new RoomPlan.Lamp("Torch cupboards", "#ff9f58", V(2.8f, 2.9f, -SideZ + 0.4f), 8f, 6f),
             new RoomPlan.Lamp("Pots", "#ff9a4a", V(-1.4f, 2.1f, 3.7f), 4f, 5f),
-            new RoomPlan.Lamp("Fill copper", "#b98a68", V(0f, 3.4f, -1f), 14f, 9f),
-        },
-        Spots = new[]
-        {
-            new RoomPlan.Spot("Hide dumb waiter", V((LiftWest + LiftEast) / 2f, LiftLow, 3.95f), 180f), new RoomPlan.Spot("Hide trolley", Trolley), new RoomPlan.Spot("Hide shapes", V(-3.4f, 0f, (LaneFront + LaneBack) / 2f), 90f), new RoomPlan.Spot("Hide cold store", V(7.05f, 0f, 4f), 200f),
-            new RoomPlan.Spot("Danger block", Chopping + V(0f, 0f, 0.9f), 180f), new RoomPlan.Spot("Danger range", V(-1.4f, 0f, RangeFront - 0.4f)), new RoomPlan.Spot("Danger grinder", Grinder + V(0f, 0f, 0.9f), 180f), new RoomPlan.Spot("Danger cold door", V(4.3f, 0f, (DoorFrom + DoorTo) / 2f), 270f),
-            new RoomPlan.Spot("Cold door", V(ColdWest - 0.7f, 0f, (DoorFrom + DoorTo) / 2f), 90f), new RoomPlan.Spot("Cleaver", Chopping + V(0.15f, 1.1f, 0f)), new RoomPlan.Spot("Dumb waiter", V((LiftWest + LiftEast) / 2f, 0f, ShaftFront - 0.6f)), new RoomPlan.Spot("Hatch", V(2.6f, 1.1f, SideZ), 180f),
-            new RoomPlan.Spot("Blackboard", V(1.2f, 1.6f, -SideZ)), new RoomPlan.Spot("Empty jars", V(-SideX + 0.3f, 0.5f, -1.4f), 90f), new RoomPlan.Spot("Rail out", V(OutX, 0f, 0.3f)), new RoomPlan.Spot("Rail in", V(InX, 0f, 0.3f)), new RoomPlan.Spot("Host", V(-2.2f, 0f, 2.4f)),
         },
         Things = Places(),
-    };
+        Loots = Stashes().ToArray(),
+        // Whoever fits in the dumb waiter.
+        Hides = new[] { new RoomPlan.Hide(HideKind.Low, V((LiftWest + LiftEast) / 2f, LiftLow + 0.04f, 3.85f), 180f) },
+    }.With(Pieces().ToArray());
+
+    // What stands here in every castle, all along the walls.
+    static IEnumerable<RoomPlan.Piece> Pieces()
+    {
+        const float south = -SideZ;
+        yield return Hideouts.Cupboard(V(-0.2f, 0f, south), 0f);
+        yield return Hideouts.LowCabinet(1, V(0.95f, 0f, south), 0f);
+        yield return Hideouts.Shelf(2, V(0.95f, 1.45f, south), 0f);
+        yield return Hideouts.Console(3, 4, V(2.05f, 0f, south), 0f);
+        yield return Hideouts.SideTable(5, 6, V(3.6f, 0f, south), 0f);
+        yield return Hideouts.WoodenBench(7, V(4.65f, 0f, south), 0f);
+        yield return Hideouts.Coat(8, V(5.55f, 0f, south), 0f);
+        yield return Hideouts.Chest(9, V(6.4f, 0f, south), 0f);
+        yield return Hideouts.Shelf(10, V(SideX, 1.35f, 0.35f), 270f);
+        yield return Hideouts.Bin(11, V(SideX, 0f, 0.35f), 270f);
+        yield return Hideouts.Plinth(12, V(2.6f, 0f, SideZ - 0.42f), 0f);
+        // In the cold store.
+        yield return Hideouts.Curtain(V(4.72f, 0f, SideZ - 0.08f), 180f);
+        yield return Hideouts.Plinth(13, V(SideX - 0.55f, 0f, 1.95f), 0f);
+        yield return Hideouts.Box(14, V(0.8f, 0.72f, south + 0.1f), 0f);
+        yield return Hideouts.Mat(15, V(LiftWest / 2f + LiftEast / 2f, 0f, ShaftFront - 0.75f), 0f);
+    }
+
+    static IEnumerable<RoomPlan.Loot> Stashes()
+    {
+        const global::Size small = global::Size.Small, medium = global::Size.Medium;
+        yield return new RoomPlan.Loot(16, StashKind.Open, medium, Chopping + V(-0.32f, 0.955f, -0.16f), 20f);
+        yield return new RoomPlan.Loot(17, StashKind.Open, medium, Washing + V(0.475f, 0.713f, 0.31f), 8f);
+        yield return new RoomPlan.Loot(18, StashKind.Below, medium, Washing + V(0f, 0.005f, 0.3f), 0f);
+        yield return new RoomPlan.Loot(19, StashKind.Open, medium, IceAt + V(0f, 0.907f, -0.02f), 14f);
+        yield return new RoomPlan.Loot(20, StashKind.Open, small, V(2.6f, HatchHole.yMin + 0.013f, SideZ - 0.17f), 180f);
+        // In the gaps of the pantry, and along its lowest shelf.
+        int number = 21;
+        for (int i = 0; i < Names.Length; i++) if (Names[i] == "") yield return new RoomPlan.Loot(number++, StashKind.Open, small, Pantry + V(0.2f, Shelves[3 - i / 5] + 0.024f, -JarAt(i % 5)), 90f);
+        foreach (float along in new[] { -1.2f, 0f, 1.2f }) yield return new RoomPlan.Loot(number++, StashKind.Open, medium, Pantry + V(0.2f, Shelves[0] + 0.024f, along), 90f);
+    }
 
     // Shared by the walking boxes and by the stones of the cold store.
     static RoomPlan.Box Span(string name, float x0, float x1, float y0, float y1, float z0, float z1) => new RoomPlan.Box(name, V(x0 + x1, y0 + y1, z0 + z1) / 2f, V(x1 - x0, y1 - y0, z1 - z0));
@@ -133,9 +164,7 @@ public static class Kitchen
         solid.Add(Span("Block", Chopping.x - 0.6f, Chopping.x + 0.6f, 0f, 0.95f, Chopping.z - 0.42f, Chopping.z + 0.42f));
         solid.Add(Span("Pantry", -SideX, -SideX + 0.42f, 0f, 2.25f, Pantry.z - 1.85f, Pantry.z + 1.85f));
         solid.Add(Span("Washing", Washing.x - 0.95f, Washing.x + 0.95f, 0f, 0.95f, -SideZ, -SideZ + 0.62f));
-        solid.Add(Span("Grinder", Grinder.x - 0.55f, Grinder.x + 0.75f, 0f, 1.6f, Grinder.z - 0.4f, Grinder.z + 0.4f));
-        solid.Add(Span("Trolley", Trolley.x - 0.42f, Trolley.x + 0.42f, 0f, 1f, Trolley.z - 0.8f, Trolley.z + 0.8f));
-        solid.Add(Span("Ice", 5f, 6.35f, 0f, 0.9f, 3.75f, SideZ));
+        solid.Add(Span("Ice", IceAt.x - 0.68f, IceAt.x + 0.68f, 0f, 0.9f, IceAt.z - 0.35f, SideZ));
         return solid.ToArray();
     }
 
@@ -146,31 +175,22 @@ public static class Kitchen
         Thing("Kitchen range", V(-1.4f, 0f, SideZ), 180f);
         for (int i = 0; i < 4; i++) Thing(i == 2 ? "Kitchen cauldron hand" : "Kitchen cauldron", V(-3.35f + i * 1.3f, RangeHigh + 0.03f, 3.88f), i == 2 ? 185f : 40f + i * 75f);
         Thing("Kitchen dumb waiter", V((LiftWest + LiftEast) / 2f, 0f, ShaftFront), 180f);
-        Thing("Kitchen sign service", V(-6.6f, 1.95f, ShaftFront - 0.02f), 180f);
         Thing("Kitchen hatch", V((HatchHole.xMin + HatchHole.xMax) / 2f, HatchHole.yMin, SideZ), 180f);
         Thing("Kitchen cold door", V(ColdWest - 0.05f, 0f, DoorFrom), 270f);
-        Thing("Kitchen sign cold", V(ColdWest - 0.02f, 2.62f, (DoorFrom + DoorTo) / 2f), 270f);
         Thing("Kitchen strips", V(OutX, StripHigh - 0.06f, ColdFront + ColdThick / 2f));
         Thing("Kitchen strips", V(InX, StripHigh - 0.06f, ColdFront + ColdThick / 2f));
-        Thing("Kitchen ice", V(5.67f, 0f, 4.1f));
+        Thing("Kitchen ice", IceAt);
         Thing("Kitchen block", Chopping);
         Thing("Kitchen pantry", Pantry, 90f);
-        Thing("Kitchen sign regulars", V(-SideX + 0.03f, 2.72f, Pantry.z), 90f);
         Thing("Kitchen washing", Washing);
-        Thing("Kitchen grinder", Grinder);
-        Thing("Kitchen blackboard", V(1.2f, 1.65f, -SideZ + 0.03f));
-        Thing("Kitchen trolley", Trolley, 90f);
-        Thing("Kitchen mop", V(6.7f, 0f, -SideZ + 0.35f));
         Thing("Kitchen lamp", V(Chopping.x, High(Chopping.z) - 0.05f, Chopping.z));
         Thing("Wall torch", V(-4.5f, 2.5f, -SideZ));
-        Thing("Wall torch", V(2.6f, 2.5f, -SideZ));
-        Thing("Wall torch", V(SideX, 2.6f, -4f), 270f);
-        // Twelve hooks at even distances. Eight are taken.
-        string[] hung = { "Kitchen shape", "Kitchen shape wide", "Kitchen shape", "Kitchen hook", "Kitchen shape shoes", "Kitchen shape", "Kitchen hook", "Kitchen shape wide", "Kitchen shape", "Kitchen hook", "Kitchen shape", "Kitchen hook" };
-        for (int i = 0; i < hung.Length; i++)
+        Thing("Wall torch", V(2.8f, 2.5f, -SideZ));
+        // Three come out of the cold store. The others left without what they carried.
+        foreach ((string hung, float share) in new[] { ("Kitchen shape", 0.13f), ("Kitchen shape wide", 0.36f), ("Kitchen hook", 0.48f), ("Kitchen shape shoes", 0.68f), ("Kitchen hook", 0.9f) })
         {
-            (Vector3 place, Vector3 way) = OnRail(1.2f + i * RailLength() / hung.Length);
-            Thing(hung[i], place, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
+            (Vector3 place, Vector3 way) = OnRail(share * RailLength());
+            Thing(hung, place, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
         }
         return things.ToArray();
     }
@@ -184,14 +204,14 @@ public static class Kitchen
         var floor = new Sculpt();
         Wall(floor, Ground, -SideX, SideX, 10f - SideZ, 10f + SideZ, Flag, Joint, 0.6f, Rect.MinMaxRect(DrainHole.xMin, DrainHole.yMin + 10f, DrainHole.xMax, DrainHole.yMax + 10f));
         Grate(floor, Drain, 0.3f, Joint);
-        model.Part("Floor", null, Vector3.zero, floor);
-        model.Part("Trail", null, Vector3.zero, Trail());
+        model.Part("Floor", null, Vector3.zero, Spare.Rough(floor));
+        model.Part("Trail", null, Vector3.zero, Spare.Rough(Trail()));
         model.Part("Walls", null, Vector3.zero, Walls());
-        model.Part("Tiles", null, Vector3.zero, Tiles());
-        model.Part("Cold store", null, Vector3.zero, ColdStore());
-        model.Part("Shaft and hood", null, Vector3.zero, ShaftAndHood());
+        model.Part("Tiles", null, Vector3.zero, Spare.Rough(Tiles()));
+        model.Part("Cold store", null, Vector3.zero, Spare.Rough(ColdStore()));
+        model.Part("Shaft and hood", null, Vector3.zero, Spare.Rough(ShaftAndHood()));
         model.Part("Vault", null, Vector3.zero, Ceiling());
-        model.Part("Rail", null, Vector3.zero, Rail());
+        model.Part("Rail", null, Vector3.zero, Spare.Rough(Rail()));
         return model.Save();
     }
 
@@ -222,10 +242,10 @@ public static class Kitchen
     {
         var s = new Sculpt();
         const float from = TileHigh + 0.16f;
-        Wall(s, South, -SideX, SideX, from, Spring + 0.1f, Stones, Joint, 0.42f, Hole(HallX));
-        Wall(s, North, -SideX, SideX, from, Spring + 0.1f, Stones, Joint, 0.42f);
-        Wall(s, West, -SideZ, SideZ, from, Top + 0.08f, Stones, Joint, 0.42f, Hole(PrevZ));
-        Wall(s, East, -SideZ, SideZ, from, Top + 0.08f, Stones, Joint, 0.42f, Hole(NextZ));
+        Drawn(s, South, -SideX, SideX, from, Spring + 0.1f, Upper, Hole(HallX));
+        Drawn(s, North, -SideX, SideX, from, Spring + 0.1f, Upper);
+        Drawn(s, West, -SideZ, SideZ, from, Top + 0.08f, Upper, Hole(PrevZ));
+        Drawn(s, East, -SideZ, SideZ, from, Top + 0.08f, Upper, Hole(NextZ));
         Passage(s, South, HallX, Stones, Flag);
         Passage(s, West, PrevZ, Stones, Flag);
         Passage(s, East, NextZ, Stones, Flag);
@@ -372,9 +392,8 @@ public static class Kitchen
 
     public static GameObject[] Things() => new[]
     {
-        MakeRange(), MakeCauldron("Kitchen cauldron", false), MakeCauldron("Kitchen cauldron hand", true), MakeDumbWaiter(), MakeHatch(), MakeColdDoor(), MakeStrips(), MakeIce(), MakeBlock(), MakePantry(), MakeWashing(), MakeGrinder(), MakeBlackboard(), MakeTrolley(), MakeMop(),
+        MakeRange(), MakeCauldron("Kitchen cauldron", false), MakeCauldron("Kitchen cauldron hand", true), MakeDumbWaiter(), MakeHatch(), MakeColdDoor(), MakeStrips(), MakeIce(), MakeBlock(), MakePantry(), MakeWashing(),
         HangingLamp("Kitchen lamp", 2.25f), MakeShape("Kitchen shape", 1f, false), MakeShape("Kitchen shape wide", 1.28f, false), MakeShape("Kitchen shape shoes", 1.05f, true), MakeHook(),
-        Sign("Kitchen sign service", "ROOM SERVICE", 0.86f, Red), Sign("Kitchen sign cold", "COLD STORE", 0.74f, Red), Sign("Kitchen sign regulars", "OUR REGULARS", 0.88f, Red),
     };
 
     // Origin on the wall, on the floor, front along +z.
@@ -417,7 +436,7 @@ public static class Kitchen
             s.Tube(Iron, 0.012f, 7, at + Vector3.up * 0.0f + Vector3.forward * 0.02f, at + V(0f, -0.24f, 0.02f));
             s.Lathe(Copper, at + V(0f, -0.22f - size, 0.05f), Vector3.back, 26, H(0f, 0f), H(size * 0.86f, 0f), H(size, 0.02f), H(size, 0.09f), H(size * 0.96f, 0.09f), H(size * 0.93f, 0.02f), H(0f, 0.015f));
         }
-        model.Part("Range", null, Vector3.zero, s);
+        model.Part("Range", null, Vector3.zero, Spare.Rough(s));
         return model.Save();
     }
 
@@ -456,12 +475,12 @@ public static class Kitchen
             }
             s.Tube(Bone, new[] { wrist, palm + V(0.1f, -0.03f, 0.02f), V(0.17f, high + 0.02f, 0.47f) }, t => Mathf.Lerp(0.012f, 0.009f, t), 7);
         }
-        model.Part("Cauldron", null, Vector3.zero, s);
+        model.Part("Cauldron", null, Vector3.zero, Spare.Rough(s));
         var lid = new Sculpt();
         lid.Lathe(Copper, Vector3.zero, Vector3.up, 36, H(0f, 0.05f), H(0.36f, 0.02f), H(0.5f, 0f), H(0.51f, 0.015f), H(0.36f, 0.075f), H(0.12f, 0.125f), H(0f, 0.13f));
         lid.Lathe(Brass, Vector3.up * 0.12f, Vector3.up, 16, H(0.03f, 0f), H(0.02f, 0.03f), H(0.04f, 0.05f), H(0.03f, 0.08f), H(0f, 0.09f));
         // Never quite shut: there is always something that wants out.
-        model.Part("Lid", null, V(0f, hasHand ? 0.79f : 0.73f, hasHand ? -0.08f : -0.05f), lid, Quaternion.Euler(hasHand ? -14f : -7f, 0f, 0f));
+        model.Part("Lid", null, V(0f, hasHand ? 0.79f : 0.73f, hasHand ? -0.08f : -0.05f), Spare.Rough(lid), Quaternion.Euler(hasHand ? -14f : -7f, 0f, 0f));
         return model.Save();
     }
 
@@ -487,7 +506,7 @@ public static class Kitchen
         // Scratches on the inside, and a tray with a bell for whoever has to wait.
         for (int i = 0; i < 9; i++) c.Tube(Bone.Times(0.6f), 0.0025f, 4, V(-0.16f + i % 5 * 0.035f + i / 5 * 0.2f, 0.75f + R(-0.03f, 0.03f), -deep + 0.026f), V(-0.17f + i % 5 * 0.035f + i / 5 * 0.2f, 0.5f + R(-0.05f, 0.05f), -deep + 0.026f));
         foreach (float x in Sides) Chain(c, Iron, V(x * 0.3f, high + 0.02f, -deep / 2f), V(x * 0.3f, high + 1.6f, -deep / 2f), 0.05f, 0.008f);
-        model.Part("Cabin", null, V(0f, 0.3f, -0.1f), c);
+        model.Part("Cabin", null, V(0f, 0.3f, -0.1f), Spare.Rough(c));
         return model.Save();
     }
 
@@ -505,15 +524,14 @@ public static class Kitchen
             s.Box(Iron, V(x * (half - 0.05f), -0.14f, 0.1f), V(0.02f, 0.1f, 0.08f), 0.015f);
         }
         s.Box(Oak, V(0f, high + 0.09f, 0.04f), V(half + 0.12f, 0.05f, 0.05f), 0.015f);
-        // Four plates wait under the shutter; behind them somebody else waits too.
-        for (int i = 0; i < 4; i++) s.Lathe(Enamel.Times(1f - i * 0.03f), V(-0.24f, 0.012f + i * 0.014f, 0.16f), Vector3.up, 28, H(0f, 0f), H(0.08f, 0f), H(0.13f, 0.018f), H(0.13f, 0.022f), H(0.08f, 0.007f), H(0f, 0.007f));
-        foreach (float x in Sides) s.Lathe(Paint.Of("#fff2c0", 0.4f, 0f, 1.6f), V(0.2f + x * 0.035f, 0.17f, -0.3f), Vector3.forward, 10, H(0f, 0f), H(0.012f, 0.004f), H(0f, 0.01f));
-        model.Part("Frame", null, Vector3.zero, s);
+        // Three plates wait under the shutter.
+        for (int i = 0; i < 3; i++) s.Lathe(Enamel.Times(1f - i * 0.03f), V(-0.34f, 0.012f + i * 0.014f, 0.16f), Vector3.up, 28, H(0f, 0f), H(0.08f, 0f), H(0.13f, 0.018f), H(0.13f, 0.022f), H(0.08f, 0.007f), H(0f, 0.007f));
+        model.Part("Frame", null, Vector3.zero, Spare.Rough(s));
         var h = new Sculpt();
         for (int i = 0; i < 5; i++) h.Box(Red.Times(R(0.9f, 1.1f)), V(0f, 0.08f + i * 0.16f, 0f), V(half - 0.005f, 0.078f, 0.014f), 0.01f);
         foreach (float x in Sides) h.Box(Iron, V(x * 0.36f, high / 2f, 0.018f), V(0.03f, high / 2f, 0.008f), 0.005f);
         h.Tube(Brass, 0.011f, 8, V(-0.09f, 0.06f, 0.014f), V(-0.08f, 0.06f, 0.05f), V(0.08f, 0.06f, 0.05f), V(0.09f, 0.06f, 0.014f));
-        model.Part("Hatch", null, V(0f, 0.38f, -0.06f), h);
+        model.Part("Hatch", null, V(0f, 0.38f, -0.06f), Spare.Rough(h));
         return model.Save();
     }
 
@@ -535,7 +553,7 @@ public static class Kitchen
         }
         // On the inside there is no handle. There are marks where one should be.
         for (int i = 0; i < 12; i++) s.Tube(Frost, 0.003f, 4, V(wide - 0.32f + i % 4 * 0.03f + i / 4 * 0.02f, 1.25f - i / 4 * 0.16f, -0.051f), V(wide - 0.34f + i % 4 * 0.03f + i / 4 * 0.02f, 1.02f - i / 4 * 0.17f, -0.051f));
-        var door = model.Part("Door", null, Vector3.zero, s, Quaternion.Euler(0f, -100f, 0f));
+        var door = model.Part("Door", null, Vector3.zero, Spare.Rough(s), Quaternion.Euler(0f, -100f, 0f));
         model.Part("Handle", door, V(wide - 0.24f, 1.5f, 0.2f), Wheel(Brass, Iron, 0.16f, 5, 0.016f, 0f));
         return model.Save();
     }
@@ -557,7 +575,7 @@ public static class Kitchen
         return model.Save();
     }
 
-    // Blocks of ice, and in the largest something that looks back. Origin on the floor in the middle.
+    // Blocks of ice. Origin on the floor in the middle.
     static GameObject MakeIce()
     {
         Seed(27);
@@ -567,18 +585,7 @@ public static class Kitchen
         s.Box(Oak, V(0f, 0.05f, 0f), V(0.68f, 0.04f, 0.34f), 0.012f);
         foreach (float side in Sides) s.Box(clear.Times(R(0.9f, 1.1f)), V(side * 0.33f, 0.31f, 0f), V(0.31f, 0.215f, 0.29f), 0.05f, Quaternion.Euler(0f, side * 3f, 0f), 3);
         s.Box(clear, V(0.05f, 0.71f, 0.01f), V(0.4f, 0.18f, 0.27f), 0.05f, Quaternion.Euler(0f, 7f, 0f), 3);
-        // A gentleman's hat, moustache and glasses, frozen against the front.
-        var front = Quaternion.Euler(0f, 187f, 0f);
-        Vector3 At(float x, float y) => V(0.05f, 0.71f, 0.01f) + front * V(x, y, 0.272f);
-        foreach (float x in Sides)
-        {
-            Hoop(s, Brass, At(x * 0.06f, 0.03f), front * Vector3.forward, 0.042f, 0.006f, 20, 6);
-            s.Tube(Letter, new[] { At(0f, -0.045f), At(x * 0.05f, -0.055f), At(x * 0.1f, -0.03f), At(x * 0.115f, -0.005f) }, t => Mathf.Lerp(0.016f, 0.003f, t), 7);
-        }
-        s.Tube(Brass, 0.005f, 6, At(-0.02f, 0.035f), At(0f, 0.045f), At(0.02f, 0.035f));
-        s.Box(Letter, At(0f, 0.105f), V(0.13f, 0.01f, 0.012f), 0.006f, front);
-        s.Box(Letter, At(0f, 0.14f), V(0.08f, 0.03f, 0.011f), 0.006f, front);
-        model.Part("Ice", null, Vector3.zero, s);
+        model.Part("Ice", null, Vector3.zero, Spare.Rough(s));
         return model.Save();
     }
 
@@ -605,13 +612,10 @@ public static class Kitchen
             Vector3 at = V(R(-0.45f, 0.2f), top + 0.002f, R(-0.3f, 0.3f));
             s.Tube(Joint, 0.004f, 4, at, at + V(R(0.05f, 0.16f), 0f, R(-0.03f, 0.03f)));
         }
-        // A bone with a frill, as it should be served.
-        s.Lathe(Bone, V(-0.45f, top + 0.045f, 0.1f), V(1f, 0f, -0.35f), 12, H(0f, -0.02f), H(0.04f, 0f), H(0.036f, 0.03f), H(0.02f, 0.07f), H(0.02f, 0.22f), H(0.034f, 0.27f), H(0f, 0.29f));
-        s.Lathe(Linen, V(-0.31f, top + 0.045f, 0.05f), V(1f, 0f, -0.35f), 14, H(0.021f, 0f), H(0.05f, 0.02f), H(0.026f, 0.04f), H(0.046f, 0.06f), H(0.02f, 0.07f));
         s.Box(Enamel, V(-0.28f, 0.7f, 0.392f), V(0.25f, 0.05f, 0.006f), 0.004f);
         Write(s, Letter, "RETURN CLEAVER", V(-0.28f, 0.718f, 0.3985f), Vector3.forward, Vector3.up, 0.03f, 0.0028f);
         Write(s, Letter, "TO GUEST COMFORT", V(-0.28f, 0.675f, 0.3985f), Vector3.forward, Vector3.up, 0.026f, 0.0025f);
-        model.Part("Block", null, Vector3.zero, s);
+        model.Part("Block", null, Vector3.zero, Spare.Rough(s));
         // Along its own edge: the blade down, the handle away from +z.
         var c = new Sculpt();
         c.Box(Steel, V(0f, 0.09f, 0f), V(0.006f, 0.095f, 0.19f), 0.005f, null, 1);
@@ -624,41 +628,35 @@ public static class Kitchen
         return model.Save();
     }
 
-    // Origin on the wall, on the floor, front along +z. Nineteen jars: fifteen regulars, and four that are still empty.
+    // Origin on the wall, on the floor, front along +z. Ten regulars; of the others only the ring in the dust is left.
     static GameObject MakePantry()
     {
         Seed(29);
         var model = new Model("Kitchen pantry");
         var s = new Sculpt();
         const float half = 1.85f;
-        float[] shelves = { 0.12f, 0.66f, 1.18f, 1.7f };
         foreach (float x in Sides) s.Box(Oak, V(x * half, 1.12f, 0.2f), V(0.035f, 1.12f, 0.2f), 0.015f);
-        foreach (float y in shelves) s.Box(Oak.Times(1.2f), V(0f, y, 0.2f), V(half - 0.036f, 0.022f, 0.195f), 0.01f);
+        foreach (float y in Shelves) s.Box(Oak.Times(1.2f), V(0f, y, 0.2f), V(half - 0.036f, 0.022f, 0.195f), 0.01f);
         s.Box(Oak, V(0f, 2.24f, 0.2f), V(half + 0.08f, 0.035f, 0.225f), 0.02f);
         s.Box(Oak.Times(0.6f), V(0f, 1.12f, 0.055f), V(half - 0.036f, 1.1f, 0.008f), 0.004f, null, 1);
         string[] hues = { "#6d7a3a", "#8a5a2e", "#7a2f2a", "#a8803a", "#5d5a3c" };
-        for (int i = 0; i < 19; i++)
+        for (int i = 0; i < Names.Length; i++)
         {
-            bool isEmpty = i >= Names.Length;
-            int column = i % 5;
-            // Four on the lowest shelf, in the middle.
-            float x = isEmpty ? 1.05f - (i - 15) * 0.7f : 1.4f - column * 0.7f, y = shelves[3 - i / 5] + 0.023f;
-            Vector3 at = V(x, y, 0.2f);
+            if (Names[i] == "") continue;
+            Vector3 at = V(JarAt(i % 5), Shelves[3 - i / 5] + 0.023f, 0.2f);
             const float size = 0.155f;
-            Paint glass = isEmpty ? Paint.Of("#8fa3a0", 0.95f) : Paint.Of(hues[(i * 2 + i / 5) % 5], 0.9f);
-            s.Lathe(glass, at, Vector3.up, 22, H(0f, 0f), H(size * 0.94f, 0f), H(size, 0.02f), H(size, 0.27f), H(size * 0.72f, 0.33f), H(size * 0.72f, 0.345f));
-            s.Lathe(isEmpty ? Linen : Red.Times(R(0.8f, 1.1f)), at + Vector3.up * 0.335f, Vector3.up, 22, H(size * 0.92f, -0.03f), H(size * 0.78f, 0f), H(size * 0.76f, 0.022f), H(size * 0.6f, 0.034f), H(0f, 0.036f));
-            Hoop(s, Rope, at + Vector3.up * 0.335f, Vector3.up, size * 0.775f, 0.006f, 18, 5);
-            s.Box(Enamel, at + V(0f, 0.15f, size + 0.004f), V(0.15f, 0.05f, 0.006f), 0.004f);
-            if (!isEmpty) Write(s, Letter, Names[i], at + V(0f, 0.15f, size + 0.0105f), Vector3.forward, Vector3.up, 0.042f, 0.0036f);
+            s.Lathe(Paint.Of(hues[(i * 2 + i / 5) % 5], 0.9f), at, Vector3.up, 14, H(size * 0.94f, 0f), H(size, 0.02f), H(size, 0.27f), H(size * 0.72f, 0.33f));
+            s.Lathe(Red.Times(R(0.8f, 1.1f)), at + Vector3.up * 0.335f, Vector3.up, 14, H(size * 0.92f, -0.03f), H(size * 0.78f, 0f), H(size * 0.76f, 0.022f), H(0f, 0.036f));
+            s.Box(Enamel, at + V(0f, 0.15f, size + 0.004f), V(0.15f, 0.05f, 0.006f), 0.004f, null, 1);
+            Write(s, Letter, Names[i], at + V(0f, 0.15f, size + 0.0105f), Vector3.forward, Vector3.up, 0.042f, 0.0036f);
         }
         // He kept their glasses.
         for (int i = 0; i < 3; i++)
         {
-            Vector3 at = V(-1.58f, shelves[0] + 0.05f + i * 0.02f, 0.26f + i * 0.02f);
+            Vector3 at = V(-1.72f, Shelves[0] + 0.05f + i * 0.02f, 0.26f + i * 0.02f);
             foreach (float x in Sides) Hoop(s, i == 1 ? Brass : Letter, at + V(x * 0.034f, 0f, 0f), V(0f, 1f, 0.3f), 0.027f, 0.004f, 16, 5);
         }
-        model.Part("Pantry", null, Vector3.zero, s);
+        model.Part("Pantry", null, Vector3.zero, Spare.Rough(s));
         return model.Save();
     }
 
@@ -691,165 +689,12 @@ public static class Kitchen
         s.Lathe(Brass, V(-0.42f, 1.95f, 0f), Vector3.forward, 8, H(0.012f, 0f), H(0.012f, 0.06f), H(0.02f, 0.065f), H(0f, 0.075f));
         s.Tube(Linen, Curve(14, t => V(-0.42f + Mathf.Sin((t * 2f - 1f) * 1.3f) * 0.11f, 1.96f - 0.18f * Mathf.Abs(t * 2f - 1f), 0.045f)), _ => 0.008f, 6);
         foreach (float side in Sides)
-            s.Sheet(Linen.Times(1.12f), (r, c) =>
+            s.Sheet(Linen.Times(0.6f), (r, c) =>
             {
                 float u = c * 2f - 1f, wide = r < 0.3f ? Mathf.Lerp(0.11f, 0.13f, r / 0.3f) : Mathf.Lerp(0.27f, 0.32f, (r - 0.3f) / 0.7f);
                 return (V(-0.42f + u * wide, 1.78f - r * 0.42f, 0.045f + side * 0.004f + 0.018f * Mathf.Sin(u * 7f) * r), V(-0.3f * Mathf.Cos(u * 7f) * r, 0f, 1f).normalized * side);
             }, 11, 22);
-        model.Part("Washing", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    // Origin on the floor in the middle, front along +z; what goes in at the top comes out at -x. "Wheel" turns around x.
-    static GameObject MakeGrinder()
-    {
-        Seed(31);
-        var model = new Model("Kitchen grinder");
-        var s = new Sculpt();
-        s.Box(Oak, V(0f, 0.36f, 0f), V(0.4f, 0.03f, 0.34f), 0.012f);
-        foreach (float x in Sides) foreach (float z in Sides) s.Box(Oak, V(x * 0.34f, 0.17f, z * 0.28f), V(0.045f, 0.17f, 0.045f), 0.012f);
-        s.Lathe(Iron, V(0.05f, 0.39f, 0f), Vector3.up, 20, H(0.24f, 0f), H(0.24f, 0.03f), H(0.12f, 0.09f), H(0.1f, 0.3f), H(0.16f, 0.42f));
-        s.Lathe(Iron, V(0.4f, 0.93f, 0f), Vector3.left, 30, H(0f, 0f), H(0.13f, 0f), H(0.2f, 0.06f), H(0.23f, 0.12f), H(0.23f, 0.6f), H(0.28f, 0.62f), H(0.28f, 0.74f), H(0.24f, 0.76f), H(0.235f, 0.74f), H(0f, 0.74f));
-        s.Lathe(Iron, V(0.1f, 1.08f, 0f), Vector3.up, 28, H(0.13f, 0f), H(0.13f, 0.12f), H(0.3f, 0.34f), H(0.32f, 0.38f), H(0.29f, 0.38f), H(0.11f, 0.13f), H(0.11f, 0f));
-        s.Lathe(Meat, V(0.1f, 1.26f, 0f), Vector3.up, 20, H(0.185f, 0f), H(0.1f, 0.03f), H(0f, 0.045f));
-        // The plate with holes, and what comes through.
-        for (int i = 0; i < 19; i++)
-        {
-            float ring = i == 0 ? 0f : i < 7 ? 0.085f : 0.17f, a = i * 2f * Mathf.PI / (i < 7 ? 6f : 12f);
-            Vector3 at = V(-0.342f, 0.93f + Mathf.Sin(a) * ring, Mathf.Cos(a) * ring);
-            if (i % 3 == 2) s.Lathe(Black, at, Vector3.left, 10, H(0.022f, 0f), H(0f, 0.0015f));
-            else s.Tube(Meat.Times(R(0.85f, 1.15f)), new[] { at, at + V(-R(0.03f, 0.08f), -0.01f, 0f), at + V(-R(0.08f, 0.12f), -R(0.04f, 0.12f), 0f) }, _ => 0.02f, 7);
-        }
-        // Sausages, one long string over the edge of the bowl.
-        Vector3 bowl = V(-0.44f, 0.39f, 0f);
-        s.Lathe(Enamel, bowl, Vector3.up, 28, H(0f, 0f), H(0.1f, 0f), H(0.12f, 0.02f), H(0.2f, 0.16f), H(0.215f, 0.18f), H(0.2f, 0.18f), H(0.1f, 0.03f), H(0f, 0.03f));
-        s.Box(Oak, V(-0.45f, 0.375f, 0f), V(0.12f, 0.012f, 0.16f), 0.008f);
-        Vector3 last = V(-0.44f, 0.6f, -0.04f);
-        for (int i = 0; i < 12; i++)
-        {
-            float a = i * 1.35f;
-            Vector3 next = i < 8 ? bowl + V(Mathf.Cos(a) * 0.1f, 0.12f + i * 0.011f, Mathf.Sin(a) * 0.1f) : bowl + V(0.02f, 0.2f - (i - 8) * 0.13f, 0.19f + Mathf.Min(1, i - 8) * 0.04f);
-            Vector3 way = next - last;
-            float length = way.magnitude;
-            s.Lathe(Meat.Times(R(0.95f, 1.25f)), last, way, 10, H(0f, 0f), H(0.02f, 0.012f), H(0.03f, 0.035f), H(0.03f, length - 0.035f), H(0.02f, length - 0.012f), H(0f, length));
-            last = next;
-        }
-        // The rest of him hangs neatly on the hopper.
-        Vector3 hat = V(0.36f, 1.52f, 0.08f), up = V(0.35f, 1f, 0.15f);
-        s.Lathe(Letter, hat, up, 28, H(0f, 0.005f), H(0.1f, 0f), H(0.19f, 0.012f), H(0.195f, 0.02f), H(0.11f, 0.016f), H(0.105f, 0.12f), H(0.09f, 0.14f), H(0f, 0.135f));
-        s.Lathe(Red, hat + up.normalized * 0.018f, up, 28, H(0.112f, 0f), H(0.112f, 0.03f), H(0.1f, 0.032f));
-        model.Part("Grinder", null, Vector3.zero, s);
-        model.Part("Wheel", null, V(0.62f, 0.93f, 0f), Wheel(Iron, Red, 0.55f, 6, 0.032f, 0.14f), Quaternion.Euler(0f, 90f, 0f));
-        return model.Save();
-    }
-
-    // Origin on the wall in the middle, front along +z.
-    static GameObject MakeBlackboard()
-    {
-        Seed(32);
-        var model = new Model("Kitchen blackboard");
-        var s = new Sculpt();
-        const float half = 0.82f, tall = 0.62f;
-        s.Box(Slate, V(0f, 0f, 0.02f), V(half, tall, 0.012f), 0.006f);
-        foreach (float side in Sides)
-        {
-            s.Box(Oak, V(0f, side * (tall + 0.03f), 0.025f), V(half + 0.07f, 0.04f, 0.028f), 0.014f);
-            s.Box(Oak, V(side * (half + 0.03f), 0f, 0.025f), V(0.04f, tall - 0.011f, 0.028f), 0.014f);
-        }
-        s.Box(Oak, V(0f, -tall - 0.08f, 0.06f), V(half, 0.012f, 0.05f), 0.008f);
-        for (int i = 0; i < 3; i++) s.Tube(Chalk, 0.008f, 8, V(-0.5f + i * 0.13f, -tall - 0.06f, 0.07f), V(-0.44f + i * 0.13f - i * 0.02f, -tall - 0.06f, 0.075f));
-        void Line(string text, float y, float high, Paint paint) => Write(s, paint, text, V(0f, y, 0.034f), Vector3.forward, Vector3.up, high, high * 0.075f, 0.35f);
-        Line("TONIGHT: 4", 0.42f, 0.17f, Chalk);
-        s.Tube(Chalk, new[] { V(-0.6f, 0.29f, 0.033f), V(0.1f, 0.283f, 0.033f), V(0.6f, 0.292f, 0.033f) }, _ => 0.005f, 5);
-        Line("SOUP OF THE STAY", 0.16f, 0.08f, Chalk);
-        Line("LEG - WELL RESTED", 0.02f, 0.08f, Chalk);
-        Line("SURPRISE", -0.12f, 0.08f, Chalk);
-        // Wiped away and written again, many mornings long. Nothing ever follows.
-        for (int i = 0; i < 7; i++) s.Box(Slate.Times(R(1.4f, 2.1f)), V(-0.36f + R(-0.12f, 0.12f), -0.41f + R(-0.05f, 0.05f), 0.0325f + i * 0.0004f), V(R(0.1f, 0.24f), R(0.015f, 0.04f), 0.0006f), 0.0005f, Quaternion.Euler(0f, 0f, R(-12f, 12f)), 1);
-        Write(s, Chalk, "BREAKFAST:", V(0.36f, -0.41f, 0.034f), Vector3.forward, Vector3.up, 0.1f, 0.0075f, 0.35f);
-        model.Part("Blackboard", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    // Origin on the floor in the middle, long along x. Below the cloth it is empty: room for one of the two, lying down.
-    static GameObject MakeTrolley()
-    {
-        Seed(33);
-        var model = new Model("Kitchen trolley");
-        var s = new Sculpt();
-        const float half = 0.78f, deep = 0.38f, high = 0.92f;
-        foreach (float x in Sides)
-            foreach (float z in Sides)
-            {
-                s.Tube(Brass, 0.016f, 8, V(x * (half - 0.08f), 0.1f, z * (deep - 0.07f)), V(x * (half - 0.08f), high - 0.03f, z * (deep - 0.07f)));
-                Hoop(s, Iron, V(x * (half - 0.08f), 0.055f, z * (deep - 0.07f)), Vector3.forward, 0.04f, 0.014f, 18, 6);
-            }
-        s.Box(Oak, V(0f, high - 0.02f, 0f), V(half - 0.03f, 0.02f, deep - 0.03f), 0.01f);
-        // The cloth: flat on top, in folds to just above the floor.
-        const int around = 140;
-        (Vector3 at, Vector3 way) Edge(float t)
-        {
-            const float round = 0.08f, w = half - round, d = deep - round, corner = Mathf.PI / 2f * round, all = 4f * (w + d) + 4f * corner;
-            float far = Mathf.Repeat(t, 1f) * all;
-            (Vector3 from, Vector3 along, float length)[] sides = { (V(-w, 0f, deep), Vector3.right, 2f * w), (V(half, 0f, d), Vector3.back, 2f * d), (V(w, 0f, -deep), Vector3.left, 2f * w), (V(-half, 0f, -d), Vector3.forward, 2f * d) };
-            for (int i = 0; ; i++)
-            {
-                (Vector3 from, Vector3 along, float length) = sides[i];
-                Vector3 outward = Vector3.Cross(along, Vector3.up);
-                if (far <= length) return (from + along * far, outward);
-                far -= length;
-                if (far <= corner || i == 3)
-                {
-                    Vector3 middle = from + along * length - outward * round, now = (outward * Mathf.Cos(far / round) + along * Mathf.Sin(far / round)).normalized;
-                    return (middle + now * round, now);
-                }
-                far -= corner;
-            }
-        }
-        foreach (float side in Sides)
-            s.Sheet(side > 0f ? Linen : Linen.Times(0.6f), (r, c) =>
-            {
-                (Vector3 at, Vector3 way) = Edge(-c);
-                float fold = Mathf.Sin(c * 2f * Mathf.PI * 26f);
-                return (at + way * ((0.004f + 0.028f * r) * fold + 0.02f * r + side * 0.003f) + Vector3.up * Mathf.Lerp(high + 0.006f, 0.05f, r), (way + V(0f, r < 0.05f ? 0.8f : 0f, 0f)).normalized * side);
-            }, 7, around + 1);
-        s.Sheet(Linen, (r, c) =>
-        {
-            (Vector3 at, Vector3 way) = Edge(-c);
-            return ((at + way * 0.009f) * Mathf.Max(0.001f, r) + Vector3.up * (high + 0.007f), Vector3.up);
-        }, 3, around + 1);
-        // Dinner for four. One of the covers is a little too small.
-        for (int i = 0; i < 4; i++)
-        {
-            Vector3 at = V(-0.54f + i * 0.36f, high + 0.01f, 0f);
-            s.Lathe(Enamel, at, Vector3.up, 28, H(0f, 0f), H(0.12f, 0f), H(0.165f, 0.014f), H(0.165f, 0.02f), H(0f, 0.012f));
-            s.Lathe(Steel, at + Vector3.up * 0.018f, Vector3.up, 28, H(0.145f, 0f), H(0.142f, 0.03f), H(0.125f, 0.08f), H(0.085f, 0.12f), H(0.03f, 0.138f), H(0f, 0.14f));
-            s.Lathe(Brass, at + Vector3.up * 0.155f, Vector3.up, 12, H(0.01f, 0f), H(0.018f, 0.015f), H(0.012f, 0.03f), H(0f, 0.032f));
-            s.Box(Enamel, at + V(0f, 0.03f, 0.23f), V(0.05f, 0.028f, 0.003f), 0.002f, Quaternion.Euler(-14f, 0f, 0f), 1);
-            if (i == 2) for (int k = 0; k < 3; k++) s.Tube(Meat.Times(1.3f), new[] { at + V(-0.03f + k * 0.03f, 0.03f, 0.12f), at + V(-0.032f + k * 0.032f, 0.034f, 0.165f), at + V(-0.034f + k * 0.034f, 0.02f, 0.195f) }, t => Mathf.Lerp(0.013f, 0.01f, t), 8);
-        }
-        model.Part("Trolley", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    // Origin on the floor. The water has already been changed twice today.
-    static GameObject MakeMop()
-    {
-        Seed(34);
-        var model = new Model("Kitchen mop");
-        var s = new Sculpt();
-        s.Lathe(Steel, Vector3.zero, Vector3.up, 26, H(0f, 0.01f), H(0.13f, 0.01f), H(0.135f, 0f), H(0.17f, 0.28f), H(0.178f, 0.29f), H(0.165f, 0.29f), H(0.155f, 0.2f));
-        s.Lathe(Paint.Of("#5e2326", 0.95f), Vector3.up * 0.22f, Vector3.up, 26, H(0.16f, 0f), H(0f, 0.001f));
-        s.Tube(Iron, Curve(16, t => V(Mathf.Cos(t * Mathf.PI) * 0.17f, 0.28f + Mathf.Sin(t * Mathf.PI) * 0.1f, 0.05f + Mathf.Sin(t * Mathf.PI) * 0.12f)), _ => 0.005f, 5);
-        Vector3 foot = V(0.02f, 0.3f, -0.03f), top = V(0.12f, 1.55f, -0.3f);
-        s.Tube(Oak.Times(1.4f), 0.014f, 9, foot, top);
-        for (int i = 0; i < 22; i++)
-        {
-            float a = i * 2f * Mathf.PI / 22f;
-            Vector3 way = V(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            s.Tube(Linen.Times(R(0.55f, 0.9f)), new[] { foot + V(0f, 0.05f, 0f), foot + way * 0.045f, foot + way * R(0.06f, 0.09f) + Vector3.down * 0.1f }, _ => 0.011f, 5);
-        }
-        model.Part("Mop", null, Vector3.zero, s);
+        model.Part("Washing", null, Vector3.zero, Spare.Rough(s));
         return model.Save();
     }
 
@@ -870,7 +715,7 @@ public static class Kitchen
         var model = new Model(name);
         var runner = new Sculpt();
         Runner(runner);
-        model.Part("Runner", null, Vector3.zero, runner);
+        model.Part("Runner", null, Vector3.zero, Spare.Rough(runner));
         var s = new Sculpt();
         HookBelow(s);
         // Depth below the rail, half as wide, half as deep: gathered, head, neck, shoulders, waist, hips, knees, feet.
@@ -892,7 +737,7 @@ public static class Kitchen
             return V(Mathf.Cos(a) * (w - tight * 0.014f + fold + lift), y, Mathf.Sin(a) * (d - tight * 0.014f + fold + lift));
         }
         const int rows = 46, columns = 32;
-        s.Sheet(Linen, (r, c) =>
+        s.Sheet(Linen.Times(0.4f), (r, c) =>
         {
             float y = Mathf.Lerp(-0.36f, bottom, r), a = -c * 2f * Mathf.PI;
             Vector3 up = On(Mathf.Min(-0.36f, y + 0.012f), a) - On(Mathf.Max(bottom, y - 0.012f), a), side = On(y, a - 0.05f) - On(y, a + 0.05f), n = Vector3.Cross(up * 20f, side * 20f).normalized;
@@ -900,7 +745,7 @@ public static class Kitchen
         }, rows, columns + 1);
         // Below: closed, or left open for a pair of good shoes.
         Vector3 end = Vector3.up * (bottom + (hasShoes ? 0.06f : -0.0f));
-        s.Sheet(hasShoes ? Joint : Linen, (r, c) => (Vector3.Lerp(end, On(bottom, c * 2f * Mathf.PI), Mathf.Max(0.001f, r)), Vector3.down), 3, columns + 1);
+        s.Sheet(hasShoes ? Joint : Linen.Times(0.4f), (r, c) => (Vector3.Lerp(end, On(bottom, c * 2f * Mathf.PI), Mathf.Max(0.001f, r)), Vector3.down), 3, columns + 1);
         foreach (float y in ropes) s.Tube(Rope, Curve(30, t => On(y, t * 2f * Mathf.PI, 0.007f)), _ => 0.011f, 6);
         foreach (float a in new[] { Mathf.PI / 2f, -Mathf.PI / 2f }) s.Tube(Rope, Curve(24, t => On(Mathf.Lerp(ropes[0], ropes[4], t), a + 0.12f * Mathf.Sin(t * 9f), 0.008f)), _ => 0.009f, 6);
         Hoop(s, Rope, V(0f, -0.4f, 0f), Vector3.up, 0.045f, 0.012f, 16, 6);
@@ -917,8 +762,8 @@ public static class Kitchen
         s.Tube(Rope, 0.003f, 4, On(-1f, Mathf.PI / 2f, 0.012f), On(-1.06f, Mathf.PI / 2f, 0.02f));
         Vector3 label = On(-1.11f, Mathf.PI / 2f, 0.022f);
         s.Box(Enamel, label, V(0.085f, 0.045f, 0.003f), 0.002f, null, 1);
-        Write(s, Letter, hasShoes ? "GERALD" : wide > 1.1f ? "FAMILY" : "FRIDAY", label + Vector3.forward * 0.0035f, Vector3.forward, Vector3.up, 0.028f, 0.0025f);
-        model.Part("Shape", null, Vector3.zero, s);
+        Write(s, Letter, hasShoes ? "SUNDAY" : wide > 1.1f ? "FAMILY" : "FRIDAY", label + Vector3.forward * 0.0035f, Vector3.forward, Vector3.up, 0.028f, 0.0025f);
+        model.Part("Shape", null, Vector3.zero, Spare.Rough(s));
         return model.Save();
     }
 
@@ -928,7 +773,7 @@ public static class Kitchen
         var model = new Model("Kitchen hook");
         var runner = new Sculpt();
         Runner(runner);
-        model.Part("Runner", null, Vector3.zero, runner);
+        model.Part("Runner", null, Vector3.zero, Spare.Rough(runner));
         var s = new Sculpt();
         HookBelow(s);
         s.Tube(Rope, 0.003f, 4, V(0f, -0.41f, 0f), V(0f, -0.53f, 0f));
@@ -937,7 +782,7 @@ public static class Kitchen
             s.Box(Enamel, V(0f, -0.58f, side * 0.0025f), V(0.12f, 0.05f, 0.002f), 0.0015f, null, 1);
             Write(s, Letter, "RESERVED", V(0f, -0.58f, side * 0.005f), Vector3.forward * side, Vector3.up, 0.032f, 0.0028f);
         }
-        model.Part("Shape", null, Vector3.zero, s);
+        model.Part("Shape", null, Vector3.zero, Spare.Rough(s));
         return model.Save();
     }
 }

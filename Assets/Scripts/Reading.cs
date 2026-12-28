@@ -16,6 +16,8 @@ public static class Reading
         return true;
     }
 
+    public static bool IsSpeech => asked[(int)Claim.Speech] > 0 && Time.frameCount - asked[(int)Claim.Speech] <= 1;
+
     // The editor can keep statics between two games.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Forget() => System.Array.Clear(asked, 0, asked.Length);

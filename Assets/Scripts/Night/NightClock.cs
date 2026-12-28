@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The time of the night, seen and heard and never on the screen: the great clock on the landing, its strokes everywhere, and the lamps that go out in the last minute.
+// The time of the night in the castle itself: the great clock on the landing, its strokes everywhere, and the lamps that go out in the last minute.
 // Not those of the bedroom. After everybody has moved, because the clock looks at you.
 [DefaultExecutionOrder(40)]
 public class NightClock : MonoBehaviour
@@ -11,7 +11,7 @@ public class NightClock : MonoBehaviour
     // How loud a stroke is outside the hall, and how fast a lamp dies.
     const float Elsewhere = 0.9f, High = 5f, Dying = 0.6f;
     // How much of what the hall loses the other rooms lose: the way to the door stays visible.
-    const float Milder = 0.5f;
+    const float Milder = 0.38f;
     // The moment of Midnight at which its last lamp has just gone out.
     const float AllOut = (DialRules.Strokes - 1) * Midnight.Stroke + 0.6f;
 
@@ -21,7 +21,10 @@ public class NightClock : MonoBehaviour
     (Light lamp, float full, int place, int count)[] lamps;
     (RoomLight light, float share)[] bounced;
     float over;
+    // More than the host ever puts it right: he gave them time.
+    const float Jump = 2f;
     int struck;
+    float last;
     float nextStroke;
 
     void Start()
@@ -41,8 +44,9 @@ public class NightClock : MonoBehaviour
         int now = DialRules.Struck(left);
         if (now > struck) Strike();
         // What the host says can put the clock back a little; that is no new stroke.
-        struck = left == Night.Length ? 0 : Mathf.Max(struck, now);
-        bool isDark = Night.Now.IsNow(NightEvent.Dark);
+        struck = left == Night.Length ? 0 : left > last + Jump ? now : Mathf.Max(struck, now);
+        last = left;
+        bool isDark = Night.Now.IsNow(NightEvent.Dark) || LastDay.Now.IsUnderway;
         Clock.Show(isDark ? Mathf.Max(AllOut, DialRules.Lamps(left, over)) : DialRules.Lamps(left, over));
         Clock.ShowHands(left > 0f ? DialRules.Dial(left) : over);
         // Midnight dims everything alike; here every room has its own part.

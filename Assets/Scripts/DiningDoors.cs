@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The black doors of the dining hall: always on the right of the great hall. Embers and somebody's feet until midnight, and then everything burns.
+// The black doors on the right of the great hall. In the old story the dining hall is always behind them. Embers and somebody's feet until midnight, and then everything burns.
 public class DiningDoors : MonoBehaviour
 {
     const float Rises = 1.5f, Bright = 4f, Quiet = 0.55f;

@@ -37,10 +37,23 @@ public static class SoundKit
             for (int i = 1; i <= 4; i++) Short($"{name} {i}", peak, make);
         }
 
+        // Things that come one after another: each as loud as the next, by its loudest twentieth of a second.
+        public void Even(string name, int count, float loud, Func<int, Track> make)
+        {
+            for (int i = 1; i <= count; i++)
+            {
+                int number = i;
+                Make($"{name} {i}", AudioClipLoadType.DecompressOnLoad, () => make(number), track => loud / Loudest(track));
+            }
+        }
+
+        // Layers of one piece: as loud as they are heard (LUFS), so that a low one counts the same as a high one.
+        public void Layer(string name, float lufs, Func<Track> make) => Make(name, AudioClipLoadType.CompressedInMemory, make, track => Mathf.Pow(10f, (lufs - Lufs(track)) / 20f));
+
         void Make(string name, AudioClipLoadType loadType, Func<Track> make, Func<Track, float> size)
         {
             string path = $"Assets/Sounds/{name}.wav";
-            if (File.Exists(path) && !again.Any(a => a == "all" || a == name || a == name.TrimEnd(' ', '1', '2', '3', '4')))
+            if (File.Exists(path) && !again.Any(a => a == "all" || a == name || a == Mixer.Group(name)))
             {
                 kept++;
                 return;
@@ -67,7 +80,38 @@ public static class SoundKit
     }
 
     static float Peak(Track track) => Mathf.Max(track.Left.Max(Mathf.Abs), track.Right.Max(Mathf.Abs));
+    static float Loudest(Track track)
+    {
+        float most = 0f;
+        for (int at = 0; at + Rate / 20 <= track.Length; at += Rate / 200)
+        {
+            float sum = 0f;
+            for (int i = at; i < at + Rate / 20; i++) sum += track.Left[i] * track.Left[i] + track.Right[i] * track.Right[i];
+            most = Mathf.Max(most, sum);
+        }
+        return Mathf.Sqrt(most / (Rate / 10));
+    }
+
     static float Average(Track track) => Mathf.Sqrt((track.Left.Average(x => x * x) + track.Right.Average(x => x * x)) * 0.5f);
+
+    // The loudness of ITU-R BS.1770 at 48000 a second, without its gate.
+    public static float Lufs(Track track)
+    {
+        double all = 0;
+        foreach (float[] side in new[] { track.Left, track.Right })
+        {
+            double a1 = 0, a2 = 0, b1 = 0, b2 = 0;
+            foreach (float x in side)
+            {
+                double a = x + 1.69065929318241 * a1 - 0.73248077421585 * a2, high = 1.53512485958697 * a - 2.69169618940638 * a1 + 1.19839281085285 * a2;
+                (a2, a1) = (a1, a);
+                double b = high + 1.99004745483398 * b1 - 0.99007225036621 * b2, heard = b - 2.0 * b1 + b2;
+                (b2, b1) = (b1, b);
+                all += heard * heard;
+            }
+        }
+        return (float)(-0.691 + 10.0 * Math.Log10(all / track.Length));
+    }
 
     static void Scale(Track track, float size)
     {

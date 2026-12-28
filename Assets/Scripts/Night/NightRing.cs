@@ -1,102 +1,132 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-// The order of the castle for the nights, without anything of Unity. The bedroom and the dining hall always lie behind their own door of the great hall.
-// The other six lie in a ring, and the two doors upstairs open to it. It only changes between two nights.
-// The crypt has no door to the great hall, so it never lies behind one of those two.
+// Which door of the castle leads where, without anything of Unity. NightWeb deals it, and it only changes between two nights.
+// The bedroom always lies behind its own door of the great hall.
+// The mirrored bedroom is only there on the last day, at the end of the road, see NightRoad.
+// The room of the Glutton has one door, so it is always the end of a way. It is not there on the last day.
+// The witch room lies below the great hall, behind the low door under its stairs: always there, never locked, and never in the order.
 public static class NightRing
 {
-    public const int Hall = 0, Bedroom = 1, Crypt = 10, Dining = 12, Stone = -1, Most = 13;
+    public const int Hall = 0, Bedroom = 1, Shrinking = 4, Mirror = 7, Clock = 8, Crypt = 10, Drug = 11, Dining = 12, Ritual = 13, Throne = 14, Glutton = 15, Torture = 29, Cellar = 30, Kitchen = 31, Stone = -1;
+    public static int Most => NightRooms.All.Length;
+    // More rooms than Numbers cannot be drawn. The last two are not rooms, but drawn like one: the secret duct that stands on this computer (Ducts), and what is above the saw (SawnRoom).
+    public const int Numbers = 256, Duct = Numbers - 2, Saw = Numbers - 3;
     // The doors of a room, and those of the great hall.
-    public const int Previous = 0, Next = 1, ToHall = 2, Left = 0, Right = 1, UpperLeft = 2, UpperRight = 3;
-    static readonly int[] ring = { 2, 3, 5, 6, 9, Crypt };
-    // The place in the ring behind the left and the right door upstairs.
-    static readonly int[] gates = { 0, 2 };
-    static readonly string[] names = { "Previous", "Next", "Hall" }, hallNames = { "Left", "Right", "UpperLeft", "UpperRight" };
+    public const int Previous = 0, Next = 1, ToHall = 2, Left = 0, Right = 1, UpperLeft = 2, UpperRight = 3, Under = 4, FrontLeft = 5, FrontRight = 6;
+    // The doors of the hall that lead somewhere else every night.
+    public static readonly int[] HallDoors = { Right, UpperLeft, UpperRight, FrontLeft, FrontRight };
+    static readonly string[] names = { "Previous", "Next", "Hall" }, hallNames = { "Left", "Right", "UpperLeft", "UpperRight", "Under", "FrontLeft", "FrontRight" };
 
-    public static int Ports(int room) => room == Hall ? 4 : room == Crypt ? 2 : 3;
+    public static int Ports(int room) => NightRooms.All[room].Ports;
     // Where somebody stands who is brought to a room.
-    public static int Front(int room) => room == Hall ? Left : room == Crypt ? Previous : ToHall;
+    public static int Front(int room) => room == Hall ? Left : Ports(room) <= ToHall ? Previous : ToHall;
     public static string PortName(int room, int port) => room == Hall ? hallNames[port] : names[port];
+
+    // One number for every door there is.
+    const int PerRoom = 8;
+    public static int Doors => Most * PerRoom;
+    public static int DoorId(int room, int port) => room * PerRoom + port;
+    public static int RoomOf(int door) => door / PerRoom;
+    public static int PortOf(int door) => door % PerRoom;
+
+    // The order is a list of doorways: two doors that stand against each other. That of the great hall is always the second.
+    public static int Join(int own, int against) => own << 16 | against;
+    public static int Own(int join) => join >> 16;
+    public static int Against(int join) => join & 0xffff;
+
+    // In the castle tonight: at least one door leads there.
+    public static bool IsThere(int[] order, int room)
+    {
+        if (room == Hall || room == Bedroom || room == Ritual) return true;
+        foreach (int join in order) if (RoomOf(Own(join)) == room || RoomOf(Against(join)) == room) return true;
+        return false;
+    }
 
     // Stone when that door leads nowhere.
     public static int Behind(int[] order, int room, int port, out int behindPort)
     {
         behindPort = ToHall;
         if (room == Hall && port == Left) return Bedroom;
-        if (room == Hall && port == Right) return Dining;
-        // Somebody who has not heard the order yet.
-        if (order.Length == 0 && room != Bedroom && room != Dining) return Stone;
-        if (room == Hall) return order[gates[port - UpperLeft]];
-        if (room == Bedroom || room == Dining)
+        if (room == Hall && port == Under)
         {
-            behindPort = room == Bedroom ? Left : Right;
+            behindPort = Previous;
+            return Ritual;
+        }
+        if (room == Ritual)
+        {
+            behindPort = Under;
+            return Hall;
+        }
+        if (room == Bedroom)
+        {
+            behindPort = Left;
             return port == ToHall ? Hall : Stone;
         }
-        int place = Array.IndexOf(order, room), count = order.Length;
-        if (port == ToHall)
+        int door = DoorId(room, port);
+        foreach (int join in order)
         {
-            int gate = Array.IndexOf(gates, place);
-            behindPort = gate < 0 ? 0 : UpperLeft + gate;
-            return gate < 0 ? Stone : Hall;
+            int own = Own(join), against = Against(join);
+            if (own != door && against != door) continue;
+            int behind = own == door ? against : own;
+            behindPort = PortOf(behind);
+            return RoomOf(behind);
         }
-        behindPort = port == Next ? Previous : Next;
-        return order[(place + (port == Next ? 1 : count - 1)) % count];
+        return Stone;
     }
 
-    // The hall and the bedroom never have a lock of their own.
-    public static bool IsOpened(int opened, int room) => room == Hall || room == Bedroom || (opened >> room & 1) != 0;
+    // The other door that leads to the same room, or Stone. Only a corridor back to the hall has one, see NightWeb.
+    public static int Twin(int[] order, int room, int port)
+    {
+        int behind = Behind(order, room, port, out _);
+        for (int other = 0; behind != Stone && other < Ports(room); other++) if (other != port && Behind(order, room, other, out _) == behind) return other;
+        return Stone;
+    }
+
+    // The hall, the bedroom and the witch room never have a lock of their own.
+    // The doors by which it can hang somewhere, by port.
+    public static List<int> WaysInto(bool[] opened, int room) => IsOpened(opened, room) || NightRooms.All[room].First < 0 ? Enumerable.Range(0, Ports(room)).ToList() : new List<int> { NightRooms.All[room].First };
+
+    public static bool IsOpened(bool[] opened, int room) => room == Hall || room == Bedroom || room == Ritual || opened[room];
+
+    // The same with one more, as a new list: whoever still has the old one sees that something changed.
+    public static bool[] With(bool[] rooms, int room)
+    {
+        var next = (bool[])rooms.Clone();
+        next[room] = true;
+        return next;
+    }
+
+    public static bool[] Without(bool[] rooms, int room)
+    {
+        var next = (bool[])rooms.Clone();
+        next[room] = false;
+        return next;
+    }
 
     // A lock belongs to a room, so it holds for all its doors, from both sides.
-    public static bool IsLocked(int[] order, int opened, int room, int port)
+    public static bool IsLocked(int[] order, bool[] opened, int room, int port)
     {
         int behind = Behind(order, room, port, out _);
         return behind == Stone || !IsOpened(opened, room) || !IsOpened(opened, behind);
     }
 
-    // The same for the same seed, on every computer. Every opened room can be reached without going through a locked one.
-    public static int[] Deal(uint seed, int opened)
-    {
-        uint chance = seed;
-        while (true)
-        {
-            var order = (int[])ring.Clone();
-            for (int i = order.Length - 1; i > 0; i--)
-            {
-                int other = (int)(Roll(ref chance) % (uint)(i + 1));
-                (order[i], order[other]) = (order[other], order[i]);
-            }
-            if (Array.IndexOf(gates, Array.IndexOf(order, Crypt)) < 0 && AreReached(order, opened)) return order;
-        }
-    }
-
-    // Splitmix: every seed is a good one, 0 too.
-    static uint Roll(ref uint chance)
-    {
-        uint z = chance += 0x9E3779B9;
-        z = (z ^ z >> 16) * 0x85EBCA6B;
-        z = (z ^ z >> 13) * 0xC2B2AE35;
-        return z ^ z >> 16;
-    }
-
-    public static bool AreReached(int[] order, int opened)
-    {
-        foreach (int room in ring) if (IsOpened(opened, room) && Way(order, opened, Hall, room).Count == 0) return false;
-        return true;
-    }
-
-    // The fewest doors, one after the other; empty when there is no way or when it is the same room. Not through a lock.
-    public static List<(int room, int port)> Way(int[] order, int opened, int from, int to)
+    // The doors one after the other; empty when there is no way or when it is the same room. Not through a lock.
+    public static List<(int room, int port)> Way(int[] order, bool[] opened, int from, int to)
     {
         var way = new List<(int room, int port)>();
-        var came = new (int room, int port)[Most];
-        var isKnown = new bool[Most];
+        int most = Most;
+        var came = new (int room, int port)[most];
+        var isKnown = new bool[most];
         var line = new Queue<int>();
         line.Enqueue(from);
         isKnown[from] = true;
         while (line.Count > 0 && !isKnown[to])
         {
             int room = line.Dequeue();
+            // Never through a corridor that cannot be.
+            if (room != from && NightRooms.All[room].Has(RoomIs.Strange)) continue;
             for (int port = 0; port < Ports(room); port++)
             {
                 if (IsLocked(order, opened, room, port)) continue;

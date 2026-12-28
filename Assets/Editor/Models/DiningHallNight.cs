@@ -228,7 +228,7 @@ public static partial class DiningHall
         }
         WallFace floor = TopAt(0.008f);
         Vector3 from = V(-2.3f, 0f, -2.6f), to = V(-6.6f, 0f, -7.4f);
-        for (int i = 0; i < 9; i++)
+        for (int i = 0; i < 9; i += 2)
         {
             Vector3 at = Vector3.Lerp(from, to, i / 8f) + V(0.25f * Mathf.Sin(i * 1.7f), 0f, 0f);
             Filth.Stain(s, DryBlood, floor, at.x, at.z, 0f, 0.34f - 0.025f * i, 0.42f - 0.03f * i);

@@ -68,6 +68,8 @@ public static partial class DiningHall
 
     // How far along a side wall.
     static float U(float z) => z - FrontCut;
+    // Where DuctSetup puts the hearth: between the buffet and the door.
+    public static Pose HearthAt => new Pose(V(SideX, 0f, 2.35f), Quaternion.Euler(0f, 90f, 0f));
 
     static readonly Arch HostArch = new Arch(BackX, NicheRadius, 0f, NicheSpring, NicheTop), NicheWindow = new Arch(NicheWide / 2f, 0.3f, 3.3f, 4.55f, 5.2f), CordArch = new Arch(U(SideboardZ), 0.42f, 0.3f, 1.6f, 2.15f);
     static Arch ArmourArch(float u) => new Arch(u, 0.64f, 0f, 2.35f, 3.2f);
@@ -266,7 +268,7 @@ public static partial class DiningHall
             yield return Front.Spot("Dining hall long banner", FrontX + side * 3.1f, 8.9f, 0.16f);
             yield return Back.Spot("Dining hall long banner", BackX + side * 3.85f, 8.9f, 0.16f);
         }
-        yield return SideWall(1f).Spot("Dining hall trophy", U(1f), 2.35f, 0.02f);
+        yield return SideWall(1f).Spot("Dining hall trophy", U(HearthAt.position.z), 3.1f, 0.02f);
         yield return FrontCorner(-1f).Spot("Dining hall wood pile", SlantFront / 2f, 0f, 0.45f);
         foreach ((int frame, float side) in new[] { (0, 1f), (1, -1f), (2, 1f), (3, -1f), (4, 1f), (5, -1f) }) yield return At("Dining hall cobweb", side * PostX, HammerHigh, Frames[frame], side > 0f ? 180f : 0f);
         foreach (RoomPlan.Spot spot in Hanging()) yield return spot;

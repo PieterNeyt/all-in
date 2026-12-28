@@ -5,8 +5,8 @@ using UnityEngine;
 // For the developer panel: shows all places where loot can lie, and says which are missing.
 public class StashMap : MonoBehaviour
 {
-    const int PerRoom = 30;
-    static readonly int[] WithLoot = { 2, 3, 5, 6, 9, NightRing.Crypt, NightRing.Dining };
+    const int PerRoom = 20;
+    static readonly int[] WithLoot = { 2, 3, NightRing.Shrinking, 5, 6, NightRing.Clock, 9, NightRing.Crypt, NightRing.Drug, NightRing.Dining, NightRing.Throne, NightRing.Torture, NightRing.Cellar, NightRing.Kitchen, NightRooms.NumberOf("Orangery"), NightRooms.NumberOf("Jester theatre"), NightRooms.NumberOf("Ballroom"), NightRooms.NumberOf("Wedding hall"), NightRooms.NumberOf("Armoury"), NightRooms.NumberOf("Upside room"), NightRooms.NumberOf("Gambling room") };
 
     public House House;
 

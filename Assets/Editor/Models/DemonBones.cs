@@ -60,7 +60,7 @@ public static class DemonBones
         const float low = 0.24f, high = 0.62f;
         Vector3[] front = { V(0f, 0.2f, 0.112f), V(0f, 0.3f, 0.135f), V(0f, 0.4f, 0.158f), V(0f, 0.5f, 0.176f), V(0f, 0.6f, 0.182f), V(0f, 0.7f, 0.185f) };
         float Deep(float y) => Flesh.Bent(front, (y - 0.2f) / 0.5f).z;
-        float Wide(float t, float side) => 0.062f * Mathf.Pow(Mathf.Sin(t * Mathf.PI), 0.7f) * (0.65f + 0.7f * Flesh.Noise(V(t * 9f, side * 2f, 0f), 1f));
+        float Wide(float t, float side) => 0.062f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI)), 0.7f) * (0.65f + 0.7f * Flesh.Noise(V(t * 9f, side * 2f, 0f), 1f));
         Vector3 On(float t, float x, float lift) => V(x + 0.012f * Mathf.Sin(t * 8f), Mathf.Lerp(high, low, t), Deep(Mathf.Lerp(high, low, t)) - 1.2f * x * x + lift);
         var sculpt = new Sculpt();
         sculpt.Hide(Paint.Of("#ffffff", 0f), 25, 9, (r, c) => On(r, Mathf.Lerp(-Wide(r, -1f), Wide(r, 1f), c), 0.003f), (p, n, r, c) =>

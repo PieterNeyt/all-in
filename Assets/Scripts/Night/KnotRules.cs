@@ -3,77 +3,44 @@ using System;
 [Serializable]
 public class KnotState
 {
-    // By number of the body: how many good pulls the ropes have given way to.
-    public int[] Pulls = new int[4];
-    // Only goes up; who rang last, and the room where he heard him.
-    public int Calls, Caller, Room;
+    // By number of the body: how many strands gave way; the rest behind the point is how far the next one is worn.
+    public float[] Worn = new float[4];
+    // How far he throws himself aside, from -1 to 1. Only to show it.
+    public float[] Pull = new float[4];
+    // Who is freeing him, or -1.
+    public int[] Helper = { -1, -1, -1, -1 };
 }
 
-// How ropes come loose. Only where it is decided.
+// How the ropes of whoever hangs come loose: by himself, or much faster by a friend. What came loose stays loose. Only where it is decided.
 public class KnotRules
 {
-    // The fastest pull with its rest lasts 3 s, so nobody who asks more often is right.
-    public const int Needs = 18, Slip = 1, SlipNear = 3;
-    public const float Every = 2.8f, CallEvery = 20f;
+    public const int Strands = 6;
+    // Strands a second, and how long a friend needs to get his hands on him: three seconds in all.
+    public const float Helps = 2.31f, Comes = 0.4f;
+    // The most that anybody can wear down alone, in strands a second, and how much of it can come at once after a slow line.
+    const float Fastest = 0.7f, AtOnce = 1f;
 
     readonly KnotState state;
-    readonly float[] last = new float[4];
-    float called = -CallEvery;
+    // What each may still claim, so that nobody who asks more often is loose sooner.
+    readonly float[] helped = new float[4], claims = new float[4];
 
     public KnotRules(KnotState state) => this.state = state;
 
-    // True when he is free.
-    public bool Loosen(int body, float now)
+    public void Begin(int body, int helper) => (state.Helper[body], state.Pull[body], helped[body]) = (helper, 0f, 0f);
+
+    // As long as somebody hangs.
+    public void Rest(int body, float delta) => claims[body] = Math.Min(AtOnce, claims[body] + Fastest * delta);
+
+    // As long as a friend is at it. True when he is free.
+    public bool Help(int body, float delta) => (helped[body] += delta) > Comes && (state.Worn[body] += Helps * delta) >= Strands;
+
+    // By himself. True when he is free.
+    public bool Wear(int body, float much)
     {
-        if (now - last[body] < Every) return false;
-        last[body] = now;
-        return ++state.Pulls[body] >= Needs;
+        much = Math.Clamp(much, 0f, claims[body]);
+        claims[body] -= much;
+        return (state.Worn[body] += much) >= Strands;
     }
 
-    public void Tighten(int body, bool isNear) => state.Pulls[body] = Math.Max(0, state.Pulls[body] - (isNear ? SlipNear : Slip));
-
-    public bool Call(int body, int room, float now)
-    {
-        if (now - called < CallEvery) return false;
-        (called, state.Caller, state.Room) = (now, body, room);
-        state.Calls++;
-        return true;
-    }
-}
-
-public enum KnotWhat { Nothing, Pulled, Slipped, Call }
-
-// One pull at the ropes, on the computer of whoever lies there: hold on until the bed creaks, and let go at once.
-public class KnotPull
-{
-    public const float Soonest = 1.2f, Latest = 2.8f, Window = 0.6f, Rests = 1.8f, RestsLong = 3f, RestsEarly = 0.8f;
-
-    float held, creaks, rest;
-
-    public bool IsPulling { get; private set; }
-    public bool IsNow => IsPulling && held >= creaks;
-    public bool IsResting => rest > 0f;
-
-    // The part says when the bed creaks, from 0 to 1.
-    public void Begin(float part) => (IsPulling, held, creaks) = (true, 0f, Soonest + (Latest - Soonest) * part);
-
-    // Moving while he stands at the door.
-    public void Lose() => rest = RestsLong;
-
-    public void Stop() => (IsPulling, rest) = (false, 0f);
-
-    public KnotWhat Step(float delta, bool isHeld)
-    {
-        rest -= delta;
-        if (!IsPulling) return KnotWhat.Nothing;
-        if (!isHeld) return End(IsNow ? KnotWhat.Pulled : KnotWhat.Nothing, IsNow ? Rests : RestsEarly);
-        held += delta;
-        return held > creaks + Window ? End(KnotWhat.Slipped, RestsLong) : KnotWhat.Nothing;
-    }
-
-    KnotWhat End(KnotWhat what, float rests)
-    {
-        (IsPulling, rest) = (false, rests);
-        return what;
-    }
+    public void Forget(int body) => (state.Worn[body], state.Pull[body], state.Helper[body]) = (0f, 0f, -1);
 }

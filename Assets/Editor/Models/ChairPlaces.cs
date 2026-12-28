@@ -50,19 +50,11 @@ public static class ChairPlaces
             Keep(2, StashKind.Open, Size.Medium, ChairRoom.Ladder, -2.6f, 1.6f, 100f),
             Bench(3, V(2.8f, Floor(6f), 6f), 180f),
             Keep(4, StashKind.Open, Size.Medium, ChairRoom.Windsor, -0.35f, 5f, 200f),
-            Keep(7, StashKind.Open, Size.Medium, ChairRoom.Windsor, -2.75f, 5.75f, -50f),
             Bench(13, V(-6.15f, Floor(-0.16f), -0.16f), 90f),
             Bench(14, V(6.15f, Floor(-1.22f), -1.22f), -90f),
             Hideouts.Shelf(15, V(WallL - 0.02f, Floor(0.2f) + 1.35f, 0.2f), 90f),
             Hideouts.Console(27, 17, V(-4.55f, 0f, HallWall), 0f),
-            Hideouts.FallenChair(18, V(1.55f, 0.8f, BackWall), 180f),
-            BoxOnStack(22, V(-3.3f, 0f, -3.15f), 185f),
-            Hideouts.SideTable(25, 0, V(-0.15f, 0.8f, BackWall), 180f),
-            Hideouts.Console(28, 0, V(4.78f, 0f, HallWall), 0f),
-            Hideouts.Box(26, V(4.7f, 0.9f, HallWall + 0.08f), 8f),
             Bench(29, V(3.4f, 0f, -3.65f), 180f),
-            // Its back to the way.
-            Keep(30, StashKind.Behind, Size.Small, ChairRoom.Ladder, -2.65f, -0.35f, -75f),
         };
     }
 
@@ -139,14 +131,6 @@ public static class ChairPlaces
     // A chair that nobody tips and that does not turn.
     static RoomPlan.Piece Keep(int number, StashKind kind, Size most, string chair, float x, float z, float turn) =>
         Of(chair, V(x, Floor(z), z), turn, SeatSolid("Kept chair", SeatHigh), new[] { new RoomPlan.Loot(number, kind, most, V(0f, SeatHigh + 0.004f, 0.05f)) });
-
-    static RoomPlan.Piece BoxOnStack(int number, Vector3 at, float turn)
-    {
-        RoomPlan.Piece chairs = Of(ChairRoom.Ladder, at, turn, SeatSolid("Kept chair", 2f * SeatHigh), new RoomPlan.Loot[0]), box = Hideouts.Box(number, at + Quaternion.Euler(0f, turn, 0f) * V(0f, 2f * SeatHigh, -0.12f), turn);
-        chairs.Things = chairs.Things.Append(new RoomPlan.Spot(ChairRoom.Ladder, at + Vector3.up * SeatHigh, turn + 4f)).Concat(box.Things).ToArray();
-        chairs.Loots = box.Loots;
-        return chairs;
-    }
 
     // Three seats of a theatre on one plank, 1.56 wide and 0.44 deep, with 0.5 free below it. Origin on the floor in the middle. Number 0: there the Driver hides.
     // Along the slope it leans with the floor.

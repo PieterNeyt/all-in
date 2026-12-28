@@ -7,7 +7,7 @@ public class BagThing
 {
     public int Id;
     public Good What;
-    // Who has it, or -1. The slot is one of the three, or both Arms.
+    // Who has it, or -1. The slot is one of his own, or both Arms, or the Sack on his back.
     public int Body = -1, Slot;
     // Who has the other end of something that takes two, or waits there for a second one. Or -1.
     public int Other = -1;
@@ -20,6 +20,12 @@ public class BagThing
     public bool HasFallen;
     // Only goes up: how often the music box began by itself.
     public int Plays;
+    // Only goes up: how often it moved in a hand, see LifeRules.
+    public int Stirs;
+    // Rare things bite once.
+    public bool HasBitten;
+    // Of a horn how often it was blown, of goggles the seconds of battery that are gone tonight. Every one its own.
+    public float Used;
 
     public bool IsCarried => Body >= 0;
 }
@@ -35,6 +41,9 @@ public class BagsState
     public int Last;
     // Only goes up: how often he came for his heart.
     public int TakenBack;
+    // What is in the air, or was until a moment ago, and how often somebody threw something. A bit for every body whose arm is back.
+    public List<Flight> Flights = new List<Flight>();
+    public int Thrown, Winding;
     // Of the night this was laid for.
     public uint Seed;
 }
@@ -42,8 +51,9 @@ public class BagsState
 // What four people can do with their things. No scene and no network, so it can be tried without Unity.
 public class BagRules
 {
-    public const int Slots = CarryRules.Slots, Arms = Slots;
-    public const float Light = 2f, Medium = 8f, MediumSlows = 0.15f, HeavySlows = 0.35f, PieceSlows = 0.05f;
+    // First the slots for tools, then those for all the rest. The nerd has one more, see SkillRules.
+    public const int Tools = 2, Usual = Tools + 3, Most = Usual + 1, Arms = Most, Sack = Most + 1;
+    public const float Light = 2f, Medium = 8f, MediumSlows = 0.15f, HeavySlows = 0.35f, StrongSlows = 0.15f, PieceSlows = 0.05f;
 
     public BagsState Now;
 
@@ -58,18 +68,28 @@ public class BagRules
         foreach (BagThing thing in Now.Things) if (thing.Body == body && thing.Slot == slot || slot == Arms && thing.IsCarried && thing.Other == body) return thing;
         return null;
     }
+    public static int SlotsOf(int body) => SkillRules.HasCase(body) ? Most : Usual;
+    public bool HasFullSack(int body) => In(body, Sack) != null;
     public bool IsLaden(int body) => In(body, Arms) != null;
     public BagThing Held(int body) => In(body, Arms) ?? In(body, Now.Chosen[body]);
 
-    // The slot where something new goes: the hand when that is empty. -1 when all are full.
-    int Free(int body)
+    // The slot where something new goes: that of the hand when it may. A tool goes in a slot for tools first and else anywhere, the rest never in those for tools. -1 when all are full.
+    int Free(int body, Good what)
     {
-        if (In(body, Now.Chosen[body]) == null) return Now.Chosen[body];
-        for (int slot = 0; slot < Slots; slot++) if (In(body, slot) == null) return slot;
+        bool isTool = Goods.IsTool(what);
+        int first = isTool ? 0 : Tools;
+        if (Now.Chosen[body] < Tools == isTool && In(body, Now.Chosen[body]) == null) return Now.Chosen[body];
+        for (int slot = first; slot < SlotsOf(body); slot++) if (In(body, slot) == null) return slot;
         return -1;
     }
 
-    public bool HasRoom(int body, Good what) => !IsLaden(body) && (Goods.Of(what).Size == Size.Large || Free(body) >= 0);
+    // Nobody has two of them.
+    public bool HasShroom(int body) => Now.Things.Exists(t => t.Body == body && Goods.IsShroom(t.What));
+
+    // Something to bring home, the other end of a coffin too: with that nobody eats a shroom.
+    public bool HasSpoils(int body) => Now.Things.Exists(t => (t.Body == body || t.Other == body) && (Goods.IsLoot(t.What) || Goods.IsPart(t.What) || Goods.IsBody(t.What) || t.What is Good.BombPart or Good.Proof));
+
+    public bool HasRoom(int body, Good what) => !IsLaden(body) && !(Goods.IsShroom(what) && HasShroom(body)) && (Goods.Of(what).Size == Size.Large || Free(body, what) >= 0);
 
     // Whoever comes second finds it gone.
     public bool Take(int body, int id)
@@ -83,7 +103,9 @@ public class BagRules
             thing.Other = body;
             return true;
         }
-        thing.Slot = Goods.Of(thing.What).Size == Size.Large ? Arms : Free(body);
+        thing.Slot = Goods.Of(thing.What).Size == Size.Large ? Arms : Free(body, thing.What);
+        // An empty hand holds what it takes.
+        if (thing.Slot != Arms && Held(body) == null) Now.Chosen[body] = thing.Slot;
         (thing.Body, thing.Place, thing.HasFallen) = (body, 0, false);
         return true;
     }
@@ -106,8 +128,21 @@ public class BagRules
 
     public bool Choose(int body, int slot)
     {
-        if (slot < 0 || slot >= Slots || IsLaden(body)) return false;
+        if (slot < 0 || slot >= SlotsOf(body) || IsLaden(body)) return false;
         Now.Chosen[body] = slot;
+        return true;
+    }
+
+    // Something heavy from the arms into the bag, or out of it again. Not what takes two.
+    public bool Stow(int body)
+    {
+        if (!SkillRules.HasSack(body)) return false;
+        BagThing arms = In(body, Arms), sack = In(body, Sack);
+        if ((arms == null) == (sack == null) || arms != null && arms.What == Good.Coffin) return false;
+        // With his arms full he does not wait at a coffin any more.
+        LetGo(body);
+        if (sack != null) sack.Slot = Arms;
+        else arms.Slot = Sack;
         return true;
     }
 
@@ -125,6 +160,8 @@ public class BagRules
         if (falls) Fall(thing);
     }
 
+    public void LayOut(BagThing thing, RoomSpot at) => Drop(thing, at, false);
+
     public static void Fall(BagThing thing)
     {
         thing.HasFallen = true;
@@ -139,7 +176,7 @@ public class BagRules
         return true;
     }
 
-    public void Lay(Good what, RoomSpot at, int place = 0) => Now.Things.Add(new BagThing { Id = ++Now.Last, What = what, At = at, Place = place });
+    public void Lay(Good what, RoomSpot at, int place = 0, int extra = 0) => Now.Things.Add(new BagThing { Id = ++Now.Last, What = what, At = at, Place = place, Extra = extra });
 
     public Good Spend(int body)
     {
@@ -174,20 +211,20 @@ public class BagRules
 
     public bool Remove(Good what, RoomSpot near, float within) => Now.Things.Remove(Near(what, near, within));
 
-    // What was not brought home is gone; what Gerald sold stays where it is.
-    public void Clear(uint seed, int home)
+    // What was not brought home is gone; what Gerald sold stays where it is. On the last day there are no shrooms at all.
+    public void Clear(uint seed, int home, bool isLast)
     {
-        Now.Things.RemoveAll(t => Goods.IsLoot(t.What) && !t.IsCarried && t.At.Room != home);
+        Now.Things.RemoveAll(t => isLast && Goods.IsShroom(t.What) || (Goods.IsLoot(t.What) || Goods.IsShroom(t.What)) && !t.IsCarried && t.At.Room != home);
         Now.Open.Clear();
         Now.Seed = seed;
     }
 
-    // The part of the speed that is lost: what is in the hands by its weight, and every medium piece in the slots.
+    // The part of the speed that is lost: what is in the hands by its weight, every medium piece in the slots, and the full bag of the bro.
     public float Slows(int body)
     {
         BagThing held = Held(body);
-        float kilos = held == null ? 0f : Goods.Of(held.What).Kilos, slows = kilos > Medium ? HeavySlows : kilos > Light ? MediumSlows : 0f;
+        float kilos = held == null ? 0f : Goods.Of(held.What).Kilos, slows = kilos > Medium ? (SkillRules.HasSack(body) ? StrongSlows : HeavySlows) : kilos > Light ? MediumSlows : 0f;
         foreach (BagThing thing in Now.Things) if (thing.Body == body && Goods.Of(thing.What).Size == Size.Medium) slows += PieceSlows;
-        return slows;
+        return HasFullSack(body) ? slows + StrongSlows : slows;
     }
 }

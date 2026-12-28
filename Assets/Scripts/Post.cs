@@ -24,20 +24,18 @@ public abstract class Post<TState, TAsk> : MonoBehaviour where TState : class, n
     string hint;
 
     protected abstract string Line { get; }
-    // Only where it is decided. The body is the one of whoever asks: its number in Crew, in the old scenes its place in the stage.
+    // Only where it is decided. The body is the one of whoever asks: its number in Crew.
     protected abstract void Judge(TAsk ask, int body);
     // Only on the other computer. Before is null for everything at once, when somebody comes in later.
     protected virtual void Heard(TState before) { }
     // What the other computer may know.
     protected virtual TState ForGuest => State;
 
-    protected static NetStage Stage => NetStage.Now;
     protected static bool Decides => Session.Decides;
     // State is the truth here, and not what it was before the host was heard.
     protected bool KnowsAll => Decides || hasHeard;
-    // Nobody sits behind the other body.
-    protected static bool IsAlone => Stage != null && Stage.Partner.enabled;
-    protected static int Me => Crew.Now != null ? Crew.Now.Me : Array.IndexOf(Stage.Bodies, Stage.Me);
+    // Where nobody walks, as in the drive, it is the number of the Speaker.
+    protected static int Me => Crew.Now != null ? Crew.Now.Me : Session.IsTogether ? (int)NetPlayer.Mine.Who : (int)Speaker.Driver;
 
     protected void Changed() => isChanged = true;
 
@@ -54,7 +52,7 @@ public abstract class Post<TState, TAsk> : MonoBehaviour where TState : class, n
     protected void ShowHint()
     {
         if (hintLeft <= 0f) return;
-        Player mine = Crew.Now != null ? Crew.Now.Mine : Stage.Me;
+        Player mine = Crew.Now.Mine;
         if (mine.HasControl) mine.Tell(hint);
     }
 
@@ -109,7 +107,7 @@ public abstract class Post<TState, TAsk> : MonoBehaviour where TState : class, n
     static bool IsHere(ulong from, out int body)
     {
         NetPlayer sender = NetPlayer.Everybody.Find(p => p.OwnerClientId == from);
-        body = sender == null ? -1 : Crew.Now == null ? Array.FindIndex(Stage.Bodies, b => b.Who == sender.Who) : sender.IsIn ? (int)sender.Who : -1;
+        body = sender == null ? -1 : Crew.Now != null ? sender.IsIn ? (int)sender.Who : -1 : (int)sender.Who;
         return body >= 0;
     }
 

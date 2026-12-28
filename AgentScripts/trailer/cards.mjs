@@ -108,7 +108,7 @@ const tasks = {
         let list = 'ffconcat version 1.0\n', now = 0;
         const stay = (file, until) => { const f = Math.round(until * 60) - now; if (f > 0) list += `file '${file}'\nduration ${(f / 60).toFixed(6)}\n`; now += Math.max(0, f); };
         for (const [i, l] of lines.entries()) {
-            await run(`says(${JSON.stringify(l.text)})`);
+            await run(`says(${JSON.stringify(l.text)}, ${!l.who})`);
             fs.writeFileSync(`${folder}/${i}.png`, await picture('image/png'));
             stay('none.png', l.start);
             stay(`${i}.png`, l.start + l.stays);

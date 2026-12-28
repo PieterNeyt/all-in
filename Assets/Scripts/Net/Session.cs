@@ -21,7 +21,7 @@ public class Session : MonoBehaviour
     public const string Menu = "Menu";
 #if ALLIN_TOUR
     // Somebody can have his own castle open while the test runs.
-    const ushort Port = 7787;
+    static ushort Port => Slot.Port;
 #else
     const ushort Port = 7777;
 #endif
@@ -62,7 +62,7 @@ public class Session : MonoBehaviour
     {
         public ulong Id;
         // Of the computer, and of the service when it came with a code.
-        public string Person, Online;
+        public string Person, Online, Name;
         public NetworkManager.ConnectionApprovalResponse Answer;
     }
 
@@ -96,13 +96,6 @@ public class Session : MonoBehaviour
         if (Decides) Passage.Prepare(scene);
     }
 
-    // The same as Go, behind a movement of your own. Call it on both computers, from what both know.
-    public static void Take(string scene, Cover cover)
-    {
-        Passage.Behind(cover);
-        Go(scene);
-    }
-
     // Out of the castle, also when nobody else is there.
     public static void Home()
     {
@@ -124,15 +117,20 @@ public class Session : MonoBehaviour
         Manager.OnClientStopped += Stopped;
     }
 
-    void ShowCard(string online) => Manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version + "\n" + Person() + "\n" + online);
+    void ShowCard(string online) => Manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version + "\n" + Person() + "\n" + online + "\n" + NetPlayer.MyName);
 
     // The night is going on already: no choosing any more, and a body waits for whoever leaves.
-    public static bool IsPlaying => Crew.Now != null || NetStage.Now != null;
+    public static bool IsPlaying => Crew.Now != null;
 
     // Only for the host.
-    public Speaker Enter(ulong id) => (Speaker)roster.Enter(id, id == Manager.LocalClientId ? Person() : guests[id].Person);
+    public Speaker Enter(ulong id) => (Speaker)roster.Enter(id, CardOf(id));
+    string CardOf(ulong id) => id == Manager.LocalClientId ? Person() : guests[id].Person;
+    // The same for a computer every time. Everybody may know it: nobody gets in with it.
+    public string MarkOf(ulong id) => Hash128.Compute(CardOf(id)).ToString();
     public Speaker BodyOf(ulong id) => (Speaker)roster.BodyOf(id);
-    public bool Choose(ulong id, Speaker wanted, Predicate<ulong> isReady) => roster.Choose(id, (int)wanted, isReady);
+    public static string PersonOf(int body) => IsTogether ? Now.roster.PersonOf(body) : Person();
+    public int WishOf(ulong id) => roster.WishOf(id);
+    public void Turn(ulong id, int way) => roster.Turn(id, way);
 
     // A number of its own for every computer, so that the host knows who comes back.
     static string Person()
@@ -141,6 +139,9 @@ public class Session : MonoBehaviour
         return PlayerPrefs.GetString(PersonKey);
     }
 
+    // From his card: his NetPlayer does not know it yet when he comes, and is gone already when he leaves.
+    static string NameOf(Knock guest, int body) => guest.Name != "" ? guest.Name : Plan.Names[body];
+
     void Arrived(ulong id)
     {
         if (id == Manager.LocalClientId)
@@ -148,7 +149,7 @@ public class Session : MonoBehaviour
             IsOn = true;
             if (!Manager.IsServer) PlayerPrefs.SetString(KnockedKey, wanted);
         }
-        else if (Manager.IsServer && IsPlaying) NetNotice.Show($"{Plan.Names[(int)BodyOf(id)]} is here.");
+        else if (Manager.IsServer && IsPlaying) NetNotice.Show($"{NameOf(guests[id], (int)BodyOf(id))} is here.");
     }
 
     void Update()
@@ -169,11 +170,11 @@ public class Session : MonoBehaviour
             return;
         }
         string[] card = Encoding.UTF8.GetString(request.Payload).Split('\n');
-        if (card.Length != 3 || card[0] != Application.version) response.Reason = Different;
+        if (card.Length != 4 || card[0] != Application.version) response.Reason = Different;
         else
         {
             response.Pending = true;
-            knocking.Enqueue(new Knock { Id = request.ClientNetworkId, Person = card[1], Online = card[2], Answer = response });
+            knocking.Enqueue(new Knock { Id = request.ClientNetworkId, Person = card[1], Online = card[2], Name = card[3], Answer = response });
         }
     }
 
@@ -327,9 +328,10 @@ public class Session : MonoBehaviour
         if (isLeaving || Manager.ShutdownInProgress || !Manager.IsServer || id == Manager.LocalClientId) return;
         int body = roster.BodyOf(id);
         roster.Leave(id, IsPlaying);
+        if (!IsPlaying) NetPlayer.TellWho();
         // Refused, or back already on another line.
         if (!guests.Remove(id, out Knock gone)) return;
-        if (IsPlaying && body >= 0) NetNotice.Show($"{Plan.Names[body]} has left. They can knock again: {Invitation}");
+        if (IsPlaying && body >= 0) NetNotice.Show($"{NameOf(gone, body)} has left. They can join again: {Invitation}");
         if (online == null || gone.Online == "") return;
         try
         {
@@ -344,9 +346,7 @@ public class Session : MonoBehaviour
     {
         if (!wasHost && SceneManager.GetActiveScene().name != Menu) lost = SceneManager.GetActiveScene();
         string reason = Manager.DisconnectReason;
-        // In the last part the host can be done first.
-        bool isOver = Chapters.IndexOf(SceneManager.GetActiveScene().name) == Chapters.All.Length - 1;
-        if (!isLeaving && !wasHost && !isOver) Problem = reason == Full ? reason : reason == Different ? $"{reason}\nYou have {Application.version}. Everybody needs the newest one." : IsOn ? HostGone : NotIn();
+        if (!isLeaving && !wasHost) Problem = reason == Full ? reason : reason == Different ? $"{reason}\nYou have {Application.version}. Everybody needs the newest one." : IsOn ? HostGone : NotIn();
         (IsOn, IsBusy, isGoingHome) = (false, false, true);
         knocking.Clear();
         if (online != null) LeaveOnline();
@@ -357,7 +357,7 @@ public class Session : MonoBehaviour
     {
         // Another build can be so different that it hangs up without a word.
         if (Manager.DisconnectEvent == NetworkTransport.DisconnectEvents.ClosedByRemote) return $"Your friend's game hung up at once. Do you both have version {Application.version}?";
-        string nobody = $"Nobody opens at {wanted}. Your friend first chooses OPEN, and Allow when Windows asks.\n";
+        string nobody = $"Nobody opens at {wanted}. Your friend first chooses MAKE A LOBBY, and Allow when Windows asks.\n";
         if (!IsTailscale(wanted)) return nobody + "This address only works on the same Wi-Fi. From another house, use Tailscale.";
         return nobody + (OnTailscale() == "" ? "This is an address of Tailscale, and Tailscale is not on here. On the same Wi-Fi, use the other address." : "Is Tailscale on at your friend's too, and did they share their computer with you?");
     }

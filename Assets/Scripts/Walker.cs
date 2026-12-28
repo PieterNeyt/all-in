@@ -20,7 +20,7 @@ public class Walker : MonoBehaviour
         // Bends two bones so that the end lands on the target; the joint points towards the bend.
         public void Reach(Vector3 target, Vector3 bend, Vector3 forward)
         {
-            float a = Lower.localPosition.magnitude, b = End.localPosition.magnitude;
+            float a = (Lower.position - Upper.position).magnitude, b = (End.position - Lower.position).magnitude;
             Vector3 way = target - Upper.position;
             float far = Mathf.Clamp(way.magnitude, Mathf.Abs(a - b) + 0.01f, a + b - 0.002f), angle = Mathf.Acos(Mathf.Clamp((a * a + far * far - b * b) / (2f * a * far), -1f, 1f));
             way.Normalize();
@@ -53,6 +53,8 @@ public class Walker : MonoBehaviour
     // How far a foot stands from the middle.
     // From -1 to 1: how far the weight is over the right foot, a moment later. Set by Gait, for what he holds.
     [System.NonSerialized] public float Rocks;
+    // His hands are at a task: the body faces it. Set by ChoreHands.
+    [System.NonSerialized] public bool IsAtWork;
 
     public float Apart(int i) => (i == 0 ? -1f : 1f) * Mathf.Abs(Legs[i].Upper.localPosition.x) * 1.15f;
 
@@ -104,7 +106,7 @@ public class Walker : MonoBehaviour
         Arms[i].End.localRotation = Quaternion.Euler(-6f, Side(i) * -14f, 0f);
     }
 
-    Vector3 GripOf(int i) => Vector3.Scale(new Vector3(Grip.x * -Side(i), Grip.y, Grip.z), Arms[i].End.lossyScale);
+    public Vector3 GripOf(int i) => Vector3.Scale(new Vector3(Grip.x * -Side(i), Grip.y, Grip.z), Arms[i].End.lossyScale);
 
     // Where the hand is when it holds something at this point.
     public Vector3 HandAt(int i, Vector3 handle) => handle - transform.rotation * GripOf(i);
@@ -112,16 +114,30 @@ public class Walker : MonoBehaviour
     // The middle of an open palm.
     static readonly Vector3 Palm = new Vector3(0.021f, -0.075f, 0f);
 
-    // The palm or the closed hand at this place and turned like this. Gives where it came: an arm is only so long.
+    readonly Wrist[] wrists = { new Wrist(), new Wrist() };
+
+    Vector3 PalmOf(int i) => Vector3.Scale(new Vector3(Palm.x * -Side(i), Palm.y, Palm.z), Arms[i].End.lossyScale);
+
+    // The palm or the closed hand at this place and turned like this, as far as a wrist bends. Gives where it came: an arm is only so long.
     public Vector3 Has(int i, Vector3 at, Quaternion turn, bool isClosed)
     {
         Transform hand = Arms[i].End;
-        Vector3 held = turn * (isClosed ? GripOf(i) : Vector3.Scale(new Vector3(Palm.x * -Side(i), Palm.y, Palm.z), hand.lossyScale)), wrist = at - held;
-        Vector3 bend = transform.right * Side(i) * 0.6f - transform.forward * 0.3f - Vector3.up;
-        Arms[i].Reach(wrist, bend, transform.forward);
-        Gait.Hinge(Arms[i], Vector3.Cross(wrist - Arms[i].Upper.position, bend).normalized);
-        hand.rotation = turn;
-        return hand.position + held;
+        Vector3 held = isClosed ? GripOf(i) : PalmOf(i);
+        // The elbow of an arm that hangs down is behind it, or it would be in line with the arm and flip around.
+        float low = Mathf.Clamp01(Vector3.Dot((at - turn * held - Arms[i].Upper.position).normalized, Vector3.down));
+        Vector3 bend = transform.right * Side(i) * 0.6f - transform.forward * (0.3f + low) - Vector3.up * (1f - low * low);
+        wrists[i].Reach(Arms[i], transform.rotation, Side(i), at, turn, held, bend, isClosed);
+        return hand.position + hand.rotation * held;
+    }
+
+    // What a thing in this hand has to turn along with it: it was asked to be turned like this, and a wrist bends only so far.
+    public Quaternion Gives(int i, Quaternion turn, bool isClosed) => Wrist.Gives(Arms[i].End.rotation, turn, isClosed);
+
+    // An open hand that something else has put there: the palm stays, and the arm makes it easy for the wrist.
+    public void Ease(int i, Vector3 bend)
+    {
+        Transform hand = Arms[i].End;
+        wrists[i].Reach(Arms[i], transform.rotation, Side(i), hand.position + hand.rotation * PalmOf(i), hand.rotation, PalmOf(i), bend, false);
     }
 
     public void Grab(int i, Vector3 handle)

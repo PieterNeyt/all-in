@@ -98,28 +98,33 @@ public static class Settings
         Invert = new Setting("Invert mouse", false),
         Volume = new Setting("Volume", 0, 20, 1, 20, v => v * 5 + "%"),
         FriendVoice = new Setting("Friends' voices", 0, 30, 1, 10, v => v * 10 + "%"),
+        GhostVoice = new Setting("Ghost voices", 0, 30, 1, 10, v => v * 10 + "%"),
         Characters = new Setting("Characters talking", 0, 20, 1, 10, v => v * 10 + "%"),
+        BodySounds = new Setting("Steps, heart and breath", 0, 20, 1, 10, v => v * 10 + "%"),
         Subtitles = new Setting("Subtitles", true),
         SubtitleSize = new Setting("Subtitle size", 0, 2, 1, 1, v => new[] { "Small", "Medium", "Large" }[v]),
         FullScreen = new Setting("Full screen", Screen.fullScreen),
         View = new Setting("Field of view", 60, 90, 2, 68, v => v + "\u00b0"),
         CalmCamera = new Setting("Reduce camera movement", false),
         JumpScares = new Setting("Jump scares", 0, 1, 1, 1, v => v == 1 ? "On" : "Fewer"),
+        FewFlashes = new Setting("Fewer flashes", false),
         Gore = new Setting("Gore", 0, 1, 1, 1, v => v == 1 ? "On" : "Less");
 
     public static readonly QualitySetting Quality = new QualitySetting();
 
     // In the order of the page.
-    public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, JumpScares, Gore, Volume, FriendVoice, Characters, Subtitles, SubtitleSize, Quality, FullScreen };
+    public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, JumpScares, FewFlashes, Gore, Volume, FriendVoice, GhostVoice, Characters, BodySounds, Subtitles, SubtitleSize, Quality, FullScreen };
 
     public static readonly Setting
         Headphones = new Setting("Headphones", true),
-        VoiceChat = new Setting("Voice chat", 0, 2, 1, 1, v => new[] { "Off", "Push to talk", "Open microphone" }[v]),
+        VoiceChat = new Setting("Voice chat", 0, 2, 1, 2, v => new[] { "Off", "Push to talk", "Open microphone" }[v]),
         HostHears = new Setting("The host hears you", true);
     public static readonly MicrophoneSetting Microphone = new MicrophoneSetting();
     public static readonly Setting[] Voices = { Headphones, VoiceChat, Microphone, HostHears };
 
     public static float Loudness => Volume.Value / (float)Volume.High;
+    // Of the steps and the breath of whoever hunts, and of your own heart and breath.
+    public static float BodyLoudness => BodySounds.Value / 10f;
     // What a movement of the mouse is multiplied with.
     public static Vector2 Mouse => new Vector2(1f, Invert.IsOn ? -1f : 1f) * (MouseSpeed.Value / 10f);
     // On a screen that is 720 high.

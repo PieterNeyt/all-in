@@ -42,7 +42,7 @@ public class HowPage : Sheet
         HowPages.Page now = HowPages.All[at];
         Sketch.Add(page, new Vector2(0f, PictureAt), HowPages.Draw(at));
         WriteCaps(now.Caps());
-        Paper.Write(page, now.Words, 25, new Vector2(0f, WordsAt), new Vector2(Wide - 80f, 72f), TextAnchor.MiddleCenter, Paper.Ink);
+        Paper.Write(page, now.Words, 25, new Vector2(0f, WordsAt), new Vector2(Wide - 60f, 72f), TextAnchor.MiddleCenter, Paper.Ink);
         number.text = $"{at + 1} / {HowPages.All.Length}";
     }
 

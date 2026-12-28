@@ -20,7 +20,7 @@ public class NightHands
     }
 
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-    const float Corner = 0.25f, StuckAfter = 1.2f, Closer = 0.1f, Fallen = 1.5f, Around = 0.35f, LooksFor = 0.8f, Keeps = 10f;
+    const float Corner = 0.25f, StuckAfter = 1.2f, Closer = 0.1f, Fallen = 1.5f, BehindLeaf = 0.7f, Around = 0.35f, LooksFor = 0.8f, Keeps = 10f;
     const int Tries = 3, Places = 5;
     // How far from a thing he would like to stand, the best first.
     static readonly float[] Rings = { 1.1f, 0.8f, 1.4f, 1.7f, 2f, 0.55f };
@@ -31,6 +31,9 @@ public class NightHands
     readonly List<string> bad = new List<string>();
     readonly Queue<string> console = new Queue<string>();
     int pictures;
+
+    // Metres that a hand may be beside what it holds.
+    const float HandOff = 0.03f;
 
     public int Wrongs { get; private set; }
 
@@ -43,18 +46,22 @@ public class NightHands
     // Seconds, without those of the film of his change.
     public static float Clock => Time.realtimeSinceStartup - stood;
     static float stood;
-    static bool IsTaken => Hunter.Now.State.Mood == HunterMood.Drags && Hunter.Now.State.Prey == Me;
+    static int counted;
+    static bool IsTaken => Hunter.Now.HoldsMe;
 
     // Shots is the beginning of the name of every picture. After so many seconds everything stops.
     public NightHands(string shots, float seconds, Action<string> tell)
     {
         (this.shots, this.tell, end) = (shots, tell, Clock + seconds);
         Application.logMessageReceived += Listen;
+        // Nobody at the door while something else is tried: TryVisitors lets them in again.
+        if (Visitors.Now != null) Visitors.Now.enabled = false;
     }
 
     public void LetGo()
     {
         Application.logMessageReceived -= Listen;
+        if (Visitors.Now != null) Visitors.Now.enabled = true;
         _ = SetKeys(new KeyboardState());
     }
 
@@ -69,6 +76,7 @@ public class NightHands
     public async Task<bool> Step(string name, Func<Task<string>> what)
     {
         bad.Clear();
+        if (ChoreHands.Now != null) ChoreHands.Now.Forget();
         string seen = "";
         bool isOver = false;
         try { seen = await what(); }
@@ -79,6 +87,7 @@ public class NightHands
             bad.Add(e.Message);
         }
         catch (Exception e) { bad.Add($"{e.GetType().Name} {e.Message} {e.StackTrace?.Split('\n')[0].Trim()}"); }
+        if (ChoreHands.Now != null && ChoreHands.Now.Missed > HandOff) seen += $" [hands {ChoreHands.Now.Missed:0.00} m off: {ChoreHands.Now.MissedAt}]";
         bad.AddRange(console.Distinct().Take(3).Select(error => "console: " + error));
         console.Clear();
         bool isRight = bad.Count == 0;
@@ -95,11 +104,42 @@ public class NightHands
 
     public void Shoot(string name) => ScreenCapture.CaptureScreenshot($"{shots}{pictures++:00}_{name.Replace(' ', '_')}.png");
 
+    // Reads what the witch book wants and does it, from the fire to the brew.
+    public async Task Cook()
+    {
+        while (!Ritual.Now.State.HasBrew)
+        {
+            int step = Ritual.Now.State.Step, what = Ritual.Now.State.Recipe[step];
+            bool IsOn() => Ritual.Now.State.HasBrew || Ritual.Now.State.Step == step + 1;
+            if (what == KettleRules.Stir)
+            {
+                await Says(Kettle.Now);
+                try
+                {
+                    await Down(Do.Use);
+                    await Until("stirred", IsOn, 12f);
+                }
+                finally { await Up(); }
+            }
+            else
+            {
+                await Click(Kettle.Now.ShelfOf((Good)what).GetComponent<Ingredient>());
+                await Until($"the {(Good)what} in his hand", () => Bags.Now.Held(Me) == (Good)what, 2f);
+                await Click(Kettle.Now);
+                await Until($"the {(Good)what} in the kettle", IsOn, 2f);
+            }
+            await Until("it swallowed", () => Ritual.Now.State.Settles <= 0f, 2f);
+        }
+    }
+
     // ---- Time
 
     public async Task Frame()
     {
         await Task.Yield();
+        // A computer that hangs gives the game only a part of that time, so nothing is late then.
+        if (counted != Time.frameCount) stood += Mathf.Max(0f, Time.unscaledDeltaTime - Time.maximumDeltaTime);
+        counted = Time.frameCount;
         if (Night.Now != null && Night.Now.IsTurning)
         {
             float begun = Time.realtimeSinceStartup;
@@ -146,7 +186,7 @@ public class NightHands
     // A step inside the door to the hall, or in the hall inside that of the bedroom.
     public static RoomSpot Inside(int room) => Before(room, NightRing.Front(room), 1.4f);
 
-    static RoomSpot Before(int room, int port, float far)
+    public static RoomSpot Before(int room, int port, float far)
     {
         RoomSpot door = House.Now.PortOf(room, port);
         return new RoomSpot(room, door.At - Outward(door) * far, door.Turn + 180f);
@@ -269,6 +309,8 @@ public class NightHands
             Vector3 off = Flat(to - Mine.transform.position);
             isThere = off.magnitude <= near;
             if (off.magnitude < least - Closer) (least, since) = (off.magnitude, Clock);
+            // Slipped on a wet floor, and up again by himself.
+            if (Mine.Seated > 0f) since = Clock;
             if (isThere || Clock - since > StuckAfter) return false;
             LookAt(Mine.Eye.position + off.normalized * 5f);
             float aside = load == null ? 0f : Aside(load, large.What);
@@ -282,7 +324,7 @@ public class NightHands
     static float Aside(LootThing load, Good what)
     {
         Transform me = Mine.transform;
-        Vector3 size = load.Bounds.size, middle = me.position + Vector3.up * (Grips.Low(what, Mine.Eye.position.y - me.position.y) + size.y / 2f);
+        Vector3 size = load.Bounds.size, middle = me.position + Vector3.up * (Grips.Low(load, what, Mine.Eye.position.y - me.position.y) + size.y / 2f);
         float needs = Grips.Far(Mine.Physique.Radius, load.Bounds) + size.z / 2f;
         bool Fits(float side) => !Physics.BoxCast(middle + me.right * side, new Vector3(size.x * 0.45f, size.y * 0.42f, 0.02f), me.forward, me.rotation, needs, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         if (Fits(0f)) return 0f;
@@ -298,8 +340,8 @@ public class NightHands
     public async Task Through(int room, int port)
     {
         int behind = House.Now.Behind(room, port, out _);
-        // First to the door: one that was open falls shut when nobody is near.
-        await WalkTo(Before(room, port, 1.1f), 0.3f);
+        // First to the door: one that was open falls shut when nobody is near. Something large in the arms stops him up to 1.6 m before it.
+        await WalkTo(Before(room, port, 1.1f), 0.55f);
         for (int i = 0; i < Tries && !House.Now.IsDoorOpen(room, port); i++)
         {
             await ClickDoor(room, port);
@@ -316,21 +358,23 @@ public class NightHands
         if (Here != behind) throw new Trouble($"behind {NameOf(room, port)} is {Name(Here)} and not {Name(behind)}");
     }
 
-    // Along both sides of the long table, to its two own doors that lead nowhere, and back to the hall.
+    // Along both sides of the long table, through every door of it that leads to an open room and back, and to the hall.
     public async Task<string> WalkDining()
     {
         await Go(NightRing.Dining);
         foreach (float side in new[] { -1f, 1f }) await WalkTo(FreeAt(NightRing.Dining, new Vector3(side * 2.6f, 0f, 1f)), 0.3f);
         Shoot("Dining middle");
         string said = "";
-        foreach (int port in new[] { NightRing.Previous, NightRing.Next })
+        int ways = 0;
+        for (int port = 0; port < NightRing.Ports(NightRing.Dining); port++)
         {
-            Door door = House.Now.DoorOf(NightRing.Dining, port);
-            await Click(door);
-            await Frame();
-            Must(Prompts.IsRefusal(door.Prompt) && !House.Now.IsDoorOpen(NightRing.Dining, port), $"the door {NameOf(NightRing.Dining, port)} opens on nothing");
-            said += $"{NightRing.PortName(NightRing.Dining, port)} says \"{Prompts.Words(door.Prompt)}\", ";
+            if (House.Now.IsLocked(NightRing.Dining, port)) continue;
+            ways++;
+            await Through(NightRing.Dining, port);
+            said += $"{NightRing.PortName(NightRing.Dining, port)} leads to {Name(Here)}, ";
+            await Go(NightRing.Dining);
         }
+        Must(ways >= 2, $"the dining hall has {ways} doors to use");
         await Go(NightRing.Hall);
         return said + "and back in the hall";
     }
@@ -453,7 +497,7 @@ public class NightHands
     {
         Transform room = House.Now.Rooms[Here].transform;
         string dot = Physics.Raycast(Mine.Eye.position, Mine.Eye.forward, out RaycastHit hit, 5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? $"{hit.collider.name} of {hit.collider.transform.root.name} at {hit.distance:0.00} m" : "nothing";
-        return $"in {Name(Here)} he stands at {At.At:0.00} and wanted {spot.At:0.00}, it is at {room.InverseTransformPoint(solid.transform.TransformPoint(place)):0.00} and says \"{UsableOf(solid).Prompt}\", the dot is on {dot}";
+        return $"in {Name(Here)} he stands at {At.At:0.00} and wanted {spot.At:0.00}, it is at {room.InverseTransformPoint(solid.transform.TransformPoint(place)):0.00} and says \"{UsableOf(solid)?.Prompt}\", the dot is on {dot}";
     }
 
     // The same as pressing the key: Player.Begin does nothing else for a thing that needs one click. Gives the words that stood below the dot.
@@ -505,6 +549,27 @@ public class NightHands
 
     public Task Up() => SetKeys(new KeyboardState());
 
+    // While the first one stays down.
+    public Task Also(Do held, Do what) => SetKeys(new KeyboardState(KeyOf(held), KeyOf(what)));
+
+    // Left and right in turn, like whoever hangs there and takes it easy. Gives how many seconds it took.
+    public async Task<float> PullLoose()
+    {
+        if (!NightTied.IsHung(Me)) throw new Trouble("he hangs nowhere");
+        float from = Clock;
+        try
+        {
+            for (bool isLeft = true; Night.Now.IsTied(Me); isLeft = !isLeft)
+            {
+                if (Clock > from + 30f) throw new Trouble("he does not get himself loose within 30 s");
+                await Down(isLeft ? Do.Left : Do.Right);
+                await Wait(0.8f);
+            }
+        }
+        finally { await Up(); }
+        return Clock - from;
+    }
+
     public async Task Push(Do what)
     {
         await Down(what);
@@ -529,9 +594,17 @@ public class NightHands
     // The first press is enough for TiedRope, until somebody lets go: so this is a key that stays down.
     public async Task Untie(int body)
     {
-        TiedRope rope = UnityEngine.Object.FindObjectsByType<TiedRope>().FirstOrDefault(r => r.Body == body) ?? throw new Trouble($"no ropes over body {body}");
-        await Click(rope);
-        await Until("the ropes to come off", () => !Night.Now.IsTied(body), 6f);
+        if (!NightTied.IsHung(body)) throw new Trouble($"body {body} hangs nowhere");
+        await Go(NightTied.Now.HookOf(body).Room);
+        await Click(NightTied.Now.Ropes[body]);
+        // Real seconds, and a frame that hangs gives the game only a third of one.
+        float longest = 0f;
+        await Until("the ropes to come off", () =>
+        {
+            longest = Mathf.Max(longest, Time.unscaledDeltaTime);
+            return !Night.Now.IsTied(body);
+        }, 12f);
+        Debug.Log($"NIGHT longest frame while the ropes came off: {longest * 1000f:0} ms");
     }
 
     // ---- Loot
@@ -564,28 +637,54 @@ public class NightHands
             await Wait(0.6f);
         }
         LootThing seen = UnityEngine.Object.FindObjectsByType<LootThing>().FirstOrDefault(t => t.Id == id) ?? throw new Trouble($"the {name} is nowhere to be seen");
+        await ShutBefore(seen.transform.position);
         await Click($"the {name}{from}", u => ReferenceEquals(u, seen), seen.GetComponents<Collider>());
         await Until($"the {name} to be in his hands", () => Thing(id).Body == Me, 2f);
+        // It bites once: pick it up again.
+        if (LifeRules.WillBite(thing))
+        {
+            await Until($"the {name} to bite", () => Thing(id).HasBitten, 3f);
+            await Wait(0.8f);
+            return await Take(id);
+        }
         await Wait(0.3f);
         return name + from;
+    }
+
+    // An open leaf hides what lies behind it, and then a click is for the door. That of the bedroom ends the night.
+    async Task ShutBefore(Vector3 thing)
+    {
+        int room = Here;
+        for (int port = 0; port < House.Ports(room); port++)
+        {
+            Door door = House.Now.DoorOf(room, port);
+            if (!House.Now.IsDoorOpen(room, port) || room == Home || House.Now.Behind(room, port, out _) == Home) continue;
+            if (!Enumerable.Range(0, door.Leaves.Length).Any(i => IsBeside(door.Leaves[i].position, door.EndOf(i), thing))) continue;
+            await ClickDoor(room, port);
+            await Until("the door before it to shut", () => door.IsShut, 10f);
+        }
+    }
+
+    static bool IsBeside(Vector3 hinge, Vector3 end, Vector3 thing)
+    {
+        Vector3 along = Flat(end - hinge), to = Flat(thing - hinge);
+        return (to - along * Mathf.Clamp01(Vector3.Dot(to, along) / along.sqrMagnitude)).magnitude < BehindLeaf;
     }
 
     // The question that the keys 1, 2 and 3 ask. Without a keyboard there is no public way.
     static void Choose(int slot) => (typeof(Post<BagsState, BagsAsk>).GetMethod("Ask", Hidden) ?? throw new Exception("Post has no Ask any more: change NightHands.")).Invoke(Bags.Now, new object[] { new BagsAsk { What = BagWish.Choose, Which = slot } });
 
-    // Lays one thing in the basket and waits until it is paid and the basket is down again.
+    // Opens the shop, sells one thing and shuts it again.
     public async Task<string> Sell(int id)
     {
         BagThing thing = Thing(id);
         int before = State.Money, coins = BagRules.WorthOf(thing);
-        if (thing.Slot != BagRules.Arms && Bags.Now.State.Chosen[Me] != thing.Slot)
-        {
-            Choose(thing.Slot);
-            await Until("the slot to be chosen", () => Bags.Now.State.Chosen[Me] == thing.Slot, 2f);
-        }
-        await Click(UnityEngine.Object.FindAnyObjectByType<ShopBasket>());
+        await Click(UnityEngine.Object.FindAnyObjectByType<GeraldFace>());
+        await Until("the shop to open", () => ShopPage.IsOpen, 2f);
+        Shop.Now.Sell(id);
         await Until("the coins", () => State.Money != before, 10f);
-        await Until("the basket to come down", () => !Shop.Now.State.IsUp && Shop.Now.State.Load.Count == 0, 10f);
+        UnityEngine.Object.FindAnyObjectByType<ShopPage>().Back();
+        await Until("the shop to shut", () => !ShopPage.IsOpen && Mine.HasControl, 2f);
         Must(State.Money == before + coins, $"{Goods.Of(thing.What).Name} gave {State.Money - before} coins and not {coins}");
         Must(Thing(id) == null, "what was sold is still there");
         return $"{Goods.Of(thing.What).Name} for {State.Money - before}";

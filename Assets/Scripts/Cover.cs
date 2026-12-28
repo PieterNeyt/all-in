@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-// What is in front of the eyes while one scene makes place for the next. Whoever wants another movement makes another Cover and gives it to Session.Take.
+// What is in front of the eyes while one scene makes place for the next.
 // It draws on the canvas it gets, which outlives the scenes; nothing it holds on to may belong to a scene.
 public abstract class Cover
 {

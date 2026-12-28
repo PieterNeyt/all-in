@@ -44,7 +44,7 @@ public static class NightFour
         (QualitySettings.vSyncCount, Application.targetFrameRate) = (0, 30);
         Screen.MoveMainWindowTo(Screen.mainWindowDisplayInfo, new Vector2Int(number % 2 * 660, number / 2 * 400));
         // One computer is one person to the host: without this every guest pushes out the one before.
-        PlayerPrefs.SetString("Person", $"four {number}");
+        BeSomebody();
         hands = new NightHands(Path.Combine(folder, $"nightfour_{number}_"), Longest, Say);
         NightTour.Lend(IsHost ? "host" : "guest", hands);
         bool isDone = false;
@@ -64,6 +64,9 @@ public static class NightFour
         Application.Quit(isRight ? 0 : 1);
     }
 
+    // All of them share the settings of this computer, so again before every knock.
+    static void BeSomebody() => PlayerPrefs.SetString("Person", $"four {number}");
+
     static void Say(string words)
     {
         Debug.Log($"NIGHT {words}{(words.StartsWith("OK ") || words.StartsWith("WRONG") ? $"  [{Time.realtimeSinceStartup:0} s, {1f / Time.smoothDeltaTime:0} fps]" : "")}");
@@ -73,7 +76,7 @@ public static class NightFour
     static async Task Play()
     {
         await All("on the network", Connect, true);
-        await All("everybody wants the same body at once", Choose, true);
+        await All("everybody presses an arrow at once", Choose, true);
         await All("in the bedroom, each in a place of his own", Arrive, true);
         await Same("at the start");
         await All("the last one finds the key", FindKey, true);
@@ -149,7 +152,7 @@ public static class NightFour
             if (!Array.Exists(await Meet($"{different.Count}"), n => n != "0")) break;
         }
         foreach (string one in different) hands.Must(false, one);
-        return number == without ? "is not there" : $"{Now.Phase}, night {Now.Number}, {Bags.Now.State.Things.Count} things, tied {Now.Tied}, playing {string.Join(" ", Crew.Now.Playing)}";
+        return number == without ? "is not there" : $"{Now.Phase}, night {Now.Number}, {Bags.Now.State.Things.Count} things, tied {Now.Tied}, dead {Now.Dead}, playing {string.Join(" ", Crew.Now.Playing)}";
     });
 
     static void MustBeApart(float least)
@@ -193,15 +196,13 @@ public static class NightFour
     static async Task<string> Choose()
     {
         await Meet("");
-        NetPlayer.Mine.ChooseRpc(Speaker.Tourist);
+        NetPlayer.Mine.TurnRpc(1);
         await hands.Wait(1.5f);
         string mine = WhoIsWho(), hosts = (await Meet(mine))[0];
         hands.Must(NetPlayer.Everybody.Select(p => p.Who).Distinct().Count() == count, $"two have the same body: {mine}");
         hands.Must(mine == hosts, $"{mine} here, {hosts} at the host");
-        if (!IsHost) NetPlayer.Mine.IsReady = true;
-        else
+        if (IsHost)
         {
-            await hands.Until("the guests to be ready", () => NetPlayer.Everybody.TrueForAll(p => p == NetPlayer.Mine || p.IsReady), 20f);
             NightSave.Choose(false);
             NetWorld.Now.StartRpc();
         }
@@ -210,6 +211,12 @@ public static class NightFour
 
     static async Task<string> Arrive()
     {
+        if (IsHost)
+        {
+            Intro film = null;
+            await hands.Until("the opening film", () => (film = UnityEngine.Object.FindAnyObjectByType<Intro>()) != null && !Passage.IsShut, Patience);
+            film.Skip();
+        }
         await hands.Until("everybody to be in", () => SceneManager.GetActiveScene().name == NightSave.Scene && NightHands.IsPlaying && Crew.Now.Playing.Count == count, Patience);
         await hands.Wait(1.5f);
         // He only comes when he is asked, see Catch.
@@ -253,6 +260,13 @@ public static class NightFour
         MustBeApart(Apart);
         MustSeeOthers();
         await hands.Until("the clock to run", () => Now.Phase == NightPhase.Out, 10f);
+        // As in the game: he begins while everybody is still in the hall. Spread over all rooms they leave him no place.
+        if (IsHost)
+        {
+            Hunter.Now.enabled = true;
+            await hands.Until("the hunter to begin", () => Hunter.Now.State.Mood != HunterMood.Away, 3f);
+            Hunter.Now.enabled = false;
+        }
         await hands.Wait(0.5f);
         hands.Must(NightHands.Mine.HasControl, "he cannot walk after the stare");
         return "";
@@ -295,7 +309,7 @@ public static class NightFour
         await hands.Wait(1.5f);
     }
 
-    static List<BagThing> Loot() => Bags.Now.State.Things.Where(t => !t.IsCarried && Goods.IsLoot(t.What) && Goods.Of(t.What).Size != Size.Large && t.At.Room != Home && !NightHands.IsShutIn(t)).OrderBy(t => t.Id).ToList();
+    static List<BagThing> Loot() => Bags.Now.State.Things.Where(t => !t.IsCarried && Goods.IsLoot(t.What) && Goods.Of(t.What).Size != Size.Large && !LifeRules.WillBite(t) && t.At.Room != Home && !NightHands.IsShutIn(t)).OrderBy(t => t.Id).ToList();
 
     static async Task<string> Race()
     {
@@ -341,15 +355,15 @@ public static class NightFour
         await Meet("");
         if (IsHost)
         {
-            await hands.Until("the hunter to begin", () => Hunter.Now.State.Mood != HunterMood.Away, 3f);
             Hunter.Now.State.At = NightTour.Beside(Crew.Now.At(Caught));
             NightTour.Grab(Caught);
         }
         await hands.Until("him with the first guest", () => Hunter.Now.State.Mood == HunterMood.Drags && Hunter.Now.State.Prey == Caught, 10f);
-        await hands.Until("the ropes", () => Night.Now.IsTied(Caught), 16f);
+        await hands.Until("the ropes", () => Night.Now.IsTied(Caught), 40f);
         // In the first test with two the host saw him arrive only after more than 1.5 s.
         float tied = NightHands.Clock;
-        await hands.Until("him in the bedroom", () => Crew.Now.At(Caught).Room == Home, 6f);
+        int hook = NightTied.Now.HookOf(Caught).Room;
+        await hands.Until("him in the room of his hook", () => Crew.Now.At(Caught).Room == hook, 6f);
         float late = NightHands.Clock - tied;
         await hands.Wait(1f);
         hands.Shoot("tied");
@@ -360,7 +374,8 @@ public static class NightFour
         await hands.Until("him going away", () => Hunter.Now.State.Mood == HunterMood.Away, 10f);
         await hands.Wait(0.5f);
         Hunter.Now.enabled = false;
-        return $"{(Speaker)Caught}, in bed {late:0.0} s after the ropes, {Now.Left:0} s left";
+        hands.Must(hook != Home && hook != NightRing.Hall && hook != NightRing.Ritual, $"he hangs in {NightHands.Name(hook)}");
+        return $"{(Speaker)Caught} in {NightHands.Name(hook)}, seen there {late:0.0} s after the ropes, {Now.Left:0} s left";
     }
 
     static async Task<string> Leave()
@@ -386,6 +401,7 @@ public static class NightFour
     {
         if (number == 2)
         {
+            BeSomebody();
             await NightTour.Knock();
             await hands.Until("the castle", () => SceneManager.GetActiveScene().name == NightSave.Scene && Crew.Now != null && !Passage.IsShut, 60f);
             Hunter.Now.enabled = false;
@@ -444,6 +460,14 @@ public static class NightFour
             await hands.Wait(1f);
             if (who == 1) hands.Shoot("all but one tied");
         }
+        await hands.Until("the last one to be tied", () => Night.Now.IsTied(bodies[0]), 5f);
+        await hands.Wait(3f);
+        hands.Must(Now.Phase == NightPhase.Out, $"{Now.Phase} with everybody tied: the night has to go on");
+        await hands.PullLoose();
+        await hands.Until("everybody to be loose", () => Now.Tied == 0, 20f);
+        await hands.Until("him to stand on his feet", () => NightHands.Mine.HasControl && !NightHands.Mine.IsTied, 6f);
+        House.Now.Bring(NightHands.Inside(Home));
+        if (IsHost) House.Now.Open(Home, Night.Now.DoorOut, false);
         await hands.Until("the night to be over", () => Now.Phase == NightPhase.Home, 8f);
         await hands.Wait(1.5f);
         hands.Must(NightHands.Here == Home, $"the night is over and he stands in {NightHands.Name(NightHands.Here)}");

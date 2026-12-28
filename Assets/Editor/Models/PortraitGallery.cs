@@ -90,10 +90,9 @@ public static partial class PortraitGallery
         Hides = new[] { new RoomPlan.Hide(HideKind.Low, V(0f, 0.02f, -3.8f), 90f), new RoomPlan.Hide(HideKind.Low, V(0f, 0.02f, 3.8f), 90f), new RoomPlan.Hide(HideKind.Gap, V(-3.2f, 0f, 7.2f), 90f) },
         // The planks beside the runner.
         Louds = Array.ConvertAll(new[] { -1f, 1f }, side => new RoomPlan.Loud(V(side * 2.3f, 0.3f, 0f), V(2.4f, 1f, 23f), 4f)),
-    }.With(Hideouts.Cupboard(V(-3.38f, 0f, -8.15f), 90f), Hideouts.Curtain(V(3.4f, 0f, -3.7f), -90f), Hideouts.Mat(11, V(-0.3f, 0.655f, -3.36f), 90f, "Portrait gallery bench cloth"), Hideouts.Column(14, V(2.6f, 0f, -9.55f), 0f),
-        Hideouts.Console(15, 16, V(-3.37f, 0f, -7.1f), 90f), Hideouts.LeaningPainting(17, V(3.37f, 0f, -7f), -90f), Hideouts.ShowCase(18, V(-3.37f, 0f, -3.1f), 90f), Hideouts.Chest(19, V(3.37f, 0f, -2.62f), -94f), Hideouts.SideTable(0, 21, V(3.37f, 0f, 2.75f), -90f),
-        Hideouts.Shelf(22, V(-3.47f, 1.3f, 2.55f), 90f), Hideouts.Plinth(23, V(3f, 0f, 6.35f), -90f), Hideouts.ShowCase(24, V(-3.37f, 0f, 6.59f), 90f), Hideouts.ShowCase(0, V(-3.37f, 0f, 7.81f), 90f), Hideouts.Mat(25, V(-0.3f, 0.024f, 0f), 90f, "Portrait gallery flap"),
-        Hideouts.Column(26, V(3f, 0f, 7.55f), 0f), Hideouts.RolledCarpet(27, V(-3.37f, 0f, 4.3f), 90f), Hideouts.Mat(30, V(-0.3f, 0.012f, -10.88f), 0f));
+    }.With(Hideouts.Cupboard(V(-3.38f, 0f, -8.15f), 90f), Hideouts.Curtain(V(3.4f, 0f, -3.7f), -90f), Hideouts.Mat(11, V(-0.3f, 0.655f, -3.36f), 90f, "Portrait gallery bench cloth"),
+        Hideouts.Console(15, 16, V(-3.37f, 0f, -7.1f), 90f), Hideouts.ShowCase(18, V(-3.37f, 0f, -3.1f), 90f), Hideouts.Chest(19, V(3.37f, 0f, -2.62f), -94f),
+        Hideouts.Plinth(23, V(3f, 0f, 6.35f), -90f), Hideouts.ShowCase(24, V(-3.37f, 0f, 6.59f), 90f), Hideouts.ShowCase(0, V(-3.37f, 0f, 7.81f), 90f), Hideouts.Mat(25, V(-0.3f, 0.024f, 0f), 90f, "Portrait gallery flap"));
 
     const float HatchDeep = 0.44f;
 
@@ -103,7 +102,8 @@ public static partial class PortraitGallery
         // Its origin is its middle, so it moves aside while it turns around its edge.
         const float open = 100f;
         float turn = open * Mathf.Deg2Rad;
-        return new RoomPlan.Loot(number, StashKind.Behind, most, V(side * (Half + 0.22f), low + 0.004f, z), most == Size.Small ? 0f : side * -90f).Below(portrait, V(0f, -open, 0f), V(half * (Mathf.Cos(turn) - 1f), 0f, half * Mathf.Sin(turn)), 2f);
+        // At the front of the recess: the edge is above the eyes of whoever is short.
+        return new RoomPlan.Loot(number, StashKind.Behind, most, V(side * (Half + (most == Size.Small ? 0.12f : 0.17f)), low + 0.004f, z), most == Size.Small ? 0f : side * -90f).Below(portrait, V(0f, -open, 0f), V(half * (Mathf.Cos(turn) - 1f), 0f, half * Mathf.Sin(turn)), 2f);
     }
 
     static IEnumerable<Rect> HatchesOf(float side) => Hatches.Where(h => h.side == side).Select(h => Rect.MinMaxRect(h.z - h.half, h.low, h.z + h.half, h.high));
@@ -125,6 +125,9 @@ public static partial class PortraitGallery
         yield return new RoomPlan.Box("Easel", V(-2.05f, 1.2f, 9.55f), V(0.95f, 1.2f, 0.45f), V(0f, 145f, 0f));
     }
 
+    // Where DuctSetup hangs the painting that is a door.
+    public static Pose DoorAt => new Pose(V(Half - 0.05f, 0f, 3.14f), Quaternion.Euler(0f, 90f, 0f));
+
     // Every bay is hung by hand: big ones at eye level, more and more of them towards the ceiling.
     static IEnumerable<RoomPlan.Spot> Hang()
     {
@@ -135,7 +138,7 @@ public static partial class PortraitGallery
         }
         WallFace right = SideWall(1f), left = SideWall(-1f);
         Bay(right, 0f, ("Portrait gallery empty frame", 0f, 0f), (Sitter + 6, -1.32f, 2.45f), (Sitter + 10, 1.36f, 2.6f), (Nearer + 2, -1.32f, 1.53f), (Painting + 4, 1.32f, 1.53f), (Nearer + 1, -1.4f, 4.1f), (Sitter + 4, 1.3f, 4.35f), (Painting + 1, 0f, 4.75f));
-        Bay(right, 3.82f, (Sitter + 9, -0.68f, 2.2f), (Sitter + 7, 0.72f, 2.05f), (Turned + 2, 0.65f, 3.35f), (Sitter + 8, -0.85f, 3.85f), (Sitter + 3, 0.6f, 4.75f), (Painting + 4, -0.6f, 5.05f));
+        Bay(right, 3.82f, (Sitter + 7, 0.72f, 2.05f), (Turned + 2, 0.65f, 3.35f), (Sitter + 8, -0.85f, 3.85f), (Sitter + 3, 0.6f, 4.75f), (Painting + 4, -0.6f, 5.05f));
         Bay(right, -3.82f, (Sitter + 5, 0.6f, 2.35f), (Sitter + 2, -0.8f, 2.05f), (Painting + 2, -0.95f, 3.65f), (Sitter + 1, 0.66f, 4.55f));
         Bay(right, 7.27f, (Sitter + 1, 0.65f, 2.15f), (Scratched + 1, -0.75f, 2.1f), (Painting + 5, 0f, 3.6f), (Sitter + 4, -0.85f, 4.85f), (Painting + 3, 0f, 4.75f), (Sitter + 10, 0.86f, 4.85f));
         Bay(right, -7.27f, (Sitter + 3, -0.7f, 2.1f), (Sitter + 8, 0.72f, 1.95f), (Painting + 3, 0.72f, 3.1f), (Turned + 1, 0.6f, 4.4f), (Painting + 4, -0.75f, 3.5f));

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The cellar: a low vault of wet stone on ribs, cells on one side and barrels on the other.
-// Origin on the floor in the middle, +x towards the stairs, the first cell in the corner at -x and -z.
+// The cellar: a low vault of wet stone on ribs, cells on one side and barrels on the other. The darkest room of the house: one lamp that swings, a grate and a lantern.
+// Origin on the floor in the middle, the first cell in the corner at -x and -z, and at +x and -z an empty alcove for a barrel, see BarrelChore. The nave stays free from door to door.
 public static class Cellar
 {
     // A flat place to build on: u to the side, v up, d out of the surface.
@@ -52,8 +52,7 @@ public static class Cellar
     }
 
     const float Thick = RoomPlan.WallThick, End = 9.5f, Back = 6.5f, South = -2.6f, North = 3.9f, Middle = 0.65f, NaveHalf = 3.25f, Spring = 2.5f, RoomSpring = 1.9f, Bay = 4.75f, RibStep = Bay / 2f, RingWide = 0.2f, Foot = -0.06f, Over = 0.0008f;
-    const float LampX = -RibStep, CellHinge = -6.08f, SecondHinge = -1.75f, DoorWide = 1.1f, BarsZ = -2.85f, GapFrom = -8.3f, GapTo = -7.8f, SecondGapFrom = -3.52f, SecondGapTo = -3.02f, CrateZ = -6.02f, CrateFrom = -5.6f, CutterX = -7.3f, CutterHigh = 2.85f, RailHigh = 1.72f, RailWide = 2.1f;
-    const int Hooks = 6, FirstNumber = 191, Newest = 213;
+    const float LampX = -RibStep, CellHinge = -6.08f, SecondHinge = -1.75f, DoorWide = 1.1f, BarsZ = -2.85f, GapFrom = -8.3f, GapTo = -7.8f, SecondGapFrom = -3.52f, SecondGapTo = -3.02f, Ajar = 112f;
 
     static readonly Room FirstCell = new Room(-End, -4.95f, -1f, 3.2f, new Opening(-7.125f, 1.7f, Foot, 1.55f, 2.2f)),
         SecondCell = new Room(-4.55f, -0.2f, -1f, 3f, new Opening(-2.375f, 1.5f, Foot, 1.55f, 2.2f));
@@ -72,7 +71,6 @@ public static class Cellar
     internal static readonly Paint Oak = Paint.Of("#4d3524", 0.28f).With(Pattern.Wood, "#1e130c", -2.2f), Plank = Paint.Of("#5b4530", 0.2f).With(Pattern.Wood, "#24180f", -2f);
 
     static readonly float[] Sides = { -1f, 1f };
-    static readonly int[] BreathingBays = { 1, 3, 4, 6 };
     internal static System.Random random;
 
     // Parts that move are built around their own joint.
@@ -97,29 +95,63 @@ public static class Cellar
             Solid = Boxes(),
             Lamps = new[]
             {
-                // Belongs on the part Lamp, so that it swings along.
-                new RoomPlan.Lamp("Swinging lamp", "#ffb163", V(LampX, 2.1f, Middle), 11f, 9f, true),
-                new RoomPlan.Lamp("Grate", "#8fabdd", V(-6f, 2.3f, -5.9f), 6f, 4f, true),
-                new RoomPlan.Lamp("First cell", "#a9bfe0", V(-7.1f, 2.3f, -4.5f), 6f, 2.6f),
-                new RoomPlan.Lamp("Cloakroom candles", "#ff9a4a", V(8.75f, 0.75f, -3.85f), 6f, 2.6f),
-                new RoomPlan.Lamp("Stairs glow", "#d9a56a", V(9.2f, 2.9f, Middle), 6f, 1.8f),
-                new RoomPlan.Lamp("Passage cold", "#9fe0d8", V(-8.9f, 2.3f, Middle), 7f, 4f),
-                new RoomPlan.Lamp("Left barrels", "#ffb878", V(-7.1f, 1.95f, 4.6f), 4.5f, 3f),
-                new RoomPlan.Lamp("Right barrels", "#ffb878", V(2.4f, 1.95f, 4.6f), 4.5f, 3.2f),
+                new RoomPlan.Lamp("Swinging lamp", "#ffb163", V(LampX, 2.1f, Middle), 11f, 10f, true),
+                new RoomPlan.Lamp("Grate", "#8fabdd", V(-6f, 2.3f, -5.9f), 6f, 5f, true),
                 new RoomPlan.Lamp("Wall lantern", "#ffc070", V(4.55f, 1.95f, 3f), 7f, 4.5f),
-                new RoomPlan.Lamp("Tun", "#c98a50", V(LampX, 1.7f, 3.6f), 3.5f, 1.6f),
-                new RoomPlan.Lamp("Second cell", "#e0b890", V(-2.2f, 2.1f, -4.4f), 5.5f, 3.8f),
-                new RoomPlan.Lamp("Bounce", "#4c5f82", V(0f, 1.8f, Middle), 14f, 1.4f),
-            },
-            Spots = new[]
-            {
-                new RoomPlan.Spot("Wake nerd", V(-6.6f, 0f, -4.4f)), new RoomPlan.Spot("Wake big one", V(-8.3f, 0f, -4.3f), 90f),
-                new RoomPlan.Spot("Crate from", V(CrateFrom, 0f, CrateZ), -90f), new RoomPlan.Spot("Crate to", V(CutterX, 0f, CrateZ), -90f),
-                new RoomPlan.Spot("Cutters on crate", V(CutterX, 0.75f, CrateZ), 180f), new RoomPlan.Spot("Gap", V((GapFrom + GapTo) / 2f, 0f, BarsZ)), new RoomPlan.Spot("Second gap", V((SecondGapFrom + SecondGapTo) / 2f, 0f, BarsZ)), new RoomPlan.Spot("Reader", V(-1.45f, 0f, -4.4f), -90f), new RoomPlan.Spot("Lever", V(-Bay, 1.2f, South + 0.29f), 180f), new RoomPlan.Spot("Cell door", V(CellHinge - DoorWide / 2f, 0f, BarsZ)),
-                new RoomPlan.Spot("Knock", V(LampX, 1.2f, 4.6f)), new RoomPlan.Spot("Newest hooks", V(5.05f, RailHigh, -4.15f), -90f), new RoomPlan.Spot("Tourist camera", V(-2.75f, 0.52f, -5.95f), 180f), new RoomPlan.Spot("Tally", V(-4.5f, 1.2f, -4.8f), -90f),
             },
             Things = Places(),
-        };
+            Loots = Stashes().ToArray(),
+            // Beside the tun, and behind the barrels on the right.
+            Hides = new[] { new RoomPlan.Hide(HideKind.Gap, V(-0.72f, 0f, 5.75f), 180f), new RoomPlan.Hide(HideKind.Low, V(-3.5f, 0.505f, -6.1f), 0f) },
+        }.With(Pieces().ToArray());
+    }
+
+    // Full of places for whoever is afraid, and only two of them can be seen from the nave.
+    static IEnumerable<RoomPlan.Piece> Pieces()
+    {
+        yield return Hideouts.Cupboard(V(-End, 0f, -4.9f), 90f);
+        yield return Hideouts.Curtain(V(-0.2f, 0f, -5.5f), 270f);
+        yield return Hideouts.Curtain(V(End, 0f, -3.9f), 270f);
+        yield return Hideouts.Cupboard(V(4.95f, 0f, -3.9f), 90f);
+        yield return Hideouts.StoneBench(V(0.5f + 1.1f, 0f, South), 0f);
+
+        yield return Hideouts.Chest(1, V(-8.6f, 0f, -Back), 0f);
+        yield return Hideouts.Shelf(2, V(-7.3f, 1.3f, -Back), 0f);
+        yield return Hideouts.Bin(3, V(-7.3f, 0f, -Back), 0f);
+        yield return Hideouts.Plinth(4, V(-5.6f, 0f, -5.9f), 0f);
+        yield return Hideouts.Ledge(5, V(-4.95f, 0.95f, -4.2f), 270f);
+        yield return Hideouts.Hatch(6, V(-6.4f, 0f, -4.3f), 15f);
+        yield return Hideouts.Column(7, V(0.62f, 0f, 3.4f), 0f);
+        yield return Hideouts.SideTable(8, 9, V(5.6f, 0f, North), 180f);
+        yield return Hideouts.Chest(10, V(8.2f, 0f, North), 180f);
+        yield return Hideouts.Box(11, V(6.9f, 0f, North), 180f);
+        yield return Hideouts.LowCabinet(12, V(3.6f, 0f, South), 0f);
+        yield return Hideouts.Mat(13, V(8.4f, 0f, 1.6f), 90f);
+        yield return Hideouts.Bin(14, V(End, 0f, -5.7f), 270f);
+        yield return Hideouts.Plinth(15, V(5.45f, 0f, -6f), 0f);
+        yield return Hideouts.Coat(16, V(4.95f, 0f, -5f), 90f);
+        yield return Hideouts.WoodenBench(17, V(-9.2f + 1f, 0f, South), 0f);
+
+        // Clear of the way of the barrel (z 2.6, and from there to the empty alcove) and of the pail (second cell to the last grate).
+        yield return CellarStories.PressAt(V(1f, 0f, -0.8f), 0f);
+        yield return CellarStories.TastingAt(26, V(-4.75f, 0f, -0.8f), 200f);
+        yield return CellarStories.NicheAt(V(6.95f, 0f, North - 0.06f), 180f);
+        yield return CellarStories.HideawayAt(V(-End, 0f, -3.75f), 90f);
+        yield return CellarStories.TrunksAt(27, V(7.2f, 0f, -Back), 0f);
+    }
+
+    static IEnumerable<RoomPlan.Loot> Stashes()
+    {
+        const global::Size small = global::Size.Small, medium = global::Size.Medium;
+        // On and below the barrels, below the bed and on the tun.
+        yield return new RoomPlan.Loot(18, StashKind.Below, small, V(-9.15f, 0.01f, 5f), 40f);
+        yield return new RoomPlan.Loot(19, StashKind.Behind, medium, V(-5.35f, 0.01f, 4.75f), 200f);
+        yield return new RoomPlan.Loot(20, StashKind.Behind, medium, V(4.2f, 0.01f, 4.8f), 160f);
+        yield return new RoomPlan.Loot(21, StashKind.Open, medium, V(-3.95f, 0.01f, 5.2f), 90f);
+        yield return new RoomPlan.Loot(22, StashKind.Open, small, V(-4.27f, 0.505f, -6.1f), 30f);
+        yield return new RoomPlan.Loot(23, StashKind.Open, small, V(0.55f, 0.01f, 4.75f), 70f);
+        yield return new RoomPlan.Loot(24, StashKind.Open, medium, V(-9.1f, 0.01f, 3.4f), 100f);
+        yield return new RoomPlan.Loot(25, StashKind.Open, medium, V(9.05f, 0.01f, -2f), 300f);
     }
 
     static RoomPlan.Box[] Boxes()
@@ -154,9 +186,8 @@ public static class Cellar
         Fence(SecondCell.Door.U - SecondCell.Door.Half, SecondGapFrom);
         Fence(SecondGapTo, SecondHinge - DoorWide);
         Fence(SecondHinge, SecondCell.Door.U + SecondCell.Door.Half);
-        // Moves along with the crate of the shell. The two cell doors get theirs where the game is put together.
-        Box("Crate", CrateFrom - 0.46f, CrateFrom + 0.46f, 0f, 0.72f, CrateZ - 0.32f, CrateZ + 0.32f);
-        Box("Lectern", -2.33f, -1.87f, 0f, 1.05f, -4.75f, -4.05f);
+        // Both doors stand ajar, for good.
+        foreach (float hinge in new[] { CellHinge, SecondHinge }) solid.Add(new RoomPlan.Box("Cell door", V(hinge, 0.95f, BarsZ) + Quaternion.Euler(0f, Ajar, 0f) * V(-DoorWide / 2f, 0f, 0f), V(DoorWide, 1.9f, 0.08f), V(0f, Ajar, 0f)));
         Box("Bed", -4.45f, -2.5f, 0f, 0.5f, -Back, -5.66f);
         Box("Barrels", -9.2f, -5.05f, 0f, 1.85f, 5.05f, 6.2f);
         Box("Tun", -3.5f, -1.25f, 0f, 2.3f, 4.55f, Back);
@@ -177,45 +208,15 @@ public static class Cellar
             for (int i = 0; i < 3; i++) if (middle < 0f || i != 2) Thing("Cellar barrel", middle + (i - 1f) * 0.92f, 1.38f, 5.62f, 180f);
         }
 
-        var rails = new[] { (V(End, RailHigh, -4.85f), -90f), (V(8.35f, RailHigh, -Back), 0f), (V(6.1f, RailHigh, -Back), 0f), (V(4.95f, RailHigh, -4.85f), 90f) };
-        // On the two newest numbers hangs nothing yet.
-        string[][] worn =
-        {
-            new[] { "coat brown", "hat", "umbrella", "coat green", "", "satchel" },
-            new[] { "coat green", "scarf", "coat yellow", "hat", "", "coat brown" },
-            new[] { "satchel", "", "coat brown", "umbrella", "hat", "scarf" },
-            new[] { "hat", "coat green", "", "scarf", "", "" },
-        };
-        for (int i = 0; i < rails.Length; i++)
-        {
-            (Vector3 at, float turn) = rails[i];
-            Thing("Cellar hooks " + (i + 1), at.x, at.y, at.z, turn);
-            Vector3 right = turn == 0f ? Vector3.right : turn < 0f ? Vector3.forward : Vector3.back, outward = turn == 0f ? Vector3.forward : turn < 0f ? Vector3.left : Vector3.right;
-            for (int k = 0; k < Hooks; k++)
-            {
-                Vector3 hook = at + right * HookAt(k) + outward * 0.1f;
-                if (worn[i][k] != "") Thing("Cellar " + worn[i][k], hook.x, hook.y - 0.06f, hook.z, turn);
-            }
-        }
-        foreach ((float x, float turn) in new[] { (5.6f, 8f), (7.6f, 3f), (8.6f, -12f) }) Thing("Cellar shoes", x, 0f, -6.2f, turn);
-        Thing("Cellar suitcase", -5.95f, 0f, -4.15f, 196f);
-        Thing("Cellar lectern", -2.1f, 0f, -4.4f, -90f);
-        Thing("Candle cluster", 8.95f, 0f, -3.65f, 200f);
-
-        Thing("Cellar straw", -6.7f, 0f, -4.35f, 20f);
-        Thing("Cellar straw", -8.35f, 0f, -4.3f, 140f);
+        Thing(CellarStories.NamesLeft, -7.125f, 0f, 5.1f, 180f);
+        Thing(CellarStories.NamesRight, 2.375f, 0f, 5.1f, 180f);
+        // Over the ditch, its open end to the door.
+        Thing(CellarStories.Hoist, 5.6f, Crown(5.6f) - 0.02f, Middle, 78f);
+        Thing(CellarStories.Fingers, -5.1f, 0f, Middle);
+        Thing("Cellar straw", -7.6f, 0f, -4.55f, 20f);
         Thing("Cellar straw", -3.45f, 0.5f, -6.08f, 4f);
-        Thing("Cellar bucket", -9.1f, 0f, -3.45f, 40f);
-        Thing("Cellar bucket", -0.7f, 0f, -6f, 200f);
-        Thing("Cellar camera", -2.75f, 0.52f, -5.95f, 25f);
-        Thing("Cobweb corner", -4.5f, 1.84f, -6.45f, 0f);
-        Thing("Cobweb corner", 9.4f, 2.42f, 3.8f, 180f);
-        Thing("Cobweb strands", 0f, High(0f, -0.6f) - 0.2f, -0.6f, 0f);
         return things.ToArray();
     }
-
-    // From left to right for who stands in front of it.
-    static float HookAt(int k) => ((Hooks - 1) / 2f - k) * RailWide / Hooks;
 
     // ---- The shell
 
@@ -227,44 +228,24 @@ public static class Cellar
     {
         random = new System.Random(10);
         var model = new Model("Cellar");
-        model.Part("Floor", null, Vector3.zero, Floor());
-        model.Part("Walls", null, Vector3.zero, NaveWalls());
-        model.Part("Cells", null, Vector3.zero, SideRooms(-1f));
-        model.Part("Alcoves", null, Vector3.zero, SideRooms(1f));
-        model.Part("Vault", null, Vector3.zero, Vaults());
-        model.Part("Ribs", null, Vector3.zero, Ribs());
-        model.Part("Bars", null, Vector3.zero, Bars());
-        Breaths(model);
-        // More than 0 degrees swings a door out into the vault.
-        model.Part("Cell door", null, V(CellHinge, 0f, BarsZ), CellDoor());
-        model.Part("Second door", null, V(SecondHinge, 0f, BarsZ), CellDoor());
-        // Stands up. Turned 100 degrees around x it is pulled.
-        model.Part("Lever", null, V(-Bay, 1.2f, South + 0.29f), Lever());
-        model.Part("Crate", null, V(CrateFrom, 0f, CrateZ), Crate());
-        // Open as they hang. Turn the arm back to 0 and they are shut.
-        Transform cutters = model.Part("Cutters", null, V(CutterX - 0.25f, CutterHigh, -6.38f), CutterArm(1f), Quaternion.Euler(0f, 0f, -11f));
-        model.Part("Cutters arm", cutters, Vector3.zero, CutterArm(-1f), Quaternion.Euler(0f, 0f, 22f));
-        model.Part("Lamp", null, V(LampX, Crown(LampX) - 0.24f, Middle), Lamp());
+        model.Part("Floor", null, Vector3.zero, Spare.Rough(Floor()));
+        model.Part("Walls", null, Vector3.zero, Rough(NaveWalls()));
+        model.Part("Cells", null, Vector3.zero, Rough(SideRooms(-1f)));
+        model.Part("Alcoves", null, Vector3.zero, Rough(SideRooms(1f)));
+        model.Part("Vault", null, Vector3.zero, Rough(Vaults()));
+        model.Part("Ribs", null, Vector3.zero, Rough(Ribs()));
+        model.Part("Bars", null, Vector3.zero, Rough(Bars()));
+        Transform door = model.Part("Cell door", null, V(CellHinge, 0f, BarsZ), Spare.Rough(CellDoor()), Quaternion.Euler(0f, Ajar, 0f));
+        model.Copy(door, V(SecondHinge, 0f, BarsZ));
+        model.Part("Lamp", null, V(LampX, Crown(LampX) - 0.24f, Middle), Spare.Rough(Lamp()));
         return model.Save();
     }
 
-    // Each of these may go out along its own forward, at most 4 cm from here: its edges stay behind ribs, plinth and moulding.
-    static void Breaths(Model model)
+    // Down here one sees little: a stone may lose more of its dents than elsewhere.
+    static Sculpt Rough(Sculpt s)
     {
-        int count = 0;
-        void Breath(Vector3 at, Quaternion turn, Action<Sculpt> build)
-        {
-            (joint, intoJoint) = (at, Quaternion.Inverse(turn));
-            var s = new Sculpt();
-            build(s);
-            (joint, intoJoint) = (Vector3.zero, Quaternion.identity);
-            model.Part("Breath " + ++count, null, at, s, turn);
-        }
-        Breath(V(Bay / 2f, 0f, South), Quaternion.identity, s => Wall(s, NaveSide(-1f), 0f, Bay, 0.15f, Spring));
-        Breath(V(Bay * 1.5f, 0f, North), Quaternion.Euler(0f, 180f, 0f), s => Wall(s, NaveSide(1f), Bay, End + 0.05f, 0.15f, Spring));
-        // The first wall you see when you wake up.
-        Breath(V(-End, 0f, -4.8f), Quaternion.Euler(0f, 90f, 0f), s => Wall(s, new Face(V(-End, 0f, 0f), Vector3.forward, Vector3.right), -Back - 0.05f, South - Thick + 0.05f, 0.1f, RoomSpring));
-        foreach (int bay in BreathingBays) Breath(V(-End + (bay + 0.5f) * RibStep, Spring, Middle), Quaternion.Euler(90f, 0f, 0f), s => NaveVault(s, bay));
+        Sculpt.Lighten(0.3f, s);
+        return s;
     }
 
     static Face NaveSide(float side) => new Face(V(0f, 0f, side < 0f ? South : North), Vector3.right, side < 0f ? Vector3.forward : Vector3.back);
@@ -289,7 +270,7 @@ public static class Cellar
     }
 
     // One hewn stone. The corners lie on the surface and go around, and the stone stands from one depth to another.
-    internal static void Stone(Sculpt s, Paint paint, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward, float from, float to, float bevel, float rough, int cells = 2)
+    internal static void Stone(Sculpt s, Paint paint, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward, float from, float to, float bevel, float rough, int cells = 1)
     {
         Vector3 middle = (a + b + c + d) / 4f;
         float wide = Mathf.Max(0.01f, ((b - a).magnitude + (c - d).magnitude) / 2f), high = Mathf.Max(0.01f, ((d - a).magnitude + (c - b).magnitude) / 2f);
@@ -394,7 +375,7 @@ public static class Cellar
                         isLast = next > Mathf.Min(bLow, bTop) - 0.24f;
                         (float cLow, float cTop) = isLast ? (bLow, bTop) : (next, next);
                         if (low < Mathf.Max(high(aLow), Mathf.Max(high(cLow), high((aLow + cLow) / 2f))) + 0.06f)
-                            Stone(s, StonePaint(low < 0.5f ? 0.3 : 0.04), f.At(aLow, low), f.At(cLow + Over, low), f.At(cTop + Over, top + Over), f.At(aTop, top + Over), f.Out, 0f, R(0.022f, 0.048f), 0.026f, 0.009f, 3);
+                            Stone(s, StonePaint(low < 0.5f ? 0.3 : 0.04), f.At(aLow, low), f.At(cLow + Over, low), f.At(cTop + Over, top + Over), f.At(aTop, top + Over), f.Out, 0f, R(0.022f, 0.048f), 0.026f, 0.009f);
                         (aLow, aTop) = (next, next);
                     }
                 }
@@ -515,7 +496,7 @@ public static class Cellar
     static Sculpt Vaults()
     {
         var s = new Sculpt();
-        for (int bay = 0; bay < 8; bay++) if (!BreathingBays.Contains(bay)) NaveVault(s, bay);
+        for (int bay = 0; bay < 8; bay++) NaveVault(s, bay);
         Behind(s, OnNave, -End - 0.05f, End + 0.05f, 24);
         return s;
     }
@@ -594,9 +575,9 @@ public static class Cellar
             {
                 float from = -End + bay * Bay - (bay == 0 ? 0.05f : 0f), to = -End + (bay + 1) * Bay + (bay == 3 ? 0.05f : 0f);
                 Room[] here = Rooms.Where(r => r.Side == side && r.Door.U > from && r.Door.U < to).ToArray();
-                // The bays without a door breathe, they are parts of their own.
                 if (here.Length == 0)
                 {
+                    Wall(s, f, from, to, 0.15f, Spring);
                     Plinth(s, f, from, to, 0.31f);
                     continue;
                 }
@@ -633,8 +614,7 @@ public static class Cellar
             {
                 var f = new Face(V(way < 0f ? room.From : room.To, 0f, 0f), Vector3.forward, Vector3.left * way);
                 Moulding(s, f, low, top, RoomSpring - 0.07f, RoomSpring + 0.05f, 0.1f);
-                if (isFirst && way < 0f) Plinth(s, f, low, top, 0.22f);
-                else Wall(s, f, low, top, Foot, RoomSpring + 0.02f);
+                Wall(s, f, low, top, Foot, RoomSpring + 0.02f);
             }
             Vault(s, (z, around) =>
             {
@@ -654,13 +634,7 @@ public static class Cellar
         Tunnel(s, back, Grate, 0.42f);
         s.Box(Moon, V(Grate.U, 2.31f, -Back - 0.43f), V(0.32f, 0.24f, 0.01f));
         for (int i = -1; i < 2; i++) s.Tube(Iron, 0.014f, 8, V(Grate.U + i * 0.13f, 2.08f, -6.62f), V(Grate.U + i * 0.13f, 2.54f, -6.62f));
-        // Two hooks for the cutters, too high for almost everybody.
-        foreach (float x in new[] { CutterX - 0.12f, CutterX + 0.36f })
-        {
-            s.Box(Rust, V(x, CutterHigh + 0.01f, -6.445f), V(0.035f, 0.07f, 0.012f), 0.006f);
-            s.Tube(Iron, 0.013f, 8, V(x, CutterHigh - 0.01f, -6.44f), V(x, CutterHigh - 0.12f, -6.41f), V(x, CutterHigh - 0.125f, -6.34f), V(x, CutterHigh - 0.05f, -6.315f));
-        }
-        // The chain they were on until now.
+        // The ring somebody was chained to.
         Vector3 side = V(-5.01f, 0.75f, -4.6f);
         s.Box(Rust, side, V(0.014f, 0.1f, 0.1f), 0.008f);
         RingOf(s, side + V(-0.05f, -0.05f, 0f), 0.06f, 0.012f, Vector3.forward);
@@ -680,7 +654,7 @@ public static class Cellar
         {
             float x = -4.45f + i * 0.65f;
             Stone(s, Slate.Times(R(0.8f, 1f)), bed, x, x + 0.65f, 0f, 0.36f, -0.7f, 0.02f, 0.03f, 0.006f);
-            Stone(s, Frame.Times(R(0.85f, 1f)), V(x, 0.36f, -5.66f), V(x + 0.65f, 0.36f, -5.66f), V(x + 0.65f, 0.36f, -6.5f), V(x, 0.36f, -6.5f), Vector3.up, 0f, 0.14f, 0.03f, 0.008f, 3);
+            Stone(s, Frame.Times(R(0.85f, 1f)), V(x, 0.36f, -5.66f), V(x + 0.65f, 0.36f, -5.66f), V(x + 0.65f, 0.36f, -6.5f), V(x, 0.36f, -6.5f), Vector3.up, 0f, 0.14f, 0.03f, 0.008f);
         }
     }
 
@@ -748,14 +722,6 @@ public static class Cellar
         }
         foreach ((float x, float z, float size) in new[] { (-6.1f, 2.4f, 0.75f), (1.4f, -0.9f, 0.9f), (6.4f, 2.7f, 0.6f), (3.3f, 2.2f, 0.4f), (-3.1f, -1.3f, 0.5f), (-8.9f, -5.1f, 0.3f) }) Puddle(s, V(x, 0f, z), size);
 
-        // Where the crate has been pushed before: two iron strips, and scratches between them.
-        foreach (float z in Sides) s.Box(Worn.Times(0.6f), V((CrateFrom + CutterX) / 2f, 0.002f, CrateZ + z * 0.2f), V((CrateFrom - CutterX) / 2f + 0.46f, 0.008f, 0.03f), 0.004f);
-        for (int i = 0; i < 9; i++)
-        {
-            float x = R(CutterX, CrateFrom - 0.7f), z = CrateZ + R(-0.14f, 0.14f), to = x + R(0.3f, 0.7f);
-            Quad(s, Chalk.Times(0.45f), Vector3.up, V(x, 0.006f, z), V(to, 0.006f, z), V(to, 0.006f, z + 0.004f), V(x, 0.006f, z + 0.012f));
-        }
-        s.Box(Rust, V(CutterX - 0.5f, 0.04f, CrateZ), V(0.03f, 0.045f, 0.28f), 0.012f);
         return s;
     }
 
@@ -823,13 +789,6 @@ public static class Cellar
         Above(SecondGapFrom - 0.02f, SecondGapTo + 0.02f, second);
         Frames(SecondHinge, second);
 
-        // From the lever to the door: a rod along the wall.
-        const float z = South + 0.2f, turn = CellHinge - 0.58f;
-        s.Box(Iron, V(-Bay, 1.2f, South + 0.17f), V(0.1f, 0.22f, 0.02f), 0.01f);
-        foreach (float side in Sides) s.Box(Iron, V(-Bay + side * 0.068f, 1.2f, South + 0.27f), V(0.01f, 0.06f, 0.09f), 0.006f);
-        s.Tube(Rust, 0.013f, 8, V(-Bay - 0.07f, 1.2f, z), V(-Bay - 0.32f, 1.2f, z), V(-Bay - 0.36f, 1.25f, z), V(-Bay - 0.36f, 2.28f, z), V(-Bay - 0.42f, 2.34f, z), V(turn + 0.06f, 2.34f, z), V(turn, 2.28f, z - 0.02f), V(turn, 2.02f, BarsZ + 0.05f));
-        foreach (float x in new[] { -5.3f, -6.1f }) s.Box(Iron, V(x, 2.34f, South + 0.13f), V(0.02f, 0.035f, 0.09f), 0.008f);
-        s.Box(Iron, V(turn, 2f, BarsZ + 0.04f), V(0.05f, 0.06f, 0.035f), 0.01f);
         RingOf(s, V(LampX, Crown(LampX) - 0.23f, Middle), 0.04f, 0.011f, Vector3.right);
         return s;
     }
@@ -846,61 +805,6 @@ public static class Cellar
         s.Lathe(Worn, V(-wide + 0.13f, 1f, 0.045f), Vector3.forward, 18, H(0.035f, 0f), H(0.035f, 0.008f), H(0f, 0.008f));
         s.Box(Castle.Shadow, V(-wide + 0.13f, 0.985f, 0.054f), V(0.006f, 0.02f, 0.002f), 0.001f);
         foreach (float y in new[] { 0.35f, 1.6f }) s.Box(Rust, V(-0.1f, y, 0.028f), V(0.12f, 0.025f, 0.008f), 0.006f);
-        return s;
-    }
-
-    static Sculpt Lever()
-    {
-        var s = new Sculpt();
-        s.Lathe(Worn, V(-0.055f, 0f, 0f), Vector3.right, 18, H(0f, 0f), H(0.04f, 0f), H(0.04f, 0.11f), H(0f, 0.11f));
-        s.Tube(Iron, new[] { V(0f, 0f, 0f), V(0f, 0.2f, 0.03f), V(0f, 0.42f, 0.06f) }, t => Mathf.Lerp(0.022f, 0.015f, t), 12);
-        s.Tube(Paint.Of("#6b1f1c", 0.35f), new[] { V(0f, 0.36f, 0.052f), V(0f, 0.43f, 0.062f), V(0f, 0.5f, 0.07f) }, t => 0.024f + 0.008f * Mathf.Sin(t * Mathf.PI), 14);
-        return s;
-    }
-
-    // The joint is the bolt both arms turn on, the handle goes to +x. Side: which of the two.
-    static Sculpt CutterArm(float side)
-    {
-        var s = new Sculpt();
-        float z = side * 0.016f;
-        s.Tube(Iron.Times(1.3f), new[] { V(0f, 0f, z), V(0.12f, side * -0.012f, z), V(0.3f, side * -0.03f, z), V(0.55f, side * -0.02f, z), V(0.78f, 0f, z) }, t => Mathf.Lerp(0.024f, 0.017f, t), 12);
-        s.Tube(Paint.Of("#7a241d", 0.35f), Enumerable.Range(0, 13).Select(i => V(0.56f + i * 0.0235f, side * (-0.02f + i * 0.002f), z)).ToArray(), t => 0.026f + 0.003f * Mathf.Sin(t * Mathf.PI * 10f), 14);
-        // Heavy cheeks around the bolt, and a jaw that ends in an edge.
-        s.Box(Worn.Times(0.7f), V(0.02f, 0f, z), V(0.085f, 0.05f, 0.015f), 0.012f, Quaternion.Euler(0f, 0f, side * -8f), 3);
-        s.Tube(Worn.Times(0.8f), new[] { V(-0.03f, side * 0.02f, z), V(-0.1f, side * 0.058f, z * 0.7f), V(-0.17f, side * 0.05f, z * 0.4f), V(-0.225f, side * 0.012f, 0f) }, t => Mathf.Lerp(0.034f, 0.014f, t), 12);
-        s.Lathe(Worn, V(0f, 0f, z), Vector3.forward * side, 16, H(0.026f, 0f), H(0.026f, 0.024f), H(0.018f, 0.03f), H(0f, 0.03f));
-        return s;
-    }
-
-    static Sculpt Crate()
-    {
-        var s = new Sculpt();
-        const float x = 0.45f, y = 0.33f, z = 0.31f, foot = 0.03f;
-        for (int i = 0; i < 4; i++)
-        {
-            float middle = foot + (i + 0.5f) * y / 2f;
-            foreach (float side in Sides)
-            {
-                s.Box(Plank.Times(R(0.75f, 1.1f)), V(R(-0.004f, 0.004f), middle, side * (z - 0.012f)), V(x - 0.012f, y / 4f - 0.003f, 0.012f), 0.005f);
-                s.Box(Plank.Times(R(0.75f, 1.1f)), V(side * (x - 0.012f), middle, 0f), V(0.012f, y / 4f - 0.003f, z - 0.026f), 0.005f);
-            }
-            s.Box(Plank.Times(R(0.8f, 1.15f)), V(0f, foot + y * 2f + 0.013f, -z + (i + 0.5f) * z / 2f), V(x + 0.012f, 0.013f, z / 4f - 0.003f), 0.005f);
-        }
-        foreach (float a in Sides)
-        {
-            foreach (float b in Sides)
-            {
-                s.Box(Oak, V(a * (x - 0.05f), foot + y, b * (z + 0.013f)), V(0.045f, y, 0.013f), 0.006f);
-                foreach (float at in new[] { 0.07f, 0.59f })
-                {
-                    s.Box(Rust, V(a * (x + 0.002f - 0.02f), foot + at, b * (z + 0.006f)), V(0.03f, 0.045f, 0.028f), 0.006f);
-                    s.Lathe(Iron, V(a * (x - 0.02f), foot + at, b * (z + 0.033f)), Vector3.forward * b, 10, H(0.01f, 0f), H(0.008f, 0.005f), H(0f, 0.008f));
-                }
-            }
-            s.Box(Iron, V(0f, foot / 2f + 0.005f, a * 0.2f), V(x - 0.03f, foot / 2f, 0.028f), 0.01f);
-            // Where the big one gets hold of it.
-            s.Tube(Iron, 0.012f, 8, V(a * x, 0.42f, -0.09f), V(a * (x + 0.05f), 0.4f, -0.08f), V(a * (x + 0.05f), 0.4f, 0.08f), V(a * x, 0.42f, 0.09f));
-        }
         return s;
     }
 
@@ -941,13 +845,14 @@ public static class Cellar
         random = new System.Random(31);
         return new[]
         {
-            Tun(), Barrel(), Rack(), HookRail(0), HookRail(1), HookRail(2), HookRail(3), Coat("brown", "#4a3a2d", 0.92f), Coat("green", "#2f3d35", 0.98f), Coat("yellow", "#a8862e", 0.62f),
-            Hat(), Umbrella(), Satchel(), Scarf(), Shoes(), Bucket(), StrawBed(), Camera(), CellarThings.Suitcase(), CellarThings.Lectern(),
-        };
+            Tun(), Barrel(), Rack(), StrawBed(),
+            // These stand in other rooms and in the hands of whoever carries them.
+            Coat("brown", "#4a3a2d", 0.92f), Coat("green", "#2f3d35", 0.98f), Coat("yellow", "#a8862e", 0.62f), Hat(), Shoes(), Bucket(), Camera(),
+        }.Concat(CellarStories.All()).ToArray();
     }
 
     // Lies along z. Every stave is a plank of its own, and in the middle it is thickest.
-    static void Cask(Sculpt s, float radius, float length, int staves, params float[] hoops)
+    internal static void Cask(Sculpt s, float radius, float length, int staves, params float[] hoops)
     {
         float At(float t) => radius * (1f - 0.13f * Mathf.Pow(Mathf.Abs(2f * t - 1f), 2f));
         for (int i = 0; i < staves; i++)
@@ -1006,7 +911,7 @@ public static class Cellar
         var model = new Model("Cellar tun");
         var s = new Sculpt();
         Cask(s, radius, length, 34, 0.06f, 0.2f, 0.34f, 0.66f, 0.8f, 0.94f);
-        model.Part("Cask", null, V(0f, high, 0f), s);
+        model.Part("Cask", null, V(0f, high, 0f), Rough(s));
 
         // The joint is the middle of the lid: when something knocks, it jumps 1 cm along +z.
         var lid = new Sculpt();
@@ -1029,7 +934,7 @@ public static class Cellar
         lid.Lathe(Brass, V(0f, -0.62f, 0.004f), Vector3.forward, 18, H(0.05f, 0f), H(0.05f, 0.014f), H(0.028f, 0.024f));
         lid.Tube(Brass, 0.011f, 8, V(0f, -0.6f, 0.11f), V(0f, -0.545f, 0.11f));
         lid.Tube(Brass, 0.014f, 8, V(-0.05f, -0.54f, 0.11f), V(0.05f, -0.54f, 0.11f));
-        model.Part("Lid", null, V(0f, high, length / 2f - 0.075f), lid);
+        model.Part("Lid", null, V(0f, high, length / 2f - 0.075f), Spare.Rough(lid));
 
         var cradle = new Sculpt();
         float Under(float x) => high - Mathf.Sqrt(1.07f * 1.07f - x * x) - 0.005f;
@@ -1043,7 +948,7 @@ public static class Cellar
                 foreach (float way in Sides) Stone(cradle, paint, f.At(a, 0f, way * 0.12f), f.At(b, 0f, way * 0.12f), f.At(b, Under(b), way * 0.12f), f.At(a, Under(a), way * 0.12f), Vector3.forward * way, -0.12f, 0f, 0.02f, 0.004f);
             }
         Puddle(cradle, V(0.05f, 0.002f, 1.05f), 0.24f);
-        model.Part("Cradle", null, Vector3.zero, cradle);
+        model.Part("Cradle", null, Vector3.zero, Rough(cradle));
         return model.Save();
     }
 
@@ -1056,8 +961,8 @@ public static class Cellar
         var lid = new Sculpt();
         Lid(lid, radius * 0.87f - 0.02f, 7);
         lid.Lathe(Plank.Times(1.3f), V(0f, -0.2f, 0f), Vector3.forward, 14, H(0.026f, 0f), H(0.022f, 0.035f), H(0f, 0.036f));
-        model.Part("Cask", null, Vector3.zero, s);
-        model.Part("Lid", null, V(0f, 0f, length / 2f - 0.036f), lid);
+        model.Part("Cask", null, Vector3.zero, Rough(s));
+        model.Part("Lid", null, V(0f, 0f, length / 2f - 0.036f), Rough(lid));
         return model.Save();
     }
 
@@ -1076,49 +981,8 @@ public static class Cellar
                 Paint paint = Slate.Times(0.85f + 0.1f * Mathf.Sin(i / 4 * 2.3f));
                 foreach (float way in Sides) Stone(s, paint, f.At(a, 0f, way * 0.08f), f.At(b, 0f, way * 0.08f), f.At(b, low, way * 0.08f), f.At(a, high, way * 0.08f), Vector3.forward * way, -0.08f, 0f, 0.012f, 0.002f);
             }
-        model.Part("Rack", null, Vector3.zero, s);
+        model.Part("Rack", null, Vector3.zero, Rough(s));
         return model.Save();
-    }
-
-    // The origin lies on the wall, in the middle. Every hook has the number of a guest.
-    static GameObject HookRail(int rail)
-    {
-        var model = new Model("Cellar hooks " + (rail + 1));
-        var s = new Sculpt();
-        s.Box(Plank.Times(0.8f), V(0f, 0f, 0.045f), V(RailWide / 2f, 0.075f, 0.018f), 0.008f);
-        s.Box(Plank.Times(0.65f), V(0f, 0.082f, 0.05f), V(RailWide / 2f + 0.01f, 0.012f, 0.03f), 0.008f);
-        foreach (float side in Sides) s.Lathe(Iron, V(side * (RailWide / 2f - 0.05f), 0f, 0.063f), Vector3.forward, 10, H(0.016f, 0f), H(0.013f, 0.006f), H(0f, 0.009f));
-        for (int i = 0; i < Hooks; i++)
-        {
-            float x = HookAt(i);
-            int number = FirstNumber + rail * Hooks + i;
-            // The two newest plates still shine.
-            bool isNew = number >= Newest;
-            Paint metal = isNew ? Worn : Iron;
-            s.Box(metal, V(x, -0.03f, 0.066f), V(0.014f, 0.042f, 0.004f), 0.003f);
-            s.Tube(metal, new[] { V(x, -0.05f, 0.068f), V(x, -0.074f, 0.085f), V(x, -0.07f, 0.11f), V(x, -0.045f, 0.122f) }, t => Mathf.Lerp(0.0075f, 0.006f, t), 9);
-            s.Lathe(metal, V(x, -0.046f, 0.122f), Vector3.up, 10, H(0f, -0.01f), H(0.01f, -0.004f), H(0.01f, 0.004f), H(0f, 0.01f));
-            s.Box(isNew ? Castle.Gold : Brass.Times(R(0.55f, 0.85f)), V(x, 0.042f, 0.066f), V(0.048f, 0.026f, 0.004f), 0.004f);
-            Number(s, number, V(x, 0.042f, 0.0715f), 0.032f);
-        }
-        model.Part("Rail", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    // Every digit is one line through a grid of 2 wide and 4 high, x and y in turn.
-    static readonly string[] Digits = { "0004242000", "031410", "042422020020", "04242202222000", "0402222420", "240402222000", "240400202202", "042410", "02042420000222", "220204242000" };
-
-    static void Number(Sculpt s, int number, Vector3 middle, float high)
-    {
-        string text = number.ToString();
-        float unit = high / 4f;
-        var face = new Face(middle, Vector3.left, Vector3.forward);
-        for (int i = 0; i < text.Length; i++)
-        {
-            string line = Digits[text[i] - '0'];
-            Vector2 At(int k) => H((line[k * 2] - '0' - 1f + (i - (text.Length - 1) / 2f) * 3.1f) * unit, (line[k * 2 + 1] - '0' - 2f) * unit);
-            for (int k = 0; k < line.Length / 2 - 1; k++) Mark(s, Castle.Shadow, face, At(k), At(k + 1), 0.0017f, 0.0002f * k);
-        }
     }
 
     // Everything that hangs has its origin in the hook, and its back to the wall.
@@ -1176,69 +1040,6 @@ public static class Cellar
         return model.Save();
     }
 
-    static GameObject Umbrella()
-    {
-        var model = new Model("Cellar umbrella");
-        var s = new Sculpt();
-        Paint cloth = Paint.Of("#23262f", 0.35f);
-        s.Tube(Oak, 0.011f, 10, V(0f, -0.05f, 0.045f), V(0f, -0.005f, 0.035f), V(0f, 0.018f, 0f), V(0f, 0f, -0.03f), V(0f, -0.06f, -0.036f), V(0f, -0.2f, -0.03f));
-        HallFurniture.Soft(s, cloth, 14, 65, (r, c) =>
-        {
-            float t = Mathf.Clamp01(r), angle = c * 2f * Mathf.PI, radius = (0.012f + 0.034f * Mathf.Sin(Mathf.Pow(t, 0.55f) * Mathf.PI * 0.97f)) * (1f + 0.28f * Mathf.Sin(angle * 8f + t * 4f));
-            return V(Mathf.Cos(angle) * radius, -0.86f + r * 0.67f, -0.03f + Mathf.Sin(angle) * radius);
-        }, (r, c) => 0.7f + 0.4f * Mathf.Sin(c * 2f * Mathf.PI * 8f + r * 4f));
-        s.Tube(Worn, 0.005f, 8, V(0f, -0.93f, -0.03f), V(0f, -0.84f, -0.03f));
-        s.Tube(cloth.Times(0.6f), 0.004f, 6, Enumerable.Range(0, 17).Select(i => V(Mathf.Cos(i * Mathf.PI / 8f) * 0.05f, -0.42f, -0.03f + Mathf.Sin(i * Mathf.PI / 8f) * 0.05f)).ToArray());
-        model.Part("Umbrella", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    static GameObject Satchel()
-    {
-        var model = new Model("Cellar satchel");
-        var s = new Sculpt();
-        Paint leather = Paint.Of("#5a3a24", 0.4f).With(Pattern.Leather, "#24150d", 6f), strap = Paint.Of("#3a2415", 0.4f);
-        s.Box(leather, V(0f, -0.62f, 0.02f), V(0.15f, 0.11f, 0.045f), 0.03f, null, 4);
-        s.Box(leather.Times(0.85f), V(0f, -0.575f, 0.064f), V(0.153f, 0.075f, 0.007f), 0.006f, null, 3);
-        s.Tube(strap, 0.008f, 8, V(-0.148f, -0.55f, 0.02f), V(-0.11f, -0.3f, 0.012f), V(-0.02f, -0.012f, 0f), V(0f, 0.002f, 0f), V(0.02f, -0.012f, 0f), V(0.11f, -0.3f, 0.012f), V(0.148f, -0.55f, 0.02f));
-        foreach (float side in Sides)
-        {
-            s.Box(strap, V(side * 0.08f, -0.63f, 0.073f), V(0.013f, 0.055f, 0.004f), 0.003f);
-            s.Box(Brass, V(side * 0.08f, -0.655f, 0.078f), V(0.019f, 0.013f, 0.003f), 0.002f);
-        }
-        model.Part("Satchel", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    static GameObject Scarf()
-    {
-        const int stripes = 10;
-        var model = new Model("Cellar scarf");
-        var s = new Sculpt();
-        Paint wool = Paint.Of("#6a2a2c", 0.08f).With(Pattern.Cloth, "#2a1213", 0.8f), pale = Paint.Of("#8b8170", 0.08f).With(Pattern.Cloth, "#3d382f", 0.8f);
-        foreach (float side in Sides)
-        {
-            float length = side < 0f ? 0.86f : 0.68f, z = side < 0f ? 0.035f : 0.012f;
-            Vector3 On(float t, float angle, float share)
-            {
-                float open = Mathf.SmoothStep(0.3f, 1f, t * 3f);
-                return V(side * (0.012f + 0.035f * Mathf.Clamp01(t * 3f)) + Mathf.Cos(angle) * 0.048f * open * share + 0.008f * Mathf.Sin(t * 9f + side), 0.012f - t * length, z + Mathf.Sin(angle) * (0.013f + 0.004f * Mathf.Sin(angle * 5f)) * share);
-            }
-            for (int i = 0; i < stripes; i++) HallFurniture.Soft(s, i % 3 == 2 ? pale : wool, 4, 25, (r, c) => On((i + r) / stripes, c * -2f * Mathf.PI, 1f), (r, c) => 0.9f);
-            // The fringe.
-            for (int i = 0; i < 9; i++)
-            {
-                Vector3 from = On(0.995f, i % 2 * Mathf.PI, Mathf.Abs(i - 4) / 4.5f);
-                from.x = On(1f, 0f, 0f).x + (i - 4) * 0.0105f;
-                s.Tube(wool.Times(0.8f), 0.003f, 6, from, from + V((i - 4) * 0.0015f, -0.055f - i * 5 % 3 * 0.006f, 0.002f));
-            }
-        }
-        s.Tube(wool, 0.02f, 12, V(-0.022f, -0.02f, 0.03f), V(-0.01f, 0.012f, 0.012f), V(0.01f, 0.012f, 0.004f), V(0.022f, -0.02f, 0.012f));
-        model.Part("Scarf", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    // Side by side, the way guests leave them outside their door.
     static GameObject Shoes()
     {
         var model = new Model("Cellar shoes");
@@ -1275,9 +1076,11 @@ public static class Cellar
         }
         s.Lathe(Plank.Times(0.7f), V(0f, 0.29f, 0f), Vector3.up, 42, H(0.165f, 0f), H(0.151f, 0.001f));
         foreach (float y in new[] { 0.05f, 0.22f }) s.Lathe(Rust, V(0f, y, 0f), Vector3.up, 42, H(0.131f + y * 0.12f, -0.012f), H(0.136f + y * 0.12f, -0.01f), H(0.138f + y * 0.12f, 0.01f), H(0.133f + y * 0.12f, 0.012f));
-        s.Lathe(Water, V(0f, 0.17f, 0f), Vector3.up, 28, H(0.138f, 0f), H(0f, 0.0005f));
         s.Tube(Iron, 0.006f, 8, Enumerable.Range(0, 13).Select(i => V(Mathf.Cos(i * Mathf.PI / 12f) * 0.17f, 0.27f + Mathf.Sin(i * Mathf.PI / 12f) * 0.05f, Mathf.Sin(i * Mathf.PI / 12f) * 0.165f)).ToArray());
-        model.Part("Bucket", null, Vector3.zero, s);
+        model.Part("Bucket", null, Vector3.zero, Spare.Rough(s));
+        var water = new Sculpt();
+        water.Lathe(Water, Vector3.zero, Vector3.up, 14, H(0.138f, 0f), H(0f, 0.0005f));
+        model.Part("Water", null, V(0f, 0.17f, 0f), water);
         return model.Save();
     }
 
@@ -1296,18 +1099,18 @@ public static class Cellar
             float t = 0.01f + 0.99f * r, x = Mathf.Cos(c * 2f * Mathf.PI) * t * 0.84f, z = -Mathf.Sin(c * 2f * Mathf.PI) * t * 0.355f;
             return V(x, Heap(x, z) + 0.002f, z);
         }, (r, c) => 1f);
-        for (int i = 0; i < 620; i++)
+        for (int i = 0; i < 200; i++)
         {
             float angle = R(0f, 6.28f), far = Mathf.Sqrt(R(0f, 1.15f)), turn = R(0f, 6.28f), half = R(0.05f, 0.13f);
-            Vector3 at = V(Mathf.Cos(angle) * far * 0.84f, 0f, Mathf.Sin(angle) * far * 0.37f), along = V(Mathf.Cos(turn), R(-0.12f, 0.2f), Mathf.Sin(turn)) * half, side = Vector3.Cross(along, Vector3.up).normalized * 0.0035f;
+            Vector3 at = V(Mathf.Cos(angle) * far * 0.84f, 0f, Mathf.Sin(angle) * far * 0.37f), along = V(Mathf.Cos(turn), R(-0.12f, 0.2f), Mathf.Sin(turn)) * half, side = Vector3.Cross(along, Vector3.up).normalized * 0.006f;
             at.y = Heap(at.x, at.z) + R(0.006f, 0.02f) + Mathf.Abs(along.y) * 0.6f;
             Paint paint = Straw.Times(R(0.55f, 1.35f));
             // Bent in the middle, so it catches the light twice.
             Vector3 middle = at + Vector3.up * 0.006f;
-            Quad(s, paint, (Vector3.up + side * 90f).normalized, at - along - side, at - along + side, middle + side, middle - side);
-            Quad(s, paint, (Vector3.up - side * 90f).normalized, middle - side, middle + side, at + along + side, at + along - side);
+            Quad(s, paint, (Vector3.up + side * 50f).normalized, at - along - side, at - along + side, middle + side, middle - side);
+            Quad(s, paint, (Vector3.up - side * 50f).normalized, middle - side, middle + side, at + along + side, at + along - side);
         }
-        model.Part("Straw", null, Vector3.zero, s);
+        model.Part("Straw", null, Vector3.zero, Rough(s));
         return model.Save();
     }
 

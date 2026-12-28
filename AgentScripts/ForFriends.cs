@@ -8,23 +8,28 @@ using UnityEditor.Build.Reporting;
 // The version for friends: always the same folder, over the old one.
 public static class ForFriends
 {
-    const string Folder = "Build/All In", Version = "0.8.2";
+    const string Folder = "Build/All In", Version = "0.9.11";
     // All that the game can still reach. The menu goes first, because the exe starts there.
-    static readonly string[] Scenes = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Night.unity" };
+    static readonly string[] Scenes = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Start.unity", "Assets/Scenes/Night.unity" };
 
-    public static string Make()
+    public static string Make() => Build(Folder, BuildOptions.CompressWithLz4HC);
+
+    // With the menu of F1 in it, to jump through the game.
+    public static string Test() => Build("Build/All In test", BuildOptions.CompressWithLz4HC | BuildOptions.Development);
+
+    static string Build(string folder, BuildOptions options)
     {
         string problem = Problem();
         if (problem != "") return "NOT BUILT\n" + problem;
-        PlayerSettings.bundleVersion = Version;
+        (PlayerSettings.productName, PlayerSettings.bundleVersion) = ("All In", Version);
         AssetDatabase.SaveAssets();
-        if (Directory.Exists(Folder)) Directory.Delete(Folder, true);
+        if (Directory.Exists(folder)) Directory.Delete(folder, true);
         BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = Scenes,
-            locationPathName = Folder + "/All In.exe",
+            locationPathName = folder + "/All In.exe",
             target = BuildTarget.StandaloneWindows64,
-            options = BuildOptions.CompressWithLz4HC,
+            options = options,
         });
         string wrong = string.Join("\n", report.steps.SelectMany(s => s.messages).Where(m => m.type == UnityEngine.LogType.Error).Select(m => m.content).Take(8));
         return $"{Version} {report.summary.result}, {report.summary.totalSize / 1048576} MB, {report.summary.totalTime.TotalMinutes:0.0} min\n{wrong}";

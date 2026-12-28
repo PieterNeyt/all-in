@@ -114,7 +114,7 @@ public static partial class Bedroom
     {
         Single("Bedroom bed", AddBed), Single("Bedroom wardrobe", m => AddWardrobe(m, m.Joint("Leaning", null, V(0f, -0.004f, 0f), Quaternion.Euler(0f, 0f, -1f)))), Single("Bedroom chair", m => m.Part("Chair", null, Vector3.zero, Chair())),
         Single("Bedroom table", m => m.Part("Table", null, Vector3.zero, Table())), Single("Bedroom rug", AddRug), Single("Bedroom shoe", m => m.Part("Shoe", null, Vector3.zero, Shoe())), Single("Bedroom litter", AddLitter),
-    }.Concat(MoreThings()).Concat(NightThings()).ToArray();
+    }.Concat(MoreThings()).Concat(NightThings()).Concat(HomeThings()).ToArray();
 
     static GameObject Single(string name, Action<Model> add)
     {
@@ -1299,10 +1299,7 @@ public static partial class Bedroom
         model.Part("Old books", null, BooksPlace, books);
 
         var floor = new Sculpt();
-        Heap(floor, Shirt, V(-2.05f, 0f, 2.75f), 70f, 0.33f, 0.2f, 0.08f);
         Heap(floor, Jumper, V(2.05f, 0f, -3.45f), -50f, 0.3f, 0.22f, 0.08f);
-        Heap(floor, Linen, V(-4.6f, 0f, 1.95f), 10f, 0.1f, 0.17f, 0.045f);
-        Book(floor, Red, V(-2.35f, 0.012f, 3.45f), 62f, 0.016f);
         // It rolled until the wall.
         Quaternion lying = Quaternion.Euler(0f, 4f, 0f);
         floor.Lathe(Bottle, V(-3.2f, 0.052f, 4.37f), lying * Vector3.right, 24, H(0f, 0f), H(0.036f, 0.002f), H(0.04f, 0.01f), H(0.04f, 0.17f), H(0.034f, 0.2f), H(0.015f, 0.23f), H(0.014f, 0.29f), H(0.018f, 0.292f), H(0.018f, 0.305f), H(0f, 0.305f));

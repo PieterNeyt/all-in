@@ -29,7 +29,7 @@ public static partial class Shared
     };
 
     // Which one a port gets, always the same. The three ports of a room all differ.
-    public static string DoorwayOf(string room, int port) => room == OwnDoor ? "Doorway" : $"Doorway {(room.Sum(c => c) + port * 2) % Mends + 1}";
+    public static string DoorwayOf(string room, int port) => room == OwnDoor ? "Doorway" : room == RitualRoom.Plan.Name ? RitualStair.DoorwayName : $"Doorway {(room.Sum(c => c) + port * 2) % Mends + 1}";
 
     public static GameObject[] TornDoorways() => Enumerable.Range(0, Mends).Select(i => TornDoorway((Mend)i)).ToArray();
 

@@ -63,10 +63,12 @@ public class DemonSlime
     }
 
     // After the mouth has its shape and the head its place.
-    public void Show(float delta, DemonPart mouth, float danger)
+    public void Show(float delta, DemonPart mouth, float danger) => Show(delta, mouth.At, Mathf.SmoothStep(0f, 1f, (danger - From) / 0.4f));
+
+    // At gives the place of an end of a thread, grown from 0 to 1 how thick they are.
+    public void Show(float delta, Func<int, Vector3> at, float grown)
     {
         if (mesh == null) Prepare();
-        float grown = Mathf.SmoothStep(0f, 1f, (danger - From) / 0.4f);
         Filter.gameObject.SetActive(grown > 0f);
         if (grown <= 0f || delta <= 0f) return;
         clock += delta;
@@ -77,7 +79,7 @@ public class DemonSlime
         if (moved.sqrMagnitude > 0.25f) moved = Vector3.zero;
         trails = Vector3.ClampMagnitude(Vector3.Lerp(trails - moved * 0.6f, Vector3.zero, 1f - Mathf.Exp(-9f * delta)), 0.05f);
         Vector3 late = head.InverseTransformDirection(trails);
-        for (int i = 0; i < Threads.Length; i++) Hang(i, delta, mouth.At(Threads[i].Top), mouth.At(Threads[i].Bottom), down, late, grown);
+        for (int i = 0; i < Threads.Length; i++) Hang(i, delta, at(Threads[i].Top), at(Threads[i].Bottom), down, late, grown);
         for (int i = 0; i < Drops; i++) Fall(i, delta, head);
         mesh.SetVertices(point);
         mesh.SetNormals(normal);

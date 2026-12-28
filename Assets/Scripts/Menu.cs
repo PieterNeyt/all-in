@@ -21,6 +21,8 @@ public class Menu : MonoBehaviour
     // The light on the board you choose.
     public Transform Shine;
     public MenuWindows Windows;
+    // Before the front door, where everybody stands who came to the lobby.
+    public LobbyStage Stage;
     // Left, right.
     public Transform[] Gates;
     // Where the eye goes when you play, and what it looks at.
@@ -35,14 +37,17 @@ public class Menu : MonoBehaviour
     Vector3 home;
     Quaternion ahead;
     int chosen, closedAt;
-    float black = 1f;
-    bool isBusy;
+    // Of the eye before the signpost.
+    Pose sign;
+    float zoom, black = 1f;
+    bool isBusy, isCutting;
 
     void Start()
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         (home, ahead) = (Eye.transform.position, Eye.transform.rotation);
+        (sign, zoom) = (new Pose(home, ahead), Eye.fieldOfView);
         Black.enabled = true;
         Turn(GateAjar);
         Fill();
@@ -52,7 +57,6 @@ public class Menu : MonoBehaviour
         if (!BrightnessPage.WasSeen) Show(BrightnessPage.Open);
         // Thrown out: at the gate it says why, and one button knocks again.
         else if (Session.Now != null && (Session.Now.Problem != "" || Session.IsTogether)) Meet();
-        if (Session.IsTogether) NetPlayer.Mine.IsReady = false;
     }
 
     // From the top down.
@@ -72,10 +76,25 @@ public class Menu : MonoBehaviour
     void Update()
     {
         if (!isBusy) Listen();
+        if (!isBusy && !isCutting && black == 0f && Stage.IsOpen != (lobby != null && Lobby.IsInside)) StartCoroutine(Cut());
         for (int i = 0; i < shown.Count; i++) shown[i].Hang(Highest + Vector3.down * (i * Between), i == chosen, Time.deltaTime);
         Shine.localPosition = Vector3.Lerp(Shine.localPosition, Highest + new Vector3(-0.5f, 0.05f - chosen * Between, -0.75f), 1f - Mathf.Exp(-16f * Time.deltaTime));
         if (!isBusy && !Settings.CalmCamera.IsOn) Breathe();
         else if (!isBusy) Eye.transform.SetPositionAndRotation(home, ahead);
+    }
+
+    // Between the signpost and the front door, in the dark.
+    IEnumerator Cut()
+    {
+        bool isInside = !Stage.IsOpen;
+        isCutting = true;
+        yield return Fade(1f, 0.25f);
+        Stage.Show(isInside);
+        (home, ahead) = isInside ? (Stage.View.position, Stage.View.rotation) : (sign.position, sign.rotation);
+        Eye.fieldOfView = isInside ? LobbyStage.Zoom : zoom;
+        Eye.transform.SetPositionAndRotation(home, ahead);
+        yield return Fade(0f, 0.6f);
+        isCutting = false;
     }
 
     void Breathe()
@@ -94,7 +113,7 @@ public class Menu : MonoBehaviour
         }
         if (lobby != null)
         {
-            if (Press.Back) lobby.Close();
+            if (Press.Back) lobby.Back();
             return;
         }
         // The key that closed the sheet does not choose something as well.
@@ -131,7 +150,7 @@ public class Menu : MonoBehaviour
             case Choice.Friend: Meet(); break;
             case Choice.Continue:
                 NightSave.Choose(true);
-                StartCoroutine(Play(NightSave.Scene));
+                StartCoroutine(Play());
                 break;
             case Choice.HowTo: Show(HowPage.Open); break;
             case Choice.Settings: Show(SettingsPage.Open); break;
@@ -139,21 +158,23 @@ public class Menu : MonoBehaviour
         }
     }
 
-    void Meet() => lobby = Lobby.Open(() => (lobby, closedAt) = (null, Time.frameCount), () => StartCoroutine(Play(NightSave.Scene)));
+    void Meet() => lobby = Lobby.Open(Stage, () => (lobby, closedAt) = (null, Time.frameCount), () => StartCoroutine(Play()));
 
     void Show(Func<Action, Sheet> open) => sheet = open(() => (sheet, closedAt) = (null, Time.frameCount));
 
     void Begin()
     {
         NightSave.Choose(false);
-        StartCoroutine(Play(NightSave.Scene));
+        StartCoroutine(Play());
     }
 
-    // The gate was never locked.
-    IEnumerator Play(string scene)
+    // The gate was never locked. Who begins sees how they got here, who goes on wakes up in the castle.
+    IEnumerator Play()
     {
+        string scene = NightSave.IsGoingOn ? NightSave.Scene : Intro.Scene;
         bool isTogether = Session.IsTogether;
         isBusy = true;
+        while (isCutting) yield return null;
         // While the gate opens.
         Session.Prepare(scene);
         Cursor.visible = false;
@@ -162,6 +183,15 @@ public class Menu : MonoBehaviour
         bool isCalm = Settings.CalmCamera.IsOn;
         float time = isCalm ? 2.4f : 4.4f;
         StartCoroutine(Quieten(time));
+        if (Stage.IsOpen) yield return Stage.GoIn(Eye.transform, time, isCalm);
+        else yield return ThroughGate(time, isCalm);
+        // A guest is taken along from here, but the host can still go away.
+        while (!Session.Decides) yield return null;
+        Session.Go(isTogether && !Session.IsTogether ? Session.Menu : scene);
+    }
+
+    IEnumerator ThroughGate(float time, bool isCalm)
+    {
         Vector3 start = Eye.transform.position;
         Quaternion before = Eye.transform.rotation;
         for (float t = 0f; t < 1f; t += Time.deltaTime / time)
@@ -176,9 +206,6 @@ public class Menu : MonoBehaviour
             yield return null;
         }
         if (!isCalm) StartCoroutine(WalkOn());
-        // A guest is taken along from here, but the host can still go away.
-        while (!Session.Decides) yield return null;
-        Session.Go(isTogether && !Session.IsTogether ? Session.Menu : scene);
     }
 
     // Slower and slower, until Passage has the picture: however long the night takes to load, nothing stands still.

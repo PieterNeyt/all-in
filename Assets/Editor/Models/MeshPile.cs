@@ -118,6 +118,14 @@ public class MeshPile
 
     public Mesh ToMesh(string name)
     {
+        Mesh mesh = Raw(name);
+        MeshUtility.Optimize(mesh);
+        Slim.Levels(mesh);
+        return mesh;
+    }
+
+    public Mesh Raw(string name)
+    {
         var mesh = new Mesh { name = name, indexFormat = points.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         mesh.SetVertices(points);
         mesh.SetNormals(normals);
@@ -125,8 +133,6 @@ public class MeshPile
         for (int i = 0; i < extras.Length; i++) mesh.SetUVs(Channels[i], extras[i]);
         mesh.SetTriangles(triangles, 0);
         mesh.RecalculateBounds();
-        MeshUtility.Optimize(mesh);
-        Slim.Levels(mesh);
         return mesh;
     }
 }

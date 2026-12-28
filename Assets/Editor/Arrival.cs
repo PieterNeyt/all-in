@@ -13,9 +13,19 @@ using Random = System.Random;
 // The way up to the castle on an autumn evening. Always the same scene file.
 public static class Arrival
 {
-    const string ScenePath = "Assets/Scenes/Arrival.unity", Look = "Assets/Settings/Arrival.asset";
+    const string ScenePath = "Assets/Scenes/Arrival.unity", GamePath = "Assets/Scenes/Start.unity", Look = "Assets/Settings/Arrival.asset", GameLook = "Assets/Settings/Drive.asset";
 
-    static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Models/{name} film.prefab");
+    // The drive in the game, played while it runs, and not the scene that film.sh records: people of the game and fewer trees.
+    static bool isGame;
+    // Whoever is in the game himself comes along as he is there. The rest is that of the menu.
+    static readonly HashSet<string> OfGame = new HashSet<string> { "1 The IT nerd", "2 The big one", "3 The tiny tourist", "4 The gym bro", "The Host" };
+
+    static GameObject Load(string name)
+    {
+        string path = $"Assets/Models/{name}{(isGame && OfGame.Contains(name) ? "" : " film")}.prefab";
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        return prefab != null ? prefab : throw new InvalidOperationException("No model " + path);
+    }
 
     static Transform Put(string name, Vector3 place, float turn = 0f, Transform parent = null)
     {
@@ -32,6 +42,24 @@ public static class Arrival
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material == null) AssetDatabase.CreateAsset(material = new Material(Shader.Find("All In/" + name)), path);
         return material;
+    }
+
+    // The scene that Intro plays.
+    public static string BuildGame()
+    {
+        isGame = true;
+        try
+        {
+            string report = Build();
+            var opening = Object.FindAnyObjectByType<Opening>();
+            opening.gameObject.AddComponent<Intro>().Film = opening;
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), GamePath);
+            return report;
+        }
+        finally
+        {
+            isGame = false;
+        }
     }
 
     public static string Build()
@@ -52,8 +80,8 @@ public static class Arrival
         Glow("Light", board, new Vector3(0f, 2.9f, -1.3f), 5f, 9f);
         Transform host = Put("The Host", new Vector3(0f, Land.Top + 1f, -18.75f), 180f);
         Travel(castle, host, lamps);
-        EditorSceneManager.SaveScene(scene, ScenePath);
-        return $"{ScenePath}, road {(Land.Road.Length - 1) * 2} m, {forest}";
+        EditorSceneManager.SaveScene(scene, isGame ? GamePath : ScenePath);
+        return $"{scene.path}, road {(Land.Road.Length - 1) * 2} m, {forest}";
     }
 
     static void Atmosphere()
@@ -94,9 +122,10 @@ public static class Arrival
         RenderSettings.ambientEquatorColor = new Color(0.4f, 0.3f, 0.32f);
         RenderSettings.ambientGroundColor = new Color(0.12f, 0.1f, 0.1f);
 
-        AssetDatabase.DeleteAsset(Look);
+        string look = isGame ? GameLook : Look;
+        AssetDatabase.DeleteAsset(look);
         var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-        AssetDatabase.CreateAsset(profile, Look);
+        AssetDatabase.CreateAsset(profile, look);
         T Effect<T>() where T : VolumeComponent
         {
             var effect = profile.Add<T>();
@@ -117,7 +146,7 @@ public static class Arrival
         blur.focalLength.Override(50f);
         blur.aperture.Override(4.5f);
         blur.focusDistance.Override(3f);
-        blur.highQualitySampling.Override(true);
+        blur.highQualitySampling.Override(!isGame);
         new GameObject("Look").AddComponent<UnityEngine.Rendering.Volume>().sharedProfile = profile;
     }
 
@@ -212,14 +241,15 @@ public static class Arrival
         // The finest trees stand close to the road.
         string[] full = { "Autumn orange", "Autumn orange", "Autumn yellow", "Autumn red", "Pine" };
         string[] far = { "Autumn orange far", "Autumn orange far", "Autumn yellow far", "Autumn red far", "Pine far", "Pine far" };
-        Fill(7f, 7.2f, 42f, (x, z) =>
+        float fine = isGame ? 16f : 42f;
+        Fill(7f, 7.2f, fine, (x, z) =>
         {
             // The bare trees come closer to the castle.
             float dead = Mathf.InverseLerp(210f, 75f, new Vector2(x, z).magnitude) * 0.5f + 0.04f;
             if (random.NextDouble() < dead) Plant("Dead tree", x, z, R(0.8f, 1.4f));
             else Plant(full[random.Next(full.Length)], x, z, R(0.75f, 1.3f));
         });
-        Fill(9.5f, 42f, 9999f, (x, z) => Plant(far[random.Next(far.Length)], x, z, R(0.8f, 1.45f)));
+        Fill(isGame ? 10.5f : 9.5f, fine, isGame ? 120f : 9999f, (x, z) => Plant(far[random.Next(far.Length)], x, z, R(0.8f, 1.45f)));
         Fill(7f, 4.6f, 13f, (x, z) => { if (random.NextDouble() < 0.35) Plant("Rock", x, z, R(0.3f, 1.2f)); });
         Fill(1.25f, 3.4f, 22f, (x, z) => { if (random.NextDouble() < 0.7) Plant("Grass", x, z, R(0.6f, 1.7f)); });
         Fill(1.9f, 0f, 16f, (x, z) => { if (random.NextDouble() < 0.6) Plant("Fallen leaves", x, z, R(0.8f, 1.5f)); });
@@ -243,7 +273,7 @@ public static class Arrival
             scatter.Mesh = Load(kind).GetComponentInChildren<MeshFilter>().sharedMesh;
             scatter.Material = Model.Clay();
             scatter.Spots = spots.ToArray();
-            scatter.Shadows = kind != "Grass" && kind != "Fallen leaves";
+            scatter.Shadows = kind != "Grass" && kind != "Fallen leaves" && !(isGame && kind.EndsWith(" far"));
             scatter.Sort();
         }
         return string.Join(", ", kinds.Select(k => $"{k.Value.Count} x {k.Key}"));
@@ -268,10 +298,9 @@ public static class Arrival
     {
         Transform van = Put("Van", Vector3.zero);
         Transform big = Put("2 The big one", Vector3.zero, 0f, van), nerd = Put("1 The IT nerd", Vector3.zero, 0f, van), tourist = Put("3 The tiny tourist", Vector3.zero, 0f, van), bro = Put("4 The gym bro", Vector3.zero, 0f, van);
-        Sit(big, new Vector3(-0.43f, Van.Seat, 0.66f), true);
-        Sit(nerd, new Vector3(0.43f, Van.Seat, 0.66f), false);
-        Sit(tourist, new Vector3(-0.43f, Van.Seat, -0.64f), false);
-        Sit(bro, new Vector3(0.43f, Van.Seat, -0.64f), false);
+        // In the order of Speaker.
+        Transform[] friends = { big, nerd, tourist, bro };
+        for (int i = 0; i < friends.Length; i++) Sit(friends[i], Plan.Seats[i] + Vector3.up * Van.Seat, i == 0);
         foreach (float side in new[] { -1f, 1f })
         {
             Light beam = Glow("Headlight", van, new Vector3(side * 0.6f, 0.9f, 2.5f), 34f, 38f);
@@ -292,10 +321,56 @@ public static class Arrival
         sight.localPosition = new Vector3(0f, 44f, 0f);
 
         var drive = van.gameObject.AddComponent<Drive>();
-        drive.Road = Land.Road;
+        // The wheels run in the worn tracks, not on the edge of the road.
+        drive.Road = Land.Road.Select(point => point + Vector3.down * Worn).ToArray();
+        Shade(van);
         drive.Sight = sight;
         drive.Wheels = van.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Wheel ")).ToArray();
         Direct(drive, camera, new[] { big, nerd, tourist, bro, host }, castle, lamps);
+    }
+
+    const float Worn = 0.06f;
+
+    // The trees keep the sun away from the road, so the van has no shadow of its own. As hollow as the road between its tracks.
+    static void Shade(Transform van)
+    {
+        var shade = new GameObject("Shade");
+        shade.transform.SetParent(van, false);
+        (float x, float y)[] profile = { (-1.7f, 0f), (-1f, -0.05f), (0f, 0.05f), (1f, -0.05f), (1.7f, 0f) };
+        var points = new List<Vector3>();
+        var places = new List<Vector2>();
+        var corners = new List<int>();
+        for (int i = 0; i < profile.Length; i++)
+            foreach (float end in new[] { 0f, 1f })
+            {
+                points.Add(new Vector3(profile[i].x, profile[i].y + Worn + 0.05f, Mathf.Lerp(-3.1f, 3.1f, end)));
+                places.Add(new Vector2(profile[i].x / 3.4f + 0.5f, end));
+                if (i > 0 && end == 1f) corners.AddRange(new[] { i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1 });
+            }
+        var mesh = new Mesh { name = "Shade", vertices = points.ToArray(), uv = places.ToArray(), triangles = corners.ToArray() };
+        shade.AddComponent<MeshFilter>().sharedMesh = mesh;
+        shade.AddComponent<MeshRenderer>().sharedMaterial = Looks("Shade");
+    }
+
+    const uint World = 1, People = 2;
+
+    // The low sun turns every skin orange and the Host blue-grey, and in the game they walk by pale lamplight. So people have a light of their own, that comes along with the camera.
+    static void LightPeople(Opening opening)
+    {
+        foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
+        {
+            var layers = light.GetUniversalAdditionalLightData();
+            bool isWarm = light == RenderSettings.sun || light.transform.parent == opening.Van.transform && light.type == LightType.Point;
+            layers.renderingLayers = isWarm ? World : World | People;
+            (layers.customShadowLayers, layers.shadowRenderingLayers) = (true, World | People);
+        }
+        foreach (GameObject one in opening.Seated.Concat(opening.Walkers.Select(w => w.gameObject)).Append(opening.Host.gameObject))
+            foreach (Renderer part in one.GetComponentsInChildren<Renderer>(true)) part.renderingLayerMask = People;
+        opening.PeopleLight = Glow("People light", opening.Eye.transform, Vector3.zero, 1f, opening.PeopleBright);
+        opening.PeopleLight.type = LightType.Directional;
+        opening.PeopleLight.transform.localRotation = Quaternion.Euler(18f, 22f, 0f);
+        opening.PeopleLight.color = new Color(1f, 0.89f, 0.79f);
+        opening.PeopleLight.GetUniversalAdditionalLightData().renderingLayers = People;
     }
 
     static Transform Limb(Transform friend, string name) => friend.GetComponentsInChildren<Transform>().First(t => t.name == name);
@@ -335,10 +410,14 @@ public static class Arrival
         opening.Hall = new GameObject("Hall");
         opening.Hall.transform.SetParent(castle, false);
         opening.Hall.transform.localPosition = new Vector3(0f, 3.02f, -10.45f);
-        HallScene.Furnish(opening.Hall.transform, true);
+        HallScene.Furnish(opening.Hall.transform, true, !isGame);
+        LightPeople(opening);
         opening.Look = Object.FindAnyObjectByType<UnityEngine.Rendering.Volume>();
         opening.World = Play(opening.transform, OpeningSound.WorldPath);
-        opening.Voices = Play(opening.transform, OpeningSound.VoicesPath);
+        opening.Voices = Enumerable.Range(0, cast.Length).Select(i => Play(opening.transform, OpeningSound.VoicePath(i))).ToArray();
+        opening.Speech = Play(opening.transform, "Speech");
+        opening.Case = AssetDatabase.LoadAssetAtPath<AudioClip>(OpeningSound.CasePath);
+        opening.Said = Enumerable.Range(0, DriveTalk.Lines.Length).Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>(OpeningSound.LinePath(i))).ToArray();
 
         var canvas = new GameObject("Screen").AddComponent<Canvas>();
         canvas.transform.SetParent(opening.transform, false);
@@ -459,12 +538,10 @@ public static class Arrival
         friend.localPosition = seat - Vector3.up * (Limb(friend, "Body").localPosition.y - 0.06f);
         foreach (string side in new[] { " L", " R" })
         {
-            float inward = side == " L" ? 1f : -1f;
             Limb(friend, "Upper leg" + side).localRotation = Quaternion.Euler(-84f, 0f, 0f);
             Limb(friend, "Lower leg" + side).localRotation = Quaternion.Euler(86f, 0f, 0f);
-            Limb(friend, "Upper arm" + side).localRotation = Quaternion.Euler(isDriving ? -52f : -22f, 0f, inward * -4f);
-            Limb(friend, "Lower arm" + side).localRotation = Quaternion.Euler(isDriving ? -30f : -50f, 0f, inward * 14f);
         }
+        Opening.Rest(friend, isDriving);
     }
 
     // Looks at a moment of the opening, in seconds.

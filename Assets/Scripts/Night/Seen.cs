@@ -57,6 +57,8 @@ public static class Seen
 
     // How much shorter he makes himself below a bench: the knees come up.
     public const float Curled = 0.22f;
+    // Degrees, through a hole that is narrower than shoulders.
+    const float Sideways = 72f;
 
     public static void Curl(Walker body, Vector3 toFeet)
     {
@@ -64,6 +66,25 @@ public static class Seen
         {
             leg.Reach(leg.End.position - toFeet * Curled, Vector3.up, Vector3.up);
             leg.End.rotation = body.transform.rotation;
+        }
+    }
+
+    // Turned aside and bent at the knees, with the feet where they stand, the arms before the belly and the face still ahead.
+    public static void Narrow(Walker body, float much, float down)
+    {
+        float turn = Sideways * much;
+        Quaternion ahead = body.Head.rotation;
+        Vector3 forward = Quaternion.AngleAxis(turn, Vector3.up) * body.transform.forward;
+        var feet = System.Array.ConvertAll(body.Legs, leg => (leg.End.position, leg.End.rotation));
+        body.Body.SetPositionAndRotation(body.Body.position + Vector3.down * (down * much), Quaternion.AngleAxis(turn, Vector3.up) * body.Body.rotation);
+        body.Head.rotation = Quaternion.Slerp(body.Head.rotation, ahead, 0.7f);
+        for (int i = 0; i < 2; i++)
+        {
+            Vector3 hangs = body.Arms[i].Upper.position + Vector3.down * (body.ArmLength * 0.86f), middle = body.transform.position;
+            hangs = new Vector3(middle.x, hangs.y, middle.z) + body.transform.forward * (i == 0 ? 0.24f : -0.12f);
+            body.Arms[i].Reach(Vector3.Lerp(body.Arms[i].End.position, hangs, much), -forward, forward);
+            body.Legs[i].Reach(feet[i].position, forward, forward);
+            body.Legs[i].End.rotation = feet[i].rotation;
         }
     }
 

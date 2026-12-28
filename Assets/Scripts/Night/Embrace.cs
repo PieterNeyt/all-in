@@ -21,13 +21,15 @@ public class Embrace
         stride += speed * delta;
 
         Vector3 size = thing.Bounds.size, feet = who.transform.position;
-        float eye = who.Eye.position.y - feet.y, low = Grips.Low(what, eye);
+        float eye = who.Eye.position.y - feet.y, low = Grips.Low(thing, what, eye);
         float far = Grips.Far(who.Physique.Radius, thing.Bounds), rocks = Mathf.Clamp01(speed), swing = Mathf.Sin(stride * Mathf.PI / 0.8f);
         Quaternion heading = Quaternion.Euler(0f, yaw, 0f);
         if (isMine) Press(who, heading, size, low, far, speed, delta);
         // Others do not look out of his eyes: lower and against the belly, so that they see his face and his hands get there.
         else (eye, pressed) = (eye - Lowers, Mathf.Lerp(Nearer, NearerLow, who.Crouched));
-        Grips.Before(walker, thing.transform, what, thing.Bounds, feet, eye, who.Physique.Radius, heading, isMine ? swing * rocks : walker.Rocks, isMine ? Mathf.Min(pressed, Gives) : pressed);
+        Grips.Before(walker, thing, what, thing.Bounds, feet, eye, who.Physique.Radius, heading, isMine ? swing * rocks : walker.Rocks, isMine ? Mathf.Min(pressed, Gives) : pressed);
+        if (Goods.IsPart(what)) thing.GetComponent<PartLook>().Jerk();
+        Grips.Clasp(walker, thing, what);
     }
 
     // A door makes way by itself.

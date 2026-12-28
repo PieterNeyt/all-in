@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// What an eye can see through a doorway, as planes for the shaders (Doorway.hlsl). Rooms behind two doors can stand in the same place:
-// of each only what its own doorway shows is drawn, so nobody ever sees them together.
+// What an eye can see through a doorway, as planes for the shaders (Doorway.hlsl).
+// Of every room only what its own doorway shows is drawn, so its outside is never seen.
 public static class Sightlines
 {
     public const int PerRoom = 8, Sides = 4;
@@ -41,6 +41,20 @@ public static class Sightlines
         planes[first + 1] = Side(eye, end + low, end + high, middle);
         planes[first + 2] = Side(eye, left + low, end + low, middle);
         planes[first + 3] = Side(eye, left + high, end + high, middle);
+    }
+
+    // The same through any hole with four corners: left and right, low and high.
+    public static void Through(Vector3 eye, Vector3 left, Vector3 right, Vector3 leftHigh, Vector3 rightHigh, Vector3 inwards, Vector4[] planes, int first)
+    {
+        const float near = 0.25f;
+        Vector3 middle = (left + rightHigh) / 2f;
+        float far = Vector3.Dot(middle - eye, inwards);
+        planes[first + Sides] = Past(left, inwards);
+        if (far < near) return;
+        planes[first] = Side(eye, left - eye, leftHigh - eye, middle - eye);
+        planes[first + 1] = Side(eye, right - eye, rightHigh - eye, middle - eye);
+        planes[first + 2] = Side(eye, left - eye, right - eye, middle - eye);
+        planes[first + 3] = Side(eye, leftHigh - eye, rightHigh - eye, middle - eye);
     }
 
     // Only what lies further than this wall.

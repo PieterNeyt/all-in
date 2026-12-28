@@ -19,7 +19,7 @@ public class KeysTab : MonoBehaviour
     {
         var tab = sheet.gameObject.AddComponent<KeysTab>();
         var rows = new List<Do>();
-        for (Do what = first; what <= last; what++) if (Keys.IsUsed(what)) rows.Add(what);
+        for (Do what = first; what <= last; what++) rows.Add(what);
         // Down to the note.
         float rowHigh = Mathf.Min(Highest, (top - 14f - Under - 24f) / rows.Count);
         for (int slot = 0; slot < Keys.Slots; slot++) Paper.Write(sheet, new[] { "key", "or", "gamepad" }[slot], 16, new Vector2(X(slot), top + 14f), new Vector2(CellWide, 24f), TextAnchor.MiddleCenter, Paper.Faded);

@@ -4,35 +4,41 @@ using UnityEngine;
 [Serializable]
 public struct KnotAsk
 {
-    public int What, Room;
+    public int What, Body;
+    // Of whoever pulls himself loose: what he wore down since the last time, and how far he throws himself aside.
+    public float Much, Pull;
 }
 
-// What somebody who lies tied can do: pull himself loose, or lie still, hear where he is and ring for the others. Both can bring him to the door.
+public enum KnotWhat { Help, Leave, Pull }
+
+// The ropes of everybody who hangs. He throws himself left and right until they give way, or a friend does it for him in three seconds. He makes no noise that the demon hears.
 // After NightTied.
 [DefaultExecutionOrder(-24)]
 public class Knots : Post<KnotState, KnotAsk>
 {
-    // In metres: how close to the door he is near, and how far a slip and the bell carry from there.
-    const float Near = 8f, SlipCarries = 14f, BellCarries = 24f;
-    const float ListensFor = 5f, Beats = 0.9f, BellNear = 12f;
+    // In metres: how close he is near, on foot, and how far a friend can be from the hook. In seconds: between two beats, until the blood is in his head, how long the others can hear who freed him, and between two words to the host.
+    const float Near = 8f, Reaches = 2.5f, Beats = 0.9f, Fills = 25f, Remembers = 1f, Often = 0.12f;
+    // How far the stick goes before it counts.
+    const float Tilted = 0.5f;
+    const int BarWide = 12;
 
     public NightTied Tied;
 
-    readonly KnotPull pull = new KnotPull();
+    public readonly KnotPull Pull = new KnotPull();
+    // How far whoever plays here is, before the host has said so.
+    public float Mine { get; private set; }
+
     KnotRules rules;
-    RoomSpot door;
-    float quiet, untilBeat, untilCall;
-    bool wasNear, wasNow, hasSlipped;
+    readonly float[] loose = new float[Crew.Most];
+    float untilBeat, untilSend, owed, told;
 
     protected override string Line => "knots";
-    static Player Mine => Crew.Now.Mine;
+    static Player Body => Crew.Now.Mine;
 
     void Start()
     {
         rules = new KnotRules(State);
-        House.Now.Behind(Night.Now.Bedroom, Night.Now.DoorOut, out int port);
-        door = House.Now.PortOf(NightRing.Hall, port);
-        Mixer.Here.Prepare(new[] { "Bell cord", "Wood knock", "Heartbeat" });
+        Mixer.Here.Prepare(new[] { "Heartbeat", "Rope creaks" });
     }
 
     bool IsNear
@@ -40,139 +46,116 @@ public class Knots : Post<KnotState, KnotAsk>
         get
         {
             HunterState him = Hunter.Now.State;
-            return him.Mood != HunterMood.Away && him.At.Room == NightRing.Hall && Vector3.Distance(him.At.At, door.At) < Near;
+            return him.Mood != HunterMood.Away && Stretch.Between(Tied.SpotOf(Me), him.At) < Near;
         }
     }
 
     protected override void Update()
     {
-        if (Decides) Forget();
+        if (Decides) Decide();
         base.Update();
-        if (Night.Now.IsTied(Me) && Mine.HasControl) Lie();
-        else
+        if (NightTied.IsHung(Me) && Body.HasControl)
         {
-            pull.Stop();
-            (quiet, wasNear, hasSlipped) = (0f, false, false);
+            Struggle();
+            Hang();
+            return;
         }
+        Pull.Stop();
+        (Mine, owed, told) = (0f, 0f, 0f);
     }
 
-    // Whoever is loose, was freed or left the game begins again next time.
-    void Forget()
+    // In the hands of a friend he holds still, so nobody is in the way of the other.
+    void Struggle()
+    {
+        bool isHelped = State.Helper[Me] >= 0;
+        if (isHelped) Pull.Stop();
+        else Pull.Step(Time.deltaTime, Keys.Walk.x < -Tilted ? -1 : Keys.Walk.x > Tilted ? 1 : 0);
+        owed += Pull.Gained;
+        Mine = Mathf.Clamp(Mathf.Max(Mine + Pull.Gained, State.Worn[Me]), 0f, KnotRules.Strands - 0.01f);
+        Hook hook = Tied.HookOf(Me);
+        if (Pull.Gained > 0f) Mixer.Here.Play("Rope creaks", hook.Ring.position, 0.5f).pitch = 0.8f + 0.05f * Mine;
+        if (!NightEyes.HasHim) Body.Tell(isHelped ? "A friend is getting you loose" : Words(hook.IsCross ? "Pull" : "Swing"));
+        untilSend -= Time.deltaTime;
+        if (isHelped || untilSend > 0f || owed == 0f && Mathf.Abs(Pull.At - told) < 0.01f) return;
+        Ask(new KnotAsk { What = (int)KnotWhat.Pull, Body = Me, Much = owed, Pull = Pull.At });
+        (owed, told, untilSend) = (0f, Pull.At, Often);
+    }
+
+    string Words(string how)
+    {
+        int full = Mathf.RoundToInt(BarWide * Mine / KnotRules.Strands);
+        return $"{Prompts.Key(Do.Left)}{Prompts.Key(Do.Right)} {how} left and right  [{new string('|', full)}{new string('.', BarWide - full)}]{(Night.Now.HasLooseFriend(Me) ? "  or call a friend" : "")}";
+    }
+
+    void Hang()
+    {
+        untilBeat -= Time.deltaTime;
+        if (untilBeat > 0f) return;
+        // The blood goes to his head: always there, and loud when he is near.
+        untilBeat = Beats;
+        Mixer.Here.Play("Heartbeat", Body.Eye.position, IsNear ? 0.8f : Mathf.Lerp(0.15f, 0.4f, Tied.Hung(Me) / Fills));
+    }
+
+    // ---- Whoever frees somebody, see Freer
+
+    public bool IsTaken(int body) => State.Helper[body] >= 0 && State.Helper[body] != Me;
+    public void Help(int body) => Ask(new KnotAsk { What = (int)KnotWhat.Help, Body = body });
+    public void Leave(int body) => Ask(new KnotAsk { What = (int)KnotWhat.Leave, Body = body });
+
+    // ---- Where it is decided
+
+    void Decide()
     {
         for (int i = 0; i < Crew.Most; i++)
         {
-            if (State.Pulls[i] == 0 || Night.Now.IsTied(i)) continue;
-            State.Pulls[i] = 0;
+            if (!NightTied.IsHung(i))
+            {
+                // The others still have to hear who freed him.
+                if ((loose[i] += Time.deltaTime) < Remembers || State.Worn[i] == 0f && State.Helper[i] < 0) continue;
+                rules.Forget(i);
+                Changed();
+                continue;
+            }
+            // Tied again before that was forgotten.
+            if (loose[i] > 0f) rules.Forget(i);
+            loose[i] = 0f;
+            rules.Rest(i, Time.deltaTime);
+            if (State.Helper[i] < 0) continue;
+            if (!CanHelp(State.Helper[i], i)) State.Helper[i] = -1;
+            else if (rules.Help(i, Time.deltaTime)) Night.Now.Untie(i);
             Changed();
         }
     }
 
-    // ---- Whoever lies there
-
-    void Lie()
+    bool CanHelp(int helper, int body)
     {
-        bool isNear = IsNear;
-        if (isNear && !wasNear && !House.Now.IsDoorOpen(Night.Now.Bedroom, Night.Now.DoorOut))
-            Mixer.Here.Play("Door handle", House.Now.World(House.Now.PortOf(Night.Now.Bedroom, Night.Now.DoorOut)) + Vector3.up);
-        wasNear = isNear;
-        untilBeat -= Time.deltaTime;
-        if (isNear && untilBeat <= 0f)
-        {
-            untilBeat = Beats;
-            Mixer.Here.Play("Heartbeat", Mine.Eye.position, 0.7f);
-        }
-
-        KnotWhat what = pull.Step(Time.deltaTime, Keys.Held(Do.Use));
-        if (what != KnotWhat.Nothing)
-        {
-            hasSlipped = what == KnotWhat.Slipped;
-            Ask(new KnotAsk { What = (int)what });
-        }
-        bool begins = !pull.IsPulling && !pull.IsResting && Keys.Down(Do.Use);
-        if (begins && isNear)
-        {
-            pull.Lose();
-            (hasSlipped, quiet) = (true, 0f);
-            Ask(new KnotAsk { What = (int)KnotWhat.Slipped });
-        }
-        else if (begins)
-        {
-            pull.Begin(UnityEngine.Random.value);
-            Mixer.Here.Play("Cloth slides", Mine.Eye.position, 0.4f);
-        }
-        if (pull.IsNow && !wasNow) Mixer.Here.Play("Creak", Tied.Ropes[Me].transform.position, 0.8f);
-        wasNow = pull.IsNow;
-
-        quiet = pull.IsPulling ? 0f : quiet + Time.deltaTime;
-        untilCall -= Time.deltaTime;
-        HunterState him = Hunter.Now.State;
-        bool isHeard = quiet >= ListensFor && him.Mood != HunterMood.Away;
-        if (isHeard && untilCall <= 0f && Keys.Down(Do.Tug))
-        {
-            untilCall = KnotRules.CallEvery;
-            Ask(new KnotAsk { What = (int)KnotWhat.Call, Room = him.At.Room });
-        }
-        if (!NightEyes.HasHim) Mine.Tell(Words(isNear, isHeard, him.At.Room));
+        if (!Crew.Now.IsPlaying(helper) || !Night.Now.IsLoose(helper) || Hunter.Now.Drags(helper) || LastBlow.Now.Has(helper) || Trips.Now.IsTripping(helper)) return false;
+        RoomSpot at = Crew.Now.At(helper), hook = Tied.SpotOf(body);
+        return at.Room == hook.Room && Vector3.Distance(at.At, hook.At) < Reaches;
     }
-
-    string Words(bool isNear, bool isHeard, int room)
-    {
-        string far = $"{State.Pulls[Me]} of {KnotRules.Needs}";
-        if (pull.IsPulling && isNear) return "He is at the door. Let go!";
-        if (pull.IsNow) return "LET GO!";
-        if (pull.IsPulling) return "Let go as soon as the bed creaks";
-        if (isNear) return "He is at the door. Lie still!";
-        if (pull.IsResting && quiet < KnotPull.RestsLong) return hasSlipped ? $"It slipped, and that was loud. {far}" : $"The ropes, {far}";
-        string pulls = $"{Prompts.Key(Do.Use)} hold: Pull at the ropes, {far}";
-        if (!isHeard) return $"{pulls}      Lie still to hear where he is";
-        return $"{pulls}      You hear him in the {NameOf(room)}{(untilCall <= 0f ? $". {Prompts.Key(Do.Tug)} Ring for help" : "")}";
-    }
-
-    static string NameOf(int room) => House.Now.Rooms[room].Name.ToLowerInvariant();
-
-    // ---- Where it is decided
 
     protected override void Judge(KnotAsk ask, int body)
     {
-        if (!Night.Now.IsTied(body)) return;
-        int before = State.Pulls[body];
-        switch ((KnotWhat)ask.What)
-        {
-            case KnotWhat.Pulled:
-                if (!IsNear && rules.Loosen(body, Time.time)) Night.Now.Untie(body);
-                break;
-            case KnotWhat.Slipped:
-                rules.Tighten(body, IsNear);
-                Hunter.Now.Noise(door, SlipCarries);
-                break;
-            case KnotWhat.Call:
-                if (!rules.Call(body, ask.Room, Time.time)) return;
-                Hunter.Now.Noise(door, BellCarries);
-                Ring();
-                break;
-        }
-        Creak(body, before);
+        var what = (KnotWhat)ask.What;
+        if (what == KnotWhat.Pull) Wear(ask, body);
+        else Judge(ask.Body, body, what == KnotWhat.Help);
+    }
+
+    // Everybody only for himself.
+    void Wear(KnotAsk ask, int body)
+    {
+        if (!NightTied.IsHung(body) || State.Helper[body] >= 0) return;
+        State.Pull[body] = Mathf.Clamp(ask.Pull, -1f, 1f);
+        if (rules.Wear(body, ask.Much)) Night.Now.Untie(body);
         Changed();
     }
 
-    // ---- On every computer
-
-    protected override void Heard(KnotState before)
+    void Judge(int body, int helper, bool begins)
     {
-        if (before == null) return;
-        for (int i = 0; i < Crew.Most; i++) if (Night.Now.IsTied(i)) Creak(i, before.Pulls[i]);
-        if (before.Calls != State.Calls) Ring();
-    }
-
-    void Creak(int body, int before)
-    {
-        if (State.Pulls[body] != before) Mixer.Here.Play(State.Pulls[body] > before ? "Rope creaks" : "Wood knock", Tied.Ropes[body].transform.position, 0.8f);
-    }
-
-    void Ring()
-    {
-        RoomSpot bed = House.Now.PortOf(Night.Now.Bedroom, Night.Now.DoorOut);
-        if (House.Now.Hear(bed, out Vector3 from, out _, out _)) Mixer.Here.Play("Bell cord", from).minDistance = BellNear;
-        if (State.Caller != Me) NetNotice.Show($"{Plan.Names[State.Caller]} rings from the bed: he is in the {NameOf(State.Room)}!");
+        if (!NightTied.IsHung(body)) return;
+        int now = State.Helper[body];
+        if (begins ? now >= 0 || Array.IndexOf(State.Helper, helper) >= 0 || !CanHelp(helper, body) : now != helper) return;
+        rules.Begin(body, begins ? helper : -1);
+        Changed();
     }
 }
