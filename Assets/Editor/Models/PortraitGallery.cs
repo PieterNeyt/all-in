@@ -103,7 +103,8 @@ public static partial class PortraitGallery
         // Its origin is its middle, so it moves aside while it turns around its edge.
         const float open = 100f;
         float turn = open * Mathf.Deg2Rad;
-        return new RoomPlan.Loot(number, StashKind.Behind, most, V(side * (Half + 0.22f), low + 0.004f, z), most == Size.Small ? 0f : side * -90f).Below(portrait, V(0f, -open, 0f), V(half * (Mathf.Cos(turn) - 1f), 0f, half * Mathf.Sin(turn)), 2f);
+        // At the front of the recess: the edge is above the eyes of whoever is short.
+        return new RoomPlan.Loot(number, StashKind.Behind, most, V(side * (Half + (most == Size.Small ? 0.12f : 0.17f)), low + 0.004f, z), most == Size.Small ? 0f : side * -90f).Below(portrait, V(0f, -open, 0f), V(half * (Mathf.Cos(turn) - 1f), 0f, half * Mathf.Sin(turn)), 2f);
     }
 
     static IEnumerable<Rect> HatchesOf(float side) => Hatches.Where(h => h.side == side).Select(h => Rect.MinMaxRect(h.z - h.half, h.low, h.z + h.half, h.high));

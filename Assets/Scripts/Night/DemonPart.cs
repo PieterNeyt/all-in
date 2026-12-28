@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A piece of him that changes shape: the same points in four stages, each with the mouth shut and with the mouth open. Costs nothing while he stays as he is.
+// A piece of him that changes shape: the same points in four stages, each with the mouth shut and with the mouth open. His left side can be further than his right (DemonHalf). Costs nothing while he stays as he is.
 [Serializable]
 public class DemonPart
 {
@@ -28,13 +28,16 @@ public class DemonPart
     Color[] color;
     Vector4[] surface;
     float[] gloss;
-    float shownDanger = -1f, shownOpen = -1f, shownBlood = -1f;
+    // How much every point goes with his left side.
+    float[] share;
+    float shownRight = -1f, shownLeft = -1f, shownOpen = -1f, shownBlood = -1f;
 
     // From 0 to about 1.5. Set before Show.
     [NonSerialized] public float Blood;
 
     // Where a point is now, on the joint it hangs on.
     public Vector3 At(int i) => point[i];
+    public int Count => point.Length;
 
     void Prepare()
     {
@@ -52,30 +55,45 @@ public class DemonPart
         mesh.GetUVs(0, before);
         (surface, gloss) = (before.ToArray(), before.ConvertAll(s => s.x).ToArray());
         (point, normal, color) = (new Vector3[points[0].Length], new Vector3[points[0].Length], new Color[points[0].Length]);
+        // By the host, so that both sides of a stage agree on it.
+        share = Array.ConvertAll(points[0], at => DemonHalf.IsSplit(Filter.name) ? DemonHalf.ShareAt(at) : DemonHalf.Share(Filter.name));
     }
 
-    public void Show(float danger, float open)
+    public void Show(float danger, float open) => Show(danger, danger, open);
+
+    public void Show(float right, float left, float open)
     {
         if (Open.Length == 0) open = 0f;
-        if (Mathf.Abs(danger - shownDanger) < Least && Mathf.Abs(open - shownOpen) < Least && Mathf.Abs(Blood - shownBlood) < Least) return;
+        if (Mathf.Abs(right - shownRight) < Least && Mathf.Abs(left - shownLeft) < Least && Mathf.Abs(open - shownOpen) < Least && Mathf.Abs(Blood - shownBlood) < Least) return;
         if (mesh == null) Prepare();
         bool isBleeding = Blood != shownBlood;
-        (shownDanger, shownOpen, shownBlood) = (danger, open, Blood);
-        int k = danger < Stages[1] ? 0 : danger < Stages[2] ? 1 : 2, half = Stages.Length;
-        float t = Mathf.InverseLerp(Stages[k], Stages[k + 1], danger), a = (1f - t) * (1f - open), b = t * (1f - open), c = (1f - t) * open, d = t * open;
+        (shownRight, shownLeft, shownOpen, shownBlood) = (right, left, open, Blood);
         Array.Clear(point, 0, point.Length);
         Array.Clear(normal, 0, normal.Length);
         Array.Clear(color, 0, color.Length);
-        Mix(k, a);
-        Mix(k + 1, b);
-        Mix(k + half, c);
-        Mix(k + 1 + half, d);
+        if (right == left) Grow(right, open, 1f, 0f);
+        else
+        {
+            Grow(right, open, 1f, -1f);
+            Grow(left, open, 0f, 1f);
+        }
         Stain();
         Run();
         if (isBleeding) mesh.SetUVs(0, surface);
         mesh.SetVertices(point);
         mesh.SetNormals(normal);
         mesh.SetColors(color);
+    }
+
+    // Every point counts for always, and for each more or less with how far it goes with the left side.
+    void Grow(float danger, float open, float always, float each)
+    {
+        int k = danger < Stages[1] ? 0 : danger < Stages[2] ? 1 : 2, half = Stages.Length;
+        float t = Mathf.InverseLerp(Stages[k], Stages[k + 1], danger);
+        Mix(k, (1f - t) * (1f - open), always, each);
+        Mix(k + 1, t * (1f - open), always, each);
+        Mix(k + half, (1f - t) * open, always, each);
+        Mix(k + 1 + half, t * open, always, each);
     }
 
     // The youngest blood is red and shines, the oldest is a dull crust.
@@ -101,13 +119,15 @@ public class DemonPart
         }
     }
 
-    void Mix(int stage, float much)
+    void Mix(int stage, float whole, float always, float each)
     {
-        if (much == 0f) return;
+        if (whole == 0f) return;
         Vector3[] p = points[stage], n = normals[stage];
         Color[] c = colors[stage];
         for (int i = 0; i < p.Length; i++)
         {
+            float much = whole * (always + each * share[i]);
+            if (much == 0f) continue;
             point[i].x += p[i].x * much;
             point[i].y += p[i].y * much;
             point[i].z += p[i].z * much;

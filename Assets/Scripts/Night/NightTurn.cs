@@ -29,7 +29,7 @@ public class NightTurn : MonoBehaviour
     Image black, bar;
     float seconds, held, since;
     int nextSound;
-    bool isOn, isShort, wasTurning, hadControl;
+    bool isOn, wasTurning, hadControl;
     Camera view;
     float zoom, mist;
     CameraClearFlags clear;
@@ -80,9 +80,8 @@ public class NightTurn : MonoBehaviour
 
     void Begin()
     {
-        isShort = Night.Now.State.HasTurned;
         // Whoever comes in later only waits, and so does whoever is still in the scare.
-        if (!Crew.Now.IsIn || Look.IsScaring || Night.Now.State.Turning < DemonTurn.Lasts(isShort) - Late) return;
+        if (!Crew.Now.IsIn || Look.IsScaring || Night.Now.State.Turning < DemonTurn.Ends - Late) return;
         (seconds, held, nextSound) = (0f, 0f, 0);
         view = Crew.Now.View;
         (zoom, clear, back) = (view.fieldOfView, view.clearFlags, view.backgroundColor);
@@ -96,8 +95,8 @@ public class NightTurn : MonoBehaviour
         Look.enabled = false;
         Look.gameObject.SetActive(true);
         Look.transform.SetPositionAndRotation(Place, Quaternion.identity);
-        film = new DemonTurn(Look, Settings.Gore.IsOn, !Settings.JumpScares.IsOn, Settings.CalmCamera.IsOn);
-        Mixer.Here.Hold(DemonTurn.Lasts(isShort));
+        film = new DemonTurn(Look, Settings.Gore.IsOn, !Settings.JumpScares.IsOn, Settings.CalmCamera.IsOn, HourRules.BeforeMidnight);
+        Mixer.Here.Hold(DemonTurn.Ends);
         MakePage();
     }
 
@@ -121,27 +120,24 @@ public class NightTurn : MonoBehaviour
             if (Session.Decides && Crew.Now.Playing.Count == 1) Night.Now.EndTurning();
             return;
         }
-        if (seconds >= DemonTurn.Lasts(isShort))
+        if (seconds >= DemonTurn.Ends)
         {
             Stop();
             return;
         }
-        float at = DemonTurn.Film(seconds, isShort);
-        film.Show(at);
+        film.Show(seconds);
         view.transform.SetPositionAndRotation(film.Eye, film.Turn);
         view.fieldOfView = film.View;
         black.color = film.IsBlack ? Color.black : Color.clear;
         bar.rectTransform.sizeDelta = new Vector2(170f * held / Holds, 3f);
-        Hear(at);
+        Hear();
     }
 
-    // The short one starts in the middle: what is over by then is not heard.
-    void Hear(float at)
+    void Hear()
     {
-        while (nextSound < DemonTurn.Sounds.Length && DemonTurn.Sounds[nextSound].at <= at)
+        while (nextSound < DemonTurn.Sounds.Length && DemonTurn.Sounds[nextSound].at <= seconds)
         {
             (float begins, string name) = DemonTurn.Sounds[nextSound++];
-            if (at - begins > 0.25f) continue;
             AudioSource source = Mixer.Here.Play(NameOf(name), film.Eye, begins == DemonTurn.Scream ? ScreamLoud : Loud);
             source.minDistance = Carries;
             sounds.Add((source, source.clip));

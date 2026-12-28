@@ -137,7 +137,7 @@ public static class RoomMaker
     static RoomRays RaysOf(Transform root)
     {
         const float outwards = 0.53f;
-        Transform[] leaves = root.Find("Ports").GetComponentsInChildren<Transform>().Where(t => t.name == "Leaf").ToArray();
+        Transform[] leaves = root.Find("Ports").GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Leaf")).ToArray();
         Vector3[] shut = leaves.Select(l => l.localPosition).ToArray();
         foreach (Transform leaf in leaves) leaf.localPosition += Vector3.forward * outwards;
         RoomRays rays = RoomRays.Of(root);

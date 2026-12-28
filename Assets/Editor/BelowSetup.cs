@@ -101,7 +101,7 @@ public static class BelowSetup
         new GameObject("Pause").AddComponent<Pause>();
         Mixer mixer = MixerSetup.Add();
         foreach (string sound in Sounds)
-            if (!mixer.Clips.Any(c => c.name.TrimEnd(' ', '1', '2', '3', '4') == sound)) throw new FileNotFoundException($"The mixer has no sound {sound}.");
+            if (!mixer.Clips.Any(c => Mixer.Group(c.name) == sound)) throw new FileNotFoundException($"The mixer has no sound {sound}.");
 
         Check(story, partner);
         if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException($"Could not save {ScenePath}.");

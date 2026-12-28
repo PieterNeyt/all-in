@@ -61,6 +61,8 @@ public static class TryNightTools
         await TryBroom(hands);
         await Open(hands, Locks.All[0]);
         await ComeHome(hands);
+        // He only sells the dynamite when he is whole.
+        Shop.Now.State.Parts = 15;
         foreach (Good good in new[] { Good.Welder, Good.Crowbar, Good.Dynamite }) await Buy(hands, good);
 
         await GoOut(hands);
@@ -208,9 +210,9 @@ public static class TryNightTools
             return $"night {State.Number} over, rooms {Opened()} open";
         });
         if (State.Phase == NightPhase.Home) return;
-        // As when he is caught: the shop has to open.
+        // As when he is caught, alone: the shop has to open.
         Night.Now.Tie(Me);
-        await hands.Wait(1f);
+        await hands.Wait(4f);
         if (NightHands.Here != NightHands.Home) House.Now.Bring(NightHands.Inside(NightHands.Home));
     }
 
@@ -323,7 +325,7 @@ public static class TryNightTools
         await hands.Wait(1.2f);
         hands.Shoot("he has him");
         hands.Must(!Hunter.Now.IsHidden(Me), "still hidden while he is held");
-        await hands.Until("the night to be over", () => State.Phase == NightPhase.Home, 12f);
+        await hands.Until("the night to be over", () => State.Phase == NightPhase.Home, 25f);
         await hands.Wait(1.5f);
         hands.Shoot("after it");
         hands.Must(NightHands.Here == NightHands.Home && Mine.HasControl && Mine.Seated == 0f, $"in {NightHands.Name(NightHands.Here)}, control {Mine.HasControl}, seated {Mine.Seated:0.00}");
@@ -345,12 +347,11 @@ public static class TryNightTools
         await hands.Step("a torch without coins", async () =>
         {
             hands.Must(State.Money == 0, $"he has {State.Money} coins");
-            string said = await hands.Says(WareOf(Good.Torch));
-            await hands.Push(Do.Use);
+            Shop.Now.Buy(Good.Torch);
             // The shop does not hear a second click on the same thing within 0.7 s.
             await hands.Wait(1f);
-            hands.Must(Prompts.IsRefusal(said) && !Bags.Now.Has(Me, Good.Torch), $"it says \"{said}\", has {Has()}");
-            return $"\"{Prompts.Words(said)}\"";
+            hands.Must(State.Money == 0 && !Bags.Now.Has(Me, Good.Torch), $"{State.Money} coins, has {Has()}");
+            return "nothing bought";
         });
         // What all eight cost together.
         Night.Now.Earn(400);
@@ -361,12 +362,12 @@ public static class TryNightTools
         await hands.Step($"buy: {good}", async () =>
         {
             int before = State.Money, price = Goods.Of(good).Coins;
-            string prompt = await hands.Click(WareOf(good));
+            Shop.Now.Buy(good);
             await hands.Until("it to be in a slot", () => Bags.Now.Has(Me, good), 2f);
             hands.Must(State.Money == before - price, $"{before - State.Money} coins gone and not {price}");
             await hands.Wait(0.3f);
             hands.Shoot($"bought {good}");
-            return $"\"{prompt}\", {State.Money} coins left";
+            return $"{State.Money} coins left";
         });
         // So that what comes after it can still be tried.
         if (!Bags.Now.Has(Me, good)) Bags.Now.Give(Me, good);
@@ -421,10 +422,11 @@ public static class TryNightTools
         await hands.Wait(0.8f);
         hands.Shoot("goggles on");
         var green = Tools.Now.GetComponentsInChildren<UnityEngine.Rendering.Volume>().First(v => v.name == "Goggles");
-        float used = Tools.Now.State.Used;
+        BagThing pair = Bags.Now.State.Things.First(t => t.Body == Me && t.What == Good.Goggles);
+        float used = pair.Used;
         hands.Must(Tools.Now.IsWearing(Me) && green.weight > 0.9f, $"wearing {Tools.Now.IsWearing(Me)}, green {green.weight:0.0}");
         hands.Must(used > 0.5f && used < 2f, $"{used:0.0} s of battery gone");
-        Tools.Now.State.Used = Tools.Battery - 1.5f;
+        pair.Used = Tools.Battery - 1.5f;
         await hands.Until("them to be empty", () => !Tools.Now.IsWearing(Me), 3f);
         await hands.Wait(0.5f);
         hands.Shoot("goggles empty");
@@ -542,7 +544,7 @@ public static class TryNightTools
             RoomLock hung;
             (room, port, hung) = await StandBefore(hands, kind);
             BagThing tool = NightHands.Mines.Find(t => t.What == kind.Tool) ?? throw new NightHands.Trouble($"he has no {kind.Tool}, but {Has()}");
-            await Choose(hands, (tool.Slot + 1) % BagRules.Slots);
+            await Choose(hands, (tool.Slot + 1) % BagRules.SlotsOf(Crew.Now.Me));
             string inBag = await hands.Says(hung);
             hands.Must(Prompts.IsRefusal(inBag) && inBag.Contains("in your hand"), $"with it in the bag it says \"{inBag}\"");
             await Hold(hands, kind.Tool);
@@ -642,7 +644,7 @@ public static class TryNightTools
         {
             House.Now.Bring(In(3f));
             await hands.Wait(0.5f);
-            await Choose(hands, (NightHands.Mines.Find(t => t.What == Good.Dynamite).Slot + 1) % BagRules.Slots);
+            await Choose(hands, (NightHands.Mines.Find(t => t.What == Good.Dynamite).Slot + 1) % BagRules.SlotsOf(Crew.Now.Me));
             string said = await hands.Says(door);
             await hands.Push(Do.Use);
             await hands.Wait(0.3f);

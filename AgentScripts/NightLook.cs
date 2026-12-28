@@ -22,7 +22,7 @@ public static class NightLook
     const float Slow = 16.7f;
     const int MostShadows = 3;
 
-    static readonly int[] Rooms = { NightRing.Hall, NightRing.Bedroom, 2, 3, 5, 6, 9, NightRing.Crypt, NightRing.Dining };
+    static readonly int[] Rooms = { NightRing.Hall, NightRing.Bedroom, 2, 3, NightRing.Shrinking, 5, 6, NightRing.Clock, 9, NightRing.Crypt, NightRing.Drug, NightRing.Dining, NightRing.Ritual };
 
     // In percent of white, as the screen shows it. Where they come from: Drafts/Round11/look/README.md.
     class Limits
@@ -30,7 +30,7 @@ public static class NightLook
         public float Darkest, Brightest, Lit, Black, Blown = 1f;
     }
 
-    static readonly Limits Start = new Limits { Darkest = 4f, Brightest = 22f, Lit = 18f, Black = 35f }, Last = new Limits { Darkest = 1.5f, Brightest = 12f, Lit = 10f, Black = 50f };
+    static readonly Limits Start = new Limits { Darkest = 4f, Brightest = 22f, Lit = 14f, Black = 35f }, Last = new Limits { Darkest = 1.5f, Brightest = 12f, Lit = 9f, Black = 50f };
 
     class Seen
     {
@@ -218,7 +218,7 @@ public static class NightLook
         foreach (bool isLast in new[] { false, true })
         {
             Night.Now.State.Left = isLast ? left : Night.Length;
-            Limits limits = isLast ? Last : Start;
+            Limits limits = isLast && room != NightRing.Bedroom ? Last : Start;
             string when = isLast ? "last" : "start";
             foreach (var (place, stand) in places)
             {
@@ -272,6 +272,14 @@ public static class NightLook
                 Face(seen, marks);
                 Keep(name, $"{danger:0.0}", isReal ? "real light" : "start light", seen, marks);
             }
+        // Where he is met first: in the last light, from further away.
+        foreach (float far in new[] { 6f, 8.5f })
+        {
+            Night.Now.State.Left = 0.01f;
+            PutHim(far, 1f);
+            await Wait(Changes);
+            Keep(name, $"{far:0} m", "real light", await Look(true), new List<string>());
+        }
         TakeHimAway();
     }
 

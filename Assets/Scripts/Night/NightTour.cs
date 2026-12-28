@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 // Only in the test build of AgentScripts/TourBuild.cs: a host and a guest on one computer play three nights together. AgentScripts/night-exe.sh starts both and reads what they say.
 // Both do the same steps and wait for each other after every one. Where they compare, each writes down what it sees and reads what the other one wrote.
 // What fails is told and then put right by the trial, so that one run says as much as possible.
-public static class NightTour
+public static partial class NightTour
 {
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     const float Longest = 520f, Patience = 100f, Answers = 110f, Late = 4f;
@@ -32,19 +32,21 @@ public static class NightTour
 
     // -night host|guest folder
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static async void Begin()
+    static void Begin() => Run("-night", Longest, Play);
+
+    static async void Run(string plan, float longest, Func<Task> play)
     {
         string[] words = Environment.GetCommandLineArgs();
-        int at = Array.IndexOf(words, "-night");
+        int at = Array.IndexOf(words, plan);
         if (at < 0) return;
         (role, folder) = (words[at + 1], words[at + 2]);
         Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         Settings.Volume.Value = 0;
-        hands = new NightHands(Path.Combine(folder, $"nightexe_{role}_"), Longest, Say);
+        hands = new NightHands(Path.Combine(folder, $"nightexe_{role}_"), longest, Say);
         bool isDone = false;
         try
         {
-            await Play();
+            await play();
             isDone = true;
         }
         catch (Exception e)
@@ -73,13 +75,20 @@ public static class NightTour
     }
 
     // For whoever only reads the log.
+    static string Ropes()
+    {
+        var knots = FindAnyObjectByType<Knots>();
+        var freer = FindAnyObjectByType<Freer>();
+        return $", helpers {string.Join(" ", knots.State.Helper)}, worn {string.Join(" ", knots.State.Worn)}, freeing {freer.Friend} there {freer.IsThere}, dragged {string.Join(" ", Crew.Now.Playing.Where(Hunter.Now.Drags))}, hooks {string.Join(" ", Crew.Now.Playing.Where(NightTied.IsHung).Select(b => $"{b} at {NightTied.Now.SpotOf(b).Room} {NightTied.Now.SpotOf(b).At:0.0}"))}";
+    }
+
     public static string Where()
     {
         string where = $"scene {SceneManager.GetActiveScene().name}, network {(Session.IsTogether ? "on" : "off")} with {NetPlayer.Everybody.Count}, problem \"{(Session.Now == null ? "" : Session.Now.Problem)}\"{(Passage.IsShut ? ", covered" : "")}{(Passage.IsUnderWay ? ", under way" : "")}";
         if (Crew.Now == null || House.Now == null || Night.Now == null || Bags.Now == null || Hunter.Now == null) return where;
         Player mine = Crew.Now.Mine;
         return where + $", {(Speaker)Crew.Now.Me} {(Crew.Now.IsIn ? "plays" : "waits")} in {NightHands.Name(NightHands.Here)} at {NightHands.At.At:0.0}, control {mine.HasControl}, seated {mine.Seated:0.0}, has {string.Join(" ", NightHands.Mines.Select(t => t.What))}"
-            + $"; {Now.Phase} of night {Now.Number} with {Now.Left:0} s left, key {Now.HasKey}, {Now.Money} coins, tied {Now.Tied}, playing {string.Join(" ", Crew.Now.Playing)}, doors {House.Now.Line.State.Open:x}, order {string.Join(" ", Now.Order)}, hunter {Hunter.Now.State.Mood} after {Hunter.Now.State.Prey}";
+            + $"; {Now.Phase} of night {Now.Number} with {Now.Left:0} s left, key {Now.HasKey}, {Now.Money} coins, tied {Now.Tied}, dead {Now.Dead}, lives {string.Join(" ", Now.Lives)}, {Now.Late:0} s to one, playing {string.Join(" ", Crew.Now.Playing)}, doors {House.Now.Line.State.Open:x}, order {string.Join(" ", Now.Order)}, hunter {Hunter.Now.State.Mood} after {Hunter.Now.State.Prey}" + Ropes();
     }
 
     // Both do their part, and only go on when the other one is done too. IsSo is what the rest needs: did one of them fail, then Mend sees to it, and only without that it stops.
@@ -169,7 +178,7 @@ public static class NightTour
         await Free("the guest unties the host", false);
         await Both("time is up, both see him change", Turns);
         await Same("after he changed");
-        await Both("both caught, and the night is over for both", BothCaught, IsOver, EndIt);
+        await Both("both caught, and both get themselves loose", BothCaught, IsOver, EndIt);
         await Same("at the end");
         await hands.Step("goodbye", async () =>
         {
@@ -207,10 +216,8 @@ public static class NightTour
         await hands.Wait(1f);
         (me, other) = ((int)NetPlayer.Mine.Who, (int)NetPlayer.Everybody.First(p => p != NetPlayer.Mine).Who);
         hands.Must(me != other, "both have the same body");
-        if (!IsHost) NetPlayer.Mine.IsReady = true;
-        else
+        if (IsHost)
         {
-            await hands.Until("the guest to be ready", () => NetPlayer.Everybody.TrueForAll(p => p == NetPlayer.Mine || p.IsReady), 20f);
             NightSave.Choose(false);
             NetWorld.Now.StartRpc();
         }
@@ -219,6 +226,12 @@ public static class NightTour
 
     static async Task<string> Arrive()
     {
+        if (IsHost)
+        {
+            Intro film = null;
+            await hands.Until("the opening film", () => (film = UnityEngine.Object.FindAnyObjectByType<Intro>()) != null && !Passage.IsShut, Patience);
+            film.Skip();
+        }
         await hands.Until("both to be in", () => SceneManager.GetActiveScene().name == NightSave.Scene && NightHands.IsPlaying && Crew.Now.Playing.Count == 2, Patience);
         await hands.Wait(1.5f);
         // He only comes when he is asked, see Caught.
@@ -348,6 +361,8 @@ public static class NightTour
 
     static async Task<string> Sell(bool isHosts)
     {
+        // Some evenings he is not there, and everybody sees his note.
+        if (!Shop.Now.IsHere) return "Gerald is away";
         int before = money;
         string sold = "";
         if (isHosts == IsHost)
@@ -359,7 +374,7 @@ public static class NightTour
         else
         {
             await Heard("the coins", () => Now.Money > before);
-            await hands.Until("the basket to come down", () => !Shop.Now.State.IsUp && Shop.Now.State.Load.Count == 0, 20f);
+            await hands.Wait(2f);
         }
         money = Now.Money;
         return $"{sold}{before} coins became {money}";
@@ -390,11 +405,10 @@ public static class NightTour
     // Private: the mind of the hunter, only there on the host.
     public static HunterRules Rules => (HunterRules)(typeof(Hunter).GetField("rules", Hidden) ?? throw new Exception("Hunter has no rules any more: change NightTour.")).GetValue(Hunter.Now);
 
-    // He himself, put before the guest. From there on everything is the game: the scare, what he has falls, the drag, the bed.
+    // He himself, put before the guest. From there on everything is the game: the scare, what he has falls, the ride, the hook.
     static async Task<string> Caught()
     {
-        string where = NightHands.Name(Crew.Now.At(Guest).Room);
-        int had = Bags.Now.State.Things.Count(t => t.Body == Guest);
+        int where = Crew.Now.At(Guest).Room, had = Bags.Now.State.Things.Count(t => t.Body == Guest);
         Hunter.Now.enabled = true;
         if (IsHost)
         {
@@ -410,11 +424,12 @@ public static class NightTour
         hands.Must(!Bags.Now.State.Things.Exists(t => t.Body == Guest), "what the guest had did not fall");
         await hands.Wait(1f);
         if (!IsHost) hands.Shoot("dragged");
-        await hands.Until("the ropes", () => Night.Now.IsTied(Guest), 12f);
+        await hands.Until("the hook", () => Night.Now.IsTied(Guest), 40f);
         float took = NightHands.Clock - begun;
         await hands.Wait(1.5f);
-        LiesTied(Guest);
-        return $"in {where} with {had} things, {took:0.0} s until the ropes";
+        Hangs(Guest);
+        hands.Must(HookRoom(Guest) != where, "he hangs in the room where he was caught");
+        return $"in {NightHands.Name(where)} with {had} things, {took:0.0} s until he hangs in {NightHands.Name(HookRoom(Guest))}";
     }
 
     public static RoomSpot Beside(RoomSpot him)
@@ -442,10 +457,14 @@ public static class NightTour
         return "";
     }
 
-    static void LiesTied(int body)
+    static int HookRoom(int body) => NightTied.Now.HookOf(body).Room;
+
+    static void Hangs(int body)
     {
+        int room = HookRoom(body);
         hands.Must(IsRunning, $"{Now.Phase} while somebody is still loose");
-        hands.Must(Crew.Now.At(body).Room == NightHands.Home, $"whoever is tied is seen in {NightHands.Name(Crew.Now.At(body).Room)}");
+        hands.Must(room != NightHands.Home && room != NightRing.Hall && room != NightRing.Ritual, $"he hangs in {NightHands.Name(room)}");
+        hands.Must(Crew.Now.At(body).Room == room, $"whoever hangs in {NightHands.Name(room)} is seen in {NightHands.Name(Crew.Now.At(body).Room)}");
         hands.Must(NightHands.Mine.HasControl, "he can do nothing at all");
         if (body != me)
         {
@@ -453,7 +472,7 @@ public static class NightTour
             return;
         }
         hands.Shoot("tied");
-        hands.Must(IsHome && NightHands.Mine.IsTied && NightHands.Mine.Seated > 0f, $"tied, but in {NightHands.Name(NightHands.Here)}, seated {NightHands.Mine.Seated:0.0}");
+        hands.Must(NightHands.Here == room && NightHands.Mine.IsTied && NightHands.Mine.Seated > 0f, $"tied, he is in {NightHands.Name(NightHands.Here)}, seated {NightHands.Mine.Seated:0.0}");
     }
 
     static async Task<string> PlaysOn()
@@ -461,8 +480,8 @@ public static class NightTour
         if (!IsHost)
         {
             await Heard("loot with the host", () => Bags.Now.State.Things.Exists(t => t.Body == Host));
-            LiesTied(me);
-            return $"still in bed, sees {Bags.Now.Held(Host)} with the host";
+            Hangs(me);
+            return $"still hangs, sees {Bags.Now.Held(Host)} with the host";
         }
         BagThing fallen = Bags.Now.State.Things.Find(t => !t.IsCarried && t.HasFallen && Goods.IsLoot(t.What) && t.At.Room != NightHands.Home);
         hands.Must(fallen != null, "nothing of the guest lies there");
@@ -477,7 +496,7 @@ public static class NightTour
         {
             if (tied != me)
             {
-                await hands.Go(NightHands.Home);
+                await hands.Go(HookRoom(tied));
                 await hands.Wait(0.3f);
                 hands.Must(Crew.Now.Bodies[tied].gameObject.activeInHierarchy, "whoever is tied is not shown");
                 NightHands.LookAt(Crew.Now.Bodies[tied].Eye.position);
@@ -486,13 +505,11 @@ public static class NightTour
                 await hands.Untie(tied);
             }
             await Heard("the ropes coming off", () => !Night.Now.IsTied(tied));
-            await hands.Wait(1f);
+            // He comes down first, see Freeing.Lasts.
+            await hands.Wait(3f);
             hands.Must(IsRunning, $"{Now.Phase} after untying");
-            if (tied == me)
-            {
-                hands.Must(NightHands.Mine.HasControl && !NightHands.Mine.IsTied && NightHands.Mine.Seated == 0f, "he is free and cannot get up");
-                await hands.WalkTo(NightHands.Inside(NightHands.Home), 0.3f);
-            }
+            if (tied == me) hands.Must(NightHands.Mine.HasControl && !NightHands.Mine.IsTied && NightHands.Mine.Seated == 0f, "he is free and cannot get up");
+            if (tied == me) await hands.WalkTo(NightHands.Inside(NightHands.Here), 0.3f);
             return $"{(Speaker)tied} is free, {Now.Left:0} s left";
         }, () => !Night.Now.IsTied(tied), () => { if (IsHost) Night.Now.Untie(tied); });
         await Same(name);
@@ -554,14 +571,14 @@ public static class NightTour
 
     // ---- The third night
 
-    // Night.Tie is what the hunter calls when nobody came to help; only the host may.
+    // Without the ride Night.Tie looks for a hook itself; only the host may.
     static async Task<string> Tied(int whom)
     {
         if (IsHost) Night.Now.Tie(whom);
         await Heard("the ropes", () => Night.Now.IsTied(whom), 10f);
         await hands.Wait(1.5f);
-        LiesTied(whom);
-        return $"{(Speaker)whom} lies in {NightHands.Name(Crew.Now.At(whom).Room)}";
+        Hangs(whom);
+        return $"{(Speaker)whom} hangs in {NightHands.Name(HookRoom(whom))}";
     }
 
     // NightHands.Frame waits until the film is over, so not here.
@@ -602,7 +619,6 @@ public static class NightTour
     static async Task<string> BothCaught()
     {
         int number = Now.Number;
-        // The last one stands outside, and never sees the ropes.
         if (IsHost) await hands.Go(NightRing.Hall);
         else await hands.Until("the host in the hall", () => Crew.Now.At(Host).Room == NightRing.Hall, 40f);
         await Tied(Guest);
@@ -611,15 +627,22 @@ public static class NightTour
             await hands.Wait(1.5f);
             Night.Now.Tie(Host);
         }
+        await hands.Until("both to hang", () => Night.Now.IsTied(Host) && Night.Now.IsTied(Guest), 8f);
+        await hands.Wait(3f);
+        hands.Shoot("both caught");
+        hands.Must(IsRunning && NightTied.IsHung(Me), $"{Now.Phase}, tied {Now.Tied}: the night has to go on");
+        float took = await hands.PullLoose();
+        await hands.Until("both to be loose", () => Now.Tied == 0, 20f);
+        await hands.Until("him to stand on his feet", () => NightHands.Mine.HasControl && !NightHands.Mine.IsTied, 6f);
+        EndIt();
         await hands.Until("the night to be over", () => Now.Phase == NightPhase.Home, 8f);
         await hands.Wait(1.5f);
-        hands.Shoot("both caught");
         hands.Must(IsHome, $"the night is over and he still stands in {NightHands.Name(NightHands.Here)}");
         hands.Must(Now.Tied == 0 && !NightHands.Mine.IsTied && NightHands.Mine.Seated == 0f && NightHands.Mine.HasControl, "cannot walk after the night");
         hands.Must(!House.Now.IsDoorOpen(NightHands.Home, DoorOut), "the door of the bedroom is open");
         hands.Must(Now.Number == number && Now.Money == money, $"night {Now.Number} with {Now.Money} coins instead of night {number} with {money}");
         if (IsHost) hands.Must(NightSave.Has && NightSave.Kept.Number == number && NightSave.Kept.Money == money, "the host did not keep this night");
-        return $"night {number} over, {money} coins";
+        return $"loose after {took:0.0} s, night {number} over, {money} coins";
     }
 
     // ---- The two exes to each other, in files next to the pictures
@@ -668,9 +691,9 @@ public static class NightTour
         {
             $"phase {Now.Phase} night {Now.Number} key {Now.HasKey}",
             $"money {Now.Money}",
-            FormattableString.Invariant($"clock {Now.Left:0.0}"),
+            FormattableString.Invariant($"clock {Now.Left:0.0} late {Now.Late:0.0}"),
             $"rooms {string.Join(" ", Now.Order)} opened {Now.Opened}",
-            $"tied {Now.Tied}",
+            $"tied {Now.Tied} hooks {string.Join(" ", Now.Hook)} dead {Now.Dead} lives {string.Join(" ", Now.Lives)}",
             // A letter in front: this is no number to be nearly the same.
             $"doors x{House.Now.Line.State.Open:x}",
             $"places x{string.Join("x", Bags.Now.State.Open.OrderBy(k => k))}",

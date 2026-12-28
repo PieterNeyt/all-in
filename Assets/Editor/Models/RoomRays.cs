@@ -42,6 +42,8 @@ public class RoomRays
             // A shape that only throws a shadow is not there to be seen.
             if (filter.TryGetComponent(out MeshRenderer look) && look.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) continue;
             Mesh mesh = filter.sharedMesh;
+            // Filled in by the game itself: the ropes of who is tied.
+            if (mesh == null) continue;
             Matrix4x4 into = root.worldToLocalMatrix * filter.transform.localToWorldMatrix;
             bool isMirrored = into.determinant < 0f;
             Vector3[] points = mesh.vertices.Select(into.MultiplyPoint3x4).ToArray();

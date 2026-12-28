@@ -53,7 +53,7 @@ public class SettingsPage : Sheet
         sheet = Paper.Block("Tab", card, Vector2.zero, new Vector2(Wide, High), Color.clear).rectTransform;
         Paper.Block("Under", sheet, new Vector2((tab - 2) * 128f, TabsAt - 18f), new Vector2(96f, 2f), Paper.Red);
         if (tab == 1) KeysTab.Write(sheet, Do.Forward, Do.Focus, First);
-        else if (tab == 2) KeysTab.Write(sheet, Do.Use, Do.Slot3, First);
+        else if (tab == 2) KeysTab.Write(sheet, Do.Use, Do.Slot4, First);
         else WriteRows();
     }
 
@@ -76,22 +76,27 @@ public class SettingsPage : Sheet
 // Left and right change it, a click or a drag as well.
 public class SettingRow : PaperLine, IDragHandler, ISubmitHandler
 {
-    const float BarWide = 190f;
-
+    float barWide;
     Setting setting;
     Text words;
     RectTransform bar, fill;
 
     bool IsBar => setting.IsBar;
 
-    public void Fill(Setting what)
+    public void Fill(Setting what) => Fill(what, what.Name, 590f, 190f);
+
+    // The name takes what the bar and the number leave.
+    protected void Fill(Setting what, string name, float wide, float barWide)
     {
-        setting = what;
-        Paper.Write(transform, what.Name, 22, new Vector2(-135f, 0f), new Vector2(310f, 40f), TextAnchor.MiddleLeft, Paper.Ink);
-        words = Paper.Write(transform, "", 22, new Vector2(IsBar ? 253f : 150f, 0f), new Vector2(IsBar ? 84f : 290f, 40f), IsBar ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter, Paper.Red);
+        (setting, this.barWide) = (what, barWide);
+        float right = wide / 2f, room = wide - barWide - 90f;
+        Text called = Paper.Write(transform, name, 22, new Vector2(5f - right + room / 2f, 0f), new Vector2(room, 30f), TextAnchor.MiddleLeft, Paper.Ink);
+        // A long name on a narrow page is written smaller.
+        (called.resizeTextForBestFit, called.resizeTextMinSize, called.resizeTextMaxSize) = (true, 12, 22);
+        words = Paper.Write(transform, "", 22, new Vector2(right - (IsBar ? 42f : 145f), 0f), new Vector2(IsBar ? 84f : 290f, 40f), IsBar ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter, Paper.Red);
         if (IsBar)
         {
-            bar = Paper.Block("Bar", transform, new Vector2(108f, 0f), new Vector2(BarWide, 8f), Paper.Edge).rectTransform;
+            bar = Paper.Block("Bar", transform, new Vector2(right - 92f - barWide / 2f, 0f), new Vector2(barWide, 8f), Paper.Edge).rectTransform;
             fill = Paper.Block("Full", bar, Vector2.zero, new Vector2(0f, 8f), Paper.Red).rectTransform;
             fill.pivot = fill.anchorMin = fill.anchorMax = new Vector2(0f, 0.5f);
         }
@@ -101,7 +106,7 @@ public class SettingRow : PaperLine, IDragHandler, ISubmitHandler
     void Show()
     {
         words.text = IsBar ? setting.Words : $"<   {setting.Words}   >";
-        if (IsBar) fill.sizeDelta = new Vector2(BarWide * Mathf.InverseLerp(setting.Low, setting.High, setting.Value), 8f);
+        if (IsBar) fill.sizeDelta = new Vector2(barWide * Mathf.InverseLerp(setting.Low, setting.High, setting.Value), 8f);
     }
 
     void Set(int value)
@@ -115,7 +120,7 @@ public class SettingRow : PaperLine, IDragHandler, ISubmitHandler
     void Point(PointerEventData data)
     {
         RectTransformUtility.ScreenPointToLocalPointInRectangle(bar, data.position, data.pressEventCamera, out Vector2 at);
-        float share = Mathf.Clamp01(at.x / BarWide + 0.5f);
+        float share = Mathf.Clamp01(at.x / barWide + 0.5f);
         Set(setting.Low + Mathf.RoundToInt(share * (setting.High - setting.Low) / setting.Step) * setting.Step);
     }
 

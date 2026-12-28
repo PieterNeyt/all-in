@@ -59,7 +59,7 @@ public class Focus : MonoBehaviour
         Tune.Slider("Focus/Darker", () => Darkens, v => Darkens = v, 0f, 1f);
     }
 
-    static Material Glow(Shader shader, CompareFunction test, float power, int queue)
+    public static Material Glow(Shader shader, CompareFunction test, float power, int queue)
     {
         var material = new Material(shader) { renderQueue = queue };
         material.SetFloat(Test, (float)test);
@@ -219,5 +219,5 @@ public class Focus : MonoBehaviour
         Graphics.RenderMesh(Way(hidden, view, bounds), mesh, part, place);
     }
 
-    static RenderParams Way(Material material, Camera view, Bounds bounds) => new RenderParams(material) { camera = view, worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, lightProbeUsage = LightProbeUsage.Off };
+    public static RenderParams Way(Material material, Camera view, Bounds bounds) => new RenderParams(material) { camera = view, worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, lightProbeUsage = LightProbeUsage.Off };
 }

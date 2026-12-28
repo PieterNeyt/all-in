@@ -8,8 +8,8 @@ using static Stonework;
 // A room asks for a piece at a place (Cupboard, Chest, ...) and gives it to RoomPlan.With: then model, solids, loot and hiding place all fit each other.
 public static class Hideouts
 {
-    // Where one looks out of a cupboard: from its floor, and from where the feet stand.
-    public const float SlitMiddle = 1.5f, SlitBefore = 0.34f;
+    // Where one looks out of a cupboard: from its floor, and from the leaf.
+    public const float SlitMiddle = 1.5f, EyeBehind = 0.13f;
 
     static readonly Paint Wood = Paint.Of("#2b1f18", 0.1f).With(Pattern.Wood, "#100a08", 1f), Pale = Paint.Of("#3c2e24", 0.08f).With(Pattern.Wood, "#191009", 1f), Dark = Paint.Of("#050404", 0.02f), Iron = Paint.Of("#1c191a", 0.22f, 0.5f), Rust = Paint.Of("#2d1a12", 0.08f),
         Stone = Weathered("#3c3a3c", "#201f22", 0.08f), Cloth = Paint.Of("#260f11", 0.03f).With(Pattern.Cloth, "#100607", 0.8f), Hemp = Paint.Of("#2b241a", 0.03f).With(Pattern.Cloth, "#140f0a", 1.4f), Dust = Paint.Of("#3a352d", 0.02f);
@@ -239,7 +239,7 @@ public static class Hideouts
 
         // Hangs askew. Between the two middle boards one can look out.
         var leaf = new Sculpt();
-        const float wide = 0.86f, tall = 2.0f, gap = 0.016f, low = 1.02f, high = 1.86f;
+        const float wide = 0.86f, tall = 2.0f, gap = 0.028f, low = 1.02f, high = 1.86f;
         Boards(leaf, Pale, 0f, wide / 2f - gap, 0f, tall, 0f, 0.028f, 2);
         Boards(leaf, Pale, wide / 2f + gap, wide, 0f, tall, 0f, 0.028f, 2);
         Board(leaf, Wood, wide / 2f - gap - 0.002f, wide / 2f + gap + 0.002f, 0.01f, low, 0f, 0.02f);
@@ -280,11 +280,11 @@ public static class Hideouts
         }
         Drape(s, V(-half, 0f, 0f), V(-half, 0f, deep), 4, 1f);
         Drape(s, V(half, 0f, deep), V(half, 0f, 0f), 4, 2f);
-        Drape(s, V(-half, 0f, deep), V(-0.03f, 0f, deep + 0.01f), 4, 3f);
+        Drape(s, V(-half, 0f, deep), V(-0.035f, 0f, deep + 0.01f), 4, 3f);
         Filth.Cobweb(s, V(-half - 0.02f, high - 0.06f, 0.12f), V(-half, high + 0.03f, 0.4f), V(-half - 0.3f, high + 0.1f, 0f), V(-half - 0.02f, high - 0.5f, 0f));
         model.Part("Curtain", null, Vector3.zero, s);
         var leaf = new Sculpt();
-        Drape(leaf, V(-half - 0.005f, 0f, 0f), V(0f, 0f, 0f), 4, 4f);
+        Drape(leaf, V(-half + 0.035f, 0f, 0f), V(0f, 0f, 0f), 4, 4f);
         model.Part("Leaf", null, V(half, 0f, deep), leaf);
         return model.Save();
     }

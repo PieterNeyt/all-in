@@ -19,6 +19,8 @@ public class Crew : MonoBehaviour
     readonly List<int> playing = new List<int>(), before = new List<int>();
     readonly FarBody[] far = { new FarBody(), new FarBody(), new FarBody(), new FarBody() };
     readonly CharacterController[] solids = new CharacterController[Most];
+    // What others see of whoever plays here.
+    GameObject figure;
     bool isAlone, isPlaced;
 
     public int Me { get; private set; }
@@ -26,6 +28,8 @@ public class Crew : MonoBehaviour
     // The numbers of those who play now. Not in it: whoever came during the night and waits in the bedroom.
     public IReadOnlyList<int> Playing => playing;
     public bool IsPlaying(int body) => playing.Contains(body);
+    // Dead, and the blow is over: nobody sees, hears or touches him. At then says where the friend is that he watches, see Spectate.
+    public bool IsGone(int body) => Night.Now.IsDead(body) && !LastBlow.Now.Has(body);
     // This computer plays along, and does not wait any more.
     public bool IsIn { get; private set; }
 
@@ -42,13 +46,15 @@ public class Crew : MonoBehaviour
     // Place, Turn, Speed and Wish are those in the room of At, for everybody.
     public BodyState StateOf(int body) => body == Me ? RoomBody.InRoom(Mine.State, out _) : far[body].Last.Body;
 
-    // From 0 to 1, also of whoever is far away: the voice. For the ears of the hunter.
-    public float Loudness(int body) => Talk.Loudness((Speaker)body);
+    // From 0 to 1, also of whoever is far away: the voice. For the ears of the hunter and of Gerald, and they do not hear the dead.
+    public float Loudness(int body) => IsGone(body) ? 0f : Talk.Loudness((Speaker)body);
 
     void Awake()
     {
         Now = this;
         gameObject.AddComponent<NightEyes>();
+        gameObject.AddComponent<LootGlow>();
+        gameObject.AddComponent<NameTags>();
         isAlone = !Session.IsTogether;
         Me = isAlone ? (int)Speaker.Driver : (int)NetPlayer.Mine.Who;
         if (isAlone) playing.Add(Me);
@@ -58,6 +64,7 @@ public class Crew : MonoBehaviour
             solids[i] = Bodies[i].GetComponent<CharacterController>();
             Bodies[i].gameObject.SetActive(i == Me);
         }
+        figure = Mine.GetComponentInChildren<OwnBody>(true).gameObject;
         View.transform.SetParent(Mine.Eye, false);
         View.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
     }
@@ -79,8 +86,10 @@ public class Crew : MonoBehaviour
         if (!isPlaced) GoToStart();
         // The line can be gone while the scene still stands for a moment.
         if (!isAlone && Session.IsTogether) Count();
+        if (Session.Decides && !Passage.IsShut) RaiseWhoIsStuck();
         if (!IsIn && IsPlaying(Me) && !Passage.IsShut) ComeIn();
         if (!IsIn && !Passage.IsShut) Mine.Tell("The others are out there. You join them when their night is over.");
+        ShowMine();
         ShowOthers();
     }
 
@@ -95,6 +104,27 @@ public class Crew : MonoBehaviour
         IsIn = true;
         GoToStart();
         NightEyes.Now.WakeUp();
+    }
+
+    // In his own bed, wherever he was: nobody was left last night.
+    public void WakeMe()
+    {
+        Transform bedroom = House.Now.Rooms[Night.Now.Bedroom].transform;
+        House.Now.Bring(new RoomSpot(Night.Now.Bedroom, bedroom.InverseTransformPoint(Starts[Me].position), Starts[Me].eulerAngles.y - bedroom.eulerAngles.y));
+        NightEyes.Now.WakeUp();
+    }
+
+    // Whoever takes over the body of somebody who died begins alive. And with the door shut and nobody alive, no night could ever begin.
+    void RaiseWhoIsStuck()
+    {
+        bool isNobodyUp = Night.Now.State.Phase == NightPhase.Home && !playing.Exists(body => !Night.Now.IsDead(body));
+        for (int i = 0; i < Most; i++)
+        {
+            if (!Night.Now.IsDead(i) || IsPlaying(i) && !isNobodyUp) continue;
+            BagThing dead = Bags.Now.State.Things.Find(t => t.What == Goods.BodyOf(i));
+            if (dead != null) Bags.Now.Remove(dead);
+            Night.Now.Revive(i);
+        }
     }
 
     void Count()
@@ -121,6 +151,14 @@ public class Crew : MonoBehaviour
             if (!before.Contains(came)) far[came].Forget();
     }
 
+    void ShowMine()
+    {
+        bool isHere = !IsGone(Me);
+        if (figure.activeSelf == isHere) return;
+        figure.SetActive(isHere);
+        solids[Me].enabled = isHere;
+    }
+
     void ShowOthers()
     {
         float now = Time.unscaledTime;
@@ -129,7 +167,7 @@ public class Crew : MonoBehaviour
             if (i == Me) continue;
             GameObject body = Bodies[i].gameObject;
             BodyState state = default;
-            bool isSeen = IsPlaying(i) && far[i].Look(now, out state);
+            bool isSeen = IsPlaying(i) && !IsGone(i) && far[i].Look(now, out state);
             if (body.activeSelf != isSeen) body.SetActive(isSeen);
             if (!isSeen) continue;
             if (Time.deltaTime > 0f) Bodies[i].Show(state, Time.deltaTime);

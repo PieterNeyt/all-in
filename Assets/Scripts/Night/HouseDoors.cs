@@ -30,7 +30,7 @@ public class HouseDoors : Post<DoorsState, DoorAsk>
     ulong shutting;
     uint seed;
 
-    public static ulong Bit(int room, int port) => 1ul << room * 4 + port;
+    public static ulong Bit(int room, int port) => 1ul << NightRing.DoorId(room, port);
     public bool IsOpen(int room, int port) => (State.Open & Bit(room, port)) != 0;
 
     void Start() => Tune.Slider("Night/Door left alone shuts after (s)", () => Rest, v => Rest = v, 1f, 60f);
@@ -57,7 +57,7 @@ public class HouseDoors : Post<DoorsState, DoorAsk>
         }
         ulong next = isOpen ? State.Open | both : State.Open & ~both;
         if (next == State.Open) return;
-        (State.Open, alone[room * 4 + port], alone[behind * 4 + own]) = (next, 0f, 0f);
+        (State.Open, alone[NightRing.DoorId(room, port)], alone[NightRing.DoorId(behind, own)]) = (next, 0f, 0f);
         shutting &= next;
         Changed();
     }
@@ -76,15 +76,12 @@ public class HouseDoors : Post<DoorsState, DoorAsk>
         // During the stare he is still between the planks.
         if (State.Open == 0 || Night.Now.State.Phase == NightPhase.Stare) return;
         for (int room = 0; room < NightRing.Most; room++)
-        {
-            if ((State.Open >> room * 4 & 15) == 0) continue;
             for (int port = 0; port < NightRing.Ports(room); port++) if (IsOpen(room, port)) Watch(room, port);
-        }
     }
 
     void Watch(int room, int port)
     {
-        int behind = House.Now.Behind(room, port, out int own), which = room * 4 + port;
+        int behind = House.Now.Behind(room, port, out int own), which = NightRing.DoorId(room, port);
         if ((shutting & Bit(room, port)) != 0)
         {
             Open(room, port, false);

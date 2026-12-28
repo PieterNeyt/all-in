@@ -17,7 +17,7 @@ public class TrailerPlan
     [Serializable] public class Rest { public Vector3 at, turned; public float takes; }
     // Which second of the film of DemonTurn it begins at, and how fast that goes.
     [Serializable] public class Reel { public float from, speed; }
-    [Serializable] public class Role { public string who, pose, holds, reaches, mood; public Grasp grasp; public Rest rest; public Reel reel; public List<Vector3> touches; public float holdsFrom, reachesFrom, danger, crouch; public List<Gaze> looks; public List<Mark> marks; }
+    [Serializable] public class Role { public string who, pose, holds, reaches, mood; public Grasp grasp; public Rest rest; public Reel reel; public List<Vector3> touches; public float eats; public string frees; public float holdsFrom, reachesFrom, danger, crouch; public bool isHeadless; public List<Gaze> looks; public List<Mark> marks; }
     [Serializable] public class Leaf { public string room, name; public float opens, shuts, takes, wide; }
     [Serializable] public class Step { public float t; public Vector3 shift, turned; }
     // A part of the room that moves; near tells which one when there are more with this name.
@@ -25,10 +25,12 @@ public class TrailerPlan
     [Serializable] public class Prop { public string model, hangsOn; public Vector3 at, turn; public float on, off, big; }
     // Something flat to stand on that has no collider of its own, as a carpet.
     [Serializable] public class Ground { public Vector3 low, high; }
-    // A rope in the room, along these points.
-    [Serializable] public class Cord { public List<Vector3> points; }
+    // How far gone the picture is, at the beginning and at the end.
+    [Serializable] public class Dream { public bool isOn; public TripLook from, to; }
     // Glowing splinters that jump away: from at to atEnd in the time of the shot.
     [Serializable] public class Spray { public Vector3 at, atEnd, way; public float on, off, speed, lasts; public int count; }
+    // Rats along these points, one behind the other: how many, how far apart in seconds and when the first one comes.
+    [Serializable] public class Rats { public List<Vector3> points; public int count; public float from, apart; public bool isScared; }
     [Serializable] public class Join { public string room, port, to; }
     [Serializable] public class Glow { public Vector3 at, color; public float power, range, on, off; public string hangsOn; }
     [Serializable] public class Level { public float t, level, height; }
@@ -43,14 +45,26 @@ public class TrailerPlan
         public List<Slide> moves;
         public List<Prop> props;
         public List<Ground> grounds;
-        public List<Cord> cords;
+        public Dream dream;
+        // Which second of TripFinale it is, and how many degrees the ceiling is open. Empty: the roof stays on.
+        public List<Level> roof, tilt;
+        // When the first finger comes over the wall, and when they all take hold.
+        public float feels, grabs;
+        // Of whoever is tied: the strands that gave way.
+        public List<Level> worn;
+        // What Gerald does meanwhile.
+        public string mime;
         public List<Spray> sparks;
+        // What Gerald gets in his hand, and when.
+        public string sells;
+        public float sellsAt;
+        public List<Rats> rats;
         public List<Join> joins;
         public List<Glow> lights;
         // Welds: of which doors the crack is welded shut.
         public List<string> hides, shows, welds;
-        // How bright the lamps of the rooms are, and how high the basket of Gerald hangs.
-        public List<Level> lamps, basket;
+        // How bright the lamps of the rooms are.
+        public List<Level> lamps;
         public int First => Mathf.RoundToInt(start * Rate);
         public int Frames => Mathf.RoundToInt(end * Rate) - First;
         public bool IsCard => set == "Card";

@@ -17,7 +17,7 @@ public static class LootSetup
         }
         var bags = new GameObject("Loose things").AddComponent<Bags>();
         bags.Models = Enumerable.Range(0, Goods.Count).Select(i => AssetDatabase.LoadAssetAtPath<GameObject>($"{Model.Folder}/{Goods.Of((Good)i).Name}.prefab")).ToArray();
-        foreach (Good good in LootSpawn.Rooms.Values.SelectMany(r => r.kinds)) if (bags.Models[(int)good] == null) throw new FileNotFoundException($"There is no model of {good}.");
+        foreach (Good good in LootSpawn.Rooms.Values.SelectMany(r => r.kinds).Concat(Enumerable.Range(0, Crew.Most).Select(Goods.BodyOf))) if (bags.Models[(int)good] == null) throw new FileNotFoundException($"There is no model of {good}.");
         return bags;
     }
 }

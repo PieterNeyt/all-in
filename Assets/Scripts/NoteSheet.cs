@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// One small paper at the left edge of the picture. Nothing else is written there: HudRules.PromptAt stays below the middle, and the news and signs of the guide stay between.
+// One small paper at the left edge of the picture. Nothing else is written there: HudRules.PromptAt stays at the bottom, and the news and signs of the guide stay between.
 public class NoteSheet
 {
     const float Wide = 252f, High = 196f, Margin = 12f, Up = 78f, Appears = 0.3f;

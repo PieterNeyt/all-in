@@ -9,7 +9,7 @@ public static class GeraldShop
 {
     // Metres. The arms hang straight down at rest and are aimed with Reaching.
     public const float Upper = 0.3f, Lower = 0.27f, PlankTop = 1.166f, CrateTop = 0.42f, RainHigh = 2.6f;
-    public static readonly Vector3 Hips = new Vector3(0.02f, 0.96f, -0.47f), Neck = new Vector3(0f, 0.55f, 0.03f), Shoulder = new Vector3(0.17f, 0.44f, 0f), Lantern = new Vector3(-0.2f, PlankTop, -0.12f), BasketRest = new Vector3(1f, 0.62f, 1.14f), BasketHigh = new Vector3(1f, 1.75f, 1.14f), Pulley = new Vector3(1f, 2.95f, 1.14f),
+    public static readonly Vector3 Hips = new Vector3(0.02f, 0.96f, -0.47f), Neck = new Vector3(0f, 0.55f, 0.03f), Shoulder = new Vector3(0.17f, 0.44f, 0f), Lantern = new Vector3(-0.2f, PlankTop, -0.12f),
         Scales = new Vector3(-0.265f, 2.08f, -0.05f), Tin = new Vector3(0.27f, PlankTop, -0.09f);
     // In the bedroom: the middle window of the bay.
     public static readonly Vector3 InBedroom = new Vector3(-5.3159f, 0f, 4.3159f);
@@ -21,22 +21,24 @@ public static class GeraldShop
         ("Night goggles", new Vector3(-0.05f, PlankTop, 0.35f), 8f, new Vector3(-0.05f, PlankTop, 0.475f)), ("Spell", new Vector3(-0.34f, PlankTop, 0.33f), 190f, new Vector3(-0.34f, PlankTop, 0.475f)),
         ("Broom", new Vector3(0.02f, PlankTop, 0.055f), -90f, new Vector3(0.2f, PlankTop, 0.1f)), ("Welder", new Vector3(0.56f, PlankTop, 0.15f), 20f, new Vector3(0.55f, PlankTop, 0.235f)),
         ("Crowbar", new Vector3(0.1f, PlankTop, 0.185f), 84f, new Vector3(0.13f, PlankTop, 0.24f)), ("Dynamite", new Vector3(-0.45f, PlankTop, 0.15f), 62f, new Vector3(-0.2f, PlankTop, 0.25f)),
-        // On the crate below the plank: what is sold by two.
+        // On the crate below the plank: what is sold by two, and between them what brings somebody back.
         ("Rope", new Vector3(-0.27f, CrateTop, 0.25f), 20f, new Vector3(-0.09f, CrateTop, 0.38f)), ("Bell", new Vector3(0.06f, CrateTop, 0.24f), 0f, new Vector3(0.1f, CrateTop, 0.38f)),
+        ("Soul wick", new Vector3(-0.1f, CrateTop, 0.17f), 52f, new Vector3(-0.005f, CrateTop, 0.4f)),
     };
 
     static readonly Paint Green = Paint.Of("#4c543e", 0.08f), Tan = Paint.Of("#654b3b", 0.08f), Pale = Paint.Of("#6b665d", 0.05f), Dark = Paint.Of("#1f1f22", 0.05f), Trousers = Paint.Of("#2a2620", 0.05f).With(Pattern.Cloth, "#14110e", 5f), Thread = Paint.Of("#120c0a", 0.1f),
         Eye = Paint.Of("#b8ae96", 0.55f), Pupil = Paint.Of("#070606", 0.6f), Beard = Paint.Of("#4c463c", 0.05f), Beard2 = Paint.Of("#2f2a23", 0.05f), Beard3 = Paint.Of("#686052", 0.05f),
         Iron = Paint.Of("#1d1b1b", 0.25f, 0.4f).With(Pattern.Metal, "#2e1a10", 5f), Rust = Paint.Of("#432617", 0.1f, 0.2f).With(Pattern.Metal, "#1d120c", 6f), Board = Paint.Of("#40301f", 0.08f).With(Pattern.Wood, "#1b130c", 2.4f), Rope = Paint.Of("#54462f", 0.05f), Card = Paint.Of("#7a6a4a", 0.05f).With(Pattern.Paper, "#55472d", 3f),
-        Mark = Paint.Of("#120d0b", 0.1f), Sack = Paint.Of("#3d3526", 0.05f).With(Pattern.Cloth, "#1e1912", 1.4f), Wicker = Paint.Of("#4c3a24", 0.08f), Wicker2 = Paint.Of("#33261a", 0.08f), Coin = Paint.Of("#6f5a2a", 0.4f, 0.7f), Tinned = Paint.Of("#4a4a48", 0.25f, 0.5f).With(Pattern.Metal, "#3a2114", 5f),
+        Mark = Paint.Of("#120d0b", 0.1f), Sack = Paint.Of("#3d3526", 0.05f).With(Pattern.Cloth, "#1e1912", 1.4f), Coin = Paint.Of("#6f5a2a", 0.4f, 0.7f), Tinned = Paint.Of("#4a4a48", 0.25f, 0.5f).With(Pattern.Metal, "#3a2114", 5f),
         Flame = Paint.Of("#ffb45a", 0f, 0f, 3.2f), Drop = Paint.Of("#8fa0b0", 0.6f, 0f, 0.12f),
         Holiday = Paint.Of("#1f4442", 0.05f).With(Pattern.Flowers, "#6a5628", 14f), Straw = Paint.Of("#6a5631", 0.05f), Band = Paint.Of("#4c1510", 0.05f), Black = Paint.Of("#121114", 0.25f), Steel = Paint.Of("#55565a", 0.4f, 0.6f), Glass = Paint.Of("#2b3138", 0.7f), Hollow = Paint.Of("#040303", 0f);
 
+    public static readonly Paint Gold = Paint.Of("#c99a2e", 0.75f, 0.85f, 0.25f);
     static readonly Paint Price = Paint.Of("#c2ab7d", 0.05f, 0f, 0.11f).With(Pattern.Paper, "#8c774e", 1.4f);
 
     static Vector3[] Bend(int pieces, Func<float, Vector3> at) => Enumerable.Range(0, pieces + 1).Select(i => at(i / (float)pieces)).ToArray();
 
-    public static GameObject[] All(Func<string, int> priceOf) => new[] { Prisoner(), Stall(priceOf), Basket(), Behind() };
+    public static GameObject[] All(Func<string, int> priceOf) => new[] { Prisoner(), Small(), Stall(priceOf), Behind(), Growth() };
 
     // A hair or a thin rope: three sides and open ends that nobody sees.
     static void Strand(Sculpt s, Paint paint, Vector3[] path, Func<float, float> thick)
@@ -87,7 +89,8 @@ public static class GeraldShop
         Marks(torso, Mark, "13", V(0.085f, 0.33f, 0.096f), V(-1f, 0.12f, 0f), Vector3.up, 0.024f, 0.0022f);
         // Behind the plank, so hardly anybody sees them.
         foreach (float side in Sides) Lean.Cord(torso, Trousers, new[] { V(side * 0.07f, -0.02f, 0f), V(side * 0.09f, -0.03f, 0.26f), V(side * 0.09f, -0.36f, 0.24f) }, t => Mathf.Lerp(0.07f, 0.04f, t), 6);
-        Transform body = model.Part("Body", null, Hips, torso);
+        Transform body = model.Joint("Body", null, Hips);
+        model.Living("Shirt", body, torso, torso, ("Breath", torso.Bent(torso.Count, p => p + GeraldSpine.Breath(p))), ("Slump", torso.Bent(torso.Count, p => p + GeraldSpine.Slump(p))));
         Head(model, body);
         foreach (float side in Sides) Arm(model, body, side, side < 0f ? " L" : " R");
         // The board he sits on, with its two ropes.
@@ -95,6 +98,79 @@ public static class GeraldShop
         Lean.Slab(seat, Board, Hips + V(0f, -0.1f, 0f), V(0.27f, 0.1f, 0.014f), 0.005f, Quaternion.Euler(0f, 0f, 2f) * Quaternion.Euler(-90f, 0f, 0f));
         foreach (float side in Sides) Lean.Cord(seat, Rope, 0.011f, 5, Hips + V(side * 0.245f, -0.13f, 0f), Hips + V(side * 0.245f, 0.6f, -0.03f), Hips + V(side * 0.2f, 2.6f, -0.08f));
         model.Part("Seat", null, Vector3.zero, seat);
+        return model.Save();
+    }
+
+    // What he has in his pockets, each in the space of the hand that uses it (GeraldArm.OffsetOf says where that touches), and the coins he counts.
+    static GameObject Small()
+    {
+        Seed(613);
+        var model = new Model("Gerald things");
+        // An old rag, bunched up in the fist and spread out below it.
+        var rag = new Sculpt();
+        const int around = 15;
+        float[] wide = { 0f, 0.02f, 0.034f, 0.05f, 0.064f }, deep = { 0.03f, 0.031f, 0.052f, 0.066f, 0.07f };
+        rag.Sheet(Sack.Times(1.9f), (r, c) =>
+        {
+            int k = Mathf.RoundToInt(r * 4f);
+            float a = c * 2f * Mathf.PI, torn = k == 4 ? 1f + 0.16f * Mathf.Sin(a * 3f + 1f) + 0.09f * Mathf.Sin(a * 7f) : 1f;
+            return (V(Mathf.Cos(a) * wide[k] * torn * 1.15f, -0.085f + Mathf.Sin(a) * wide[k] * torn, deep[k] + 0.004f * Mathf.Sin(a * 4f) * r), V(Mathf.Cos(a) * 0.7f, Mathf.Sin(a) * 0.7f, -0.6f).normalized);
+        }, 5, around);
+        rag.Sheet(Sack.Times(1.5f), (r, c) => { float a = -c * 2f * Mathf.PI, torn = 1f + 0.16f * Mathf.Sin(a * 3f + 1f) + 0.09f * Mathf.Sin(a * 7f); return (V(Mathf.Cos(a) * 0.064f * torn * 1.15f * r, -0.085f + Mathf.Sin(a) * 0.064f * torn * r, 0.0735f), Vector3.forward); }, 3, around);
+        model.Part("Rag", null, Vector3.zero, rag);
+
+        Vector3 pinch = V(0.026f, -0.104f, 0.067f), point = V(-0.146f, -0.822f, 0.55f);
+        var pencil = new Sculpt();
+        pencil.Lathe(Band.Times(1.5f), pinch - point * 0.075f, point, 6, H(0f, 0f), H(0.0042f, 0f), H(0.0042f, 0.098f), H(0.0042f, 0.1f));
+        pencil.Lathe(Card.Times(1.2f), pinch + point * 0.025f, point, 6, H(0.0042f, 0f), H(0.0014f, 0.016f));
+        pencil.Lathe(Mark, pinch + point * 0.041f, point, 5, H(0.0014f, 0f), H(0f, 0.004f));
+        model.Part("Pencil", null, Vector3.zero, pencil);
+
+        Sculpt Money(Vector3 at, Vector3 axis)
+        {
+            var coin = new Sculpt();
+            coin.Lathe(Coin.Times(1.25f), at, axis, 11, H(0f, -0.0013f), H(0.0135f, -0.0013f), H(0.0135f, 0.0013f), H(0f, 0.0013f));
+            return coin;
+        }
+        model.Part("Coin", null, Vector3.zero, Money(pinch + V(0f, 0f, 0.009f), V(0.2f, 0.9f, 0.3f).normalized));
+        for (int i = 0; i < 4; i++) model.Part("Counted " + i, null, V(0.1f + R(-0.002f, 0.002f), PlankTop + 0.0015f + 0.0028f * i, -0.2f + R(-0.002f, 0.002f)), Money(Vector3.zero, V(R(-0.04f, 0.04f), 1f, R(-0.04f, 0.04f)).normalized));
+
+        // Along x through the left fist; the thumb is on the side of the bowl.
+        var spoon = new Sculpt();
+        Vector3 fist = V(0f, -0.092f, 0.028f);
+        spoon.Tube(Steel.Times(1.3f), Bend(6, t => fist + V(Mathf.Lerp(0.055f, -0.1f, t), 0.004f * Mathf.Sin(t * 3f), 0f)), t => Mathf.Lerp(0.0052f, 0.0032f, t), 6);
+        int bowl = spoon.Count;
+        spoon.Lathe(Steel.Times(1.5f), Vector3.zero, Vector3.forward, 12, H(0f, 0.0075f), H(0.012f, 0.005f), H(0.0195f, 0f), H(0.0185f, -0.0008f), H(0.012f, 0.0035f), H(0f, 0.0058f));
+        spoon.Move(bowl, fist + V(-0.12f, 0f, -0.003f), Quaternion.identity, 1.2f);
+        model.Part("Spoon", null, Vector3.zero, spoon);
+
+        // Open, in the left hand: thumb on the edge. Its pages look back along the fingers.
+        var book = new Sculpt();
+        Vector3 held = V(-0.026f, -0.104f, 0.067f);
+        Lean.Slab(book, Band.Times(0.8f), held + V(0f, -0.006f, 0.07f), V(0.056f, 0.0022f, 0.082f), 0.001f);
+        foreach (float half in Sides)
+        {
+            float middle = 0.07f + half * 0.039f;
+            book.Sheet(Pale.Times(1.75f), (r, c) => { float x = Mathf.Lerp(-0.051f, 0.051f, c), z = Mathf.Lerp(-0.038f, 0.038f, r); return (held + V(x, 0.0035f - 0.006f * Mathf.Pow(z * half / 0.038f, 2f) * 0.5f, middle + z), Vector3.up); }, 5, 3);
+            for (int i = 0; i < 7; i++)
+            {
+                float x = 0.038f - i * 0.0115f, wide2 = R(0.018f, 0.03f);
+                if (half > 0f && i > 3) break;
+                Lean.Stroke(book, Mark, held + V(x, 0.0048f, middle - wide2), held + V(x + R(-0.001f, 0.001f), 0.0048f, middle + wide2), Vector3.up, 0.0009f);
+            }
+        }
+        model.Part("Book", null, Vector3.zero, book);
+
+        var watch = new Sculpt();
+        Vector3 hangs = held + V(0f, 0f, 0.036f);
+        watch.Lathe(Coin.Times(1.1f), hangs - V(0f, 0.006f, 0f), Vector3.up, 16, H(0f, 0f), H(0.024f, 0.001f), H(0.0275f, 0.005f), H(0.0265f, 0.0105f), H(0.024f, 0.011f));
+        watch.Lathe(Pale.Times(1.9f), hangs + V(0f, 0.0046f, 0f), Vector3.up, 16, H(0.024f, 0f), H(0f, 0.0004f));
+        for (int i = 0; i < 12; i++) { Vector3 way = Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward; Lean.Stroke(watch, Mark, hangs + way * 0.018f + V(0f, 0.0054f, 0f), hangs + way * 0.0215f + V(0f, 0.0054f, 0f), Vector3.up, i % 3 == 0 ? 0.0013f : 0.0007f); }
+        Lean.Stroke(watch, Mark, hangs + V(0f, 0.0056f, 0f), hangs + V(0.004f, 0.0056f, 0.016f), Vector3.up, 0.0009f);
+        Lean.Stroke(watch, Mark, hangs + V(0f, 0.0056f, 0f), hangs + V(-0.009f, 0.0056f, 0.005f), Vector3.up, 0.0013f);
+        Ironwork.Hoop(watch, Coin, hangs - V(0f, 0f, 0.032f), Vector3.right, 0.0055f, 0.0014f, 8, 3);
+        for (int i = 0; i < 7; i++) Ironwork.Ring(watch, Coin.Times(0.8f), held + V(-0.004f + 0.002f * i, -0.012f - i * 0.0125f, 0.002f), i % 2 == 0 ? Vector3.right : Vector3.forward, Vector3.down, 0.013f, 0.007f, 0.0015f, 6, 3);
+        model.Part("Watch", null, Vector3.zero, watch);
         return model.Save();
     }
 
@@ -182,11 +258,15 @@ public static class GeraldShop
             for (int i = 0; i < 3; i++) Ironwork.Ring(lower, Rust, Vector3.Lerp(V(0f, -Lower + 0.02f, -0.034f), V(0.004f, -Lower - 0.12f, -0.055f), (i + 0.5f) / 3f), i % 2 == 0 ? Vector3.right : Vector3.forward, Vector3.down, 0.036f, 0.021f, 0.0045f, 7, 3);
         }
         Transform elbow = model.Part("Lower arm" + which, upper, V(0f, -Upper, 0f), lower);
-        model.Part("Hand" + which, elbow, V(0f, -Lower, 0f), Grip(side < 0f ? Tan : Green, side));
+        Paint own = side < 0f ? Tan : Green;
+        Sculpt fist = Grip(own, side, Hold.Fist);
+        model.Living("Fingers" + which, model.Joint("Hand" + which, elbow, V(0f, -Lower, 0f)), fist, fist, ("Open", Grip(own, side, Hold.Open)), ("Pinch", Grip(own, side, Hold.Pinch)));
     }
 
-    // Fingers closed around something that lies along x. The hand hangs down and holds it in front of its palm.
-    static Sculpt Grip(Paint skin, float side)
+    enum Hold { Fist, Open, Pinch }
+
+    // A hand that hangs down with its palm to +z and its thumb outward. A fist is closed around something that lies along x.
+    static Sculpt Grip(Paint skin, float side, Hold how)
     {
         var s = new Sculpt();
         Volume palm = new Volume().Limb(V(0f, 0.012f, 0f), V(0f, -0.03f, 0f), 0.02f, 0.024f).Block(V(0f, -0.052f, 0f), V(0.037f, 0.034f, 0.013f), 0.012f, 0.02f);
@@ -194,14 +274,21 @@ public static class GeraldShop
         for (int i = 0; i < 4; i++)
         {
             float x = -0.03f + i * 0.02f, big = i == 0 || i == 3 ? 0.9f : 1f;
-            Vector3 a = V(x, -0.074f, 0.001f), b = V(x * 1.04f, -0.112f * big - 0.008f, 0.02f), c = V(x * 1.02f, -0.103f * big, 0.05f), d = V(x, -0.078f, 0.056f);
+            Vector3 a = V(x, -0.074f, 0.001f), b = V(x * 1.04f, -0.112f * big - 0.008f, 0.02f), c = V(x * 1.02f, -0.103f * big, 0.05f), d = V(x, -0.078f, 0.056f), tip = V(0f, 0.007f, 0f);
+            if (how == Hold.Open) (b, c, d, tip) = (V(x * 1.12f, -0.074f - 0.04f * big, 0.005f), V(x * 1.2f, -0.074f - 0.068f * big, 0.011f), V(x * 1.24f, -0.074f - 0.092f * big, 0.02f), V(0f, -0.007f, 0.003f));
+            // The first finger is the one next to the thumb.
+            if (how == Hold.Pinch && i == (side > 0f ? 3 : 0)) (b, c, d, tip) = (V(x, -0.112f, 0.012f), V(x * 0.95f, -0.124f, 0.042f), V(x * 0.88f, -0.111f, 0.063f), V(0f, 0.005f, 0.005f));
             float[] thick = { 0.0115f, 0.0125f, 0.0105f, 0.0085f, 0f };
-            Lean.Cord(s, skin, new[] { a, b, c, d, d + V(0f, 0.007f, 0f) }, t => thick[Mathf.RoundToInt(t * 4f)], 6);
-            // Dirt between them, and black nails.
-            Flat(s, Mark, Vector3.forward, V(x - 0.005f, -0.088f, 0.0635f), V(x + 0.005f, -0.088f, 0.0635f), V(x + 0.004f, -0.076f, 0.0645f), V(x - 0.004f, -0.076f, 0.0645f));
+            Lean.Cord(s, skin, new[] { a, b, c, d, d + tip }, t => thick[Mathf.RoundToInt(t * 4f)], 6);
+            // Dirt between them, and black nails: on the outside of the last joint, whichever way that points.
+            float over = how == Hold.Open ? -1f : 1f;
+            Vector3 Nail(float across, float up, float out_) => d + V(across, over * up, over * out_);
+            Flat(s, Mark, Vector3.forward * over, Nail(-0.005f, -0.01f, 0.0075f), Nail(0.005f, -0.01f, 0.0075f), Nail(0.004f, 0.002f, 0.0085f), Nail(-0.004f, 0.002f, 0.0085f));
         }
         float[] thumb = { 0.011f, 0.0125f, 0.0105f, 0f };
-        Lean.Cord(s, skin, new[] { V(side * -0.022f, -0.032f, 0f), V(side * -0.045f, -0.066f, 0.036f), V(side * -0.028f, -0.084f, 0.053f), V(side * -0.022f, -0.09f, 0.059f) }, t => thumb[Mathf.RoundToInt(t * 3f)], 6);
+        Vector3[] bends = how == Hold.Fist ? new[] { V(0.022f, -0.032f, 0f), V(0.045f, -0.066f, 0.036f), V(0.028f, -0.084f, 0.053f), V(0.022f, -0.09f, 0.059f) }
+            : how == Hold.Open ? new[] { V(0.022f, -0.032f, 0f), V(0.052f, -0.055f, 0.012f), V(0.069f, -0.08f, 0.021f), V(0.074f, -0.091f, 0.024f) } : new[] { V(0.022f, -0.032f, 0f), V(0.05f, -0.062f, 0.03f), V(0.037f, -0.086f, 0.055f), V(0.029f, -0.096f, 0.064f) };
+        Lean.Cord(s, skin, bends.Select(p => V(p.x * side, p.y, p.z)).ToArray(), t => thumb[Mathf.RoundToInt(t * 3f)], 6);
         s.Shade(0, (p, n, c) => c * (0.6f + 0.4f * Mathf.Clamp01(0.7f + n.z * 0.6f - n.y * 0.4f) * (0.75f + 0.5f * Mathf.PerlinNoise(p.x * 60f + 5f, p.y * 50f + p.z * 40f))));
         return s;
     }
@@ -329,7 +416,8 @@ public static class GeraldShop
                 float u = ((i + 0.5f) / teeth * 2f - 1f) * 0.95f, from = row == 0 ? Upper(u) : Lower(u), length = open * Bow(u) * (row == 0 && i == 5 ? 0.24f : 0.46f + Jitter(0.05f)), lean = Jitter(7f);
                 Vector3 root = On(u, from, open * 0.03f), tip = On(u, from + (row == 0 ? -length : length), open * 0.05f), along = tip - root;
                 float wide = (On(u + 0.95f / teeth, from, 0f) - On(u - 0.95f / teeth, from, 0f)).magnitude * 0.47f;
-                Lean.Slab(s, enamel.Times(0.82f + Jitter(0.16f)), (root + tip) / 2f, V(wide, along.magnitude / 2f, open * 0.07f), wide * 0.35f, Quaternion.LookRotation(face(u * half, from).normal, along) * Quaternion.Euler(0f, 0f, lean));
+                // One of them is gold. It is in more mouths here.
+                Lean.Slab(s, row == 0 && i == 6 ? Gold : enamel.Times(0.82f + Jitter(0.16f)), (root + tip) / 2f, V(wide, along.magnitude / 2f, open * 0.07f), wide * 0.35f, Quaternion.LookRotation(face(u * half, from).normal, along) * Quaternion.Euler(0f, 0f, lean));
             }
         foreach (bool isUpper in new[] { true, false }) Lean.Cord(s, gums, Bend(16, t => On(t * 2f - 1f, isUpper ? Upper(t * 2f - 1f) : Lower(t * 2f - 1f), open * 0.02f)), t => open * Mathf.Lerp(0.03f, 0.1f, Mathf.Sin(t * Mathf.PI)), 4);
     }
@@ -480,6 +568,40 @@ public static class GeraldShop
         }
     }
 
+    // One of the two in the middle: how far it is pushed aside, over which height, and how far into the room.
+    static void Upright(Sculpt s, float side, float aside, float over, float into) => s.Tube(Iron, Bend(18, t =>
+    {
+        float y = Mathf.Lerp(1.1f, 3.32f, t), bent = Mathf.Exp(-Mathf.Pow((y - 1.7f) / over, 2f));
+        return V(side * (0.105f + aside * bent), y, -0.1f + into * bent);
+    }), _ => 0.0165f, 7);
+
+    // Meat that comes back when he does: a lump for every place, around its own middle, and stitches over it. GeraldGrowth lets them swell.
+    static GameObject Growth()
+    {
+        Seed(404);
+        var model = new Model("Gerald growth");
+        void Lump(string name, Paint paint, Vector3 half)
+        {
+            var s = new Sculpt();
+            Volume meat = new Volume().Ball(Vector3.zero, half).Ball(V(half.x * 0.25f, half.y * 0.35f, half.z * 0.3f), half * 0.72f, 0.02f);
+            meat.Skin(s, paint, 0.02f);
+            Seam(s, meat, V(-half.x * 0.5f, half.y * 0.5f, 0.5f), V(half.x * 0.4f, -half.y * 0.5f, 0.5f), 6);
+            // A vein that beats nowhere.
+            Lean.Cord(s, paint.Times(0.62f), Bend(5, t => meat.Touch(V(half.x * (0.6f - 0.5f * t), half.y * (0.8f - 1.5f * t), 0.5f), Vector3.back)), t => 0.0032f, 4);
+            s.Shade(0, (p, n, c) => c * (0.62f + 0.55f * Mathf.PerlinNoise(p.x * 32f + 6f, p.y * 27f + p.z * 20f)));
+            model.Part(name, null, Vector3.zero, s);
+        }
+        Lump("Shoulder L", Tan, V(0.085f, 0.075f, 0.08f));
+        Lump("Shoulder R", Green, V(0.09f, 0.08f, 0.08f));
+        Lump("Upper L", Tan, V(0.06f, 0.1f, 0.066f));
+        Lump("Upper R", Green, V(0.064f, 0.1f, 0.068f));
+        Lump("Lower L", Green, V(0.046f, 0.085f, 0.05f));
+        Lump("Lower R", Tan, V(0.048f, 0.085f, 0.05f));
+        Lump("Neck L", Green, V(0.07f, 0.055f, 0.06f));
+        Lump("Neck R", Tan, V(0.07f, 0.06f, 0.06f));
+        return model.Save();
+    }
+
     static GameObject Stall(Func<string, int> priceOf)
     {
         Seed(77);
@@ -524,7 +646,8 @@ public static class GeraldShop
         foreach (float side in Sides)
         {
             bars.Tube(Iron, 0.0165f, 7, V(side * 0.36f, low, deep), V(side * 0.36f, 2.92f, deep));
-            bars.Tube(Iron, Bend(18, t => { float y = Mathf.Lerp(low, 3.32f, t); return V(side * (0.105f + 0.085f * Mathf.Exp(-Mathf.Pow((y - 1.7f) / 0.22f, 2f))), y, deep); }), _ => 0.0165f, 7);
+            // The one on his left is a part of its own: see Bar bent.
+            if (side < 0f) Upright(bars, side, 0.085f, 0.22f, 0f);
         }
         foreach (float y in new[] { 1.24f, 2.12f, 2.75f })
         {
@@ -532,6 +655,12 @@ public static class GeraldShop
             foreach (float x in new[] { -0.36f, -0.105f, 0.105f, 0.36f }) bars.Lathe(Iron, V(x, y, deep), Vector3.up, 7, H(0.0165f, -0.026f), H(0.026f, -0.02f), H(0.026f, 0.02f), H(0.0165f, 0.026f));
         }
         model.Part("Bars", null, Vector3.zero, bars);
+        foreach (bool isBent in new[] { false, true })
+        {
+            var bar = new Sculpt();
+            Upright(bar, 1f, isBent ? 0.2f : 0.085f, isBent ? 0.3f : 0.22f, isBent ? 0.11f : 0f);
+            model.Part(isBent ? "Bar bent" : "Bar straight", null, Vector3.zero, bar);
+        }
 
         Lamp(model);
         Weighing(model);
@@ -595,43 +724,8 @@ public static class GeraldShop
         model.Part("Money coins", null, Tin + V(0f, 0.012f, 0f), coins);
     }
 
-    // The basket on its rope. Origin on its bottom; the rope to the pulley is stretched while the game runs.
-    static GameObject Basket()
-    {
-        Seed(5);
-        var model = new Model("Gerald basket");
-        var s = new Sculpt();
-        const int posts = 18, rows = 11;
-        float Wide(float y) => 0.165f + 0.055f * Mathf.Sin(Mathf.Clamp01(y / 0.24f) * 1.9f);
-        for (int r = 0; r < rows; r++)
-        {
-            float y = 0.012f + r * 0.022f;
-            int row = r;
-            s.Tube(r % 3 == 0 ? Wicker2 : Wicker, Bend(posts, t => { float a = t * 2f * Mathf.PI, w = Wide(y) + 0.0075f * Mathf.Cos(a * posts / 2f + row * Mathf.PI); return V(Mathf.Cos(a) * w, y + 0.004f * Mathf.Sin(a * 3f + row), Mathf.Sin(a) * w); }), _ => 0.0105f, 4);
-        }
-        for (int i = 0; i < posts; i++)
-        {
-            Vector3 way = Quaternion.Euler(0f, i * 360f / posts, 0f) * Vector3.forward;
-            s.Tube(Wicker2, 0.006f, 4, way * Wide(0f), way * Wide(0.13f) + V(0f, 0.13f, 0f), way * Wide(0.25f) + V(0f, i % 5 == 0 ? 0.285f : 0.25f, 0f));
-        }
-        s.Tube(Wicker, Bend(26, t => { float a = t * 2f * Mathf.PI; return V(Mathf.Cos(a) * Wide(0.25f), 0.252f + 0.005f * Mathf.Sin(a * 9f), Mathf.Sin(a) * Wide(0.25f)); }), _ => 0.0145f, 5);
-        s.Lathe(Wicker2, V(0f, 0.004f, 0f), Vector3.up, 16, H(0.165f, 0f), H(0f, 0.004f));
-        // Three ropes that meet above it.
-        for (int i = 0; i < 3; i++)
-        {
-            Vector3 way = Quaternion.Euler(0f, 30f + i * 120f, 0f) * Vector3.forward;
-            s.Tube(Rope, 0.0062f, 5, way * 0.21f + V(0f, 0.235f, 0f), way * 0.13f + V(0f, 0.43f, 0f), V(0f, 0.6f, 0f));
-        }
-        s.Lathe(Rope, V(0f, 0.6f, 0f), Vector3.up, 8, H(0f, -0.02f), H(0.014f, -0.01f), H(0.016f, 0.008f), H(0.007f, 0.022f));
-        model.Part("Basket", null, Vector3.zero, s);
-        // One metre, along -y from its top.
-        var rope = new Sculpt();
-        rope.Tube(Rope, 0.0062f, 5, Vector3.zero, V(0f, -0.5f, 0f), V(0f, -1f, 0f));
-        model.Part("Rope", null, V(0f, 0.6f, 0f), rope);
-        return model.Save();
-    }
 
-    // Everything outside behind him: the wet night, what hangs there, and the pulley above the window.
+    // Everything outside behind him: the wet night and what hangs there.
     static GameObject Behind()
     {
         Seed(12);
@@ -666,15 +760,6 @@ public static class GeraldShop
         }
         model.Part("Hung", null, Vector3.zero, hung);
 
-        var wheel = new Sculpt();
-        // On an arm from the wall: the basket hangs clear of sill, candles and cushions, and its rope goes over the wheel and between the bars to him.
-        Vector3 inside = V(0.1f, 2.52f, -0.16f), way = Vector3.ProjectOnPlane(inside - Pulley, Vector3.up).normalized, hub = Pulley + way * 0.034f;
-        Quaternion along = Quaternion.LookRotation(way);
-        wheel.Beam(Iron, V(1.5f, hub.y + 0.058f, hub.z), V(hub.x - 0.02f, hub.y + 0.058f, hub.z), 0.012f, 0.012f);
-        foreach (float side in Sides) wheel.Box(Iron, hub + along * V(side * 0.016f, 0.015f, 0f), V(0.003f, 0.05f, 0.014f), 0.002f, along, 1);
-        wheel.Lathe(Board, hub - along * V(0.012f, 0f, 0f), along * Vector3.right, 12, H(0f, 0f), H(0.036f, 0f), H(0.028f, 0.008f), H(0.028f, 0.016f), H(0.036f, 0.024f), H(0f, 0.024f));
-        wheel.Tube(Rope, 0.0062f, 5, Pulley, hub + way * -0.024f + V(0f, 0.024f, 0f), hub + V(0f, 0.034f, 0f), inside, V(0.1f, 2.3f, -0.27f));
-        model.Part("Pulley", null, Vector3.zero, wheel);
 
         // Twice as high as what one sees, so that it can fall for ever.
         var rain = new Sculpt();

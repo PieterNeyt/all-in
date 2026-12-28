@@ -8,7 +8,7 @@ public static class TourBuild
 {
     const string Folder = "Temp/TryAll";
     // The same as in ForFriends, otherwise it says nothing about what the players get.
-    static readonly string[] Scenes = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Night.unity" };
+    static readonly string[] Scenes = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Start.unity", "Assets/Scenes/Night.unity" };
 
     // Not for development: what the players get, apart from ExeTour. Needed because some code is only there in a development build.
     public static string Make(bool isDevelopment)

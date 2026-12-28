@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public enum BagWish : byte { Take, Choose, Put, Open, Close }
+public enum BagWish : byte { Take, Choose, Put, Open, Close, Stow }
 
 [Serializable]
 public struct BagsAsk
@@ -17,31 +17,34 @@ public struct BagsAsk
 }
 
 // Owner: loot. Everything loose in the castle: what lies where, and what everybody carries. What changes it is only called where it is decided.
-// 1 2 3 and the wheel choose, G puts down. After Gait, so that the hands are where the things are.
+// 1 to 4 and the wheel choose, G puts down. After Gait, so that the hands are where the things are.
 [DefaultExecutionOrder(27)]
 public class Bags : Post<BagsState, BagsAsk>, IKept
 {
     const float FallHeard = 8f, StrainHeard = 5f;
-    const float Arm = 2.2f, Travels = 0.4f, Around = 0.25f, Widest = 0.3f, Flat = 0.75f, Strains = 3f, Gravity = 9.81f;
+    const float Arm = 2.2f, Travels = 0.4f, Around = 0.25f, Widest = 0.3f, Flat = 0.75f, Strains = 3f, Gravity = 9.81f, Shoulders = 0.3f;
 
-    static readonly Do[] SlotKeys = { Do.Slot1, Do.Slot2, Do.Slot3 };
+    static readonly Do[] SlotKeys = { Do.Slot1, Do.Slot2, Do.Slot3, Do.Slot4 };
     static readonly RaycastHit[] hits = new RaycastHit[32];
 
     public static Bags Now { get; private set; }
 
     // By Good; nothing for None.
     public GameObject[] Models;
+    // Of all loot that is alive.
 
     // What is shown of one thing on this computer.
     class Shown
     {
         public LootThing Thing;
         // Room is where House has marked it, -1 for the own hands.
-        public int Body = -2, Plays, Room = -2;
+        public int Body = -2, Slot, Plays, Stirs, Room = -2;
+        public bool HasBitten;
+        public float StirredAt = float.NegativeInfinity;
         public RoomSpot At;
-        public bool HasLanded, IsRoomSeen;
+        public bool HasLanded, IsRoomSeen, IsInCircle, IsAway;
         public Vector3 From;
-        public float Fallen, Falls, PlaysUntil, Opened;
+        public float Fallen, Falls, PlaysUntil, Opened, Lift;
         // Where it lies when that can shut.
         public Stash In;
     }
@@ -52,7 +55,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
     readonly float[] untilStrain = new float[Crew.Most];
     readonly Dictionary<int, Shown> shown = new Dictionary<int, Shown>();
     readonly Dictionary<int, Stash> stashes = new Dictionary<int, Stash>();
-    readonly Dictionary<int, float> untilCall = new Dictionary<int, float>();
+    readonly Dictionary<int, float> untilCall = new Dictionary<int, float>(), untilStir = new Dictionary<int, float>();
     BagRules rules;
     int chosen, takenBack;
     uint shownSeed;
@@ -67,6 +70,8 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
     // In the hand, or None.
     public Good Held(int body) => rules.Held(body)?.What ?? Good.None;
     public BagThing Holds(int body) => rules.Held(body);
+    // As it is shown on this computer; null when it is not yet.
+    public LootThing ThingOf(int id) => shown.TryGetValue(id, out Shown seen) ? seen.Thing : null;
     public bool Has(int body, Good good)
     {
         foreach (BagThing thing in State.Things) if (thing.Body == body && thing.What == good) return true;
@@ -90,7 +95,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
     public void Lay(Good good, RoomSpot at)
     {
         if (Models[(int)good] == null) throw new InvalidOperationException($"There is no model of {good}.");
-        rules.Lay(good, at);
+        rules.Lay(good, Goods.IsBody(good) ? InReach(at) : at);
         Changed();
     }
 
@@ -112,6 +117,13 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         return isGiven;
     }
 
+    // Before every night all goggles are full.
+    public void Charge()
+    {
+        foreach (BagThing thing in State.Things) if (thing.What == Good.Goggles) thing.Used = 0f;
+        Changed();
+    }
+
     // The thing in the hand is gone: used up or sold.
     public Good Spend(int body)
     {
@@ -123,12 +135,71 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
     // Everything falls where he stood.
     public void DropAll(int body)
     {
-        RoomSpot at = OnFloor(Crew.Now.At(body));
-        if (House.Now.IsPlaced(at.Room)) at.At = House.Now.Rooms[at.Room].transform.InverseTransformPoint(FromWalls(House.Now.World(at), Around + Widest, Widest));
-        if (rules.DropAll(body, i => new RoomSpot(at.Room, at.At + Quaternion.Euler(0f, at.Turn + i * 90f, 0f) * Vector3.forward * Around, at.Turn + i * 70f)) == 0) return;
+        RoomSpot at = Feet(body);
+        List<BagThing> dead = State.Things.FindAll(t => t.Body == body && Goods.IsBody(t.What));
+        if (rules.DropAll(body, i => Beside(at, i)) == 0) return;
+        foreach (BagThing one in dead) one.At = InReach(one.At);
         Hunter.Now.Noise(at, FallHeard);
         Changed();
     }
+
+    // Laid in the ritual circle by whoever has it in his hand.
+    public void LayDown(int body, RoomSpot at)
+    {
+        rules.Put(body, at, false);
+        Changed();
+    }
+
+    // From the ritual circle again, into a free slot.
+    public bool PickUp(int body, BagThing thing)
+    {
+        bool isTaken = rules.Take(body, thing.Id);
+        if (isTaken) Changed();
+        return isTaken;
+    }
+
+    // How much floor a body wants around it, and how far its head and feet are from its middle.
+    const float Roomy = 0.6f, Narrow = 0.3f, NotFar = 1.5f, Furthest = 15f, HeadToFeet = 0.75f;
+
+    // The nearest floor where one can walk, however he died: a body that nobody can get at is a friend who never comes back.
+    static RoomSpot InReach(RoomSpot at)
+    {
+        NpcGround ground = House.Now.Ground(at.Room);
+        if (!Finds(Roomy, NotFar) && !Finds(Narrow, Furthest)) throw new InvalidOperationException($"{ground.Name} has no floor for a body near {at.At}.");
+        for (int i = 0; i < 8; i++)
+        {
+            float turn = at.Turn + i * 22.5f;
+            Vector3 along = Quaternion.Euler(0f, turn, 0f) * Vector3.forward * HeadToFeet;
+            if (!ground.Stands(at.At + along, Narrow, out _) || !ground.Stands(at.At - along, Narrow, out _)) continue;
+            at.Turn = turn;
+            break;
+        }
+        return at;
+
+        bool Finds(float room, float most)
+        {
+            for (float far = 0f; far < most; far += 0.25f)
+                for (int i = 0; i < 16; i++)
+                    // Also from a table or a ledge down.
+                    for (float down = 0f; down < 3f; down += 0.7f)
+                    {
+                        if (!ground.Stands(at.At + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * far + Vector3.down * down, room, out Vector3 floor)) continue;
+                        at.At = floor;
+                        return true;
+                    }
+            return false;
+        }
+    }
+
+    static RoomSpot Feet(int body)
+    {
+        RoomSpot at = OnFloor(Crew.Now.At(body));
+        if (House.Now.IsPlaced(at.Room)) at.At = House.Now.Rooms[at.Room].transform.InverseTransformPoint(FromWalls(House.Now.World(at), Around + Widest, Widest));
+        return at;
+    }
+
+    // The first one lands before him, the next ones around him.
+    static RoomSpot Beside(RoomSpot at, int i) => new RoomSpot(at.Room, at.At + Quaternion.Euler(0f, at.Turn + i * 72f, 0f) * Vector3.forward * Around, at.Turn + i * 70f);
 
     // What lay on a chair that goes over lies on the floor.
     public void Spill(RoomSpot chair)
@@ -143,14 +214,17 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         }
     }
 
-    public BagThing Near(Good good, RoomSpot near, float within) => rules.Near(good, near, within);
-
-    // Gone from the world; for the basket of Gerald.
-    public bool Remove(Good good, RoomSpot near, float within)
+    // They are all awake again: nobody lies anywhere.
+    public void Bury()
     {
-        bool isGone = rules.Remove(good, near, within);
-        if (isGone) Changed();
-        return isGone;
+        if (State.Things.RemoveAll(t => Goods.IsBody(t.What)) > 0) Changed();
+    }
+
+    // Gone from the world: sold.
+    public void Remove(BagThing thing)
+    {
+        State.Things.Remove(thing);
+        Changed();
     }
 
     // ---- For the next evening ----
@@ -164,8 +238,9 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         foreach (BagThing thing in State.Things)
         {
             RoomSpot at = thing.IsCarried ? Crew.Now.At(thing.Body) : thing.At;
-            if (thing.IsCarried) at.At += Quaternion.Euler(0f, thing.Slot * 90f, 0f) * Vector3.forward * Around;
-            if (at.Room == Night.Now.Bedroom || !Goods.IsLoot(thing.What)) kept.Things.Add(new BagThing { Id = thing.Id, What = thing.What, At = at, Extra = thing.Extra });
+            if (thing.IsCarried) at.At += Quaternion.Euler(0f, thing.Slot * 60f, 0f) * Vector3.forward * Around;
+            if (Goods.IsBody(thing.What)) at = InReach(at);
+            if (at.Room == Night.Now.Bedroom || !Goods.IsLoot(thing.What)) kept.Things.Add(new BagThing { Id = thing.Id, What = thing.What, At = at, Extra = thing.Extra, Used = thing.Used, HasBitten = thing.HasBitten });
         }
         return JsonUtility.ToJson(kept);
     }
@@ -182,6 +257,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
 
     // What was just chosen counts already, before the host has heard of it.
     public int ChosenSlot => Time.time - choseAt < Travels ? chosen : State.Chosen[Me];
+    public bool HasRoom(int body, Good good) => rules.HasRoom(body, good);
     public Good InSlot(int slot) => rules.In(Me, slot)?.What ?? Good.None;
     public bool IsHolding => Held(Me) != Good.None;
 
@@ -191,11 +267,16 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         // Gone on the line, and here only a moment later.
         if (it == null || it.IsCarried || StashOf(it) is Stash place && !place.IsOpen) return "";
         if (it.What == Good.Coffin && it.Other == Me) return Prompts.No("Hold on. Somebody has to take the other end");
+        if (Goods.IsBody(it.What)) take = "Pick up " + NetPlayer.NameOf(Goods.Whose(it.What));
         if (rules.HasRoom(Me, it.What)) return Quirks.TakeWords(it) is { Length: > 0 } words ? words : take;
         return Prompts.No(IsLaden(Me) ? "Your arms are full" : "Your pockets are full");
     }
 
     public void Take(LootThing thing) => Ask(new BagsAsk { What = BagWish.Take, Which = thing.Id });
+
+    // The bro: into his bag, or out of it.
+    public void Stow() => Ask(new BagsAsk { What = BagWish.Stow });
+    public Good InSack => rules.In(Me, BagRules.Sack)?.What ?? Good.None;
 
     public void Turn(Stash stash)
     {
@@ -237,19 +318,24 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
 
     protected override void Judge(BagsAsk ask, int body)
     {
-        if (Night.Now.IsTied(body)) return;
+        if (!Night.Now.IsLoose(body)) return;
         bool isRight = false;
         switch (ask.What)
         {
             case BagWish.Take:
                 BagThing thing = rules.Find(ask.Which);
                 isRight = thing != null && !(StashOf(thing) is Stash place && !State.Open.Contains(Key(place.Room, place.Number))) && rules.Take(body, ask.Which);
+                // It is seen in the hand before it bites, and not only felt in a pocket.
+                if (isRight && LifeRules.WillBite(thing)) rules.Choose(body, thing.Slot);
                 break;
             case BagWish.Choose:
                 isRight = rules.Choose(body, ask.Which);
                 break;
             case BagWish.Put:
-                isRight = rules.Held(body)?.Id == ask.Which && rules.Put(body, ask.At, ask.Falls);
+                isRight = rules.Held(body)?.Id == ask.Which && rules.Put(body, Goods.IsBody(Held(body)) ? InReach(ask.At) : Ritual.Now.Platform.Lowered(ask.At), ask.Falls);
+                break;
+            case BagWish.Stow:
+                isRight = !Hunter.Now.IsHidden(body) && !Hunter.Now.Drags(body) && rules.Stow(body);
                 break;
             case BagWish.Open:
                 isRight = !State.Open.Contains(ask.Which);
@@ -297,6 +383,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
     void Fill(uint seed)
     {
         rules.Clear(seed, Night.Now.Bedroom);
+        LayParts();
         for (int room = 0; room < House.Now.Rooms.Length; room++)
         {
             Room at = House.Now.Rooms[room];
@@ -304,12 +391,26 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
             foreach ((int number, Good drawn) in Laid(seed, Night.Now.State.Event, room))
             {
                 // Nobody carries a coffin alone.
-                Good what = drawn == Good.Coffin && Crew.Now.Playing.Count < 2 ? Good.Skeleton : drawn;
+                Good what = drawn == Good.Coffin && Crew.Now.Playing.Count(b => !Night.Now.IsDead(b)) < 2 ? Good.Skeleton : drawn;
                 Stash stash = stashes[Key(room, number)];
                 rules.Lay(what, new RoomSpot(room, InRoom(stash), stash.transform.eulerAngles.y - at.transform.eulerAngles.y), number);
             }
         }
         Changed();
+    }
+
+    // All of them are needed: what is not at home before a night goes back to its own place, so none is ever lost.
+    void LayParts()
+    {
+        foreach (PartSpot spot in FindObjectsByType<PartSpot>(FindObjectsInactive.Include))
+        {
+            if (Shop.Now.HasPart(spot.What)) continue;
+            BagThing thing = State.Things.Find(t => t.What == spot.What);
+            if (thing != null && (thing.IsCarried || thing.At.Room == Night.Now.Bedroom)) continue;
+            if (thing != null) State.Things.Remove(thing);
+            Transform room = House.Now.Rooms[spot.Room].transform;
+            rules.Lay(spot.What, new RoomSpot(spot.Room, room.InverseTransformPoint(spot.transform.position), spot.transform.eulerAngles.y - room.eulerAngles.y));
+        }
     }
 
     protected override void Update()
@@ -328,6 +429,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         {
             if (thing.Other >= 0) KeepTogether(thing);
             if (thing.What == Good.Egg) Warm(thing);
+            if (LifeRules.Of(thing.What) != LifeKind.None) Stir(thing);
             // As long as nobody touched it his heart is still.
             if (Quirks.Calls.TryGetValue(thing.What, out Quirks.Call call) && !(thing.What == Good.Heart && thing.Place != 0)) Calls(thing, call);
         }
@@ -342,10 +444,41 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         {
             left = Random.Range(call.Soonest, call.Latest);
             thing.Plays++;
-            Hunter.Now.Noise(thing.IsCarried ? Crew.Now.At(thing.Body) : thing.At, call.Heard);
+            // A part that nobody touches would only call him to a room that is shut.
+            if (!Goods.IsPart(thing.What) || thing.IsCarried) Hunter.Now.Noise(thing.IsCarried ? Crew.Now.At(thing.Body) : thing.At, call.Heard);
             Changed();
         }
         untilCall[thing.Id] = left;
+    }
+
+    // Only in the hand: once at first, and then every so often. What bites does that first and lies on the floor.
+    void Stir(BagThing thing)
+    {
+        if (!thing.IsCarried || rules.Held(thing.Body) != thing || Hunter.Now.IsHidden(thing.Body))
+        {
+            untilStir.Remove(thing.Id);
+            return;
+        }
+        Living life = LifeRules.Of(LifeRules.Of(thing.What));
+        bool isFirst = !untilStir.TryGetValue(thing.Id, out float left);
+        if (!isFirst && (left -= Time.deltaTime) > 0f)
+        {
+            untilStir[thing.Id] = left;
+            return;
+        }
+        bool willBite = LifeRules.WillBite(thing);
+        untilStir[thing.Id] = willBite ? LifeRules.BitesAfter : Random.Range(life.Soonest, life.Latest);
+        if (willBite && !isFirst)
+        {
+            thing.HasBitten = true;
+            rules.Put(thing.Body, Beside(Feet(thing.Body), 0), true);
+        }
+        else
+        {
+            thing.Stirs++;
+            if (life.Heard > 0f) Hunter.Now.Noise(Crew.Now.At(thing.Body), life.Heard);
+        }
+        Changed();
     }
 
     // In the hand, not in a pocket, and not safe at home.
@@ -403,8 +536,8 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
     void Choose()
     {
         int slot = Array.FindIndex(SlotKeys, Keys.Down), way = Keys.Wheel < 0f || Keys.Down(Do.NextPage) ? 1 : Keys.Wheel > 0f || Keys.Down(Do.LastPage) ? -1 : 0;
-        if (slot < 0 && way != 0) slot = (ChosenSlot + way + BagRules.Slots) % BagRules.Slots;
-        if (slot < 0 || slot == ChosenSlot) return;
+        if (slot < 0 && way != 0) slot = (ChosenSlot + way + BagRules.SlotsOf(Me)) % BagRules.SlotsOf(Me);
+        if (slot < 0 || slot >= BagRules.SlotsOf(Me) || slot == ChosenSlot) return;
         (chosen, choseAt) = (slot, Time.time);
         Ask(new BagsAsk { What = BagWish.Choose, Which = slot });
     }
@@ -413,7 +546,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
     RoomSpot Below(Player me, BagThing held, out bool falls)
     {
         Bounds size = shown[held.Id].Thing.Bounds;
-        float wide = Mathf.Max(size.extents.x, size.extents.z), turn = me.transform.eulerAngles.y + 180f;
+        float wide = Goods.IsBody(held.What) ? Shoulders : Mathf.Max(size.extents.x, size.extents.z), turn = me.transform.eulerAngles.y + 180f;
         falls = !(Hits(me.Eye.position, me.Eye.forward, Arm, out RaycastHit hit) && hit.normal.y > Flat);
         if (!falls) return House.Now.SpotOf(FromWalls(hit.point, wide, size.center.y), turn);
         Vector3 ahead = me.transform.forward, from = me.Eye.position;
@@ -505,7 +638,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         Player who = Crew.Now.Bodies[body];
         bool isLaden = IsLaden(body);
         // Heavy takes 0.8 of the speed at 1.
-        (who.Heavy, who.HasArmsFull) = (rules.Slows(body) / 0.8f, isLaden);
+        (who.Heavy, who.HasArmsFull, who.MayNotRun) = (rules.Slows(body) / 0.8f, isLaden, rules.HasFullSack(body));
         Gait gait = bodies[body].Gait;
         gait.Load = Mathf.MoveTowards(gait.Load, isLaden || body != Me && who.Works ? 1f : 0f, delta * 2f);
         // Hunted, with him in the same room, or late in the night.
@@ -528,14 +661,37 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
 
     void Show(BagThing now, float delta)
     {
-        if (!shown.TryGetValue(now.Id, out Shown was)) shown.Add(now.Id, was = new Shown { Thing = LootThing.Make(Models[(int)now.What], now.Id, now.What), Plays = now.Plays });
+        if (!shown.TryGetValue(now.Id, out Shown was)) shown.Add(now.Id, was = new Shown { Thing = LootThing.Make(Models[(int)now.What], now.Id, now.What), Plays = now.Plays, Stirs = now.Stirs, HasBitten = now.HasBitten });
         if (now.Plays != was.Plays) (was.Plays, was.PlaysUntil) = (now.Plays, Time.time + Quirks.Calls[now.What].Lasts);
         if (now.What == Good.Egg) was.Thing.Grow(now.Extra);
         if (now.IsCarried) Carry(now, was, delta);
         else Lie(now, was, delta);
-        (was.Body, was.At) = (now.Body, now.At);
+        if (LifeRules.Of(now.What) != LifeKind.None) Live(now, was, delta);
+        (was.Body, was.Slot, was.At) = (now.Body, now.Slot, now.At);
         if (Time.time < was.PlaysUntil && (now.IsCarried ? IsSeen(now.Body) : House.Now.IsPlaced(now.At.Room)))
             Mixer.Here.Keep(Quirks.Calls[now.What].Sound, now.IsCarried ? Crew.Now.Bodies[now.Body].transform : was.Thing.transform, Quirks.Calls[now.What].Loud);
+    }
+
+    void Live(BagThing now, Shown was, float delta)
+    {
+        LootThing thing = was.Thing;
+        bool isAwake = now.IsCarried && thing.gameObject.activeSelf;
+        if (now.Stirs != was.Stirs) (was.Stirs, was.StirredAt) = (now.Stirs, Time.time);
+        if (now.HasBitten && !was.HasBitten)
+        {
+            was.StirredAt = float.NegativeInfinity;
+            if (was.Body >= 0 && IsSeen(was.Body)) Mixer.Here.Play("Loot bites", thing.transform.position, 0.8f);
+        }
+        was.HasBitten = now.HasBitten;
+        if (!isAwake) return;
+        LifeKind kind = LifeRules.Of(now.What);
+        Living life = LifeRules.Of(kind);
+        float since = Time.time - was.StirredAt;
+        bool willBite = LifeRules.WillBite(now), isStirring = !willBite && since < life.Lasts;
+        float stirs = isStirring ? Mathf.Sin(Mathf.PI * since / life.Lasts) : 0f;
+        if (willBite) thing.Shake(Mathf.Clamp01(since / LifeRules.BitesAfter));
+        else if (kind is LifeKind.Trembles or LifeKind.Bites) thing.Shake(stirs);
+        if (isStirring) Mixer.Here.Keep(life.Sound, Crew.Now.Bodies[now.Body].transform, life.Loud);
     }
 
     void Carry(BagThing now, Shown was, float delta)
@@ -546,13 +702,18 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
             if (IsSeen(now.Body) && was.Body == -1) Mixer.Here.Play("Key picked up", thing.transform.position, 0.5f);
             thing.transform.SetParent(null, true);
             thing.Forget();
+            if (thing.Body != null) thing.Body.Lie(false);
             thing.Show(false, true);
+        }
+        if (was.Body != now.Body || was.Slot != now.Slot)
+        {
+            if (was.Body == now.Body && BagRules.Sack == Mathf.Max(was.Slot, now.Slot) && IsSeen(now.Body)) Mixer.Here.Play("Bag rustles", Crew.Now.Bodies[now.Body].Eye.position, 0.7f);
             if (now.Slot == BagRules.Arms) embraces[now.Body].Begin(Crew.Now.Bodies[now.Body]);
         }
         bool isWorn = now.What == Good.Goggles && Tools.Now.IsWearing(now.Body), isHeld = IsSeen(now.Body) && (isWorn ? now.Body != Me : rules.Held(now.Body)?.Id == now.Id && !Hunter.Now.IsHidden(now.Body));
         if (thing.gameObject.activeSelf != isHeld) thing.gameObject.SetActive(isHeld);
         if (!isHeld) return;
-        Mark(was, now.Body == Me || now.Other == Me ? -1 : Crew.Now.At(now.Body).Room);
+        Mark(was, now.Body == Me || now.Other == Me ? -1 : House.Now.DrawnIn(Crew.Now.At(now.Body)));
         thing.transform.localScale = Vector3.one;
         if (isWorn) Seen.Wear(bodies[now.Body].Gait.Walker, bodies[now.Body].Gait.Face, thing.transform);
         else Hold(now, thing, delta);
@@ -572,10 +733,12 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         Room room = House.Now.Rooms[now.At.Room];
         bool isMoved = was.Body != now.Body || was.At.Room != now.At.Room || was.At.At != now.At.At, isSwitched = was.IsRoomSeen != room.IsShown;
         if (isMoved) was.In = StashOf(now);
+        // The circle itself says what can be done there, and RitualScene has a body of its own.
+        bool isInCircle = Goods.IsBody(now.What) && Ritual.Now.Has(now), isAway = isInCircle && Ritual.Now.IsPlaying;
         Stash stash = was.In;
-        float opened = stash == null ? 0f : stash.Opened;
-        if (!isMoved && !isSwitched && was.HasLanded && was.Opened == opened) return;
-        (was.IsRoomSeen, was.Opened) = (room.IsShown, opened);
+        float opened = stash == null ? 0f : stash.Opened, lift = Ritual.Now.Platform.LiftAt(now.At);
+        if (!isMoved && !isSwitched && was.HasLanded && was.Opened == opened && was.IsInCircle == isInCircle && was.IsAway == isAway && was.Lift == lift) return;
+        (was.IsRoomSeen, was.Opened, was.IsInCircle, was.IsAway, was.Lift) = (room.IsShown, opened, isInCircle, isAway, lift);
         // The room has switched on or off everything in it.
         if (isSwitched) thing.Forget();
         if (isMoved)
@@ -584,6 +747,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
             thing.gameObject.SetActive(true);
             thing.transform.SetParent(room.transform, true);
             thing.Forget();
+            if (thing.Body != null) thing.Body.Lie(true);
             thing.transform.localScale = Vector3.one;
             Mark(was, now.At.Room);
             thing.transform.localRotation = Quaternion.Euler(0f, now.At.Turn, 0f);
@@ -599,12 +763,12 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
         }
         else
         {
-            thing.transform.localPosition = now.At.At;
+            thing.transform.localPosition = now.At.At + Vector3.up * lift;
             if (stash != null) thing.transform.position += stash.Moved;
             if (!was.HasLanded && House.Now.IsPlaced(now.At.Room)) Mixer.Here.Play(now.HasFallen ? FallOf(now.What) : "Shoe pat", thing.transform.position, now.HasFallen ? 1f : 0.5f).minDistance = now.HasFallen ? 4f : 2f;
             was.HasLanded = true;
         }
-        thing.Show(true, room.IsShown && (stash == null || !stash.IsDark));
+        thing.Show(!isInCircle, room.IsShown && !isAway && (stash == null || !stash.IsDark));
     }
 
     static string FallOf(Good what)
@@ -641,7 +805,14 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
             gait.Carry(thing.transform);
             return;
         }
-        Quaternion heading = Quaternion.Euler(0f, who.transform.eulerAngles.y, 0f), swing = now.What == Good.Broom ? Tools.Now.SwingOf(now.Body) : Quaternion.identity;
+        Quaternion heading = Quaternion.Euler(0f, who.transform.eulerAngles.y, 0f);
+        if (thing.Body != null)
+        {
+            if (now.Body == Me) thing.Body.HangOwn(gait.Walker, heading, who.Eye.position);
+            else thing.Body.Hang(gait.Walker, heading);
+            return;
+        }
+        Quaternion swing = now.What == Good.Broom ? Tools.Now.SwingOf(now.Body) : Quaternion.identity;
         if (now.Body == Me) Grips.Hold(gait.Walker, thing.transform, now.What, who.Eye.position - who.transform.rotation * who.Sway * 0.5f, lag.Follow(who, delta), swing);
         else Grips.Carry(gait.Walker, thing.transform, now.What, who.Physique.Radius, who.State.Up, heading, swing);
     }
@@ -664,7 +835,7 @@ public class Bags : Post<BagsState, BagsAsk>, IKept
     void LayAll()
     {
         RoomSpot at = Crew.Now.At(Me);
-        for (int good = 1; good < Goods.Count; good++) if (Models[good] != null) rules.Lay((Good)good, new RoomSpot(at.Room, at.At + new Vector3((good - 1) % 6 * 0.7f - 1.75f, 0f, (good - 1) / 6 * 0.7f + 0.8f)));
+        for (int good = 1; good < Goods.Count; good++) if (Models[good] != null && !Goods.IsBody((Good)good)) rules.Lay((Good)good, new RoomSpot(at.Room, at.At + new Vector3((good - 1) % 6 * 0.7f - 1.75f, 0f, (good - 1) / 6 * 0.7f + 0.8f)));
         Changed();
     }
 }

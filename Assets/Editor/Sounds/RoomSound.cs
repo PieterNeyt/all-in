@@ -545,16 +545,14 @@ public static class RoomSound
         return sound;
     }
 
+    // Recordings (all CC0, see Recorded/LICENCES.md): the hinges, then two doors at once, or it is a door of a flat.
     static float[] DoorShuts()
     {
         float[] sound = Empty(3f);
-        Rub(sound, 0f, 0.6f, Hinge, t => (Mathf.Lerp(20f, 62f, t), 0.7f * Mathf.Clamp01(t * 6f) * Mathf.Clamp01((1f - t) * 8f)), 0.66f, 0.4f);
-        Thud(sound, DoorShutsAt, 61f, 9f, 1f);
-        Thud(sound, DoorShutsAt + 0.035f, 83f, 14f, 0.45f);
-        Burst(sound, DoorShutsAt, 1200f, 0.9f, 75f, 0.5f);
-        Iron(sound, DoorShutsAt + 0.05f, 390f, 17f, 0.3f);
-        for (int k = 0; k < 4; k++) Iron(sound, DoorShutsAt + 0.14f + 0.07f * k, R(560f, 700f), 34f, 0.12f * Mathf.Exp(-k * 0.5f));
-        Burst(sound, DoorShutsAt + 0.02f, 120f, 0.7f, 4f, 0.25f);
+        TurnSound.Lay(sound, 0f, TurnSound.Read("Door creaks"), 0f, DoorShutsAt, _ => 0.6f, t => 0.12f * Hump(t));
+        TurnSound.Lay(sound, DoorShutsAt - 0.02f, TurnSound.Read("Door closes 1"), 0.165f, 0.6f, _ => 0.75f, _ => 1f);
+        TurnSound.Lay(sound, DoorShutsAt - 0.01f, TurnSound.Read("Door closes 2"), 0.125f, 1f, _ => 0.6f, _ => 0.8f);
+        Burst(sound, DoorShutsAt, 70f, 0.6f, 12f, 0.9f);
         return sound;
     }
 
@@ -628,7 +626,7 @@ public static class RoomSound
 
     // ---- The chain ----
 
-    static void Link(float[] sound, float at, float size) => Iron(sound, at, R(1600f, 2700f), R(36f, 58f), size);
+    public static void Link(float[] sound, float at, float size) => Iron(sound, at, R(1600f, 2700f), R(36f, 58f), size);
 
     // Three times the links run through, then it is tight, and then he pulls once more to be sure.
     static float[] ChainTied()
@@ -667,7 +665,7 @@ public static class RoomSound
         return sound;
     }
 
-    static void Tight(float[] sound, float at, float size)
+    public static void Tight(float[] sound, float at, float size)
     {
         float pitch = R(0.94f, 1.06f);
         Iron(sound, at, 1040f * pitch, 14f, 0.7f * size);

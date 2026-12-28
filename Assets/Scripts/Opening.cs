@@ -29,6 +29,8 @@ public class Opening : MonoBehaviour
     public GameObject Hall;
     public UnityEngine.Rendering.Volume Look;
     public float LampLight;
+    public Light PeopleLight;
+    public float PeopleBright = 4.2f;
     public Text Words, Title;
     public Image Box, Black;
     public CanvasGroup Review;
@@ -72,6 +74,7 @@ public class Opening : MonoBehaviour
         // The lamps at the door lose their courage for a second.
         bool isFailing = at > Plan.LightsFail && at < Plan.LightsFail + 1.3f;
         foreach (Light lamp in Lamps) lamp.intensity = LampLight * (isFailing ? Mathf.PerlinNoise(at * 14f, 3f) > 0.52f ? 0.9f : 0.06f : 0.92f + 0.16f * Mathf.PerlinNoise(at * 5f, 1f));
+        PeopleLight.intensity = PeopleBright * (isFailing && Mathf.PerlinNoise(at * 14f, 3f) <= 0.52f ? 0.2f : 1f);
         for (int i = 0; i < Candles.Length; i++)
         {
             // A draught: all of them duck together with the lamps, each in its own way.

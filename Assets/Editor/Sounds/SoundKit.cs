@@ -37,10 +37,20 @@ public static class SoundKit
             for (int i = 1; i <= 4; i++) Short($"{name} {i}", peak, make);
         }
 
+        // Things that come one after another: each as loud as the next, by its loudest twentieth of a second.
+        public void Even(string name, int count, float loud, Func<int, Track> make)
+        {
+            for (int i = 1; i <= count; i++)
+            {
+                int number = i;
+                Make($"{name} {i}", AudioClipLoadType.DecompressOnLoad, () => make(number), track => loud / Loudest(track));
+            }
+        }
+
         void Make(string name, AudioClipLoadType loadType, Func<Track> make, Func<Track, float> size)
         {
             string path = $"Assets/Sounds/{name}.wav";
-            if (File.Exists(path) && !again.Any(a => a == "all" || a == name || a == name.TrimEnd(' ', '1', '2', '3', '4')))
+            if (File.Exists(path) && !again.Any(a => a == "all" || a == name || a == Mixer.Group(name)))
             {
                 kept++;
                 return;
@@ -67,6 +77,18 @@ public static class SoundKit
     }
 
     static float Peak(Track track) => Mathf.Max(track.Left.Max(Mathf.Abs), track.Right.Max(Mathf.Abs));
+    static float Loudest(Track track)
+    {
+        float most = 0f;
+        for (int at = 0; at + Rate / 20 <= track.Length; at += Rate / 200)
+        {
+            float sum = 0f;
+            for (int i = at; i < at + Rate / 20; i++) sum += track.Left[i] * track.Left[i] + track.Right[i] * track.Right[i];
+            most = Mathf.Max(most, sum);
+        }
+        return Mathf.Sqrt(most / (Rate / 10));
+    }
+
     static float Average(Track track) => Mathf.Sqrt((track.Left.Average(x => x * x) + track.Right.Average(x => x * x)) * 0.5f);
 
     static void Scale(Track track, float size)

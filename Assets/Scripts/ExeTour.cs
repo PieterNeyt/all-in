@@ -83,10 +83,8 @@ public class ExeTour : MonoBehaviour
         yield return Until("the other one", () => NetPlayer.Everybody.Count == 2);
         // The lobby has to hear of the network first.
         yield return new WaitForSecondsRealtime(1f);
-        if (role == "guest") NetPlayer.Mine.IsReady = true;
-        else
+        if (role == "host")
         {
-            yield return Until("the guest to be ready", () => NetPlayer.Everybody.TrueForAll(p => p == NetPlayer.Mine || p.IsReady));
             Chapters.Choose(0);
             NetWorld.Now.StartRpc();
         }

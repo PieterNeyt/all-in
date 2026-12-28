@@ -52,7 +52,9 @@ public static class ClockRoom
     const float StairStart = -63f, StairEnd = -25f, PlatformEnd = 10f, StairIn = 5.95f, StairOut = 6.75f, StepHigh = 0.2f, Platform = Steps * StepHigh;
     const float LeverAngle = -4f, LeverHigh = Platform + 1.78f;
 
-    static readonly float[] Sides = { -1f, 1f }, Doors = { 90f, 180f, 270f }, Pillars = { 67.5f, 112.5f, 157.5f, 202.5f, 247.5f, 292.5f }, WallLamps = { 148f, 212f }, Weights = { 48f, 55f, 62f };
+    static readonly float[] Sides = { -1f, 1f }, Doors = { 90f, 180f, 270f }, Pillars = { 67.5f, 112.5f, 157.5f, 202.5f, 247.5f, 292.5f }, WallLamps = { 148f, 212f, 32f }, Weights = { 48f, 55f, 62f };
+    // Where something as high as a man stands against the wall: no small clock behind it.
+    static readonly float[] Tall = { 17f, 48f, 59f, 151f, 218.5f, 239f };
     static readonly float DoorAngle = Mathf.Asin(FlatHalf / Radius) / Mathf.Deg2Rad;
 
     static readonly Paint Stone = Paint.Of("#4d464a", 0.18f).With(Pattern.Stone, "#322c30", 0.55f), Pale = Paint.Of("#62585a", 0.18f).With(Pattern.Stone, "#433b3d", 0.55f), Joint = Paint.Of("#1b181b", 0.1f), Ashlar = Paint.Of("#494248", 0.16f).With(Pattern.Masonry, "#201c21", 0.72f), Cells = Paint.Of("#3b353b", 0.16f).With(Pattern.Masonry, "#1b181d", 0.9f), Flag = Paint.Of("#474045", 0.3f).With(Pattern.Stone, "#2e292d", 0.55f),
@@ -81,6 +83,7 @@ public static class ClockRoom
             new RoomPlan.Lamp("Dial light", "#ffcf8c", V(0f, DialHigh, 6.55f), 20f, 130f, true),
             new RoomPlan.Lamp("Wall lamp 1", "#ff9a52", On(WallLamps[0], 6.45f, 2.75f), 7f, 7f),
             new RoomPlan.Lamp("Wall lamp 2", "#ff9a52", On(WallLamps[1], 6.45f, 2.75f), 7f, 7f),
+            new RoomPlan.Lamp("Wall lamp 3", "#ff9a52", On(WallLamps[2], 6.45f, 2.75f), 7f, 7f),
             new RoomPlan.Lamp("Fill", "#a06a48", V(0f, 5.5f, 0f), 16f, 8f),
         },
         Spots = new[]
@@ -98,11 +101,55 @@ public static class ClockRoom
         {
             new RoomPlan.Spot("Wall lamp", On(WallLamps[0], Radius - 0.1f, 2.6f), WallLamps[0] + 180f),
             new RoomPlan.Spot("Wall lamp", On(WallLamps[1], Radius - 0.1f, 2.6f), WallLamps[1] + 180f),
+            new RoomPlan.Spot("Wall lamp", On(WallLamps[2], Radius - 0.1f, 2.6f), WallLamps[2] + 180f),
             new RoomPlan.Spot("Cobweb wide", On(62f, 6.7f, 9.4f), 242f),
             new RoomPlan.Spot("Cobweb strands", On(112.5f, 6.4f, 10.6f)),
             new RoomPlan.Spot("Cobweb strands", On(247.5f, 6.4f, 10.6f), 70f),
         },
-    };
+    }.With(Pieces().ToArray());
+
+    static IEnumerable<RoomPlan.Piece> Pieces()
+    {
+        const float back = Radius - 0.18f;
+        RoomPlan.Piece Wall(float angle, System.Func<Vector3, float, RoomPlan.Piece> piece) => piece(On(angle, back, 0f), angle + 180f);
+        RoomPlan.Piece Open(int number, Size most, Vector3 at, float turn) => new RoomPlan.Piece { Loots = new[] { new RoomPlan.Loot(number, StashKind.Open, most, at, turn) } };
+
+        yield return Wall(2f, (at, turn) => Hideouts.SideTable(1, 2, at, turn));
+        yield return Wall(17f, Hideouts.Cupboard);
+        yield return Wall(27f, (at, turn) => Hideouts.LowCabinet(3, at, turn));
+        yield return Hideouts.Box(4, On(27f, back - 0.24f, 0.72f), 207f);
+        yield return Wall(37f, (at, turn) => Hideouts.Console(5, 6, at, turn));
+        yield return Wall(48f, Hideouts.Curtain);
+        yield return Wall(59f, (at, turn) => Hideouts.ShowCase(7, at, turn));
+
+        yield return Wall(119.5f, (at, turn) => Hideouts.Chest(8, at, turn));
+        yield return Wall(130.5f, Hideouts.StoneBench);
+        yield return Wall(142f, (at, turn) => Hideouts.SideTable(9, 10, at, turn));
+        yield return Wall(151f, (at, turn) => Hideouts.ShowCase(11, at, turn));
+
+        yield return Wall(208.5f, (at, turn) => Hideouts.LowCabinet(12, at, turn));
+        yield return Hideouts.Box(13, On(208.5f, back - 0.24f, 0.72f), 28.5f);
+        yield return Wall(218.5f, Hideouts.Cupboard);
+        yield return Wall(228f, (at, turn) => Hideouts.Console(14, 15, at, turn));
+        yield return Wall(239f, Hideouts.Curtain);
+
+        // Loose on the floor, next to where the pendulum comes.
+        yield return Hideouts.Column(16, On(36f, 4.4f, 0f), 216f);
+        yield return Hideouts.Column(17, On(214f, 4.1f, 0f), 34f);
+        yield return Hideouts.Plinth(18, On(325f, 4.1f, 0f), 145f);
+        yield return Hideouts.Plinth(19, On(140f, 4.1f, 0f), 320f);
+        yield return Hideouts.FallenChair(20, On(306f, 4.7f, 0f), 100f);
+        yield return Hideouts.Mat(21, V(0f, 0f, -5.7f), 0f);
+        yield return Hideouts.Mat(22, On(-14f, 5.2f, 0f), 166f);
+        yield return Hideouts.Hatch(23, V(0.9f, 0f, -3.4f), 0f);
+        yield return Hideouts.Hatch(24, V(0.9f, 0f, 4.9f), 180f);
+        yield return Open(25, Size.Medium, On(4f, 6.4f, Platform + 0.013f), 190f);
+        yield return Open(26, Size.Small, On(-15f, 6.4f, Platform + 0.013f), 150f);
+        yield return Open(27, Size.Large, V(3.1f, 0.003f, -1.7f), 330f);
+        yield return Open(28, Size.Medium, V(-3f, 0.003f, 1.7f), 140f);
+        yield return Open(29, Size.Small, On(72f, 5.6f, 0.003f), 240f);
+        yield return Open(30, Size.Medium, On(250f, 5.7f, 0.003f), 80f);
+    }
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
     static Vector2 H(float x, float y) => new Vector2(x, y);
@@ -777,7 +824,7 @@ public static class ClockRoom
             int kind = clocks.Count % 3;
             float angle = R(24f, 256f), size = kind == 0 ? R(0.13f, 0.2f) : kind == 1 ? R(0.15f, 0.19f) : R(0.24f, 0.33f), y = R(1.25f, 3.75f);
             // A degree along the wall is 12 cm.
-            if (Doors.Any(d => IsNear(d, angle, DoorAngle + 3f)) || Pillars.Any(p => IsNear(p, angle, 2.2f + size * 9f)) || y > 1.7f && WallLamps.Any(l => IsNear(l, angle, 3.7f + size * 8f))) continue;
+            if (Doors.Any(d => IsNear(d, angle, DoorAngle + 3f)) || Pillars.Any(p => IsNear(p, angle, 2.2f + size * 9f)) || y < 2.8f && Tall.Any(t => IsNear(t, angle, 6f + size * 9f)) || y > 1.7f && WallLamps.Any(l => IsNear(l, angle, 3.7f + size * 8f))) continue;
             Vector3 at = On(angle, Radius - 0.09f, y);
             if (clocks.Any(c => (c.At - at).magnitude < (c.Size + size) * 1.25f + (kind == 1 || c.Kind == 1 ? 0.2f : 0.03f))) continue;
             // The first one is right: twenty to twelve, as on the great dial.

@@ -17,13 +17,12 @@ public static class HudRules
     // How far from the bottom the lines about the hands begin: above the slots, and above the highest subtitle.
     public static float RowsFrom(float lift, int subtitleFont) => Math.Max(lift + Tall, SubtitleLines * subtitleFont * 1.2f + 56f) + Gap;
 
-    const float BelowThing = 46f, BelowDot = 44f;
+    const float PromptRests = 26f;
 
-    // Where the line about a thing goes, from the middle of the screen: just below it, always below the dot, above the highest subtitle and beside the slots.
-    public static Vector2 PromptAt(Vector2 thing, float wide, float high, float aspect, int subtitleFont)
+    // Where the line about what can be done goes, from the middle of the screen: at the bottom, so that it never hides what happens. Beside the slots, and above the subtitles while somebody speaks.
+    public static Vector2 PromptAt(float wide, float high, float aspect, int subtitleFont, bool isSpeech)
     {
-        float side = Math.Max(0f, High * aspect / 2f - Wide - 2f * Margin - wide / 2f), lowest = -High / 2f + SubtitleLines * subtitleFont * 1.2f + 56f + Gap + high / 2f;
-        return new Vector2(Math.Clamp(thing.x, -side, side), Math.Clamp(thing.y - BelowThing, lowest, -BelowDot));
+        float from = isSpeech ? SubtitleLines * subtitleFont * 1.2f + 56f + Gap : PromptRests;
+        return new Vector2(Math.Min(0f, High * aspect / 2f - Wide - 2f * Margin - wide / 2f), -High / 2f + from + high / 2f);
     }
-
 }

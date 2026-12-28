@@ -3,10 +3,11 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
-// Plays the opening film while the hall loads behind it.
+// Plays the opening film while the castle loads behind it.
 public class Intro : MonoBehaviour
 {
-    // The film ends with doors that fall shut; the hall has that sound itself.
+    public const string Scene = "Start";
+    // Just before the doors are shut: there the eyes close, and open in bed.
     const float HoldTime = 1f, FadeTime = 0.25f, HintTime = 5f, LastPicture = Plan.DoorsShut - 0.35f;
 
     public VideoPlayer Film;
@@ -53,7 +54,7 @@ public class Intro : MonoBehaviour
             while (Film.frame < 10 && !isOver) yield return null;
         }
 
-        Session.Prepare("Hall");
+        Session.Prepare(NightSave.Scene);
         while (!isOver && Film.time < LastPicture) yield return null;
         isOver = true;
         SkipHint.enabled = SkipBar.enabled = false;
@@ -62,11 +63,13 @@ public class Intro : MonoBehaviour
             Film.SetDirectAudioVolume(0, (1f - t) * Settings.Loudness);
             yield return null;
         }
-        // The last picture stays until the hall is there.
+        // The last picture stays until the castle is there.
         Film.Pause();
-        if (Session.Decides) Session.Go("Hall");
+        if (Session.Decides) Session.Go(NightSave.Scene);
         else (SkipHint.enabled, SkipHint.text, SkipHint.color) = (true, "Your friend is still watching", Color.white);
     }
+
+    public void Skip() => isOver = true;
 
     void Update()
     {
@@ -79,6 +82,6 @@ public class Intro : MonoBehaviour
         Color color = SkipHint.color;
         color.a = Mathf.Clamp01(hintLeft);
         SkipHint.color = color;
-        if (held >= HoldTime) isOver = true;
+        if (held >= HoldTime) Skip();
     }
 }

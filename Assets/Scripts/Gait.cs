@@ -499,7 +499,11 @@ public class Gait : MonoBehaviour
                 continue;
             }
 
-            if (CaseHigh > 0f) limb.End.rotation = transform.rotation * Quaternion.Euler(-swing[0] * 12f, 0f, 0f);
+            if (CaseHigh > 0f)
+            {
+                caseTurn = transform.rotation * Quaternion.Euler(-swing[0] * 12f, 0f, 0f);
+                Walker.Has(0, place + caseTurn * Walker.GripOf(0), caseTurn, true);
+            }
             else limb.End.localRotation = openHand;
 
             void Blend(float much, Vector3 there, Vector3 elbow)
@@ -511,6 +515,9 @@ public class Gait : MonoBehaviour
             }
         }
     }
+
+    // How the case would hang by itself.
+    Quaternion caseTurn = Quaternion.identity;
 
     // The weight keeps the arm straight: it only sways a little. Crouching bends the arm, because a case does not go through the floor.
     Vector3 Hang()
@@ -525,7 +532,7 @@ public class Gait : MonoBehaviour
     // Hangs the case in the hand, wherever that is by now. For whoever owns the case, after this has been shown.
     public void Carry(Transform item)
     {
-        Quaternion turn = Walker.Arms[0].End.rotation;
+        Quaternion turn = Walker.Gives(0, caseTurn, true) * caseTurn;
         item.SetPositionAndRotation(Walker.Arms[0].End.TransformPoint(Grip) - turn * Vector3.up * CaseHigh, turn * Quaternion.Euler(0f, 90f, 0f));
     }
 

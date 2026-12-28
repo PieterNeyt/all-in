@@ -11,6 +11,12 @@ public enum Good : byte
     Egg, Mask, Heart, Coffin,
     // Of Gerald, two at a time.
     Rope, Bell,
+    // What belongs to Gerald himself, in the order of ShopState.Parts.
+    Brain, Leg, GeraldHeart, Behind,
+    // Whoever died, in the order of Speaker.
+    DriverBody, NerdBody, TouristBody, BroBody,
+    // Of Gerald: three things for the kettle in the witch room. And what is brewed of it.
+    SoulWick, Brew,
 }
 
 public enum Size : byte { Small, Medium, Large }
@@ -27,6 +33,11 @@ public readonly struct Goods
     public static bool IsLoot(Good good) => good >= Good.Cutlery && good <= Good.Bust || IsOdd(good);
     // One of a kind in a room.
     public static bool IsOdd(Good good) => good >= Good.Egg && good <= Good.Coffin;
+    public static bool IsPart(Good good) => good >= Good.Brain && good <= Good.Behind;
+    public static bool IsBody(Good good) => good >= Good.DriverBody && good <= Good.BroBody;
+    public static Good BodyOf(int body) => Good.DriverBody + (byte)body;
+    // Whose body this is.
+    public static int Whose(Good good) => good - Good.DriverBody;
     // One for you and one for a friend.
     public static bool IsPair(Good good) => good == Good.Rope || good == Good.Bell;
     public static bool IsRare(Good good) => IsLoot(good) && Of(good).Coins >= 15;
@@ -62,12 +73,22 @@ public readonly struct Goods
         new Goods("Broom", Size.Small, 1f, 10),
         new Goods("Spell", Size.Small, 0.1f, 30),
         new Goods("Welder", Size.Small, 2f, 70),
-        new Goods("Crowbar", Size.Small, 2f, 120),
+        new Goods("Crowbar", Size.Small, 2f, 80),
         new Goods("Warm egg", Size.Medium, 1.5f, 10),
         new Goods("Mask on a stick", Size.Medium, 0.8f, 15),
         new Goods("Heart of the host", Size.Medium, 1.5f, 45),
         new Goods("Small coffin", Size.Large, 24f, 50),
         new Goods("Rope", Size.Small, 1f, 15),
         new Goods("Bell", Size.Small, 0.4f, 12),
+        new Goods("Gerald brain", Size.Large, 12f, 0),
+        new Goods("Gerald leg", Size.Large, 14f, 0),
+        new Goods("Gerald heart", Size.Large, 10f, 0),
+        new Goods("Gerald behind", Size.Large, 20f, 0),
+        new Goods("Body of the Driver", Size.Medium, 6f, 0),
+        new Goods("Body of the Nerd", Size.Medium, 6f, 0),
+        new Goods("Body of the Tourist", Size.Medium, 6f, 0),
+        new Goods("Body of the Bro", Size.Medium, 6f, 0),
+        new Goods("Soul wick", Size.Small, 0.6f, 15),
+        new Goods("Brew", Size.Small, 0.8f, 0),
     };
 }

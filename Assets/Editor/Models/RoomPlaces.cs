@@ -37,8 +37,8 @@ public static class RoomPlaces
             }
             place.Leaf = Nearest(root, hide.Leaf, hide.At + Vector3.up);
             Hold(place.Leaf, place);
-            // At the slit, a hand behind the leaf.
-            place.Eye = Place(at, "Eye", new Vector3(0f, Hideouts.SlitMiddle, Hideouts.SlitBefore), 0f);
+            // So far behind the leaf that the camera cuts nothing out of it, whichever way the neck turns.
+            place.Eye = Place(at, "Eye", new Vector3(0f, Hideouts.SlitMiddle, at.InverseTransformPoint(place.Leaf.position).z - Hideouts.EyeBehind), 0f);
         }
         foreach (RoomPlan.Loud loud in plan.Louds)
         {

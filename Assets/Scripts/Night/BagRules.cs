@@ -7,7 +7,7 @@ public class BagThing
 {
     public int Id;
     public Good What;
-    // Who has it, or -1. The slot is one of the three, or both Arms.
+    // Who has it, or -1. The slot is one of his own, or both Arms, or the Sack on his back.
     public int Body = -1, Slot;
     // Who has the other end of something that takes two, or waits there for a second one. Or -1.
     public int Other = -1;
@@ -20,6 +20,12 @@ public class BagThing
     public bool HasFallen;
     // Only goes up: how often the music box began by itself.
     public int Plays;
+    // Only goes up: how often it moved in a hand, see LifeRules.
+    public int Stirs;
+    // Rare things bite once.
+    public bool HasBitten;
+    // Of a horn how often it was blown, of goggles the seconds of battery that are gone tonight. Every one its own.
+    public float Used;
 
     public bool IsCarried => Body >= 0;
 }
@@ -42,8 +48,9 @@ public class BagsState
 // What four people can do with their things. No scene and no network, so it can be tried without Unity.
 public class BagRules
 {
-    public const int Slots = CarryRules.Slots, Arms = Slots;
-    public const float Light = 2f, Medium = 8f, MediumSlows = 0.15f, HeavySlows = 0.35f, PieceSlows = 0.05f;
+    // The nerd has one more, see SkillRules.
+    public const int Most = CarryRules.Slots + 1, Arms = Most, Sack = Most + 1;
+    public const float Light = 2f, Medium = 8f, MediumSlows = 0.15f, HeavySlows = 0.35f, StrongSlows = 0.15f, PieceSlows = 0.05f;
 
     public BagsState Now;
 
@@ -58,6 +65,8 @@ public class BagRules
         foreach (BagThing thing in Now.Things) if (thing.Body == body && thing.Slot == slot || slot == Arms && thing.IsCarried && thing.Other == body) return thing;
         return null;
     }
+    public static int SlotsOf(int body) => SkillRules.HasCase(body) ? Most : CarryRules.Slots;
+    public bool HasFullSack(int body) => In(body, Sack) != null;
     public bool IsLaden(int body) => In(body, Arms) != null;
     public BagThing Held(int body) => In(body, Arms) ?? In(body, Now.Chosen[body]);
 
@@ -65,7 +74,7 @@ public class BagRules
     int Free(int body)
     {
         if (In(body, Now.Chosen[body]) == null) return Now.Chosen[body];
-        for (int slot = 0; slot < Slots; slot++) if (In(body, slot) == null) return slot;
+        for (int slot = 0; slot < SlotsOf(body); slot++) if (In(body, slot) == null) return slot;
         return -1;
     }
 
@@ -106,8 +115,21 @@ public class BagRules
 
     public bool Choose(int body, int slot)
     {
-        if (slot < 0 || slot >= Slots || IsLaden(body)) return false;
+        if (slot < 0 || slot >= SlotsOf(body) || IsLaden(body)) return false;
         Now.Chosen[body] = slot;
+        return true;
+    }
+
+    // Something heavy from the arms into the bag, or out of it again. Not what takes two.
+    public bool Stow(int body)
+    {
+        if (!SkillRules.HasSack(body)) return false;
+        BagThing arms = In(body, Arms), sack = In(body, Sack);
+        if ((arms == null) == (sack == null) || arms != null && arms.What == Good.Coffin) return false;
+        // With his arms full he does not wait at a coffin any more.
+        LetGo(body);
+        if (sack != null) sack.Slot = Arms;
+        else arms.Slot = Sack;
         return true;
     }
 
@@ -182,12 +204,12 @@ public class BagRules
         Now.Seed = seed;
     }
 
-    // The part of the speed that is lost: what is in the hands by its weight, and every medium piece in the slots.
+    // The part of the speed that is lost: what is in the hands by its weight, every medium piece in the slots, and the full bag of the bro.
     public float Slows(int body)
     {
         BagThing held = Held(body);
-        float kilos = held == null ? 0f : Goods.Of(held.What).Kilos, slows = kilos > Medium ? HeavySlows : kilos > Light ? MediumSlows : 0f;
+        float kilos = held == null ? 0f : Goods.Of(held.What).Kilos, slows = kilos > Medium ? (SkillRules.HasSack(body) ? StrongSlows : HeavySlows) : kilos > Light ? MediumSlows : 0f;
         foreach (BagThing thing in Now.Things) if (thing.Body == body && Goods.Of(thing.What).Size == Size.Medium) slows += PieceSlows;
-        return slows;
+        return HasFullSack(body) ? slows + StrongSlows : slows;
     }
 }

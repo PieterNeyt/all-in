@@ -18,12 +18,9 @@ public class ToolsState
 {
     // A bit for every body: whose torch burns, and who looks through goggles.
     public int Lit, Worn;
-    // Seconds of battery that are gone tonight, of all goggles together.
-    public float Used;
     public int Night;
-    // Only go up: how often everybody blew, swung, and was hit; and all horns together.
+    // Only go up: how often everybody blew, swung, and was hit.
     public int[] Blows = new int[Crew.Most], Swings = new int[Crew.Most], Hits = new int[Crew.Most], Breaks = new int[Crew.Most];
-    public int Blown;
     // Only go up: how often a bell was shaken, and he fell over a rope. Ringer is who shook the last one.
     public int Rings, Trips;
     public int Ringer;
@@ -34,7 +31,7 @@ public class ToolsState
 [DefaultExecutionOrder(28)]
 public class Tools : Post<ToolsState, ToolAsk>
 {
-    public const float Beam = 10f, Battery = 90f, HornReach = 8f, Flees = 15f, BroomHeard = 12f, Staggers = 1f, Dazes = 2f, RopeDazes = 5f, BellHeard = 10f;
+    public const float Beam = 10f, Battery = 90f, HornReach = 8f, Flees = 15f, BroomHeard = 12f, Staggers = 1f, Dazes = 2f, HornBlows = 2f, RopeDazes = 5f, BellHeard = 10f;
     const float Again = 0.8f, SwingTime = 0.45f, Wide = 34f, Weak = 10f;
     static float TorchBright = 14f, NightLight = 2.5f;
     // What the goggles make of the picture. An asset, because URP leaves out of a build what no asset uses.
@@ -65,24 +62,21 @@ public class Tools : Post<ToolsState, ToolAsk>
 
     // Also seen by the hunter. Not with both arms full, and not by whoever lies in bed.
     public bool IsLit(int body) => Has(State.Lit, body) && CanUse(body) && Bags.Now.Has(body, Good.Torch);
-    public bool IsWearing(int body) => Has(State.Worn, body) && CanUse(body) && Bags.Now.Has(body, Good.Goggles) && Left > 0f;
-    float Left => Battery * Mathf.Max(1, Pairs) - State.Used;
-    static int Pairs
+    public bool IsWearing(int body) => Has(State.Worn, body) && CanUse(body) && Left(body) > 0f;
+    // The fullest pair he has: seconds, 0 without one.
+    static BagThing PairOf(int body)
     {
-        get
-        {
-            int count = 0;
-            foreach (BagThing thing in Bags.Now.State.Things) if (thing.What == Good.Goggles) count++;
-            return count;
-        }
+        BagThing best = null;
+        foreach (BagThing thing in Bags.Now.State.Things) if (thing.Body == body && thing.What == Good.Goggles && (best == null || thing.Used < best.Used)) best = thing;
+        return best;
     }
+    static float Left(int body) => PairOf(body) is BagThing pair ? Battery - pair.Used : 0f;
 
     static bool Has(int bits, int body) => (bits >> body & 1) != 0;
 
     static bool CanUse(int body)
     {
-        HunterState hunter = Hunter.Now.State;
-        return !Bags.Now.IsLaden(body) && !Night.Now.IsTied(body) && !(hunter.Mood == HunterMood.Drags && hunter.Prey == body);
+        return !Bags.Now.IsLaden(body) && Night.Now.IsLoose(body) && !Hunter.Now.Drags(body);
     }
 
     void Awake()
@@ -130,7 +124,7 @@ public class Tools : Post<ToolsState, ToolAsk>
                 State.Lit = ask.IsOn ? State.Lit | 1 << body : State.Lit & ~(1 << body);
                 break;
             case ToolWhat.Goggles:
-                if (Left <= 0f) return;
+                if (Left(body) <= 0f) return;
                 State.Worn = ask.IsOn ? State.Worn | 1 << body : State.Worn & ~(1 << body);
                 break;
             case ToolWhat.Horn:
@@ -152,9 +146,9 @@ public class Tools : Post<ToolsState, ToolAsk>
     void Blow(int body)
     {
         State.Blows[body]++;
-        // Two times for every horn, whoever has it.
-        if (++State.Blown % 2 == 0) Bags.Now.Spend(body);
+        if (++Bags.Now.Holds(body).Used >= HornBlows) Bags.Now.Spend(body);
         if (Hunter.Now.State.Mood != HunterMood.Away && Stretch.Between(Crew.Now.At(body), Hunter.Now.State.At) <= HornReach) Hunter.Now.Scare(Flees);
+        Minions.Now.Scare(Crew.Now.At(body), HornReach);
     }
 
     // The one in the hand is silent. All others ring, wherever they are.
@@ -200,14 +194,15 @@ public class Tools : Post<ToolsState, ToolAsk>
         RoomSpot at = Crew.Now.At(body);
         State.Swings[body]++;
         Hunter.Now.Noise(at, BroomHeard);
-        if (Hunter.Now.State.Mood != HunterMood.Away && BroomRules.IsHit(at, Hunter.Now.State.At))
+        bool isHim = Hunter.Now.State.Mood != HunterMood.Away && BroomRules.IsHit(at, Hunter.Now.State.At);
+        if (isHim) Hunter.Now.Daze(Dazes);
+        if (Minions.Now.Hit(at) || isHim)
         {
-            Hunter.Now.Daze(Dazes);
             Bags.Now.Spend(body);
             State.Breaks[body]++;
             return;
         }
-        foreach (int other in Crew.Now.Playing) if (other != body && BroomRules.IsHit(at, Crew.Now.At(other)))
+        foreach (int other in Crew.Now.Playing) if (other != body && !Night.Now.IsDead(other) && BroomRules.IsHit(at, Crew.Now.At(other)))
         {
             State.Hits[other]++;
             Bags.Now.Fumble(other);
@@ -218,18 +213,26 @@ public class Tools : Post<ToolsState, ToolAsk>
     {
         if (State.Night != Night.Now.State.Number)
         {
-            (State.Night, State.Used) = (Night.Now.State.Number, 0f);
+            State.Night = Night.Now.State.Number;
+            Bags.Now.Charge();
             Changed();
         }
         Trip();
-        float before = Left;
-        foreach (int body in Crew.Now.Playing) if (IsWearing(body)) State.Used += Time.deltaTime;
-        // The others count along by themselves; empty is empty for everybody.
-        if (before > 0f && Left <= 0f)
+        Drain();
+        // What somebody lost, gave away or used up is off when somebody has it again.
+        int lit = State.Lit, worn = State.Worn;
+        for (int body = 0; body < Crew.Most; body++)
         {
-            State.Worn = 0;
-            Changed();
+            if (!Bags.Now.Has(body, Good.Torch)) State.Lit &= ~(1 << body);
+            if (Left(body) <= 0f) State.Worn &= ~(1 << body);
         }
+        if (lit != State.Lit || worn != State.Worn) Changed();
+    }
+
+    // The others count along by themselves.
+    void Drain()
+    {
+        foreach (int body in Crew.Now.Playing) if (IsWearing(body)) PairOf(body).Used += Time.deltaTime;
     }
 
     // ---- Every computer ----
@@ -238,7 +241,7 @@ public class Tools : Post<ToolsState, ToolAsk>
     {
         base.Update();
         if (Decides) Decide();
-        else foreach (int body in Crew.Now.Playing) if (IsWearing(body)) State.Used += Time.deltaTime;
+        else Drain();
         Press();
         if (State.Hits[Crew.Now.Me] != hits)
         {
@@ -268,7 +271,7 @@ public class Tools : Post<ToolsState, ToolAsk>
         if (isLooking != this.isLooking) Mixer.Here.Play("Goggles whine", eye.position, 0.3f);
         this.isLooking = isLooking;
         // The last seconds it goes on and off.
-        bool isWeak = isLooking && Left < Weak && Mathf.PerlinNoise(Time.time * 7f, 3f) > 0.35f + 0.05f * Left;
+        bool isWeak = isLooking && Left(Crew.Now.Me) < Weak && Mathf.PerlinNoise(Time.time * 7f, 3f) > 0.35f + 0.05f * Left(Crew.Now.Me);
         green.weight = Mathf.MoveTowards(green.weight, isLooking ? 1f : 0f, Time.deltaTime * 6f);
         (eyes.enabled, eyes.intensity) = (isLooking && !isWeak, NightLight);
         eyes.transform.position = eye.position;

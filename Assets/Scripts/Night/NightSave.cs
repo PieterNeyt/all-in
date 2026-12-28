@@ -9,11 +9,12 @@ public static class NightSave
     [Serializable]
     public class Game
     {
-        public int Number, Money, Opened;
+        public int Number, Money, Opened, Dead;
+        public uint GeraldSeed;
         public bool HasTurned;
         public string[] Names, Words;
 
-        public void GiveTo(NightRules rules) => rules.GoOn(Number, Money, Opened | Night.Now.Free);
+        public void GiveTo(NightRules rules) => rules.GoOn(Number, Money, Opened | Night.Now.Free, GeraldSeed, Dead);
     }
 
     // The scene that castle builds.
@@ -33,7 +34,7 @@ public static class NightSave
     public static void Keep(NightState state)
     {
         IKept[] things = Things.ToArray();
-        var game = new Game { Number = state.Number, Money = state.Money, Opened = state.Opened, HasTurned = state.HasTurned, Names = things.Select(t => t.KeptName).ToArray(), Words = things.Select(t => t.Keep()).ToArray() };
+        var game = new Game { Number = state.Number, Money = state.Money, Opened = state.Opened, Dead = state.Dead, GeraldSeed = state.GeraldSeed, HasTurned = state.HasTurned, Names = things.Select(t => t.KeptName).ToArray(), Words = things.Select(t => t.Keep()).ToArray() };
         PlayerPrefs.SetString(Key, JsonUtility.ToJson(game));
         PlayerPrefs.Save();
     }

@@ -18,6 +18,10 @@ public static class Quirks
         [Good.Coffin] = new Call(35f, 90f, 8f, "Coffin knocks", 2.4f, 0.8f),
         // He hears his own heart through every wall.
         [Good.Heart] = new Call(9f, 9f, 60f, "Heart beats", 8f, 0.5f),
+        [Good.Brain] = new Call(7f, 13f, 6f, "Whisper beside", 3f, 0.6f),
+        [Good.Leg] = new Call(6f, 14f, 7f, "Coffin knocks", 2.2f, 0.45f),
+        [Good.GeraldHeart] = new Call(8f, 12f, 6f, "Heart beats", 7f, 0.4f),
+        [Good.Behind] = new Call(8f, 17f, 7f, "Cage rattles", 1.4f, 0.5f),
     };
 
     // The egg: a coin for so many seconds in a warm hand, outside the bedroom.
@@ -28,12 +32,22 @@ public static class Quirks
     // The coffin: how far the first one may go while he waits, and how far the two may be apart.
     public const float Waits = 2.2f, Apart = 2.1f;
 
+    // The brain says after what it has read.
+    static readonly string[] Mutters = { "chapter two, chapter two", "the butler did it", "see page nine", "to be returned before midnight", "the end. The end. No. Go on" };
+
+    // As it is said: his ...
+    public static string PartName(Good part) => part switch { Good.Brain => "brain", Good.Leg => "leg", Good.GeraldHeart => "heart", _ => "behind" };
+
     // Instead of the name alone. Empty: nothing special about it.
     public static string TakeWords(BagThing thing) => thing.What switch
     {
-        Good.Egg => thing.Extra == Broken ? "Take what is left of the egg" : $"Take the egg, worth {BagRules.WorthOf(thing)}. It grows in your hand",
+        Good.Egg => thing.Extra == Broken ? "Take what is left of the egg" : $"Take the egg, {BagRules.WorthOf(thing)} life force in it. It grows in your hand",
         Good.Mask => "Take the mask. It looks at him",
         Good.Heart => "Take his heart. He wants it back",
+        Good.Brain => $"Take the brain in both arms. It mutters: {Mutters[thing.Plays % Mutters.Length]}",
+        Good.Leg => "Take the leg in both arms. It kicks",
+        Good.GeraldHeart => "Take the heart on the dish in both arms",
+        Good.Behind => "Take the behind in both arms, and its box",
         Good.Coffin => thing.Other < 0 ? "Take one end. It needs two" : "Take the other end",
         _ => "",
     };

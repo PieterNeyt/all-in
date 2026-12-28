@@ -19,10 +19,10 @@ public class NightEvents : MonoBehaviour
     {
         NightEvent.Dark => "All lamps are out tonight. He sees less too.",
         NightEvent.Fast => $"The clock runs fast: {Night.Length / 60f / EventRules.FastPace:0} minutes until midnight. There is more to find.",
-        NightEvent.Rich => $"There is twice as much in the {Room}. He starts there.",
+        NightEvent.Rich => $"There is twice as much in the {Room}. He goes there first.",
         NightEvent.Thunder => "A storm. While it thunders he hears nothing.",
         NightEvent.Guest => $"A guest wants the {Lost} back, from the {Room}: {EventRules.Reward} coins.",
-        _ => $"{Night.Length / 60f:0} minutes until midnight. The great clock strikes each minute.",
+        _ => $"{Night.Length / 60f:0} minutes until midnight. He screams at every hour.",
     };
 
     // On the note under the door, and who wrote it.

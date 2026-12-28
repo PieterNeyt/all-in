@@ -14,7 +14,7 @@ public class Door : MonoBehaviour, IUsable
         public bool IsToFront;
     }
 
-    public const float SlamTime = 0.2f;
+    public const float SlamTime = 0.2f, ThrowTime = 0.45f;
     const float Trying = 0.35f, Near = 2.5f, LookEvery = 0.1f, Deep = 1f;
     // Between a body and a leaf that opens and one that shuts, and degrees per second when it was held back.
     const float Close = -0.02f, Free = 0.08f, Returns = 200f, HunterWide = 0.4f;
@@ -58,11 +58,11 @@ public class Door : MonoBehaviour, IUsable
     float pressed;
     int guide = -1;
     Collider[] solids;
-    float swung, alone, untilLook, tried = float.NegativeInfinity;
-    bool isSlammed;
+    float swung, ajar, alone, untilLook, tried = float.NegativeInfinity;
+    bool isSlammed, isThrown;
 
     // Also not a crack: nothing can be seen through it.
-    public bool IsShut => !Now.IsOpen && swung <= 0f && Array.TrueForAll(turned, t => t <= 0f);
+    public bool IsShut => !Now.IsOpen && swung <= 0f && ajar <= 0f && Array.TrueForAll(turned, t => t <= 0f);
     // Where the hunter walks in this room.
     [NonSerialized] public Vector3? Hunter;
     // From 0 for shut to 1 for wide open.
@@ -137,6 +137,9 @@ public class Door : MonoBehaviour, IUsable
     // Only how fast it goes, for a computer that gets told that it shuts.
     public void Hurry() => isSlammed = true;
 
+    // The hunter opened it, and he does not wait for the hinges.
+    public void Throw() => isThrown = Now.IsOpen;
+
     // An open door can be locked as well: then it stays shut as soon as it is shut.
     public void Lock(bool isLocked)
     {
@@ -165,6 +168,7 @@ public class Door : MonoBehaviour, IUsable
         bool isMoving = next.IsOpen != Now.IsOpen;
         Now = next;
         isSlammed &= !next.IsOpen;
+        isThrown &= next.IsOpen;
         (alone, untilLook) = (0f, 0f);
         if (atOnce)
         {
@@ -195,7 +199,7 @@ public class Door : MonoBehaviour, IUsable
         }
         // An old hinge sticks and slips.
         float pace = 0.35f + 1.3f * Mathf.PerlinNoise(Time.time * 3f, transform.position.x);
-        swung = Mathf.MoveTowards(swung, Now.IsOpen ? 1f : 0f, isSlammed ? Time.deltaTime / SlamTime : Time.deltaTime / SwingTime * pace);
+        swung = Mathf.MoveTowards(swung, Now.IsOpen ? 1f : 0f, isSlammed ? Time.deltaTime / SlamTime : isThrown ? Time.deltaTime / ThrowTime : Time.deltaTime / SwingTime * pace);
         bool wasShut = IsShut;
         for (int i = 0; i < Leaves.Length; i++) Turn(i);
         LetWalk();
@@ -246,6 +250,14 @@ public class Door : MonoBehaviour, IUsable
         return false;
     }
 
+    // A crack, in degrees, without being open for anybody.
+    public void Ease(float degrees)
+    {
+        if (degrees > 0f == ajar <= 0f) Say(degrees > 0f ? Creaks[UnityEngine.Random.Range(0, Creaks.Length)] : Thud);
+        ajar = degrees;
+        for (int i = 0; i < Leaves.Length; i++) Hang(i);
+    }
+
     // At once where it belongs.
     void Pose()
     {
@@ -273,7 +285,7 @@ public class Door : MonoBehaviour, IUsable
 
     void Hang(int leaf)
     {
-        float shaking = Mathf.Clamp01(1f - (Time.time - tried) / Trying), open = turned[leaf] + Mathf.Sin(Time.time * 70f) * 0.7f * shaking;
+        float shaking = Mathf.Clamp01(1f - (Time.time - tried) / Trying), open = Mathf.Max(turned[leaf], ajar) + Mathf.Sin(Time.time * 70f) * 0.7f * shaking;
         Leaves[leaf].localRotation = rests[leaf] * Quaternion.Euler(0f, SideOf(leaf) * (Now.IsToFront ? open : -open), 0f);
         // The pins are on the back, so to the front it stays in one piece.
         if (Folds.Length > 0) Folds[leaf].localRotation = Quaternion.Euler(0f, Now.IsToFront ? 0f : SideOf(leaf) * (turned[leaf] + rules[leaf].Fold(turned[leaf])), 0f);

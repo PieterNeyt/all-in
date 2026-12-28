@@ -9,7 +9,16 @@ public class Person
     public Role Role;
     public string Name;
     public float Tall = 1f, Wide = 1f, Arms = 1f, Legs = 1f, Head = 1f, Smile, EyeSize = 1f, LidsOpen = 25f, Nose = 1f;
+    // From 0 to 1: how well he slept. Less sunken eyes and cheeks, calm brows, a glint.
+    public float Rested;
     public Paint Skin, Shirt, Pants, Shoes, Hair;
+
+    public Person But(Action<Person> change)
+    {
+        var other = (Person)MemberwiseClone();
+        change(other);
+        return other;
+    }
 }
 
 // The friends who check in: four walking clichés, sewn together from what was left. Loose limbs on joints, so an arm can go missing or be added.
@@ -20,7 +29,8 @@ public static class People
     static readonly Paint Sole = Paint.Of("#7d7560", 0.12f), Sock = Paint.Of("#8f8a78", 0.05f).Worn(Pattern.Cloth, 0.45f, 3f), Plastic = Paint.Of("#14110f", 0.3f), Nail = Paint.Of("#8a7458", 0.3f), Mud = Paint.Of("#1d1813", 0.05f),
         Thread = Paint.Of("#1b1310", 0.05f), Mend = Paint.Of("#6f6650", 0.05f), Seam = Paint.Of("#0d0807", 0.05f), Gold = Paint.Of("#8a6a2e", 0.45f, 0.8f), Tape = Paint.Of("#8b826c", 0.08f);
 
-    public static readonly Person[] Friends =
+    // As the castle leaves them: the dead and the old guests come from these.
+    public static readonly Person[] Weary =
     {
         new Person
         {
@@ -42,6 +52,15 @@ public static class People
             Role = Role.Bro, Name = "4 The gym bro", Tall = 1.06f, Wide = 1.62f, Arms = 1.75f, Legs = 0.62f, Head = 0.92f, Smile = 0.95f, EyeSize = 0.86f, LidsOpen = 10f, Nose = 1.2f,
             Skin = Paint.Of("#7d5d4b", 0.18f), Shirt = Paint.Of("#4b2a38", 0.08f), Pants = Paint.Of("#1f2027", 0.15f), Shoes = Paint.Of("#54583a", 0.15f), Hair = Paint.Of("#695b43", 0.1f),
         },
+    };
+
+    // As they are played.
+    public static readonly Person[] Friends =
+    {
+        Weary[0].But(p => (p.Rested, p.Smile, p.LidsOpen, p.Skin, p.Shirt, p.Pants) = (1f, 0.48f, 20f, Paint.Of("#86654f", 0.18f), Paint.Of("#a29c84", 0.08f), Paint.Of("#4d4636", 0.08f))),
+        Weary[1].But(p => (p.Rested, p.Smile, p.LidsOpen, p.Skin, p.Shirt) = (1f, 0.7f, 21f, Paint.Of("#a9836d", 0.18f), Paint.Of("#33503f", 0.06f))),
+        Weary[2].But(p => (p.Rested, p.Smile, p.LidsOpen, p.Skin, p.Shirt) = (1f, 0.45f, 27f, Paint.Of("#96705a", 0.18f), Paint.Of("#6e3b2e", 0.08f).With(Pattern.Flowers, "#978860", 13f))),
+        Weary[3].But(p => (p.Rested, p.Smile, p.LidsOpen, p.Skin, p.Shirt) = (1f, 0.95f, 19f, Paint.Of("#936953", 0.18f), Paint.Of("#5c2d46", 0.08f))),
     };
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);

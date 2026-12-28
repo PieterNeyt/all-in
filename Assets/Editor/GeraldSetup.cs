@@ -8,7 +8,6 @@ using UnityEngine.Rendering.Universal;
 // Editor: Gerald at the window of the bedroom, his tools, the locks on the doors and the front door. For whoever builds the scene.
 public static class GeraldSetup
 {
-    const int IgnoreRaycast = 2;
 
     [MenuItem("Hotel/Parts/Gerald models")]
     static void MakeModels() => Debug.Log(Models());
@@ -16,7 +15,7 @@ public static class GeraldSetup
     // Everything he needs in Assets/Models. After this the scene, which points at it.
     public static string Models()
     {
-        GameObject[] made = ShopTools.All().Concat(ShopPairs.All()).Concat(GeraldShop.All(PriceOf)).Concat(GreatLock.All()).ToArray();
+        GameObject[] made = ShopReal.Tools().Concat(KettleModels.All()).Concat(GeraldShop.All(PriceOf)).Concat(GreatLock.All()).Concat(GeraldParts.All()).ToArray();
         return string.Join("\n", made.Select(m => Model.Report(m, 40000)));
     }
 
@@ -62,12 +61,12 @@ public static class GeraldSetup
         return light;
     }
 
-    static Sparks AddSparks(Transform parent, Vector3 place, int count, float speed, float lasts)
+    static Sparks AddSparks(Transform parent, Transform ground, Vector3 place, int count, float speed, float lasts)
     {
         var sparks = new GameObject("Sparks").AddComponent<Sparks>();
         sparks.transform.SetParent(parent, false);
         sparks.transform.localPosition = place;
-        (sparks.One, sparks.Count, sparks.Speed, sparks.Lasts) = (Put("Lock spark", sparks.transform), count, speed, lasts);
+        (sparks.One, sparks.Ground, sparks.Count, sparks.Speed, sparks.Lasts) = (Put("Lock spark", sparks.transform), ground, count, speed, lasts);
         return sparks;
     }
 
@@ -80,9 +79,14 @@ public static class GeraldSetup
         tools.Green = Green();
         tools.Strung = Put("Rope strung", tools.transform);
         tools.Strung.gameObject.SetActive(false);
+        new GameObject("Skills").AddComponent<Skills>().transform.SetParent(crew.transform, false);
         house.gameObject.AddComponent<Locks>();
+        var acts = new GameObject("Lock acts").AddComponent<LockActs>();
+        acts.transform.SetParent(crew.transform, false);
+        (acts.Sparks, acts.Flame) = (AddSparks(acts.transform, acts.transform, Vector3.zero, 44, 2.6f, 0.9f), Put("Lock flame", acts.transform));
         foreach (House.RoomDoor one in house.Doors) AddLock(one.Door.transform, one.Room, one.Port);
         AddGreatDoor(house.Rooms[NightRing.Hall].transform);
+        GrowthSetup.AddPlaces(house);
     }
 
     static VolumeProfile Green()
@@ -117,12 +121,10 @@ public static class GeraldSetup
         Transform root = new GameObject("Gerald").transform;
         root.SetParent(bedroom.transform, false);
         root.SetLocalPositionAndRotation(GeraldShop.InBedroom, Quaternion.Euler(0f, GeraldShop.TurnInBedroom, 0f));
-        Transform he = Put("Gerald at the window", root), stall = Put("Gerald stall", root), night = Put("Gerald night", root), basket = Put("Gerald basket", root);
+        Transform he = Put("Gerald at the window", root), stall = Put("Gerald stall", root), night = Put("Gerald night", root);
         var shop = root.gameObject.AddComponent<Shop>();
-        (shop.Room, shop.Models, shop.Clay) = (bedroom, goods, Model.Clay());
-        (shop.Basket, shop.Rope, shop.Coins, shop.Tin) = (basket, Part(basket, "Rope"), Part(stall, "Money coins"), Part(stall, "Money tin"));
-        (shop.Rest, shop.High, shop.Pulley) = (GeraldShop.BasketRest, GeraldShop.BasketHigh, GeraldShop.Pulley);
-        basket.localPosition = shop.Rest;
+        (shop.Room, shop.Coins, shop.Tin) = (bedroom, Part(stall, "Money coins"), Part(stall, "Money tin"));
+        ShopSetup.Add(shop, goods);
         shop.Wares = GeraldShop.Wares.Select(w =>
         {
             Transform thing = Put(w.name, root);
@@ -136,37 +138,26 @@ public static class GeraldSetup
         Solid(Part(stall, "Plank").gameObject, new Vector3(0.09f, GeraldShop.PlankTop - 0.0125f, 0.25f), new Vector3(1.3f, 0.025f, 0.46f));
         Solid(Part(stall, "Crate").gameObject, new Vector3(-0.1f, GeraldShop.CrateTop / 2f, 0.25f), new Vector3(0.66f, GeraldShop.CrateTop, 0.38f));
         Solid(Part(stall, "Bars").gameObject, new Vector3(0f, 2.2f, 0.03f), new Vector3(0.84f, 2f, 0.04f));
-        // Flat, so that what is let go above it comes to rest in it.
-        Solid(basket.gameObject, new Vector3(0f, 0.03f, 0f), new Vector3(0.4f, 0.04f, 0.4f));
-        basket.gameObject.AddComponent<ShopBasket>();
-        // Nobody stands in the basket or below it. On the layer that rays do not see, so everybody still looks and lays into it.
-        var post = new GameObject("Basket room") { layer = IgnoreRaycast };
-        post.transform.SetParent(root, false);
-        Solid(post, new Vector3(shop.Rest.x, 1.35f, shop.Rest.z), new Vector3(0.48f, 2.7f, 0.48f));
+
         var rain = Part(night, "Rain").gameObject.AddComponent<Rain>();
         rain.High = GeraldShop.RainHigh;
 
         var face = he.gameObject.AddComponent<Face>();
         face.Find();
-        var prisoner = he.gameObject.AddComponent<Prisoner>();
-        (prisoner.Body, prisoner.Head, prisoner.Beard, prisoner.Face) = (Part(he, "Body"), Part(he, "Head"), Part(he, "Beard"), face);
-        (prisoner.Upper, prisoner.Lower) = (GeraldShop.Upper, GeraldShop.Lower + 0.07f);
-        prisoner.Arms = new[]
-        {
-            new Prisoner.Arm { Side = -1f, Upper = Part(he, "Upper arm L"), Lower = Part(he, "Lower arm L"), Bar = new Vector3(-0.17f, 1.5f, -0.11f), Haul = new Vector3(0.07f, 1.98f, -0.27f) },
-            new Prisoner.Arm { Side = 1f, Upper = Part(he, "Upper arm R"), Lower = Part(he, "Lower arm R"), Bar = new Vector3(0.18f, 1.6f, -0.11f), Haul = new Vector3(0.13f, 1.98f, -0.27f) },
-        };
         // From below, a little nearer to the middle than the lantern itself, so that both halves of his face are there.
-        prisoner.Lamp = Lamp("Lantern light", root, new Vector3(-0.05f, 1.36f, -0.02f), 3.2f, 1.6f, new Color(1f, 0.62f, 0.3f));
-        shop.Gerald = prisoner;
-        // Where his face is behind the bars, well above the goods.
+        GeraldMoves moves = GeraldBuild.Moves(he, face, Lamp("Lantern light", root, new Vector3(-0.05f, 1.36f, -0.02f), 3.2f, 1.6f, new Color(1f, 0.62f, 0.3f)));
+        he.gameObject.AddComponent<GeraldSenses>().Moves = moves;
+        GrowthSetup.AddGrowth(root, he, stall, moves);
+        (shop.Gerald, shop.Models) = (moves, goods);
+        // The whole window above the goods.
         var poked = new GameObject("Face to poke");
-        poked.transform.SetParent(root, false);
-        Solid(poked, new Vector3(0f, 1.72f, 0.05f), new Vector3(0.28f, 0.3f, 0.03f));
+        // Gone when he is.
+        poked.transform.SetParent(he, false);
+        Solid(poked, new Vector3(0f, 1.65f, 0.05f), new Vector3(0.8f, 0.7f, 0.03f));
         poked.AddComponent<GeraldFace>();
 
         var mouth = new GameObject("Voice");
-        mouth.transform.SetParent(prisoner.Head, false);
+        mouth.transform.SetParent(moves.Head, false);
         var voice = mouth.AddComponent<Voice>();
         (voice.Who, voice.Face, voice.Source) = (Speaker.Gerald, face, StorySetup.Sound(mouth, 1.2f));
         // He whispers.
@@ -177,7 +168,7 @@ public static class GeraldSetup
     // The planks only fit the red doors of the hall, and nothing else ever leads to the dining hall.
     static void AddLock(Transform door, int room, int port)
     {
-        if (room == NightRing.Bedroom || room == NightRing.Dining || room == NightRing.Hall && port == NightRing.Left) return;
+        if (room == NightRing.Bedroom || room == NightRing.Dining || room == NightRing.Ritual || room == NightRing.Hall && (port == NightRing.Left || port == NightRing.Under)) return;
         var hung = new GameObject("Room lock").AddComponent<RoomLock>();
         hung.transform.SetParent(door, false);
         // Just before the leaves.
@@ -188,21 +179,13 @@ public static class GeraldSetup
         if (room == NightRing.Hall && port == NightRing.Right)
         {
             Transform planks = Put("Lock planks", hung.transform);
-            (hung.Hangs[2], hung.Plank) = (planks.gameObject, Part(planks, "Loose plank"));
+            hung.Hangs[2] = planks.gameObject;
             Solid(planks.gameObject, new Vector3(0f, 1.6f, 0.1f), new Vector3(2.7f, 3.2f, 0.14f));
             return;
         }
         Transform seal = Put("Lock seal", hung.transform), weld = Put("Lock weld", hung.transform);
         (hung.Hangs[0], hung.Hangs[1], hung.Signs) = (seal.gameObject, weld.gameObject, Part(seal, "Signs lit"));
         foreach (Transform one in new[] { seal, weld }) Solid(one.gameObject, new Vector3(0f, 1.45f, 0.03f), new Vector3(1.9f, 2.9f, 0.06f));
-        hung.Seam = GreatLock.SeamPath.Select((at, i) =>
-        {
-            Transform point = new GameObject("Seam " + i).transform;
-            point.SetParent(weld, false);
-            point.localPosition = at;
-            return point;
-        }).ToArray();
-        hung.Sparks = AddSparks(weld, GreatLock.SeamPath[0], 26, 2.4f, 0.5f);
     }
 
     // On the front door of the great hall. Hall: the room itself, with its model below it.
@@ -234,8 +217,8 @@ public static class GeraldSetup
         front.Bundle.localPosition = new Vector3(0.1f, 1.15f, 0.44f);
         front.Bundle.gameObject.SetActive(false);
         front.Solid = Solid(front.gameObject, new Vector3(0f, 2f, 0.2f), new Vector3(4.4f, 4f, 0.44f));
-        front.FuseSparks = AddSparks(front.Bundle, new Vector3(0.24f, 0.08f, 0.03f), 10, 0.9f, 0.3f);
-        front.Sparks = AddSparks(front.transform, new Vector3(0f, 1.3f, 0.5f), 60, 11f, 1.1f);
+        front.FuseSparks = AddSparks(front.Bundle, front.transform, new Vector3(0.24f, 0.08f, 0.03f), 10, 0.9f, 0.3f);
+        front.Sparks = AddSparks(front.transform, front.transform, new Vector3(0f, 1.3f, 0.5f), 60, 11f, 1.1f);
         front.Flash = Lamp("Flash", front.transform, new Vector3(0f, 1.6f, 0.9f), 26f, 0f, new Color(1f, 0.74f, 0.42f));
         front.Flash.enabled = false;
     }

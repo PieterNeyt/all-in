@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The time of the night, seen and heard and never on the screen: the great clock on the landing, its strokes everywhere, and the lamps that go out in the last minute.
+// The time of the night in the castle itself: the great clock on the landing, its strokes everywhere, and the lamps that go out in the last minute.
 // Not those of the bedroom. After everybody has moved, because the clock looks at you.
 [DefaultExecutionOrder(40)]
 public class NightClock : MonoBehaviour

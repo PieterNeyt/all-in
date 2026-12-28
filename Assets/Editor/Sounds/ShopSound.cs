@@ -83,22 +83,12 @@ public static class ShopSound
         return sound;
     }
 
-    // Two reeds that never agreed, squeezed out of a cracked ball.
+    // A real one with a rubber ball (Recorded, CC0, see Recorded/LICENCES.md), slower, so it is larger.
     static float[] Horn()
     {
-        float[] sound = Empty(0.85f);
-        Filter bell = new Filter(), high = new Filter();
-        float one = 0f, two = 0f, tone = R(205f, 222f);
-        for (int i = 0; i < sound.Length; i++)
-        {
-            float t = i / (float)Rate, push = Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((0.72f - t) / 0.14f), bend = 1f - 0.13f * Mathf.Exp(-t * 34f) - 0.1f * Mathf.Clamp01((t - 0.55f) / 0.2f);
-            one = (one + tone * bend / Rate) % 1f;
-            two = (two + tone * 1.257f * bend / Rate) % 1f;
-            float buzz = (one < 0.32f ? 1f : -0.47f) + (two < 0.3f ? 0.8f : -0.34f) + R(-0.12f, 0.12f);
-            bell.Pass(buzz * push, 760f, 1.5f);
-            high.Pass(buzz * push, 1900f, 2.4f);
-            sound[i] = (float)System.Math.Tanh(bell.Band * 1.4f + high.Band * 0.9f);
-        }
+        float[] sound = Empty(0.5f);
+        float pace = R(0.66f, 0.76f);
+        TurnSound.Lay(sound, 0f, TurnSound.Read("Horn of a bicycle"), 0f, 0.45f, _ => pace, _ => 1f);
         return sound;
     }
 

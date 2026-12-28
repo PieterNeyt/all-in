@@ -6,7 +6,7 @@ using UnityEngine;
 public class StashMap : MonoBehaviour
 {
     const int PerRoom = 30;
-    static readonly int[] WithLoot = { 2, 3, 5, 6, 9, NightRing.Crypt, NightRing.Dining };
+    static readonly int[] WithLoot = { 2, 3, NightRing.Shrinking, 5, 6, NightRing.Clock, 9, NightRing.Crypt, NightRing.Drug, NightRing.Dining };
 
     public House House;
 

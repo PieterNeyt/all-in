@@ -70,7 +70,7 @@ public static class BathPlaces
     // The turn looks out. He opens the cubicles more often than anything else, see RoomScenery.
     public static RoomPlan.Hide[] Hides() => Shut.Select(i => new RoomPlan.Hide(HideKind.Cupboard, V(Middle(i), 0f, 4.42f), 180f, "Door")).Append(new RoomPlan.Hide(HideKind.Gap, V(-6.25f, 0f, 5.21f), 90f)).ToArray();
 
-    // Heard 6 m, also below somebody who crouches. As large as the largest box in a round puddle.
+    // Heard 6 m, but not below somebody who crouches. As large as the largest box in a round puddle.
     public static RoomPlan.Loud[] Louds() => Puddles.Select(p => new RoomPlan.Loud(p.at + V(0f, 0.05f, 0f), V(p.half.x * 1.5f, 0.3f, p.half.z * 1.5f), 6f)).ToArray();
 
     public static RoomPlan.Piece[] Pieces() => new[]

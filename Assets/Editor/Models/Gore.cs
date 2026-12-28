@@ -997,12 +997,12 @@ public static class Gore
     }
 
     // Upright on his chair, at the same place and turn; hands on his knees, chin on his chest. Nobody hurt him that you can see.
-    public static GameObject BroFound() => Pose(People.Build(Gone(People.Friends[3], "The bro found", "#9a9387", -0.5f)), V(0f, 0.5f, -0.05f), Turn(5f, 0f, -2f), Turn(33f, 7f, 5f),
+    public static GameObject BroFound() => Pose(People.Build(Gone(People.Weary[3], "The bro found", "#9a9387", -0.5f)), V(0f, 0.5f, -0.05f), Turn(5f, 0f, -2f), Turn(33f, 7f, 5f),
         ("Upper leg L", V(-88f, 0f, -9f)), ("Upper leg R", V(-88f, 0f, 11f)), ("Lower leg L", V(86f, 0f, 0f)), ("Lower leg R", V(84f, 0f, 0f)), ("Foot L", V(0f, -9f, 0f)), ("Foot R", V(2f, 12f, 0f)),
         ("Upper arm L", V(-22f, 0f, -6f)), ("Upper arm R", V(-20f, 0f, 7f)), ("Lower arm L", V(-36f, 14f, 10f)), ("Lower arm R", V(-39f, -14f, -11f)), ("Hand L", V(-12f, 20f, 0f)), ("Hand R", V(-10f, -20f, 0f)));
 
     // On the floor with the back against a wall (at z -0.16), legs straight out, one hand on the camera.
-    public static GameObject TouristFound() => Pose(People.Build(Gone(People.Friends[2], "The tourist found", "#94887a", -0.6f)), V(0f, 0.085f, 0f), Turn(-9f, 0f, 3f), Turn(26f, -14f, -19f),
+    public static GameObject TouristFound() => Pose(People.Build(Gone(People.Weary[2], "The tourist found", "#94887a", -0.6f)), V(0f, 0.085f, 0f), Turn(-9f, 0f, 3f), Turn(26f, -14f, -19f),
         ("Upper leg L", V(-80f, -10f, 0f)), ("Upper leg R", V(-80f, 16f, 0f)), ("Lower leg L", V(3f, 0f, 0f)), ("Lower leg R", V(5f, 0f, 0f)), ("Foot L", V(-8f, -22f, 0f)), ("Foot R", V(-4f, 28f, 0f)),
         ("Upper arm L", V(9f, 0f, -14f)), ("Upper arm R", V(-22f, 0f, 9f)), ("Lower arm L", V(-9f, 0f, 6f)), ("Lower arm R", V(-74f, -38f, 0f)), ("Hand L", V(-60f, 0f, 0f)), ("Hand R", V(-8f, -14f, 0f)));
 }

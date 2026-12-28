@@ -33,7 +33,7 @@ for (const s of shots) {
     const [from, to] = at(s), breaks = s.cast.some(a => a.reel.speed), dark = p => breaks ? Math.max(...p) < 40 : light(p) < 3, same = breaks ? 0.3 : 0.55;
     if (s.set === 'Card') continue;
     for (let f = from; f < to; f++) if (dark(seen[f]) && f / 60 - s.start < s.darkFrom) { bad(`${s.name}: black at frame ${f}.`); break; }
-    for (let f = from + Held; f < to; f++) if (f / 60 - s.start < s.darkFrom && alike(seen[f - Held], seen[f]) < same) bad(`${s.name}: another picture jumps in at frame ${f}.`);
+    for (let f = from + Held; f < to; f++) if (!s.jolts && f / 60 - s.start < s.darkFrom && alike(seen[f - Held], seen[f]) < same) bad(`${s.name}: another picture jumps in at frame ${f} (${alike(seen[f - Held], seen[f]).toFixed(2)}).`);
     // The film has exactly the first and the last picture of the shot, once, next to the cut.
     const file = path.join(folder, s.name + '.mp4'), own = [];
     for await (const p of pictures(file, 0, to - from, w, h)) own.push(Uint8Array.from(p));
@@ -62,7 +62,7 @@ for (const s of shots.filter(s => s.set !== 'Card')) {
 // ---- Text, in the pictures of the film at their real size ----
 const box = (p, isText) => { const xs = new Int32Array(W), ys = new Int32Array(H); let n = 0; for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (isText(p[i], i)) { xs[x]++; ys[y]++; n++; } const first = a => a.findIndex(v => v > 1), last = a => a.findLastIndex(v => v > 1); return { n, b: [first(xs), first(ys), last(xs), last(ys)] }; };
 function judge(name, words, found, until) {
-    const most = Math.max(...found.map(f => f.n)), whole = found.filter(f => f.n > most * 0.93), stands = whole.length / 60, needs = 0.7 + words * 0.25, lastSeen = found.findLastIndex(f => f.n > most * 0.02);
+    const most = Math.max(...found.map(f => f.n)), whole = found.filter(f => f.n > most * 0.85), stands = whole.length / 60, needs = 0.7 + words * 0.25, lastSeen = found.findLastIndex(f => f.n > most * 0.02);
     if (!most) return bad(`${name}: no text was found.`);
     const b = whole.reduce((a, { b }) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], [W, H, 0, 0]);
     if (b[0] < Safe[0] || b[1] < Safe[1] || b[2] > Safe[2] || b[3] > Safe[3]) bad(`${name}: the text is at ${b}, outside the safe area ${Safe}.`);

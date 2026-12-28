@@ -114,7 +114,7 @@ public static partial class Bedroom
     {
         Single("Bedroom bed", AddBed), Single("Bedroom wardrobe", m => AddWardrobe(m, m.Joint("Leaning", null, V(0f, -0.004f, 0f), Quaternion.Euler(0f, 0f, -1f)))), Single("Bedroom chair", m => m.Part("Chair", null, Vector3.zero, Chair())),
         Single("Bedroom table", m => m.Part("Table", null, Vector3.zero, Table())), Single("Bedroom rug", AddRug), Single("Bedroom shoe", m => m.Part("Shoe", null, Vector3.zero, Shoe())), Single("Bedroom litter", AddLitter),
-    }.Concat(MoreThings()).Concat(NightThings()).ToArray();
+    }.Concat(MoreThings()).Concat(NightThings()).Concat(HomeThings()).ToArray();
 
     static GameObject Single(string name, Action<Model> add)
     {

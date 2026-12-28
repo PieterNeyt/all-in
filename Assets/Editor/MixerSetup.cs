@@ -43,9 +43,9 @@ public static class MixerSetup
     // What Mixer.Prepare asks for may not hold up a frame.
     static void Unpack(string path)
     {
-        string group = System.IO.Path.GetFileNameWithoutExtension(path).TrimEnd(' ', '1', '2', '3', '4');
+        string group = Mixer.Group(System.IO.Path.GetFileNameWithoutExtension(path));
         var importer = (AudioImporter)AssetImporter.GetAtPath(path);
-        if (importer.loadInBackground || !LateCatch.Sounds.Contains(group) && !DinnerNight.Sounds.Contains(group)) return;
+        if (importer.loadInBackground || !LateCatch.Sounds.Contains(group) && !DinnerNight.Sounds.Contains(group) && !TripSounds.Names.Contains(group) && !RitualScene.Names.Contains(group) && !ChaseMusic.Sounds.Contains(group)) return;
         importer.loadInBackground = true;
         importer.SaveAndReimport();
     }

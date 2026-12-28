@@ -28,6 +28,8 @@ public class Embrace
         // Others do not look out of his eyes: lower and against the belly, so that they see his face and his hands get there.
         else (eye, pressed) = (eye - Lowers, Mathf.Lerp(Nearer, NearerLow, who.Crouched));
         Grips.Before(walker, thing.transform, what, thing.Bounds, feet, eye, who.Physique.Radius, heading, isMine ? swing * rocks : walker.Rocks, isMine ? Mathf.Min(pressed, Gives) : pressed);
+        if (Goods.IsPart(what)) thing.GetComponent<PartLook>().Jerk();
+        Grips.Clasp(walker, thing.transform, what);
     }
 
     // A door makes way by itself.

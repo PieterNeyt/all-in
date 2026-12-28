@@ -227,7 +227,7 @@ public static class Corridors
         Solid = ArchedSolid().ToArray(),
         Lamps = ArchedBays.Where(b => b.kind == 'l').Select((b, i) => new RoomPlan.Lamp("Wall light " + (i + 1), "#e8772c", V(b.side * 1.45f, 2.35f, b.z), 4.2f, 4.2f))
             .Concat(ArchedBays.Where(b => b.kind == 'n').Select((b, i) => new RoomPlan.Lamp("Candle light " + (i + 1), "#f08a3a", V(b.side * 1.7f, 1.5f, b.z), 2.8f, 1.5f)))
-            .Concat(new[] { new RoomPlan.Lamp("Moon", "#6c9fa6", V(0.6f, 3.6f, 7f), 7.5f, 10f, true) }).ToArray(),
+            .Concat(new[] { new RoomPlan.Lamp("Moon", "#6c9fa6", V(0.6f, 3.6f, 7f), 7.5f, 14f, true) }).ToArray(),
         Spots = new[]
         {
             new RoomPlan.Spot("Lift the carpet", V(0.75f, 0f, -8f), 45f),
@@ -515,7 +515,7 @@ public static class Corridors
 
     // ---- IV. The shrinking corridor. Everything in it shrinks along, and behind the last opening lies a room of the usual size. Long along z.
 
-    const float ShrinkEnd = 8.5f, ShrinkFrom = -5f, ShrinkTo = 5.7f, WideHalf = 2f, NarrowHalf = 0.65f, WideHigh = 5f, NarrowHigh = 1.5f, LobbyHigh = 4.4f, ShrinkHall = -6.75f;
+    const float ShrinkEnd = 8.5f, ShrinkFrom = -5f, ShrinkTo = 5.7f, WideHalf = 2.6f, NarrowHalf = 1.1f, WideHigh = 5f, NarrowHigh = 2.5f, LobbyHigh = 4.4f, ShrinkHall = -6.75f;
     const int ShrinkBays = 6;
     const float BayLong = 2.7f;
 
@@ -572,7 +572,6 @@ public static class Corridors
             {
                 new RoomPlan.Box("Floor", V(0f, -0.1f, 0f), V(2f * (WideHalf + Thick), 0.2f, 2f * (ShrinkEnd + Thick))),
                 new RoomPlan.Box("Lintel", V(0f, (NarrowHigh + LobbyHigh) / 2f + 0.1f, ShrinkTo - 0.25f), V(2f * NarrowHalf, LobbyHigh - NarrowHigh - 0.2f, 0.5f)),
-                new RoomPlan.Box("Side table", V(1.7f, 0.38f, 6.35f), V(0.55f, 0.76f, 0.55f)),
             }
             .Concat(SolidWall("End previous", V(-WideHalf, 0f, -ShrinkEnd), V(WideHalf, 0f, -ShrinkEnd), 5f, WideHalf)).Concat(SolidWall("Wall right", V(WideHalf, 0f, -ShrinkEnd), V(WideHalf, 0f, ShrinkFrom), 5f))
             .Concat(SolidWall("Slant right", V(WideHalf, 0f, ShrinkFrom), V(NarrowHalf, 0f, ShrinkTo), 5f)).Concat(SolidWall("Slant left", V(-NarrowHalf, 0f, ShrinkTo), V(-WideHalf, 0f, ShrinkFrom), 5f))
@@ -581,11 +580,11 @@ public static class Corridors
             .Concat(SolidWall("Lobby right", V(WideHalf, 0f, ShrinkTo), V(WideHalf, 0f, ShrinkEnd), LobbyHigh)).Concat(SolidWall("End next", V(WideHalf, 0f, ShrinkEnd), V(-WideHalf, 0f, ShrinkEnd), LobbyHigh, WideHalf))
             .Concat(SolidWall("Lobby left", V(-WideHalf, 0f, ShrinkEnd), V(-WideHalf, 0f, ShrinkTo), LobbyHigh)).ToArray(),
         // The light shrinks along too.
-        Lamps = ShrinkLamps().Select((b, i) => new RoomPlan.Lamp("Lamp " + (i + 1), "#ffc48a", LampAt(b.bay, b.side), 7.5f * ScaleOf(BayWall(b.bay, b.side), 1f), 9f * Mathf.Pow(ScaleOf(BayWall(b.bay, b.side), 1f), 1.7f)))
+        Lamps = ShrinkLamps().Select((b, i) => new RoomPlan.Lamp("Lamp " + (i + 1), "#ffc48a", LampAt(b.bay, b.side), 7.5f * ScaleOf(BayWall(b.bay, b.side), 1f), 5.5f * Mathf.Pow(ScaleOf(BayWall(b.bay, b.side), 1f), 1.7f)))
             .Concat(new[]
             {
-                new RoomPlan.Lamp("Entrance light", "#ffc48a", V(0.6f, 3.4f, -6.6f), 7f, 13f, true),
-                new RoomPlan.Lamp("Wall light", "#ff9c4a", V(1.45f, 2.35f, 7.1f), 5.5f, 7f),
+                new RoomPlan.Lamp("Entrance light", "#ffc48a", V(0.6f, 3.4f, -6.6f), 7f, 8f, true),
+                new RoomPlan.Lamp("Wall light", "#ff9c4a", V(WideHalf - 0.55f, 2.35f, 7.1f), 5.5f, 7f),
             }).ToArray(),
         Spots = new[]
         {
@@ -596,14 +595,61 @@ public static class Corridors
         },
         Things = new[]
         {
-            new RoomPlan.Spot("Shoe row", V(0.69f, 0f, 3.55f), 83f),
+            new RoomPlan.Spot("Shoe row", V(2.2f, 0f, -3.9f), 82f),
             SideWall(1f, WideHalf).Spot("Wall lamp", 7.1f, 2.45f, 0.03f),
-            SideWall(-1f, WideHalf).Spot("Vent", 7.1f, 0.8f, 0.012f),
-            new RoomPlan.Spot("Side table", V(1.7f, 0f, 6.35f), -90f),
+            SideWall(-1f, WideHalf).Spot("Vent", 7.1f, 3.2f, 0.012f),
             new RoomPlan.Spot("Cobweb corner", V(-WideHalf + 0.05f, 4.2f, ShrinkEnd - 0.05f), 90f),
             new RoomPlan.Spot("Cobweb corner", V(WideHalf - 0.05f, 4.4f, -ShrinkEnd + 0.05f), -90f),
         },
-    };
+    }.With(ShrinkPieces().ToArray());
+
+    // Against the wall that comes closer, the back on it.
+    static (Vector3 at, float turn) Slanted(float side, float z) => (V(side * HalfAt(z), 0f, z), -side * (90f + Mathf.Atan((WideHalf - NarrowHalf) / (ShrinkTo - ShrinkFrom)) * Mathf.Rad2Deg));
+
+    // Most of it lies at the small end and in the room behind it.
+    static IEnumerable<RoomPlan.Piece> ShrinkPieces()
+    {
+        const float left = -1f, right = 1f;
+        RoomPlan.Piece On(float side, float z, Func<Vector3, float, RoomPlan.Piece> piece)
+        {
+            (Vector3 at, float turn) = Slanted(side, z);
+            return piece(at, turn);
+        }
+        RoomPlan.Piece Open(int number, Size most, Vector3 at, float turn) => new RoomPlan.Piece { Loots = new[] { new RoomPlan.Loot(number, StashKind.Open, most, at, turn) } };
+
+        yield return Hideouts.Cupboard(V(2.07f, 0f, -ShrinkEnd), 0f);
+        yield return Hideouts.Curtain(V(WideHalf, 0f, -6.6f), -90f);
+        yield return Hideouts.Shelf(1, V(WideHalf, 1.5f, -5.5f), -90f);
+        yield return On(left, -3.7f, Hideouts.StoneBench);
+        yield return On(right, -2.68f, (at, turn) => Hideouts.Coat(2, at, turn));
+        yield return Open(3, Size.Small, V(1.75f, 0.003f, -3.3f), 200f);
+        yield return Hideouts.Hatch(4, V(1.35f, 0f, -4.6f), 0f);
+        yield return Open(5, Size.Medium, V(-1.75f, 0.003f, -2.4f), 60f);
+        yield return On(left, -1.4f, (at, turn) => Hideouts.Console(6, 7, at, turn));
+        yield return On(right, -1.4f, Hideouts.Curtain);
+        yield return On(left, 0.5f, (at, turn) => Hideouts.Bin(8, at, turn));
+        yield return On(right, 0.5f, (at, turn) => Hideouts.LowCabinet(9, at, turn));
+        yield return On(right, 0.5f, (at, turn) => Hideouts.Box(10, at + V(-0.24f, 0.72f, 0f), turn));
+        yield return On(left, 2.3f, (at, turn) => Hideouts.ShowCase(11, at, turn));
+        yield return Hideouts.Mat(12, V(0.95f, 0f, 2.25f), -98f);
+        yield return On(left, 3.8f, (at, turn) => Hideouts.Chest(13, at, turn));
+        yield return On(right, 3.8f, (at, turn) => Hideouts.SideTable(14, 15, at, turn));
+        yield return Open(16, Size.Medium, V(-0.75f, 0.003f, 5f), 20f);
+        yield return On(right, 5f, (at, turn) => Hideouts.Ledge(17, at + V(0f, 0.55f, 0f), turn));
+
+        yield return Hideouts.Cupboard(V(-1.86f, 0f, ShrinkTo), 0f);
+        yield return Hideouts.ShowCase(18, V(1.9f, 0f, ShrinkTo), 0f);
+        yield return Hideouts.Console(19, 20, V(WideHalf, 0f, 7.1f), -90f);
+        yield return Hideouts.Shelf(21, V(WideHalf, 1.6f, 7.1f), -90f);
+        yield return Hideouts.Column(22, V(2.2f, 0f, 8.12f), -90f);
+        yield return Hideouts.SideTable(23, 24, V(-WideHalf, 0f, 7.25f), 90f);
+        yield return Hideouts.Shelf(25, V(-WideHalf, 1.6f, 7.25f), 90f);
+        yield return Hideouts.Plinth(26, V(-2.17f, 0f, 8.1f), 90f);
+        yield return Hideouts.Hatch(27, V(-0.3f, 0f, 7.2f), 0f);
+        yield return Hideouts.Mat(28, V(0f, 0f, 8f), 180f);
+        yield return Open(29, Size.Large, V(1.2f, 0.003f, 7.7f), 215f);
+        yield return Open(30, Size.Small, V(0.55f, 0.003f, 6.4f), 100f);
+    }
 
     public static GameObject BuildShrinking()
     {
@@ -640,9 +686,9 @@ public static class Corridors
             Flat(ceiling, Plaster.Times(0.75f), above, -WideHalf - 0.1f, WideHalf + 0.1f, 0f, BayLong, 0f);
             Block(ceiling, Plaster, above, -WideHalf, WideHalf, 0f, 0.3f, 0f, 0.22f, 0.03f);
             foreach (float u in new[] { -0.75f, 0.75f }) Block(ceiling, Plaster, above, u - 0.1f, u + 0.1f, 0.3f, BayLong, 0f, 0.14f, 0.025f);
-            foreach (float u in new[] { -1.35f, 0f, 1.35f })
+            foreach (float u in new[] { -1.7f, 0f, 1.7f })
             {
-                float wide = u == 0f ? 0.5f : 0.38f;
+                float wide = u == 0f ? 0.5f : 0.68f;
                 Block(ceiling, Plaster.Times(1.08f), above, u - wide, u + wide, 0.5f, BayLong - 0.2f, 0f, 0.035f, 0.02f);
                 Block(ceiling, u == 0f ? Gold : Plaster, above, u - 0.09f, u + 0.09f, 1.41f, 1.59f, 0.035f, 0.075f, 0.03f);
             }
@@ -660,7 +706,7 @@ public static class Corridors
         Passage(walls, hall, ShrinkHall, Slate, SlateFlag);
         WallFace previous = EndWall(-1f, ShrinkEnd);
         Cover(walls, Paper, previous, -WideHalf, WideHalf, 0f, WideHigh, 0f, Hole(0f));
-        foreach (float side in Sides) Block(walls, Panel, previous, Mathf.Min(side * 1.5f, side * 2f), Mathf.Max(side * 1.5f, side * 2f), 0f, RoomPlan.HoleHigh, -0.02f, 0.03f, 0.02f);
+        foreach (float side in Sides) Block(walls, Panel, previous, Mathf.Min(side * 1.5f, side * WideHalf), Mathf.Max(side * 1.5f, side * WideHalf), 0f, RoomPlan.HoleHigh, -0.02f, 0.03f, 0.02f);
         Block(walls, Panel, previous, -WideHalf, WideHalf, RoomPlan.HoleHigh, RoomPlan.HoleHigh + 0.18f, 0f, 0.08f, 0.03f);
         Cornice(walls, previous, -WideHalf, WideHalf);
         Passage(walls, previous, 0f, Slate, SlateFlag);

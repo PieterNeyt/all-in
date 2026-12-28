@@ -8,9 +8,9 @@ using UnityEditor.Build.Reporting;
 // The version for friends: always the same folder, over the old one.
 public static class ForFriends
 {
-    const string Folder = "Build/All In", Version = "0.8.2";
+    const string Folder = "Build/All In", Version = "0.9.6";
     // All that the game can still reach. The menu goes first, because the exe starts there.
-    static readonly string[] Scenes = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Night.unity" };
+    static readonly string[] Scenes = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Start.unity", "Assets/Scenes/Night.unity" };
 
     public static string Make()
     {

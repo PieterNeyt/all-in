@@ -249,7 +249,11 @@ public static partial class HallScene
             Vector3 flat = Vector3.ProjectOnPlane(b - a, Vector3.up);
             return Block(name, (a + b) / 2f + Vector3.up * high / 2f, V(thick, high, flat.magnitude + thick * 0.5f), Quaternion.LookRotation(flat));
         }
-        Block("Floor", V(0f, -0.25f, 13.5f), V(28f, 0.5f, 29f));
+        // Open below the stairs, where the stair to the witch room goes down.
+        const float wayFrom = 16.4f, wayTo = 21.5f, wayHalf = 1.1f;
+        Block("Floor", V(0f, -0.25f, (wayFrom - 1f) / 2f), V(28f, 0.5f, wayFrom + 1f));
+        Block("Floor", V(0f, -0.25f, (wayTo + 28f) / 2f), V(28f, 0.5f, 28f - wayTo));
+        foreach (float side in new[] { -1f, 1f }) Block("Floor", V(side * (wayHalf + 14f) / 2f, -0.25f, (wayFrom + wayTo) / 2f), V(14f - wayHalf, 0.5f, wayTo - wayFrom));
         Vector3[] corners = { V(-13f, 0f, 0f), V(-13f, 0f, 19f), V(-8f, 0f, 27f), V(8f, 0f, 27f), V(13f, 0f, 19f), V(13f, 0f, 0f) };
         for (int i = 0; i < corners.Length; i++) if (i != 2) Fence("Wall", corners[i], corners[(i + 1) % corners.Length], 14f, 0.1f);
         // Behind the landing the way into the castle stays open.
@@ -269,7 +273,9 @@ public static partial class HallScene
         for (int i = 1; i < 12; i++)
         {
             float z = Mathf.Lerp(foot, top, (i + 0.5f) / 12f), high = Upstairs * i / 12f - 0.1f;
-            Block("Below the stairs", V(0f, high / 2f, z), V(Hall.HalfWidth(z) * 2f, high, (top - foot) / 12f));
+            float reach = Hall.HalfWidth(z), deep = (top - foot) / 12f;
+            if (z < wayFrom) Block("Below the stairs", V(0f, high / 2f, z), V(reach * 2f, high, deep));
+            else foreach (float side in new[] { -1f, 1f }) Block("Below the stairs", V(side * (wayHalf + reach) / 2f, high / 2f, z), V(reach - wayHalf, high, deep));
         }
         foreach (float side in new[] { -1f, 1f })
         {
@@ -287,6 +293,10 @@ public static partial class HallScene
             for (int i = 0; i < Hall.GalleryRail.Length - 1; i++) Fence("Gallery railing", V(side * Hall.GalleryRail[i].x, Upstairs, Hall.GalleryRail[i].z), V(side * Hall.GalleryRail[i + 1].x, Upstairs, Hall.GalleryRail[i + 1].z), 1.1f, 0.12f);
             foreach (float z in new[] { 4f, 11.5f, 18.5f }) Block("Column", V(side * 10.4f, 7f, z), V(0.7f, 14f, 0.7f));
         }
+        // The low door in the back of them.
+        foreach (float side in new[] { -1f, 1f }) Block("Low jamb", V(side * (Hall.LowHalf + wayHalf) / 2f, 2.4f, 21.75f), V(wayHalf - Hall.LowHalf, 4.8f, 0.5f));
+        Block("Low lintel", V(0f, (Hall.LowHigh + 4.8f) / 2f, 21.75f), V(2f * Hall.LowHalf, 4.8f - Hall.LowHigh, 0.5f));
+        Shut(Block(Hall.LowDoor, V(0f, Hall.LowHigh / 2f, 21.87f), V(2f * Hall.LowHalf, Hall.LowHigh, 0.12f)), "Locked from below.");
         foreach (Vector3 pillar in Hall.Pillars) Block("Pillar", pillar + Vector3.up * 2.5f, V(Hall.PillarHalf * 2f, 5f, Hall.PillarHalf * 2f));
         Block("Landing", V(0f, Upstairs - 0.2f, 24.5f), V(16f, 0.4f, 5f));
 

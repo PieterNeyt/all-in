@@ -42,7 +42,7 @@ public static class TurnSound
     }
 
     // Pressed first, or a crack is one thin tick: high for a hundredth of a second and hardly there.
-    static Track Close(float[] dry, float length)
+    public static Track Close(float[] dry, float length)
     {
         float peak = dry.Max(Mathf.Abs);
         for (int i = 0; i < dry.Length; i++)
@@ -55,7 +55,7 @@ public static class TurnSound
 
     // ---- Recordings ----
 
-    static float[] Read(string name)
+    public static float[] Read(string name)
     {
         byte[] file = File.ReadAllBytes($"{Recorded}{name}.wav");
         int at = 12;
@@ -68,7 +68,7 @@ public static class TurnSound
     }
 
     // A piece of a recording. Speed and size for 0 to 1; slower is also lower.
-    static void Lay(float[] sound, float at, float[] from, float start, float length, Func<float, float> speed, Func<float, float> size)
+    public static void Lay(float[] sound, float at, float[] from, float start, float length, Func<float, float> speed, Func<float, float> size)
     {
         int first = (int)(at * Rate), count = Mathf.Min((int)(length * Rate), sound.Length - first);
         float place = Mathf.Max(0f, start) * Rate;
@@ -84,7 +84,7 @@ public static class TurnSound
     static void Lay(float[] sound, float at, string name, float start, float length, float speed, float size) => Lay(sound, at, Read(name), start, length, _ => speed, _ => size);
 
     // One crack out of a recording of many: rank 0 is the loudest one.
-    static void Snap(float[] sound, float at, string name, int rank, float length, float speed, float size)
+    public static void Snap(float[] sound, float at, string name, int rank, float length, float speed, float size)
     {
         const int step = 240;
         float[] from = Read(name);
@@ -106,7 +106,7 @@ public static class TurnSound
     }
 
     // Our own bone under a recorded crack: a dry tick and a hollow knock.
-    static void Bone(float[] sound, float at, float tone, float size)
+    public static void Bone(float[] sound, float at, float tone, float size)
     {
         Burst(sound, at, tone * 6f, 1.3f, 190f, 1.5f * size);
         Burst(sound, at + 0.002f, tone * 2.4f, 3f, 80f, 1.1f * size);

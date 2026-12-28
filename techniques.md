@@ -10,6 +10,7 @@ Marks: **[in]** already used, **[measure]** only when the Profiler shows it is n
 - Remove faces nobody can see. Few hard edges, they double the vertices.
 - Mesh compression on, Read/Write off, no vertex data that nothing uses.
 - Objects that can be picked up get the detail; walls, ceilings and background stay simple.
+- **[in]** Colour that runs through a name: per letter corner in the mesh of the text, no shader (`NameRainbow`).
 - **[measure]** Baked normal maps instead of real small detail.
 
 ## 2. Not drawing what is not seen
@@ -33,7 +34,7 @@ Marks: **[in]** already used, **[measure]** only when the Profiler shows it is n
 - Short shadow distance, few cascades. **[measure]** Blob shadows.
 - Fog and light beams: they also hide what is far away.
 - Light patterns for lamps and torches (IES), cookies on spotlights (bars, broken lens).
-- Flickering lamps with a hum. No shadows from a lamp that flickers if that costs too much.
+- **[in]** Flickering lamps, warm ones only (`RoomsFeel`). A lamp is dimmer only while the picture is made and gets its own strength back after it, so the clock and other parts notice nothing. No extra shadows. The hum was left out.
 
 ## 6. Shaders and the screen
 - Few transparent layers on top of each other: the gas is the risk here. Tight shapes for transparent sprites, little alpha clipping.
@@ -41,7 +42,7 @@ Marks: **[in]** already used, **[measure]** only when the Profiler shows it is n
 - Render scale with FSR, ambient occlusion and bloom off on Low.
 
 ## 7. Code and physics
-- Reuse objects that come and go (pooling).
+- **[in]** Reuse objects that come and go: ten rat bodies for the whole castle, a small fixed number of dust trickles for each room, no garbage per frame.
 - Box, sphere and capsule colliders; no mesh colliders without need.
 - Animation pauses out of sight. **[measure]** Animation on the GPU.
 - Input and camera in Update, physics in FixedUpdate.
@@ -50,7 +51,7 @@ Marks: **[in]** already used, **[measure]** only when the Profiler shows it is n
 - 3D sound with a natural falloff.
 - Muffled behind walls and closed doors (raycast and low pass filter). Also for voice chat.
 - Echo per room: hard bathroom, small dull space under the bed.
-- Every footstep and door slightly different in pitch and volume (0.9 to 1.1).
+- **[in]** Every footstep and door slightly different in pitch and volume (0.9 to 1.1), also glass and iron that tremble, and rats.
 - Music in layers that open up when danger comes closer.
 - **[in]** Other sounds duck for an important one (a whisper, a scare, the laugh of the clock).
 - Random sounds behind walls, above the ceiling and in vents: nails, footsteps.
@@ -92,6 +93,9 @@ Marks: **[in]** already used, **[measure]** only when the Profiler shows it is n
 - Pressure rises while solving: lights fail one by one, gas fills the room, ticking speeds up.
 
 ## 13. Fear
+- **[in]** The room knows him before you see him: flames bow, glass and iron answer his steps, dust falls, rats run past you, 6 to 9 m before the door he is behind (`FeelRules`, `RatNest`). It says that he is near, never where he goes, and never happens without him. Gusts and a little luck in the distance keep it from being a radar.
+- **[in]** What warns of danger warns again when the danger comes from another side.
+- **[in]** The hunter guesses instead of knowing: the last place and direction somebody had, the door they ran to, clues per room that fade, and a small score per room and per cupboard (`HunterRules`). Left out: behaviour trees, influence maps, NavMesh.
 - Scares that wait until somebody looks, or just turns away. Multiplayer: check the view of every player.
 - Paintings or objects that change behind your back, only when nobody is looking.
 - Monster sees (cone with raycasts) and hears (radius), also voices.
@@ -121,6 +125,9 @@ Marks: **[in]** already used, **[measure]** only when the Profiler shows it is n
 - **[in]** A camera in a vehicle leans along with the vehicle, otherwise everybody inside seems to shiver.
 - **[in]** A foot stays where it stands until it is lifted, the knee is calculated, and the hips sink as far as the lowest foot needs. Works on stairs.
 - **[in]** Measure motion over the whole film (`Steady.Measure`: degrees a second, shivers, sliding feet), and look at a face from close by at eight moments in a row (`Close.Take`). One still picture shows nothing of this.
+- **[in]** The demon: the eyes jump at once, the head follows after 0.3 s, the shoulders later (`HunterActs`, `DemonPoses`).
+- **[in]** Models made as loose programs that one open editor runs in turns of ten seconds: a dozen makers at once with one Unity, and no recompile of the project between two looks.
+- Left out for the demon: a fixed table of who looks where (he looks at one thing), and blend shapes for a new smile (his model smiles all the time).
 - Blend shapes in Unity move once a frame. Fine in the game, not for pictures asked for in between.
 
 ## 16. Staging and weight
@@ -128,6 +135,29 @@ Marks: **[in]** already used, **[measure]** only when the Profiler shows it is n
 - **[in]** Look at the scene from the side where nobody stands in front of whoever does the work.
 - **[in]** Weight is in the body, not in the object: first the wind-up away from the target, then the whole body turns, the catcher sinks and steps back.
 - **[in]** A gesture belongs to a moment (`Manners`). A loop that never stops looks like a machine.
+- **[in]** A gesture follows only from what every computer already knows (mood, place, door), with a chance worked out from the spot itself. Nothing is sent for it.
+- **[in]** A drag through the castle is one list of points and one time: the host decides it, every computer draws it and lets the body trail behind by itself (`Minions`, `DragPose`). The head only follows when the leg is straight, so it goes around corners.
+- **[in]** A body with a long neck is drawn further from what is before it. The rules keep his real place.
 - **[in]** A hand is aimed with two directions, the fingers and the palm. With angles for the joints alone it ends up backwards.
 - **[in]** Iron rings in the ratios of a free bar (1, 2.76, 5.40, 8.93), several bars at once. A gate is a groan, a rattle, a thud, a ring, a bolt, and the walls that answer.
 - **[in]** One big thing is revealed once. A second reveal of the same castle makes both smaller.
+
+## 17. The trip: everything goes strange, live
+- **[in]** Bend the room in the vertex stage, around the eye (`Trip.hlsl`, `TripFold.hlsl`, `TripWorld.hlsl`). Within 0.6 m nothing bends, from 2.4 m everything does; floors and boxes for the feet stay as they are, so walking still works.
+- **[in]** A state of the picture has one line in time (`TripMood`): colour first, bending second, trails and split last. The acts only add to it.
+- **[in]** Melt with blend shapes on a copy, never on the friend: one skinned mesh for a whole person, two levels, made at the start.
+- **[in]** One face forty times: one mesh whose mouth is worked out once, drawn with `Graphics.RenderMesh` only for the camera of whoever trips. A mirror or a second camera costs a whole picture more: left out.
+- **[in]** Folding a room: the walls turn around their own hinge in the shader, as in origami with stiff panels (Origami Simulator, erikdemaine.org/papers/OrigamiSimulator_Origami7). What has turned past the eye is cut with a clip distance.
+- **[in]** Something huge is small things close by with a small lens: the giant hands stand at scale 60, his face at 480 far away. One shadow cascade and few triangles there: four cascades over 2.6 million triangles made the driver give up.
+- **[in]** Rise and silence: quiet for eight seconds, louder and stranger to the end, then everything off for the reveal.
+- **[measure]** The first frame of an act makes its meshes and compiles its shaders. Prepare in the quiet seconds.
+- An asset that several scenes use must be filled again, not deleted and made again: the other scene keeps pointing at the old one.
+- In the editor: after changing a big shader first one tiny picture and a wait, then the real ones.
+
+## 18. Small life
+- **[in]** A rat is a point on a line; chest, waist, rump and tail are pulled along behind it, the feet stay where they are put down (`RatBody`).
+- **[in]** The line along the walls, the holes and the ways over open floor are found once by the scene builder with ray casts (`LifePlaces`). No NavMesh.
+- **[in]** Two on the same line: whoever is in the way of another goes past on the side of the open floor, in lanes of one rat wide. Whoever sits stays.
+- **[in]** Moths and the spider follow from the time alone, and are drawn with instancing.
+- **[in]** At true size and colour nobody saw the rats in the dark: a third larger, paler, a shine in the eyes.
+- Left out: animation on the graphics card (ten bodies at most, 0.09 ms), flocking (the line is enough), physics for rats, chandeliers and dust, a particle system for dust (the doorways cannot cut it), sway in Clay.shader (the transforms are enough).

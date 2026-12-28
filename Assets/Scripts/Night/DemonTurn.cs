@@ -33,10 +33,10 @@ public class DemonTurn
     }
 
     public const float Scream = 7.35f;
-    const float Snap = 1.55f, Tears = 1.98f, Breaks = 3.55f, Lands = 6.42f, Black = 8.1f, Ends = 8.4f;
+    const float Snap = 1.55f, Tears = 1.98f, Breaks = 3.55f, Lands = 6.42f, Black = 8.1f;
+    public const float Ends = 8.4f;
     // The cuts, and what of it is shown on later nights.
     static readonly float[] Cuts = { 0f, 1.3f, 2.35f, 3.45f, 4.35f, 5.05f, 6.15f, 7.05f };
-    const float FromJaw = 5.1f, ToHorns = 6f, FromLens = 7.1f;
     const int Most = 40;
 
     public static readonly (float at, string name)[] Sounds =
@@ -94,7 +94,13 @@ public class DemonTurn
     readonly Walker walker;
     readonly Things things;
     readonly bool isGory, isFewer, isCalm;
+    // How he looked when it began: no limb is ever less than that. Of his right side, his left side, and how much a joint goes with the left.
+    readonly float right, left, stained;
+    readonly float[] shares;
     readonly Limbs[] ofPart, ofJoint;
+    // The joints that make him tall.
+    static readonly string[] Upwards = { "Lower leg R", "Foot R", "Neck", "Head" };
+    readonly int[] tall;
     readonly Vector3 hatAt;
     readonly float sheenRange;
     readonly Quaternion hatTurn;
@@ -108,13 +114,12 @@ public class DemonTurn
     public float View { get; private set; }
     public bool IsBlack { get; private set; }
 
-    public static float Lasts(bool isShort) => isShort ? ToHorns - FromJaw + Ends - FromLens : Ends;
-    // Which second of the film it is after so many seconds, also of the short one.
-    public static float Film(float seconds, bool isShort) => !isShort ? seconds : seconds < ToHorns - FromJaw ? FromJaw + seconds : FromLens + seconds - (ToHorns - FromJaw);
-
     // Fewer leaves out the scream into the lens, calm holds the camera still.
-    public DemonTurn(DemonLook look, bool isGory = true, bool isFewer = false, bool isCalm = false)
+    public DemonTurn(DemonLook look, bool isGory = true, bool isFewer = false, bool isCalm = false, float danger = 0f)
     {
+        (right, left, stained) = (DemonHalf.Right(danger), DemonHalf.Left(danger), danger * DemonLook.BloodEnds);
+        shares = Array.ConvertAll(look.Joints, joint => DemonHalf.Share(joint.Joint.name));
+        tall = Array.ConvertAll(Upwards, name => Array.FindIndex(look.Joints, joint => joint.Joint.name == name));
         (this.look, walker, things, this.isGory, this.isFewer, this.isCalm) = (look, look.Walker, look.Turn, isGory, isFewer, isCalm);
         (hatAt, hatTurn, sheenRange) = (look.Hat.localPosition, look.Hat.localRotation, look.Sheen.range);
         ofPart = Array.ConvertAll(look.Parts, part => Of(part.Filter.name));
@@ -162,7 +167,7 @@ public class DemonTurn
         look.Sheen.range = sheenRange;
     }
 
-    static float At(float[] track, float t)
+    public static float At(float[] track, float t)
     {
         if (t <= track[0]) return track[1];
         for (int i = 2; i < track.Length; i += 2)
@@ -193,16 +198,16 @@ public class DemonTurn
 
     void Shape(float t)
     {
-        float blood = isGory ? At(Bleeds, t) : 0f, open = At(Opens, t);
+        float blood = isGory ? Mathf.Max(stained, At(Bleeds, t)) : 0f, open = At(Opens, t);
         // The jaw trembles where it hangs.
         if (t > 5.2f) open = Mathf.Clamp01(open - 0.05f * Mathf.Abs(Shiver(t, 1f)) * open);
         for (int i = 0; i < ofPart.Length; i++)
         {
             look.Parts[i].Blood = blood;
-            look.Parts[i].Show(Grown(ofPart[i], t), open);
+            look.Parts[i].Show(Mathf.Max(right, Grown(ofPart[i], t)), Mathf.Max(left, Grown(ofPart[i], t)), open);
         }
-        for (int i = 0; i < ofJoint.Length; i++) look.Joints[i].Show(Grown(ofJoint[i], t));
-        look.Flesh.Show(Grown(Limbs.Head, t), open);
+        for (int i = 0; i < ofJoint.Length; i++) look.Joints[i].Show(Mathf.Max(right, Grown(ofJoint[i], t)), Mathf.Max(left, Grown(ofJoint[i], t)), shares[i]);
+        look.Flesh.Show(Mathf.Max(right, Grown(Limbs.Head, t)), Mathf.Max(left, Grown(Limbs.Head, t)), open);
         // Thrown off by the second snap.
         float gone = Mathf.Max(0f, t - Tears);
         look.Hat.gameObject.SetActive(gone < 0.9f);
@@ -336,7 +341,7 @@ public class DemonTurn
                 break;
             // His face, from below.
             case 1:
-                (eye, at, View) = (new Vector3(-0.1f, 1.6f, 0.98f - 0.1f * s), Vector3.Lerp(new Vector3(0f, 1.72f, 0.04f), Local(walker.Head.TransformPoint(new Vector3(0f, 0.17f, 0.08f))), 0.65f), 37f);
+                (eye, at, View) = (new Vector3(-0.1f, 1.6f, 0.98f - 0.1f * s), Vector3.Lerp(new Vector3(0f, 1.72f, 0.04f), Local(walker.Head.TransformPoint(new Vector3(0f, 0.17f, 0.08f))) - Taller(t), 0.65f), 37f);
                 (key, keyLight, rim, rimLight) = (new Vector3(0.6f, 2.2f, 1f), 2.2f, new Vector3(-0.8f, 2.1f, -0.7f), 4f);
                 shakes = Knock(t, Snap) + Knock(t, Tears);
                 break;
@@ -382,6 +387,12 @@ public class DemonTurn
                 shakes = comes * (0.45f + 0.3f * Mathf.Sin(t * 61f));
                 break;
         }
+        // The shots are made for somebody who begins as the host. His hand is where it is.
+        if (cut != 4)
+        {
+            Vector3 taller = Taller(t);
+            (eye, at, key, rim, low) = (eye + taller, at + taller, key + taller, rim + taller, low + taller);
+        }
         Eye = look.transform.TransformPoint(eye);
         // Held by hand, and knocked at every break.
         Vector3 jolt = isCalm ? Vector3.zero : new Vector3(0.3f * Mathf.Sin(t * 5.1f) + 2.4f * shakes * Mathf.Sin(t * 71f), 0.3f * Mathf.Sin(t * 3.7f + 1f) + 2.4f * shakes * Mathf.Sin(t * 83f + 1f), 1.2f * shakes * Mathf.Sin(t * 57f));
@@ -390,6 +401,14 @@ public class DemonTurn
         Put(things.Rim, rim, rimLight, 6f);
         // The only one that the room sees.
         Put(look.Lamp, low, lowLight, 7f);
+    }
+
+    // How much he is above what he would be if he had begun as the host.
+    Vector3 Taller(float t)
+    {
+        float high = 0f;
+        foreach (int i in tall) high += Mathf.Abs(look.Joints[i].Joint.localPosition.y) - Mathf.Abs(look.Joints[i].At(Grown(ofJoint[i], t)).y);
+        return Vector3.up * high;
     }
 
     Vector3 Local(Vector3 world) => look.transform.InverseTransformPoint(world);

@@ -17,7 +17,7 @@ public static class CastleSetup
     static readonly string[] Kept = { "Hall", "Night", "Dust", "Look", "Mirror", "Player", "Second player", "Chain", "Partner", "Pause", "Mixer", "Host", "Host actor", "Bangs", "Screen" };
     // By number, see Ring; the room of the friends is only a door.
     static readonly string[] RoomNames = { null, "Bedroom", "Arched corridor", "Library", "Shrinking corridor", "BathHouse", null, null, "Clock room", "Portrait gallery", null, "Entrance corridor", "Dining hall" };
-    static readonly string[] HallDoors = { "Side door L", "Side door R", "Upper door L", "Upper door R" };
+    static readonly string[] HallDoors = { "Side door L", "Side door R", "Upper door L", "Upper door R", Hall.LowDoor };
 
     static readonly List<string> report = new List<string>();
 
@@ -53,6 +53,8 @@ public static class CastleSetup
         for (int i = 1; i < rooms.Length; i++) if (RoomNames[i] != null) rooms[i] = Load(RoomNames[i]);
         // First the scenery, so that no vent or carpet lands on it.
         RoomScenery.Build(rooms.Where(r => r != null), partner.View.transform);
+        RoomScenery.Clockwork(rooms[8]);
+        RoomPuzzleSetup.Shoes(rooms[4]);
 
         LibrarySetup.Add(rooms[3]);
         // Before the vents and the carpets look for a free place.
@@ -216,18 +218,18 @@ public static class CastleSetup
 
     public static Moving.RoomDoor NewDoor(Room room, int number, int port)
     {
-        bool isHall = number == Ring.Hall, isDining = isHall && port == (int)Ring.HallDoor.Right;
+        bool isHall = number == Ring.Hall, isDining = isHall && port == (int)Ring.HallDoor.Right, isLow = isHall ? port == NightRing.Under : number == NightRing.Ritual;
         Transform at = room.At(Moving.PortName(number, port));
         var door = new GameObject($"Door {Moving.PortName(number, port)}").AddComponent<Door>();
         door.transform.SetParent(room.transform, false);
         door.transform.SetPositionAndRotation(at.TransformPoint(0f, 0f, isHall ? -HallLeafIn : -LeafIn), at.rotation);
-        (door.Opening, door.ShutsAfter, door.IsOneWay, door.Decides) = (isDining ? new Vector2(2f * DiningPortal.Half - 0.1f, DiningPortal.High) : isHall ? new Vector2(1.8f, 2.9f) : new Vector2(2.4f, 3f), 0f, true, false);
+        (door.Opening, door.ShutsAfter, door.IsOneWay, door.Decides) = (isDining ? new Vector2(2f * DiningPortal.Half - 0.1f, DiningPortal.High) : isLow ? new Vector2(2f * Hall.LowHalf, Hall.LowHigh) : isHall ? new Vector2(1.8f, 2.9f) : new Vector2(2.4f, 3f), 0f, true, false);
         // Nobody waits for a door. Only the big ones of the dining hall take their time: they open by themselves.
         if (!isDining) door.SwingTime = DoorTime;
         door.Voice = Sound(door.gameObject, 4f);
         door.Creaks = Enumerable.Range(1, 3).Select(i => Clip($"Real/Old door creaks {i}")).ToArray();
         (door.Thud, door.Rattle) = (Clip("Door shuts"), Clip("Door handle"));
-        door.Leaves = isHall ? Named(room.transform, HallDoors[port]).GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Leaf ")).ToArray() : new[] { Named(at, "Leaf") };
+        door.Leaves = isHall || isLow ? (isHall ? Named(room.transform, HallDoors[port]) : at).GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Leaf ")).ToArray() : new[] { Named(at, "Leaf") };
         foreach (Transform leaf in door.Leaves)
         {
             leaf.SetParent(door.transform, true);
@@ -236,6 +238,8 @@ public static class CastleSetup
 
         Transform shelf = Put("Castle candle shelf", room.transform);
         shelf.SetPositionAndRotation(at.TransformPoint(isDining ? V(0f, DiningPortal.ShelfHigh, -RoomPlan.WallThick - DiningPortal.ShelfOut) : isHall ? V(0f, 3.25f, -0.62f) : V(0f, 3.62f, -0.8f)), at.rotation * Quaternion.Euler(0f, 180f, 0f));
+        // Over the low door is no place on the side of the stair: there it hangs on the wall beside it.
+        if (isLow && !isHall) shelf.SetPositionAndRotation(at.TransformPoint(V(-RitualStair.Half, 1.55f, -0.9f)), at.rotation * Quaternion.Euler(0f, 90f, 0f));
         var candles = shelf.gameObject.AddComponent<CandleShelf>();
         candles.Flames = Enumerable.Range(1, 3).Select(i => Named(shelf, $"Flame {i}")).ToArray();
         return new Moving.RoomDoor { Room = number, Port = port, Door = door, Shelf = candles };

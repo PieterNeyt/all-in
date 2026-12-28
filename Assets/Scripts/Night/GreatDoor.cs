@@ -9,8 +9,6 @@ public class GreatDoorState
     public bool IsOpen;
     // Seconds that whoever is out still waits; below 0 when nobody is out. See LastOut.
     public float Ends = -1f;
-    // Of those who are not out, nobody walks about any more.
-    public bool OnlyTied;
     // The end: who played, and who of them got out, a bit for every body.
     public bool IsOver;
     public int There, Out;
@@ -33,6 +31,8 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
     const float Fuse = 5f, Reach = 3.2f, Knocks = 9f, Flying = 3.5f, Outside = -1.3f, Lingers = 3f, Wide = 104f;
     // Seconds after the bang that he screams, and seconds before the end that those inside are told.
     const float Screams = 1.1f, Warns = 15f;
+    // Seconds after the bang that he is at the door, wherever he was: right behind whoever runs at once. And up to how many metres his scream is whole: the hall.
+    const float Chases = 2.5f, Carries = 30f;
     static readonly Color Moon = new Color(0.62f, 0.76f, 1f);
     static readonly Vector3 MoonAt = new Vector3(0f, 2.6f, -1.6f);
     // Before the bang, inside and above it: from how far it begins and where it is whole, in metres.
@@ -55,7 +55,7 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
     Vector3[] speeds, spins;
     EndPage end;
     float flown = Flying, sinceBang = 100f, left = Lingers;
-    bool wasOpen, isLeaving;
+    bool wasOpen, wasBurning, isLeaving;
 
     protected override string Line => "front";
 
@@ -122,7 +122,7 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
     }
 
     // A place on the floor, just inside.
-    RoomSpot Inside => new RoomSpot(NightRing.Hall, House.Now.Rooms[NightRing.Hall].transform.InverseTransformPoint(transform.TransformPoint(0f, 0f, 0.7f)));
+    public RoomSpot Inside => new RoomSpot(NightRing.Hall, House.Now.Rooms[NightRing.Hall].transform.InverseTransformPoint(transform.TransformPoint(0f, 0f, 0.7f)));
     public void CallHim(float danger) => Hunter.Now.Call(Inside, danger);
 
     protected override void Judge(GreatDoorAsk ask, int body)
@@ -132,7 +132,7 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
         if (Vector3.Distance(at.At, House.Now.Rooms[NightRing.Hall].transform.InverseTransformPoint(transform.position)) > Reach) return;
         Bags.Now.Spend(body);
         State.Left = Fuse;
-        CallHim(Night.Now.Danger);
+        Hunter.Now.CallWithin(Inside, Night.Now.Danger, Fuse + Chases);
         Changed();
     }
 
@@ -159,6 +159,8 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
                 Changed();
             }
         }
+        if (State.Left >= 0f && !wasBurning) Cry();
+        wasBurning = State.Left >= 0f;
         if (State.IsOpen && !wasOpen) Bang(isHere);
         wasOpen = State.IsOpen;
         Fly(Time.deltaTime);
@@ -220,13 +222,19 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
         if (flown >= Flying) Ties.gameObject.SetActive(false);
     }
 
-    // Out of the door he comes in by, once the bang is over.
+    // As soon as it burns, and again once the bang is over.
     void Scream(float delta)
     {
         float before = sinceBang;
         sinceBang += delta;
-        if (before < Screams && sinceBang >= Screams && !Hunter.Now.HoldsMe && House.Now.Hear(Hunter.Now.State.At, out Vector3 from, out _, out _))
-            Mixer.Here.Play("Demon screams", from + Vector3.up * 2f, Settings.JumpScares.IsOn ? 1f : 0.4f).minDistance = 10f;
+        if (before < Screams && sinceBang >= Screams) Cry();
+    }
+
+    // Out of the door he comes in by.
+    static void Cry()
+    {
+        if (Hunter.Now.HasMe || !House.Now.Hear(Hunter.Now.State.At, out Vector3 from, out _, out _)) return;
+        Mixer.Here.Play("Demon screams", from + Vector3.up * 2f, Settings.JumpScares.IsOn ? 1f : 0.4f).minDistance = Carries;
     }
 
     // Somebody is out, and the others are not. He can go back in for them.
@@ -236,10 +244,11 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
         int playing = 0, outside = 0;
         foreach (int body in Crew.Now.Playing)
         {
+            if (Night.Now.IsDead(body)) continue;
             playing |= 1 << body;
             if (IsOut(body)) outside |= 1 << body;
         }
-        if (Decides && LastOut.Step(State, delta, playing, outside, Night.Now.State.Tied)) Changed();
+        if (Decides && LastOut.Step(State, delta, playing, outside)) Changed();
         else if (!Decides && State.Ends >= 0f) State.Ends -= delta;
         if (State.Ends >= 0f && !State.IsOver) Advise(playing & ~outside, NightRules.Has(outside, Crew.Now.Me));
     }
@@ -250,7 +259,7 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
         if (inside == 0) return;
         int who = 0;
         while (!NightRules.Has(inside, who)) who++;
-        string late = Night.Now.IsTied(who) ? $"{Plan.Names[who]} lies tied to the bed." : $"{Plan.Names[who]} is still inside.";
+        string late = Night.Now.IsTied(who) ? $"{NetPlayer.NameOf(who)} still hangs somewhere." : $"{NetPlayer.NameOf(who)} is still inside.";
         if (isOut) Crew.Now.Mine.Tell($"{late} {(State.Ends < Warns ? "Go back now, or leave without them." : "He does not come out here.")}");
         else if (State.Ends < Warns) Crew.Now.Mine.Tell("They are leaving without you.");
     }

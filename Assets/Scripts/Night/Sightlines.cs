@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// What an eye can see through a doorway, as planes for the shaders (Doorway.hlsl). Rooms behind two doors can stand in the same place:
-// of each only what its own doorway shows is drawn, so nobody ever sees them together.
+// What an eye can see through a doorway, as planes for the shaders (Doorway.hlsl).
+// Of every room only what its own doorway shows is drawn, so its outside is never seen.
 public static class Sightlines
 {
     public const int PerRoom = 8, Sides = 4;

@@ -6,7 +6,7 @@
 # Has its own port (7787) and its own settings, and only stops what it started: All In itself can stay open.
 cd "$(dirname "$0")/.." || exit 1
 root="$(pwd -W)"; shots="$root/Temp/Shots"; mkdir -p Temp/Shots
-exe="Temp/TryAll/All In Tour.exe"; port=7787; most=570
+exe="Temp/TryAll/All In Tour.exe"; port=7787; most="${MOST:-570}"
 [ -f "$exe" ] || { echo "first: exe.sh build release"; exit 1; }
 echo "the exe of $(date -r "$exe" '+%H:%M')"
 taken=$(netstat -ano -p UDP | tr -d '\r' | awk -v p=":$port" '$2 ~ p "$" { print $NF; exit }')
@@ -18,7 +18,7 @@ trap 'kill $host $guest 2>/dev/null' EXIT
 find Temp/Shots -maxdepth 1 -name "nightexe_*" -delete
 
 start() { # role: runs behind, its pid is in $!
-    "$exe" -logFile "$shots/nightexe_$1.log" -screen-fullscreen 0 -screen-width ${WIDE:-1280} -screen-height ${HIGH:-720} -night "$1" "$shots" >/dev/null 2>&1 &
+    "$exe" -logFile "$shots/nightexe_$1.log" -screen-fullscreen 0 -screen-width ${WIDE:-1280} -screen-height ${HIGH:-720} "-${PLAN:-night}" "$1" "$shots" >/dev/null 2>&1 &
 }
 runs() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
 

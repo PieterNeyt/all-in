@@ -322,7 +322,7 @@ public static class SmallRoomsSetup
 
         // The shoes of all guests point at the door, until you look again.
         Transform row = Of(hall, "Shoe row");
-        Unseen(new Discovery { Name = "Shoes turn round", Room = hall, At = V(0f, 0.2f, 22.4f), What = row, Place = V(0.1f, 0f, 22.6f), Turn = Around(180f), Time = 0.01f, Sound = "Shoe pat", Loud = 0.5f });
+        Unseen(new Discovery { Name = "Shoes turn round", Room = hall, At = V(5.35f, 0.2f, 26.6f), What = row, Place = V(5.25f, 0f, 26.4f), Turn = Around(0f), Time = 0.01f, Sound = "Shoe pat", Loud = 0.5f });
         // He came to fetch something: his shoes stand outside now, to be polished.
         Transform host = InsideOf("Host's room");
         Unseen(new Discovery

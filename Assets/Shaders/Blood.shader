@@ -24,6 +24,7 @@ Shader "All In/Blood"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/Shaders/Doorway.hlsl"
+            #include "Assets/Shaders/Trip.hlsl"
 
             UNITY_INSTANCING_BUFFER_START(UnityPerMaterial)
                 UNITY_DEFINE_INSTANCED_PROP(float, _Grown)
@@ -66,7 +67,7 @@ Shader "All In/Blood"
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
-                output.positionWS = TransformObjectToWorld(input.position.xyz);
+                output.positionWS = TripBend(TransformObjectToWorld(input.position.xyz));
                 output.cut = CutByDoorway(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normal);
                 output.rest = input.position.xyz;
@@ -74,7 +75,7 @@ Shader "All In/Blood"
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 // Same place on the screen, but as deep as something a little nearer: uneven stones do not come through.
                 float3 toEye = GetCameraPositionWS() - output.positionWS;
-                float4 nearer = TransformWorldToHClip(output.positionWS + toEye * min(OWN(_Lift) / max(length(toEye), 1e-3), 0.5));
+                float4 nearer = TransformWorldToHClip(output.positionWS + toEye * min((OWN(_Lift) + 0.4 * (_Breath + _Melt)) / max(length(toEye), 1e-3), 0.5));
                 output.positionCS.z = nearer.z / nearer.w * output.positionCS.w;
                 return output;
             }

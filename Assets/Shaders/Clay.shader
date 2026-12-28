@@ -16,6 +16,7 @@ Shader "All In/Clay"
         #include "Doorway.hlsl"
         // TEXCOORD1 belongs to the baker of bounced light.
         #define SECOND TEXCOORD2
+        #include "TripWorld.hlsl"
         ENDHLSL
 
         Pass
@@ -54,6 +55,8 @@ Shader "All In/Clay"
                 float4 color : COLOR;
                 float4 surface : TEXCOORD0; // gloss, metal, glow, pattern scale
                 float4 second : SECOND;     // second colour, pattern
+                float3 own : TEXCOORD3;     // patterns of Giant.hlsl: where it was before it bent
+                float3 ownNormal : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -66,6 +69,7 @@ Shader "All In/Clay"
                 float4 surface : TEXCOORD3;
                 float4 second : TEXCOORD4;
                 float3 restNormal : TEXCOORD5;
+                float4 folded : TEXCOORD6;
                 float4 color : COLOR;
                 DoorwayCut cut;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -100,9 +104,11 @@ Shader "All In/Clay"
                 output.positionWS = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.cut = CutByDoorway(output.positionWS);
-                output.normalWS = TransformObjectToWorldNormal(input.normal);
-                output.rest = input.position.xyz;
-                output.restNormal = input.normal;
+                output.normalWS = TripTurn(TransformObjectToWorldNormal(input.normal));
+                output.folded = tripFolded;
+                output.normalWS = TripSwallowed(TransformObjectToWorld(input.position.xyz), output.normalWS);
+                output.rest = input.second.w > 13.5 ? input.own : input.position.xyz;
+                output.restNormal = input.second.w > 13.5 ? input.ownNormal : input.normal;
                 output.surface = input.surface;
                 output.second = input.second;
                 output.color = input.color;
@@ -280,6 +286,12 @@ Shader "All In/Clay"
             }
             #endif
 
+            #include "Giant.hlsl"
+
+            #if defined(_INDOORS)
+            #include "TripFlesh.hlsl"
+            #endif
+
             float3 Relief(float3 normal, float3 position, float height)
             {
                 float3 dx = ddx(position), dy = ddy(position), a = cross(dy, normal), b = cross(normal, dx);
@@ -292,15 +304,22 @@ Shader "All In/Clay"
             float FromRooms(float3 position, float3 smoothNormal, float3 normal, float3 away, float roughness, out float3 light, out float3 mirror)
             {
                 float covered = 0.0, total = 0.0;
+                uint room = min(unity_RendererUserValue, ROOM_NUMBERS - 1);
+                TripUnfold(tripFolded, position, smoothNormal, normal, away);
                 light = 0.0;
                 mirror = 0.0;
                 [loop] for (int i = 0; i < _RoomCount; i++)
                 {
                     float cell = _RoomHalf[i].w;
                     float3 q = mul(_RoomInto[i], float4(position, 1.0)).xyz, inside = (_RoomHalf[i].xyz - abs(q)) * cell;
-                    float share = saturate(0.5 + min(inside.x, min(inside.y, inside.z)) * 2.0);
+                    float edge = min(inside.x, min(inside.y, inside.z)), share = saturate(0.5 + edge * 2.0);
                     [branch] if (share > 0.0 && IsLightOfRoom(_RoomNumber[i]))
                     {
+                        // Half on the outer face of the wall, all of it 25 cm further in: the same from both sides of a doorway, whichever room comes first.
+                        float weight = clamp(edge * 2.0, 0.01, 1.0);
+                        // Deep in its own room nothing gets light from a room that stands in the same place.
+                        bool isAlone = weight >= 1.0 && room != 0 && abs(_RoomNumber[i] - room) < 0.5;
+                        if (isAlone) light = mirror = total = 0.0;
                         float3x3 turn = (float3x3)_RoomInto[i] * cell;
                         float3 cells = _RoomPage[i].xyz, over = 1.0 / _RoomShape.xyz, next = float3(_RoomShape.x * 0.25, 0.0, 0.0);
                         // A little off the wall, where the grid knows more.
@@ -310,12 +329,12 @@ Shader "All In/Clay"
                         float3x3 side = float3x3(SAMPLE_TEXTURE3D_LOD(_RoomLight, sampler_LinearClamp, (at + next) * over, 0).xyz,
                                                  SAMPLE_TEXTURE3D_LOD(_RoomLight, sampler_LinearClamp, (at + next * 2.0) * over, 0).xyz,
                                                  SAMPLE_TEXTURE3D_LOD(_RoomLight, sampler_LinearClamp, (at + next * 3.0) * over, 0).xyz);
-                        light += share * (_RoomPower[i] * max(even.rgb + 2.0 * mul(side, mul(turn, normal)), 0.0) + even.a * (0.75 + 0.25 * normal.y) * _RoomLeast[i].rgb);
+                        light += weight * (_RoomPower[i] * max(even.rgb + 2.0 * mul(side, mul(turn, normal)), 0.0) + even.a * (0.75 + 0.25 * normal.y) * _RoomLeast[i].rgb);
                         // Smooth things show more clearly where the light comes from.
-                        mirror += share * (_RoomPower[i] * max(even.rgb + lerp(3.0, 2.0, roughness) * mul(side, mul(turn, away)), 0.0) + even.a * (0.75 + 0.25 * away.y) * _RoomLeast[i].rgb);
-                        total += share * even.a;
+                        mirror += weight * (_RoomPower[i] * max(even.rgb + lerp(3.0, 2.0, roughness) * mul(side, mul(turn, away)), 0.0) + even.a * (0.75 + 0.25 * away.y) * _RoomLeast[i].rgb);
+                        total += weight * even.a;
                         covered = max(covered, share);
-                        if (share >= 1.0) break;
+                        if (isAlone) break;
                     }
                 }
                 light /= max(total, 1e-4);
@@ -354,23 +373,32 @@ Shader "All In/Clay"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 smoothNormal = normalize(input.normalWS), normal = smoothNormal, restNormal = normalize(input.restNormal);
                 float3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                tripFolded = input.folded;
                 // Taken here, because a branch with a derivative inside is never skipped.
-                float3 p = input.rest, dx = ddx(p), dy = ddy(p), step = abs(dx) + abs(dy);
+                float3 p = TripFlow(input.rest), dx = ddx(p), dy = ddy(p), step = abs(dx) + abs(dy);
                 float scale = input.surface.w;
                 int pattern = (int)round(input.second.w);
 
                 Look look;
                 look.albedo = input.color.rgb;
+                #if defined(_INDOORS)
+                pattern = ThroatPattern(pattern, input.positionWS);
+                #endif
                 look.gloss = input.surface.x;
                 look.metal = input.surface.y;
                 look.height = 0.0;
+                float3 shine = 0.0;
+                float size = (length(ddx(input.positionWS)) + length(ddy(input.positionWS))) / max(length(dx) + length(dy), 1e-9);
+                bool isGiant = pattern > 13;
 
                 #if defined(_INDOORS)
                 float3 turnX = ddx(restNormal), turnY = ddy(restNormal);
-                Draw(look, pattern, p, step, restNormal, saturate(dot(smoothNormal, view)), distance(_WorldSpaceCameraPos, input.positionWS), length(abs(turnX) + abs(turnY)) / (length(step) + 1e-5), input.second.rgb, scale);
+                [branch] if (isGiant) shine = OfGiant(look, pattern, p, step, size, restNormal, smoothNormal, view, input.second.rgb, scale);
+                else Draw(look, pattern, p, step, restNormal, saturate(dot(smoothNormal, view)), distance(_WorldSpaceCameraPos, input.positionWS), length(abs(turnX) + abs(turnY)) / (length(step) + 1e-5), input.second.rgb, scale);
                 #else
                 // What only shows its age inside: stone is spots without metal here, paper has flowers or a weave, skin is fine leather, the rest is plain.
-                if (pattern > 8)
+                [branch] if (isGiant) shine = OfGiant(look, pattern, p, step, size, restNormal, smoothNormal, view, input.second.rgb, scale);
+                else if (pattern > 8)
                 {
                     pattern = pattern == 9 ? 8 : pattern == 11 ? (scale > 0.0 ? 1 : 6) : pattern == 13 ? 7 : 0;
                     scale = abs(scale);
@@ -390,6 +418,10 @@ Shader "All In/Clay"
                 else if (pattern == 7) Leather(look, p, step, input.second.rgb, scale);
                 else if (pattern == 8) Metal(look, p, step, input.second.rgb, scale);
                 #endif
+                float3 through = 0.0;
+                #if defined(_INDOORS)
+                through = TripFlesh(look, pattern, input.rest, step, input.positionWS, smoothNormal, view);
+                #endif
                 normal = Relief(normal, input.positionWS, look.height);
 
                 float dust = _Dust * smoothstep(0.5, 0.95, smoothNormal.y);
@@ -402,6 +434,7 @@ Shader "All In/Clay"
                 surface.metallic = look.metal;
                 surface.smoothness = look.gloss;
                 surface.emission = input.color.rgb * input.surface.z;
+                surface.emission += through;
                 surface.occlusion = 1.0;
                 surface.alpha = 1.0;
                 surface.normalTS = float3(0, 0, 1);
@@ -454,8 +487,8 @@ Shader "All In/Clay"
                 around = Cold(around);
                 mirror = Cold(mirror);
                 #endif
-                float3 color = surface.emission + (around * brdf.diffuse + mirror * EnvironmentBRDFSpecular(brdf, Pow4(1.0 - saturate(dot(normal, view))))) * occlusion;
-                color += FromLamps(brdf, data, corners);
+                float3 color = surface.emission + shine + (around * brdf.diffuse + mirror * EnvironmentBRDFSpecular(brdf, Pow4(1.0 - saturate(dot(normal, view))))) * occlusion;
+                color += FromLamps(brdf, data, corners) + TripTorn(input.folded, input.positionWS);
 
                 if (pattern == 2)
                 {
@@ -464,7 +497,7 @@ Shader "All In/Clay"
                     float through = 0.25 + pow(saturate(dot(-view, sun.direction)), 3.0);
                     color += look.albedo * sun.color * through * lerp(0.35, 1.0, sun.shadowAttenuation) * 0.55;
                 }
-                return half4(WithAir(color, input.positionWS), 1.0);
+                return half4(WithAir(TripColor(color, input.positionWS, normal, view), input.positionWS), 1.0);
             }
             ENDHLSL
         }
@@ -490,7 +523,7 @@ Shader "All In/Clay"
             float4 Vertex(Attributes input) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                float3 position = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w), normal = TransformObjectToWorldNormal(input.normal);
+                float3 position = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w), normal = TripTurn(TransformObjectToWorldNormal(input.normal));
                 #if _CASTING_PUNCTUAL_LIGHT_SHADOW
                 float3 direction = normalize(_LightPosition - position);
                 #else
@@ -548,7 +581,7 @@ Shader "All In/Clay"
                 Varyings output;
                 output.position = TransformWorldToHClip(world);
                 output.cut = CutByDoorway(world);
-                output.normal = TransformObjectToWorldNormal(input.normal);
+                output.normal = TripTurn(TransformObjectToWorldNormal(input.normal));
                 return output;
             }
             half4 Fragment(Varyings input) : SV_Target { return half4(NormalizeNormalPerPixel(input.normal), 0); }

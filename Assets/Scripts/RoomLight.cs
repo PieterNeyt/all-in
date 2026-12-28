@@ -55,6 +55,8 @@ public class RoomLight : MonoBehaviour
 
     static void Send(ScriptableRenderContext context, List<Camera> cameras)
     {
+        // While the only camera draws into a texture, the screen has none.
+        if (cameras.Count == 0) return;
         // A room that was made again gets a new grid; a room that is switched off keeps its page.
         if (atlas == null || pages.Any(p => p == null) || rooms.Any(r => !first.ContainsKey(r.Grid))) Gather();
         Vector3 eye = cameras[0].transform.position;

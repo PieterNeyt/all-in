@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
 // What a player can do with a key. The order is that of the settings.
-public enum Do { Forward, Back, Left, Right, Run, Crouch, Jump, Focus, Use, Tug, Talk, Point, Put, Case, Book, Note, NextPage, LastPage, Body, Slot1, Slot2, Slot3 }
+public enum Do { Forward, Back, Left, Right, Run, Crouch, Jump, Focus, Use, Tug, Talk, Point, Put, Skill, Case, Book, Note, NextPage, LastPage, Body, Slot1, Slot2, Slot3, Slot4 }
 
 // The one place where keyboard, mouse and gamepad are read. Every deed has two keys and a button, which the player can choose.
 // A key is remembered by its place on a qwerty keyboard and shown with the name it has on the keyboard of the player.
@@ -38,6 +38,7 @@ public static class Keys
         new Deed("Talk", "Keyboard/v", "", "Gamepad/leftShoulder"),
         new Deed("Point", "Mouse/middleButton", "Keyboard/t", "Gamepad/rightStickPress"),
         new Deed("Put down", "Keyboard/g", "", "Gamepad/rightTrigger"),
+        new Deed("What only you can", "Keyboard/q", "", "Gamepad/dpad/up"),
         new Deed("Suitcase", "Keyboard/x", "", "Gamepad/dpad/up"),
         new Deed("Guest book", "Keyboard/b", "", "Gamepad/buttonNorth"),
         new Deed("Your note", "Keyboard/n", "", "Gamepad/dpad/down"),
@@ -47,6 +48,7 @@ public static class Keys
         new Deed("Slot 1", "Keyboard/1", "", ""),
         new Deed("Slot 2", "Keyboard/2", "", ""),
         new Deed("Slot 3", "Keyboard/3", "", ""),
+        new Deed("Slot 4", "Keyboard/4", "", ""),
     };
 
     static Keyboard keyboard;
@@ -170,7 +172,7 @@ public static class Keys
     public static string NameOf(Do what) => deeds[(int)what].Name;
 
     // The others belong to the evening before the nights.
-    public static bool IsUsed(Do what) => !(what is Do.Focus or Do.Tug or Do.Point or Do.Case or Do.Book or Do.Note or Do.Body);
+    public static bool IsUsed(Do what) => !(what is Do.Tug or Do.Point or Do.Case or Do.Book or Do.Note or Do.Body);
 
     // The key for this on what the player holds in the hands now. A dash when there is none.
     public static string Cap(Do what)

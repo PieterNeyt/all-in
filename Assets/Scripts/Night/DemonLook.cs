@@ -7,14 +7,15 @@ using UnityEngine;
 public class DemonLook : MonoBehaviour
 {
     // Unpacked at the start, because nothing may stutter when he screams.
-    public static readonly string[] Sounds = { "Demon screams", "Demon breath", "Demon step", "Demon horns", "Demon growls", "Host step", "Body dragged", "Heartbeat" };
-    const float Breaks = 0.66f, BreathFar = 6f, Changes = 0.6f, HatFalls = 1.1f;
+    public static readonly string[] Sounds = { "Demon screams", "Demon breath", "Demon step", "Demon horns", "Demon growls", "Host step", "Body dragged", "Heartbeat", "Breathing close", "Whispers behind", "Host hums" };
+    const float Gapes = 0.7f, Breaks = 0.66f, BreathFar = 6f, Changes = 0.6f, HatFalls = 1.1f;
     // The lamp: close to his face in the scare, then faint and wide over the floor. In seconds: how slowly your eyes open again.
-    const float ScareRange = 2.2f, DragRange = 7f, DragLight = 2f, EyesOpen = 0.8f;
-    // Up to how many metres he is as loud as right beside you, and his scream in your own ears: 10 dB over a friend, with room for that friend.
-    const float Carries = 5f, ScreamLoud = 0.6f;
+    const float ScareRange = 2.2f;
+    // Up to how many metres he is as loud as right beside you, and what cracks in the scare when somebody wants fewer. In degrees: how far an eye goes in the scare.
+    const float Carries = 5f, CuesOfFewer = 0.5f, EyeGoes = 38f;
     // How bloody he is at the start of a night and at its end, and how much more after everybody he gets. How many of his steps leave a drop.
-    const float BloodBegins = 0.06f, BloodEnds = 0.8f, BloodOfOne = 0.15f, Drips = 0.3f;
+    const float BloodBegins = 0.06f, BloodOfOne = 0.15f, Drips = 0.3f;
+    public const float BloodEnds = 0.8f;
     // Light Layers: the lamps of the castle, his own two lamps, and no lamp at all.
     public const uint Lamps = 1, Own = 2, Unlit = 4;
 
@@ -49,27 +50,28 @@ public class DemonLook : MonoBehaviour
     Vector3 speed, lookAt, hatAt, dart, last;
     Quaternion hatTurn;
     // Dragged: metres from lamp to lamp, and how many he went.
-    const float LampsApart = 3.2f;
-    Vector3 eyeBefore;
-    float passed;
     HunterMood mood, moodBefore;
-    float danger = -1f, wanted, open, hatGone = -1f, untilDart, untilGrowl, lit, jerk, untilJerk;
+    DemonAct act;
+    float danger = -1f, wanted, open, hatGone = -1f, untilDart, untilGrowl, jerk, untilJerk, criesAt, criesUntil;
+    // How much every joint goes with his left side.
+    float[] shares;
     int caught;
 
+    // A foot or a hand of him came down, where he can be heard himself.
+    public event Action Stepped;
     public bool IsScaring => scare != null;
     // Whoever plays here is the one he drags. Set by the hunter, every frame.
-    [NonSerialized] public bool HasMe;
     // The room he is in. Set by the hunter, every frame.
     [NonSerialized] public Transform Room;
     float Blood => Settings.Gore.IsOn ? Mathf.Lerp(BloodBegins, BloodEnds, danger) + BloodOfOne * caught : 0f;
     // Where he has the ankle of whoever he drags.
-    public void Hold(Vector3 ankle) => gait.Held = ankle;
 
     void Awake()
     {
         gait = new DemonGait(Walker, GetHashCode());
         gait.Lands += Land;
         (hatAt, hatTurn) = (Hat.localPosition, Hat.localRotation);
+        shares = Array.ConvertAll(Joints, joint => DemonHalf.Share(joint.Joint.name));
         Flesh.Show(1f, 1f);
         skins = Array.FindAll(GetComponentsInChildren<MeshRenderer>(true), skin => (skin.renderingLayerMask & Own) != 0);
         Splash.Prepare();
@@ -99,25 +101,32 @@ public class DemonLook : MonoBehaviour
         if (this.danger < 0f) Change(wanted, false);
     }
 
+    // Only his face: what is heard is up to HourScream. In seconds from now.
+    public void Cry(float after, float lasts) => (criesAt, criesUntil) = (Time.time + after, Time.time + after + lasts);
+
     // Every frame, by the hunter: metres per second in the world, and where his eyes go.
-    public void Move(Vector3 speed, Vector3 lookAt, HunterMood mood)
+    public void Move(Vector3 speed, Vector3 lookAt, HunterMood mood, DemonAct act = default)
     {
+        this.act = act;
         if (mood == HunterMood.Drags && this.mood != HunterMood.Drags) caught++;
         (this.speed, this.lookAt, this.mood) = (speed, lookAt, mood);
     }
 
     // The scare, only on the computer of whoever is taken: 2 seconds that end in black, then done.
-    public void Scare(Camera view, Action done)
+    public void Scare(Camera view, Action done) => Scare(view, done, ScareAct.Next(wanted));
+
+    public void Scare(Camera view, Action done, ScareAct act)
     {
         if (scare != null) throw new InvalidOperationException("He already has somebody.");
         (this.view, this.done) = (view, done);
         (viewBefore, clearBefore, backBefore, seenBefore) = (view.transform.localRotation, view.clearFlags, view.backgroundColor, view.cullingMask);
         bool isFewer = !Settings.JumpScares.IsOn;
-        scare = new DemonScare(Walker, view.transform, danger, Settings.CalmCamera.IsOn, isFewer);
-        Flesh.Filter.gameObject.SetActive(true);
-        Splash.Filter.gameObject.SetActive(!isFewer);
+        scare = new DemonScare(act, Walker, view, danger, Settings.CalmCamera.IsOn, isFewer, Settings.FewFlashes.IsOn);
+        Splash.Filter.gameObject.SetActive(act.Spits && !isFewer);
         Alone(true);
-        Mixer.Here.Frighten(isFewer ? "Demon growls" : "Demon screams", DemonScare.Silence, null, isFewer ? 1f : ScreamLoud);
+        // Whoever wants fewer hears no scream.
+        bool isGrowl = isFewer && act.Spits;
+        Mixer.Here.Frighten(isGrowl ? "Demon growls" : act.Sound, act.Main, null, isGrowl ? 1f : act.Loud);
     }
 
     // In the scare no lamp of the castle shines on him, and nothing is behind him.
@@ -145,9 +154,10 @@ public class DemonLook : MonoBehaviour
         last = transform.position;
         // His mouth hangs open while he hunts, and moves with his breath.
         float wild = Mathf.InverseLerp(0.45f, 1f, danger), gapes = mood == HunterMood.Drags && Vector3.Dot(lookAt - transform.position, transform.forward) < 0f ? 0.7f : mood == HunterMood.Hunts ? 0.5f : mood == HunterMood.Waits ? 0f : 0.2f;
-        open = Mathf.Lerp(open, wild * (gapes + 0.09f * Mathf.Sin(gait.Breath * 2f * Mathf.PI)), 1f - Mathf.Exp(-7f * delta));
+        bool isCrying = Time.time >= criesAt && Time.time < criesUntil;
+        open = Mathf.Lerp(open, isCrying ? 0.95f + 0.05f * Mathf.Sin(Time.time * 41f) : wild * (gapes + 0.09f * Mathf.Sin(gait.Breath * 2f * Mathf.PI)), 1f - Mathf.Exp((isCrying ? -16f : -7f) * delta));
         Shape(Mathf.Clamp01(open + Jerk(delta, wild)));
-        gait.Show(delta, danger, speed, lookAt, mood);
+        gait.Show(delta, danger, speed, lookAt, mood, act);
         Slime.Show(delta, Parts[Mouth], danger);
         Breathe();
         Stare(delta);
@@ -163,17 +173,6 @@ public class DemonLook : MonoBehaviour
         Sheen.transform.position = transform.position + way * 1.3f + Vector3.Cross(Vector3.up, way) * 0.9f + Vector3.up * 2.4f;
         // His clothes get darker and he gets larger.
         Sheen.intensity = Mathf.Lerp(3f, 5f, danger);
-        Lamp.enabled = HasMe && mood == HunterMood.Drags;
-        if (!Lamp.enabled) return;
-        lit = Mathf.MoveTowards(lit, 1f, Time.deltaTime / EyesOpen);
-        // As if lamps went by above: bright from the feet to the face, faint on its way back. It never jumps and is never quite out.
-        Vector3 eye = Crew.Now.View.transform.position, went = Vector3.ProjectOnPlane(eye - eyeBefore, Vector3.up), toFeet = Vector3.ProjectOnPlane(gait.Held - eye, Vector3.up).normalized;
-        eyeBefore = eye;
-        // The room itself can be put elsewhere.
-        if (went.sqrMagnitude < 1f) passed += went.magnitude;
-        float turn = passed * 2f * Mathf.PI / LampsApart;
-        (Lamp.range, Lamp.intensity) = (DragRange, DragLight * lit * (0.75f + 0.5f * Mathf.Sin(turn)));
-        Lamp.transform.position = Vector3.Lerp(eye, gait.Held, 0.55f) + Vector3.up * 1.1f + toFeet * (0.9f * Mathf.Cos(turn));
     }
 
     // Also when he is gone in the middle of it, the picture and the player have to come back.
@@ -186,10 +185,10 @@ public class DemonLook : MonoBehaviour
 
     void Change(float now, bool isSeen)
     {
-        // The horns come through, and the hat has to go.
+        // The first horn comes beside the hat, and with the second one it has to go.
+        if (isSeen && danger < HourRules.Half && now >= HourRules.Half) Mixer.Here.Play("Demon horns", Neck.position, 1f).minDistance = Carries;
         if (danger < Breaks && now >= Breaks)
         {
-            if (isSeen) Mixer.Here.Play("Demon horns", Neck.position, 1f).minDistance = Carries;
             hatGone = 0f;
             Hat.gameObject.SetActive(isSeen);
         }
@@ -204,13 +203,17 @@ public class DemonLook : MonoBehaviour
 
     void Shape(float mouth)
     {
-        float blood = Blood;
+        float blood = Blood, right = DemonHalf.Right(danger), left = DemonHalf.Left(danger);
         foreach (DemonPart part in Parts)
         {
             part.Blood = blood;
-            part.Show(danger, mouth);
+            part.Show(right, left, mouth);
         }
-        foreach (DemonJoint joint in Joints) joint.Show(danger);
+        for (int i = 0; i < Joints.Length; i++) Joints[i].Show(right, left, shares[i]);
+        // What is behind his teeth, only while there is something to see of it.
+        bool isWide = mouth > Gapes || scare != null;
+        if (Flesh.Filter.gameObject.activeSelf != isWide) Flesh.Filter.gameObject.SetActive(isWide);
+        if (isWide) Flesh.Show(right, left, mouth);
         Chest.localRotation = DemonGait.ChestLies;
         Neck.localRotation = Quaternion.Euler(Mathf.Lerp(4f, 44f, danger), 0f, 0f);
     }
@@ -266,6 +269,7 @@ public class DemonLook : MonoBehaviour
     // First a man on one heel, later something that weighs as much as a horse.
     void Land(Vector3 at)
     {
+        Stepped?.Invoke();
         if (danger < 0.75f) Mixer.Here.Play("Host step", at, Mathf.Lerp(1f, 0.4f, danger)).minDistance = Carries;
         if (danger >= DemonPart.Stages[1] && Settings.Gore.IsOn && UnityEngine.Random.value < Drips) Drops.Leave(at, Room);
         if (danger <= 0.2f) return;
@@ -286,17 +290,20 @@ public class DemonLook : MonoBehaviour
     {
         Change(scare.Danger, false);
         Shape(scare.Open);
-        Flesh.Show(danger, scare.Open);
         Quaternion turn = scare.Show(delta);
+        scare.KeepOut(Parts, turn, delta);
+        while (scare.Hear(out string cue, out float loud)) Mixer.Here.Play(cue, Walker.Head.position, Settings.JumpScares.IsOn ? loud : loud * CuesOfFewer).minDistance = Carries;
         Slime.Show(delta, Parts[Mouth], danger);
-        if (Splash.Filter.gameObject.activeSelf) Splash.Show(scare.SinceScream, view.transform.position, turn);
+        if (Splash.Filter.gameObject.activeSelf) Splash.Show(scare.SinceMain, view.transform.position, turn);
         Shade.transform.position = view.transform.position;
         Shade.transform.localScale = Vector3.one * scare.Seen;
         // After the clock, that sets it every frame.
         Shader.SetGlobalFloat(Dimmed, scare.Dark);
         for (int i = 0; i < Eyes.Length; i++)
         {
-            Eyes[i].rotation = Quaternion.LookRotation(view.transform.position - Eyes[i].position) * scare.Dart(i);
+            // Askew along with his head, and never out of its socket.
+            Quaternion head = Walker.Head.rotation;
+            Eyes[i].rotation = Quaternion.RotateTowards(head, Quaternion.LookRotation(view.transform.position - Eyes[i].position, head * Vector3.up), EyeGoes) * scare.Dart(i);
             Eyes[i].localScale = Vector3.one * scare.Bulge;
         }
         (Lamp.enabled, Lamp.range, Lamp.intensity, Lamp.transform.position) = (true, ScareRange, scare.Light, scare.LampAt);
@@ -317,11 +324,10 @@ public class DemonLook : MonoBehaviour
     {
         view.transform.localRotation = viewBefore;
         foreach (Transform eye in Eyes) eye.localScale = Vector3.one;
-        Flesh.Filter.gameObject.SetActive(false);
         Splash.Filter.gameObject.SetActive(false);
         Alone(false);
         Shader.SetGlobalFloat(Dimmed, 0f);
         (view.clearFlags, view.backgroundColor, view.cullingMask, Lamp.enabled) = (clearBefore, backBefore, seenBefore, false);
-        (scare, open, lit) = (null, 0f, 0f);
+        (scare, open) = (null, 0f);
     }
 }

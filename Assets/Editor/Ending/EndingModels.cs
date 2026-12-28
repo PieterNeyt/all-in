@@ -301,26 +301,21 @@ public static class EndingModels
     }
 
     // He never could stand still, and now he smiles.
-    public static readonly Person Pip = Like(People.Friends[2], "Ending painted Pip", p => (p.Smile, p.LidsOpen) = (1f, 58f));
+    public static readonly Person Pip = Like(People.Weary[2], "Ending painted Pip", p => (p.Smile, p.LidsOpen) = (1f, 58f));
 
     // Whoever was once on time for breakfast.
     public static readonly Person[] Guests =
     {
-        Like(People.Friends[1], "Ending guest 1", p => (p.Tall, p.Wide, p.Smile, p.Shirt, p.Hair) = (0.95f, 1.15f, 0.9f, Paint.Of("#40303d", 0.06f), Paint.Of("#7d776d", 0.08f))),
-        Like(People.Friends[0], "Ending guest 2", p => (p.Tall, p.Smile, p.Skin, p.Shirt, p.Hair) = (1.02f, 0.9f, Paint.Of("#97806f", 0.18f), Paint.Of("#4d4b38", 0.06f), Paint.Of("#4a2b1d", 0.08f))),
-        Like(People.Friends[2], "Ending guest 3", p => (p.Tall, p.Smile, p.Skin, p.Shirt, p.Hair) = (0.9f, 0.9f, Paint.Of("#6f5545", 0.18f), Paint.Of("#2f3f4b", 0.06f), Paint.Of("#8f8a80", 0.08f))),
+        Like(People.Weary[1], "Ending guest 1", p => (p.Tall, p.Wide, p.Smile, p.Shirt, p.Hair) = (0.95f, 1.15f, 0.9f, Paint.Of("#40303d", 0.06f), Paint.Of("#7d776d", 0.08f))),
+        Like(People.Weary[0], "Ending guest 2", p => (p.Tall, p.Smile, p.Skin, p.Shirt, p.Hair) = (1.02f, 0.9f, Paint.Of("#97806f", 0.18f), Paint.Of("#4d4b38", 0.06f), Paint.Of("#4a2b1d", 0.08f))),
+        Like(People.Weary[2], "Ending guest 3", p => (p.Tall, p.Smile, p.Skin, p.Shirt, p.Hair) = (0.9f, 0.9f, Paint.Of("#6f5545", 0.18f), Paint.Of("#2f3f4b", 0.06f), Paint.Of("#8f8a80", 0.08f))),
     };
 
-    static Person Like(Person who, string name, Action<Person> change)
+    static Person Like(Person who, string name, Action<Person> change) => who.But(p =>
     {
-        var next = new Person
-        {
-            Role = who.Role, Name = name, Tall = who.Tall, Wide = who.Wide, Arms = who.Arms, Legs = who.Legs, Head = who.Head, Smile = who.Smile, EyeSize = who.EyeSize, LidsOpen = who.LidsOpen, Nose = who.Nose,
-            Skin = who.Skin, Shirt = who.Shirt, Pants = who.Pants, Shoes = who.Shoes, Hair = who.Hair,
-        };
-        change(next);
-        return next;
-    }
+        p.Name = name;
+        change(p);
+    });
 
     // ---- Loose meshes for one scene
 

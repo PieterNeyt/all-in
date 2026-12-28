@@ -415,7 +415,7 @@ public static class CellarSetup
     static void Check(CellarStory story, Mixer mixer)
     {
         foreach (string sound in Sounds)
-            if (!mixer.Clips.Any(c => c.name.TrimEnd(' ', '1', '2', '3', '4', '5', '6') == sound)) throw new FileNotFoundException($"The mixer has no sound {sound}.");
+            if (!mixer.Clips.Any(c => Mixer.Group(c.name) == sound)) throw new FileNotFoundException($"The mixer has no sound {sound}.");
         foreach (Speaker who in new[] { Speaker.Driver, Speaker.Nerd, Speaker.Host, Speaker.Gerald })
             if (Object.FindObjectsByType<Voice>(FindObjectsInactive.Include).Count(v => v.Who == who) != 1) throw new InvalidOperationException($"{who} does not have one voice.");
         foreach (Transform start in story.Starts)

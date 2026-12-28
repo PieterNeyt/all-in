@@ -31,10 +31,7 @@ public static class RoomScenery
                 case "Portrait gallery": Gallery(room, own, viewer); break;
                 case "Arched corridor": Arched(room, own); break;
                 case "Crypt": Crypt(room, own); break;
-                case "Shrinking corridor":
-                    Shoes(room);
-                    Ground(own, Floor.Carpet, V(0f, 0.05f, -1.4f), V(1.4f, 0.2f, 13.6f));
-                    break;
+                case "Shrinking corridor": Ground(own, Floor.Carpet, V(0f, 0.05f, -1.4f), V(1.4f, 0.2f, 13.6f)); break;
             }
         }
         curios.All = all.ToArray();
@@ -73,14 +70,29 @@ public static class RoomScenery
 
     }
 
-    static void Clock(Room room, Transform own)
+    // In the old castle.
+    public static void Clockwork(Room room)
     {
         Transform shell = Group(room, "Shell");
         ClockRoom.Wheel[] wheels = ClockRoom.Wheels;
-        var clock = own.gameObject.AddComponent<Clockwork>();
+        var clock = room.gameObject.AddComponent<Clockwork>();
         (clock.Room, clock.Pendulum, clock.HourHand, clock.MinuteHand) = (room, Of(shell, "Pendulum"), Of(shell, "Dial hour hand"), Of(shell, "Dial minute hand"));
         (clock.Wheels, clock.TurnPerBeat, clock.BobLow) = (wheels.Select(w => Of(shell, w.Name)).ToArray(), ClockRoom.TurnPerBeat, 11.7f);
         (clock.Turns, clock.Phases, clock.Ratios) = (wheels.Select(w => w.Turn).ToArray(), wheels.Select(w => w.Phase).ToArray(), wheels.Select(w => w.Ratio).ToArray());
+    }
+
+    // In the night.
+    public static void Pendulum(Room room)
+    {
+        Transform shell = Group(room, "Shell");
+        ClockRoom.Wheel[] wheels = ClockRoom.Wheels;
+        var clock = room.gameObject.AddComponent<NightPendulum>();
+        (clock.Room, clock.Pendulum, clock.TurnPerBeat) = (room, Of(shell, "Pendulum"), ClockRoom.TurnPerBeat);
+        (clock.Wheels, clock.Starts, clock.Ratios) = (wheels.Select(w => Of(shell, w.Name)).ToArray(), wheels.Select(w => Quaternion.Euler(0f, w.Turn, 0f) * Quaternion.Euler(0f, 0f, w.Phase)).ToArray(), wheels.Select(w => w.Ratio).ToArray());
+    }
+
+    static void Clock(Room room, Transform own)
+    {
         // Something behind the wall keeps the time as well.
         Add(Box(own, "Listen here", Around(-15f) * V(0f, 1.4f, 6.93f), V(0.7f, 0.9f, 0.08f), Around(-15f)), new Curios.Curio { Prompt = "Listen at the wall", Sound = "Heartbeat", Answers = 4, Pitch = 0.8f, AnswerPitch = 0.8f });
         Note(own, "Minute", Around(-9f) * V(0f, 1.45f, 6.85f), Around(-9f), new Vector2(0.34f, 0.34f), Written.Hand.Faded, "I only sat down for a minute. It is still that minute.", 0.0034f);
@@ -93,9 +105,10 @@ public static class RoomScenery
         Transform[] sitters = things.Cast<Transform>().Where(t => t.name.StartsWith("Portrait gallery sitter")).ToArray();
         var eyes = own.gameObject.AddComponent<Onlookers>();
         (eyes.Room, eyes.Viewer, eyes.Eyes) = (room, viewer, sitters.Select(s => Of(s, "Eyes")).ToArray());
-        // The ones at eye level, and only a few of them.
+        // The ones at eye level, and only a few of them; not one that hides something, for that one turns aside.
         const float tooHigh = 2.3f;
-        foreach (Transform sitter in sitters.Where(s => s.localPosition.y < tooHigh).Where((_, i) => i % 5 == 0))
+        Transform[] lids = room.GetComponentsInChildren<Stash>(true).Select(s => s.Lid).ToArray();
+        foreach (Transform sitter in sitters.Where(s => s.localPosition.y < tooHigh && !lids.Contains(s)).Where((_, i) => i % 5 == 0))
             Add(Box(sitter, "Touch the portrait", V(0f, -0.1f, 0.07f), V(0.8f, 1f, 0.12f), Quaternion.identity), new Curios.Curio { Prompt = "Poke it", Sound = "Breath", Pitch = 1.5f });
         foreach (Transform bench in AllOf(things, "Portrait gallery bench"))
             Add(Box(bench, "Touch the cushion", V(0f, 0.6f, 0f), V(1.2f, 0.12f, 0.45f), Quaternion.identity), new Curios.Curio { Prompt = "Feel the cushion", Says = "Still warm. On one side." });

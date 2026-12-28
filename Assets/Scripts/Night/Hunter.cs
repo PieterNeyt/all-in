@@ -17,13 +17,10 @@ public struct HunterAsk
 [DefaultExecutionOrder(43)]
 public class Hunter : Post<HunterState, HunterAsk>
 {
-    const float Glides = 0.1f, Jump = 2.5f, FallsOver = 0.4f, Lies = 85f, LiesHigh = 0.35f, HeadHigh = 1.7f;
+    const float Glides = 0.1f, CatchesUp = 14f, FallsOver = 0.4f, Lies = 85f, LiesHigh = 0.35f, HeadHigh = 1.7f;
     const float NeckAside = 35f, NeckUp = 20f, LowEye = 0.25f, BackHigh = 0.15f;
-    // In seconds since he took somebody: when he looks round at him, and how long.
-    const float LooksBack = 3.4f, LooksFor = 1.6f, Beats = 0.8f;
-    // Dragged: how far up you look, how much every step pulls, and how much room a wall leaves the head.
-    const float DragUp = 13f, Tugs = 0.05f, WallRoom = 0.25f, WallHigh = 2f, HeadBounces = 0.015f, SwingsBy = 2f;
-    const int Swings = 15;
+    // Degrees a second.
+    const float Creaks = 38f;
     // Of a scream elsewhere: half as loud after this many metres, a shut door counts as some more, and how near a doorway it is loudest.
     const float ScreamHalves = 200f, ScreamDoor = 4f, ScreamNear = 15f, ScreamCalm = 0.4f;
     // With nothing in between it would clip; a shut leaf takes off more than this by itself.
@@ -35,18 +32,18 @@ public class Hunter : Post<HunterState, HunterAsk>
     NightTurn turn;
     HunterRules rules;
     HunterCastle castle;
+    HunterActs acts;
+    float shoulders, peeks, ajar;
     readonly Walker[] walkers = new Walker[Crew.Most];
     readonly Face[] faces = new Face[Crew.Most];
     readonly HunterPrey[] prey = new HunterPrey[Crew.Most];
     readonly int[] hidden = { -1, -1, -1, -1 };
     RoomSpot drawn;
     Vector3 glide;
-    bool isOut, isDrawn, isTaken, isScaring;
+    bool isOut, isDrawn, isTaken, isScaring, hasToBegin;
+    // The room he was in a frame ago.
+    int wasIn = -1;
     Renderer[] unseen;
-    // Since he took somebody, and how many metres he dragged him.
-    float taken, gone, untilBeat;
-    Vector2 neck;
-    Vector3 headBefore;
     float lying;
     int before = -1;
     bool wasTaking;
@@ -55,8 +52,12 @@ public class Hunter : Post<HunterState, HunterAsk>
     protected override string Line => "hunter";
     static Player Mine => Crew.Now.Mine;
     static NightPhase Phase => Night.Now.State.Phase;
+    // He or his minion, until the ropes hold him.
     public bool HoldsMe => Drags(Crew.Now.Me);
-    public bool Drags(int body) => State.Mood == HunterMood.Drags && State.Prey == body;
+    public bool Drags(int body) => IsBefore(body) || Minions.Now.Has(body);
+    // He himself, face to face.
+    public bool HasMe => IsBefore(Crew.Now.Me);
+    bool IsBefore(int body) => State.Mood == HunterMood.Drags && State.Prey == body;
 
     // In the film of his change he is in no room.
     public bool IsFilmed => turn.IsOn;
@@ -66,13 +67,15 @@ public class Hunter : Post<HunterState, HunterAsk>
     void Start()
     {
         castle = new HunterCastle(House.Now);
+        acts = new HunterActs(castle);
         Look.gameObject.SetActive(false);
         turn = gameObject.AddComponent<NightTurn>();
         turn.Look = Look;
         for (int i = 0; i < Crew.Most; i++) (walkers[i], faces[i]) = (Crew.Now.Bodies[i].GetComponentInChildren<Walker>(true), Crew.Now.Bodies[i].GetComponentInChildren<Face>(true));
         if (!Decides) return;
-        rules = new HunterRules(castle, State, Night.Now.Bedroom, Night.Now.DoorOut, UnityEngine.Random.Range(0, int.MaxValue)) { Grabbed = Bags.Now.DropAll, Took = Take };
-        Tune.Text("Night/Hunter", () => $"{State.Mood} in {State.At.Room}, after {State.Prey}, stuck {rules.Stuck}", this);
+        rules = new HunterRules(castle, State, Night.Now.Bedroom, Night.Now.DoorOut, UnityEngine.Random.Range(0, int.MaxValue)) { Took = Take };
+        Tune.Text("Night/Hunter", () => $"{State.Mood} in {State.At.Room}, after {State.Prey}, stuck {rules.Stuck}\n{rules.Mind()}", this);
+        Tune.Above("Night/Show his mind", Look.Walker.Head, () => $"{State.Mood}\n{rules.Mind()}");
     }
 
     protected override void OnDestroy()
@@ -86,12 +89,6 @@ public class Hunter : Post<HunterState, HunterAsk>
     // Something made a noise that carries this many metres. Call it once, on the computer of whoever made it.
     public void Noise(RoomSpot at, float reach) => Ask(new HunterAsk { What = (int)HunterWhat.Noise, At = at, Reach = reach });
 
-    static void Take(int body)
-    {
-        GreatDoor.Now.CountCatch(body);
-        Night.Now.Tie(body);
-    }
-
     // Only where it is decided. He comes to this place, see HunterRules.
     public void Call(RoomSpot at, float danger)
     {
@@ -99,22 +96,69 @@ public class Hunter : Post<HunterState, HunterAsk>
         Changed();
     }
 
+    // The same, and he is there in this many seconds.
+    public void CallWithin(RoomSpot at, float danger, float seconds)
+    {
+        rules.CallWithin(at, danger, seconds);
+        Changed();
+    }
+
+    // Gives how long he is busy with whoever he has now.
+    float Take(int body)
+    {
+        float seconds = Night.Now.Catch(body, State.At);
+        State.Kills = LastBlow.Now.Has(body);
+        return seconds;
+    }
+
+    // The last life: nothing makes him let go any more.
+    bool IsKilling => State.Mood == HunterMood.Drags && State.Kills;
+
     // Only where it is decided. He lets go and flees, or lies down for a while.
     public void Scare(float seconds)
     {
+        if (IsKilling) return;
+        LetGoOfPrey();
         rules.Scare(seconds);
         Changed();
     }
 
     public void Daze(float seconds)
     {
+        if (IsKilling) return;
+        LetGoOfPrey();
         rules.Daze(seconds);
+        Changed();
+    }
+
+    // Only where it is decided. False when he does not come.
+    public bool Lure(RoomSpot at, float seconds)
+    {
+        bool comes = rules.Lure(at, seconds);
+        Changed();
+        return comes;
+    }
+
+    void LetGoOfPrey()
+    {
+        if (State.Mood == HunterMood.Drags) LetGo(State.Prey);
+    }
+
+    // Only where it is decided. Whoever has this body, he or the minion, lets go of it.
+    public void LetGo(int body)
+    {
+        if (!Drags(body) || IsBefore(body) && IsKilling) return;
+        // With somebody else before him he keeps that one.
+        if (IsBefore(body) || State.Mood != HunterMood.Drags) rules.LetGo();
+        Minions.Now.Drop(body);
         Changed();
     }
 
     public bool IsHidden(int body) => State.Hidden[body] >= 0;
     public bool IsTaken(HidePlace place) => Array.IndexOf(State.Hidden, castle.CodeOf(place)) >= 0;
     public void Hide(HidePlace place) => Ask(new HunterAsk { What = (int)HunterWhat.Hide, Which = castle.CodeOf(place) });
+
+    public void ComeOut() => Ask(new HunterAsk { What = (int)HunterWhat.ComeOut });
 
     // On a guest: his place, sooner than the state that waits for whatever was lost before it.
     public void Hear(Moved moved)
@@ -150,12 +194,11 @@ public class Hunter : Post<HunterState, HunterAsk>
         if (isOut || wasOut) Changed();
         NightState night = Night.Now.State;
         rules.IsDeaf = Night.Now.IsNow(NightEvent.Thunder) && EventRules.IsRolling(night.Seed, night.Left);
-        if (isOut && !wasOut)
+        if (isOut && !wasOut) hasToBegin = true;
+        if (isOut && hasToBegin && rules.Begin(prey, night.Event == NightEvent.Rich ? EventRules.RoomOf(night.Seed, Night.Now.Free) : -1))
         {
-            rules.MayShow = Night.Now.State.Number == 1;
-            if (night.Event == NightEvent.Rich) rules.BeginIn(EventRules.RoomOf(night.Seed, Night.Now.Free), prey);
-            else rules.Begin(prey);
-            // The front door was open already: no quiet beginning.
+            hasToBegin = false;
+            // The front door was open already.
             if (GreatDoor.IsBlown) GreatDoor.Now.CallHim(1f);
         }
         if (!isOut && wasOut) rules.GoAway();
@@ -165,15 +208,18 @@ public class Hunter : Post<HunterState, HunterAsk>
     void LookAtPeople()
     {
         Array.Clear(prey, 0, prey.Length);
+        rules.Players = Crew.Now.Playing.Count(body => !Night.Now.IsDead(body));
         foreach (int body in Crew.Now.Playing)
         {
             BodyState state = Crew.Now.StateOf(body);
             Physique size = Physique.Of((Speaker)body);
+            bool isHung = Night.Now.IsTied(body);
             prey[body] = new HunterPrey
             {
-                IsLoose = !Night.Now.IsTied(body) && !GreatDoor.IsEnd && !GreatDoor.Now.IsOut(body), At = Crew.Now.At(body), IsLow = state.Crouched > 0.5f,
+                IsHung = isHung,
+                IsLoose = Night.Now.IsLoose(body) && (IsBefore(body) || !Minions.Now.Has(body) && !LastBlow.Now.Has(body)) && !GreatDoor.IsEnd && !GreatDoor.Now.IsOut(body), At = isHung ? NightTied.Now.SpotOf(body) : Crew.Now.At(body), IsLow = state.Crouched > 0.5f,
                 Eye = size.Eye - (size.Tall - size.Low) * state.Crouched, Speed = new Vector3(state.Speed.x, 0f, state.Speed.z).magnitude,
-                Loudness = Crew.Now.Loudness(body), HasLight = Tools.Now.IsLit(body), IsLaden = Bags.Now.IsLaden(body),
+                Loudness = Crew.Now.Loudness(body), HasLight = Tools.Now.IsLit(body), IsLaden = Bags.Now.IsLaden(body), IsRapt = Trips.Now.IsRapt(body),
             };
         }
         // Whoever left the game leaves his place too.
@@ -186,16 +232,24 @@ public class Hunter : Post<HunterState, HunterAsk>
     {
         if (Decides) Decide();
         base.Update();
+        Peek();
         if (Phase == NightPhase.Home) Look.Wash();
         ShowHiding();
-        taken = State.Mood == HunterMood.Drags ? taken + Time.deltaTime : 0f;
         ShowTaking();
         HearTaking();
     }
 
-    // For the others: as long as the scare he stands before him.
-    bool IsStill => State.Mood == HunterMood.Drags && !HoldsMe && taken < DemonScare.Length;
-    bool IsLookingBack => State.Mood == HunterMood.Drags && taken >= LooksBack && taken < LooksBack + LooksFor;
+    // The door of the bedroom only opens for the eye: for the rules it stays shut. On every computer, because he comes in sight by it.
+    void Peek()
+    {
+        peeks = HunterActs.IsPeeking(State) && Phase is NightPhase.Out or NightPhase.Demon ? peeks + Time.deltaTime : 0f;
+        float next = Mathf.MoveTowards(ajar, HunterActs.Ajar(peeks), Creaks * Time.deltaTime);
+        if (next == ajar) return;
+        ajar = next;
+        House.Now.DoorOf(Night.Now.Bedroom, Night.Now.DoorOut).Ease(ajar);
+        int hall = House.Now.Behind(Night.Now.Bedroom, Night.Now.DoorOut, out int port);
+        House.Now.DoorOf(hall, port).Ease(ajar);
+    }
 
     void ShowHiding()
     {
@@ -219,7 +273,7 @@ public class Hunter : Post<HunterState, HunterAsk>
         // The click that brought him in is no click to go out.
         if (!wasIn || !Mine.HasControl) return;
         Mine.Tell($"{Prompts.Key(Do.Use)} Come out");
-        if (Keys.Down(Do.Use)) Ask(new HunterAsk { What = (int)HunterWhat.ComeOut });
+        if (Keys.Down(Do.Use)) ComeOut();
     }
 
     // The eyes stay where the place has them, and the neck only goes so far.
@@ -232,12 +286,13 @@ public class Hunter : Post<HunterState, HunterAsk>
         Mine.Place(new Vector3(eye.x, spot.position.y, eye.z), ahead + Mathf.Clamp(aside, -NeckAside, NeckAside), Mathf.Clamp(Mine.State.Up, -NeckUp, NeckUp));
     }
 
-    // He has whoever plays here: the scare on this screen, which ends in black, and then the floor goes past until he lets go or NightTied takes over.
+    // He has whoever plays here, and not for the last time (that is up to LastBlow): the scare on this screen, which ends in black, and then Minions has him until it lets go or NightTied takes over.
     void ShowTaking()
     {
-        if (HoldsMe && !isTaken)
+        if (HoldsMe && !isTaken && !IsKilling)
         {
-            (isTaken, isScaring, Mine.HasControl, neck) = (true, true, false, Vector2.zero);
+            Trips.Now.Wake();
+            (isTaken, isScaring, Mine.HasControl) = (true, true, false);
             Look.gameObject.SetActive(true);
             Look.Become(Night.Now.Looks);
             Look.Scare(Crew.Now.View, () => { isScaring = false; ShowMine(true); });
@@ -263,8 +318,8 @@ public class Hunter : Post<HunterState, HunterAsk>
     // He has somebody else: one scream, out of the doorway that leads there, and who and where, as long as a friend can still do something.
     void HearTaking()
     {
-        bool isTaking = State.Mood == HunterMood.Drags && !HoldsMe;
-        if (isTaking && !wasTaking) NetNotice.Show($"He has {Plan.Names[State.Prey]} in the {House.Now.Rooms[State.At.Room].Name.ToLowerInvariant()}! Only a horn or a broom from Gerald makes him let go.");
+        bool isTaking = State.Mood == HunterMood.Drags && !State.Kills && !HasMe;
+        if (isTaking && !wasTaking) NetNotice.Show($"{NetPlayer.NameOf(State.Prey)} is caught in the {House.Now.Rooms[State.At.Room].Name.ToLowerInvariant()}! A horn or a flash makes the little one let go.");
         if (isTaking && !wasTaking && House.Now.Hear(State.At, out Vector3 from, out float length, out int shut))
             Mixer.Here.Play("Demon screams", from, Mathf.Min(Settings.JumpScares.IsOn ? 1f : ScreamCalm, Mathf.Lerp(ScreamOpen, 1f, Mixer.Here.Way(Crew.Now.View.transform.position, from).Behind) * ScreamHalves / (ScreamHalves + length + shut * ScreamDoor))).minDistance = ScreamNear;
         wasTaking = isTaking;
@@ -284,76 +339,28 @@ public class Hunter : Post<HunterState, HunterAsk>
             }
             else if (kind == HideKind.Cupboard && i != Crew.Now.Me) Seen.PutIn(walkers[i], place.position, place.forward);
         }
+        // In a blow it is a copy of him that everybody sees, see BlowDemon.
         // Before the night NightStare moves him, and during the scare he moves himself.
         if (isScaring || turn.IsOn || Phase is NightPhase.Locked or NightPhase.Stare || NightEyes.HasHim) return;
-        bool isSeen = State.Mood != HunterMood.Away && House.Now.IsPlaced(State.At.Room);
+        int cameFrom = wasIn;
+        wasIn = State.Mood == HunterMood.Away ? -1 : State.At.Room;
+        bool isSeen = State.Mood != HunterMood.Away && !LastBlow.Now.IsBusy && House.Now.IsPlaced(State.At.Room);
         if (Look.gameObject.activeSelf != isSeen) Look.gameObject.SetActive(isSeen);
         if (!isSeen)
         {
-            (isDrawn, gone) = (false, 0f);
+            isDrawn = false;
+            acts.Forget();
             return;
         }
-        Glide();
-        Quaternion room = House.Now.Rooms[drawn.Room].transform.rotation;
+        Glide(cameFrom);
+        Quaternion room = House.Now.Rooms[drawn.Room].transform.rotation, heading = room * Quaternion.Euler(0f, drawn.Turn, 0f);
+        acts.Step(Time.deltaTime, State, House.Now.World(drawn), heading, Night.Now.Looks);
         lying = Mathf.MoveTowards(lying, State.Dazed > 0f ? 1f : 0f, Time.deltaTime / FallsOver);
         float down = Mathf.SmoothStep(0f, 1f, lying);
-        Look.transform.SetPositionAndRotation(House.Now.World(drawn) + Vector3.up * (LiesHigh * down), room * Quaternion.Euler(0f, drawn.Turn, 0f) * Quaternion.Euler(-Lies * down, 0f, 0f));
+        Look.transform.SetPositionAndRotation(House.Now.World(drawn) + heading * Vector3.forward * acts.Ahead + Vector3.up * (LiesHigh * down), room * Quaternion.Euler(0f, drawn.Turn, 0f) * Quaternion.Euler(-Lies * down, 0f, 0f));
         Look.Become(Night.Now.Looks);
-        (Look.HasMe, Look.Room) = (HoldsMe, House.Now.Rooms[drawn.Room].transform);
-        if (State.Mood == HunterMood.Drags && !IsStill && !Night.Now.IsTied(State.Prey)) Drag(State.Prey, House.Now.World(drawn));
-        else gone = 0f;
-        Look.Move(room * glide, LooksAt(room), IsStill ? HunterMood.Hunts : State.Mood);
-    }
-
-    // By one ankle, on his back. Whoever it is moves his own body, and the others see it where he says it is.
-    void Drag(int body, Vector3 demon)
-    {
-        Player who = Crew.Now.Bodies[body];
-        bool isNew = gone == 0f;
-        if (body == Crew.Now.Me) Pull(demon, isNew);
-        Vector3 head = who.transform.position, held = DragPose.Held(demon, head);
-        float moved = isNew ? 0.001f : (head - headBefore).magnitude;
-        // The room itself can be put elsewhere: that is no way he went.
-        if (moved < Jump) gone += moved;
-        headBefore = head;
-        Look.Hold(held);
-        if (!who.gameObject.activeSelf) return;
-        DragPose.Lie(walkers[body], who.EyeHeight, head, demon, held, gone);
-        Seen.Face(walkers[body], faces[body], who.Eye.rotation);
-        Mixer.Here.Keep("Body dragged", walkers[body].Body, 1f);
-        if (taken >= LooksBack && taken - Time.deltaTime < LooksBack) Mixer.Here.Play("Demon growls", Look.Walker.Head.position, 0.9f);
-    }
-
-    // The floor holds the head back: it only comes along when the leg is straight, and so it goes around corners behind him.
-    void Pull(Vector3 demon, bool isNew)
-    {
-        Vector3 away = Vector3.ProjectOnPlane(Mine.transform.position - demon, Vector3.up), way = away.normalized;
-        if (way == Vector3.zero) way = -Look.transform.forward;
-        float reach = DragPose.Reach(walkers[Crew.Now.Me], Mine.EyeHeight) * (1f - Tugs * Mathf.Abs(Mathf.Sin(taken * 3f)));
-        float wanted = isNew ? reach : Mathf.Min(away.magnitude, reach), far = Mathf.Min(wanted, Free(demon, way, wanted, WallHigh));
-        for (int i = 0; i <= Swings * 2; i++)
-        {
-            Vector3 aside = Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * ((i + 1) / 2) * SwingsBy, 0f) * way;
-            if (Free(demon, aside, wanted, 0f) < wanted) continue;
-            (way, far) = (aside, wanted);
-            break;
-        }
-        neck += Player.Turning;
-        neck = new Vector2(Mathf.Clamp(neck.x, -NeckAside, NeckAside), Mathf.Clamp(neck.y, -NeckUp, NeckUp));
-        Mine.Seated = DragPose.EyeHigh + (Settings.CalmCamera.IsOn ? 0f : HeadBounces * Mathf.Sin(gone * 9f));
-        Mine.Place(demon + way * far, Quaternion.LookRotation(-way).eulerAngles.y + neck.x, DragUp + neck.y);
-        untilBeat -= Time.deltaTime;
-        if (untilBeat > 0f) return;
-        Mixer.Here.Play("Heartbeat", Mine.Eye.position, 0.8f);
-        untilBeat = Beats;
-    }
-
-    // How far the head can lie behind him before something of at least this height.
-    static float Free(Vector3 demon, Vector3 way, float most, float high)
-    {
-        foreach (RaycastHit hit in Physics.RaycastAll(demon + Vector3.up * DragPose.EyeHigh, way, most + WallRoom, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            if (hit.collider is not CharacterController && hit.collider.bounds.size.y > high) most = Mathf.Min(most, hit.distance - WallRoom);
-        return Mathf.Max(most, WallRoom);
+        Look.Room = House.Now.Rooms[drawn.Room].transform;
+        Look.Move(room * glide + heading * Vector3.forward * acts.AheadRate, LooksAt(room), State.Mood == HunterMood.Drags ? HunterMood.Hunts : State.Mood, acts.Act);
     }
 
     // After Gait, that lets him stand.
@@ -364,8 +371,8 @@ public class Hunter : Post<HunterState, HunterAsk>
         Seen.Face(walkers[body], faces[body], Crew.Now.Bodies[body].Eye.rotation);
     }
 
-    // In places of the room, so that it does not matter when the room itself is put elsewhere.
-    void Glide()
+    // In places of the room, so that it does not matter when the room itself is put elsewhere. He never jumps: when the line was gone for a moment he hurries after it.
+    void Glide(int cameFrom)
     {
         RoomSpot to = State.At;
         if (isDrawn && drawn.Room != to.Room && House.Now.IsPlaced(drawn.Room))
@@ -374,16 +381,41 @@ public class Hunter : Post<HunterState, HunterAsk>
             glide = there.InverseTransformDirection(from.TransformDirection(glide));
             drawn = new RoomSpot(to.Room, there.InverseTransformPoint(from.TransformPoint(drawn.At)), drawn.Turn + from.eulerAngles.y - there.eulerAngles.y);
         }
-        if (!isDrawn || drawn.Room != to.Room || (drawn.At - to.At).magnitude > Jump) (drawn, glide) = (to, Vector3.zero);
+        if (!isDrawn || drawn.Room != to.Room) (drawn, glide, shoulders) = (EntersBy(to, cameFrom), Vector3.zero, 0f);
         isDrawn = true;
-        drawn.At = Vector3.SmoothDamp(drawn.At, to.At, ref glide, Glides);
-        drawn.Turn = Mathf.LerpAngle(drawn.Turn, to.Turn, 1f - Mathf.Exp(-Time.deltaTime / Glides));
+        drawn.At = Vector3.SmoothDamp(drawn.At, to.At, ref glide, Glides, CatchesUp);
+        drawn.Turn = Mathf.SmoothDampAngle(drawn.Turn, to.Turn, ref shoulders, acts.Turns);
+    }
+
+    // Out of a room that does not stand here he comes through the door, also when the word of it was late.
+    static RoomSpot EntersBy(RoomSpot to, int from)
+    {
+        if (from < 0 || from == to.Room) return to;
+        for (int port = 0; port < House.Ports(to.Room); port++)
+            if (House.Now.Behind(to.Room, port, out _) == from) return new RoomSpot(to.Room, House.Now.PortOf(to.Room, port).At, to.Turn);
+        return to;
+    }
+
+    // In the scene view: yellow where he goes, red whom he sees, blue where he thinks somebody is.
+    void OnDrawGizmos()
+    {
+        if (rules == null || State.Mood == HunterMood.Away || !House.Now.IsPlaced(State.At.Room)) return;
+        Vector3 eye = House.Now.World(State.At) + Vector3.up * HeadHigh;
+        if (rules.Aims(out RoomSpot goal)) Draw(goal, Color.yellow);
+        for (int i = 0; i < Crew.Most; i++) if (rules.Knows(i, out RoomSpot at, out bool isSeen)) Draw(at, isSeen ? Color.red : Color.blue);
+
+        void Draw(RoomSpot to, Color colour)
+        {
+            if (!House.Now.IsPlaced(to.Room)) return;
+            Gizmos.color = colour;
+            Gizmos.DrawLine(eye, House.Now.World(to));
+            Gizmos.DrawWireSphere(House.Now.World(to), 0.3f);
+        }
     }
 
     Vector3 LooksAt(Quaternion room)
     {
-        // Whom he drags he looks at once; otherwise at where he goes.
-        if (State.Prey >= 0 && (State.Mood != HunterMood.Drags || IsStill || IsLookingBack) && Crew.Now.Bodies[State.Prey].gameObject.activeSelf) return Crew.Now.Bodies[State.Prey].Eye.position;
+        if (State.Prey >= 0 && Crew.Now.Bodies[State.Prey].gameObject.activeSelf) return Crew.Now.Bodies[State.Prey].Eye.position;
         return House.Now.World(drawn) + room * Quaternion.Euler(0f, drawn.Turn, 0f) * Vector3.forward * 5f + Vector3.up * HeadHigh;
     }
 

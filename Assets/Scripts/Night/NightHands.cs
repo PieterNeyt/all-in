@@ -43,7 +43,7 @@ public class NightHands
     // Seconds, without those of the film of his change.
     public static float Clock => Time.realtimeSinceStartup - stood;
     static float stood;
-    static bool IsTaken => Hunter.Now.State.Mood == HunterMood.Drags && Hunter.Now.State.Prey == Me;
+    static bool IsTaken => Hunter.Now.HoldsMe;
 
     // Shots is the beginning of the name of every picture. After so many seconds everything stops.
     public NightHands(string shots, float seconds, Action<string> tell)
@@ -298,8 +298,8 @@ public class NightHands
     public async Task Through(int room, int port)
     {
         int behind = House.Now.Behind(room, port, out _);
-        // First to the door: one that was open falls shut when nobody is near.
-        await WalkTo(Before(room, port, 1.1f), 0.3f);
+        // First to the door: one that was open falls shut when nobody is near. Something large in the arms stops him up to 1.6 m before it.
+        await WalkTo(Before(room, port, 1.1f), 0.55f);
         for (int i = 0; i < Tries && !House.Now.IsDoorOpen(room, port); i++)
         {
             await ClickDoor(room, port);
@@ -505,6 +505,24 @@ public class NightHands
 
     public Task Up() => SetKeys(new KeyboardState());
 
+    // Left and right in turn, like whoever hangs there and takes it easy. Gives how many seconds it took.
+    public async Task<float> PullLoose()
+    {
+        if (!NightTied.IsHung(Me)) throw new Trouble("he hangs nowhere");
+        float from = Clock;
+        try
+        {
+            for (bool isLeft = true; Night.Now.IsTied(Me); isLeft = !isLeft)
+            {
+                if (Clock > from + 30f) throw new Trouble("he does not get himself loose within 30 s");
+                await Down(isLeft ? Do.Left : Do.Right);
+                await Wait(0.8f);
+            }
+        }
+        finally { await Up(); }
+        return Clock - from;
+    }
+
     public async Task Push(Do what)
     {
         await Down(what);
@@ -529,9 +547,17 @@ public class NightHands
     // The first press is enough for TiedRope, until somebody lets go: so this is a key that stays down.
     public async Task Untie(int body)
     {
-        TiedRope rope = UnityEngine.Object.FindObjectsByType<TiedRope>().FirstOrDefault(r => r.Body == body) ?? throw new Trouble($"no ropes over body {body}");
-        await Click(rope);
-        await Until("the ropes to come off", () => !Night.Now.IsTied(body), 6f);
+        if (!NightTied.IsHung(body)) throw new Trouble($"body {body} hangs nowhere");
+        await Go(NightTied.Now.HookOf(body).Room);
+        await Click(NightTied.Now.Ropes[body]);
+        // Real seconds, and a frame that hangs gives the game only a third of one.
+        float longest = 0f;
+        await Until("the ropes to come off", () =>
+        {
+            longest = Mathf.Max(longest, Time.unscaledDeltaTime);
+            return !Night.Now.IsTied(body);
+        }, 12f);
+        Debug.Log($"NIGHT longest frame while the ropes came off: {longest * 1000f:0} ms");
     }
 
     // ---- Loot
@@ -566,6 +592,13 @@ public class NightHands
         LootThing seen = UnityEngine.Object.FindObjectsByType<LootThing>().FirstOrDefault(t => t.Id == id) ?? throw new Trouble($"the {name} is nowhere to be seen");
         await Click($"the {name}{from}", u => ReferenceEquals(u, seen), seen.GetComponents<Collider>());
         await Until($"the {name} to be in his hands", () => Thing(id).Body == Me, 2f);
+        // It bites once: pick it up again.
+        if (LifeRules.WillBite(thing))
+        {
+            await Until($"the {name} to bite", () => Thing(id).HasBitten, 3f);
+            await Wait(0.8f);
+            return await Take(id);
+        }
         await Wait(0.3f);
         return name + from;
     }
@@ -573,19 +606,17 @@ public class NightHands
     // The question that the keys 1, 2 and 3 ask. Without a keyboard there is no public way.
     static void Choose(int slot) => (typeof(Post<BagsState, BagsAsk>).GetMethod("Ask", Hidden) ?? throw new Exception("Post has no Ask any more: change NightHands.")).Invoke(Bags.Now, new object[] { new BagsAsk { What = BagWish.Choose, Which = slot } });
 
-    // Lays one thing in the basket and waits until it is paid and the basket is down again.
+    // Opens the shop, sells one thing and shuts it again.
     public async Task<string> Sell(int id)
     {
         BagThing thing = Thing(id);
         int before = State.Money, coins = BagRules.WorthOf(thing);
-        if (thing.Slot != BagRules.Arms && Bags.Now.State.Chosen[Me] != thing.Slot)
-        {
-            Choose(thing.Slot);
-            await Until("the slot to be chosen", () => Bags.Now.State.Chosen[Me] == thing.Slot, 2f);
-        }
-        await Click(UnityEngine.Object.FindAnyObjectByType<ShopBasket>());
+        await Click(UnityEngine.Object.FindAnyObjectByType<GeraldFace>());
+        await Until("the shop to open", () => ShopPage.IsOpen, 2f);
+        Shop.Now.Sell(id);
         await Until("the coins", () => State.Money != before, 10f);
-        await Until("the basket to come down", () => !Shop.Now.State.IsUp && Shop.Now.State.Load.Count == 0, 10f);
+        UnityEngine.Object.FindAnyObjectByType<ShopPage>().Back();
+        await Until("the shop to shut", () => !ShopPage.IsOpen && Mine.HasControl, 2f);
         Must(State.Money == before + coins, $"{Goods.Of(thing.What).Name} gave {State.Money - before} coins and not {coins}");
         Must(Thing(id) == null, "what was sold is still there");
         return $"{Goods.Of(thing.What).Name} for {State.Money - before}";

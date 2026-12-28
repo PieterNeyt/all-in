@@ -292,10 +292,56 @@ public static class Arrival
         sight.localPosition = new Vector3(0f, 44f, 0f);
 
         var drive = van.gameObject.AddComponent<Drive>();
-        drive.Road = Land.Road;
+        // The wheels run in the worn tracks, not on the edge of the road.
+        drive.Road = Land.Road.Select(point => point + Vector3.down * Worn).ToArray();
+        Shade(van);
         drive.Sight = sight;
         drive.Wheels = van.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Wheel ")).ToArray();
         Direct(drive, camera, new[] { big, nerd, tourist, bro, host }, castle, lamps);
+    }
+
+    const float Worn = 0.06f;
+
+    // The trees keep the sun away from the road, so the van has no shadow of its own. As hollow as the road between its tracks.
+    static void Shade(Transform van)
+    {
+        var shade = new GameObject("Shade");
+        shade.transform.SetParent(van, false);
+        (float x, float y)[] profile = { (-1.7f, 0f), (-1f, -0.05f), (0f, 0.05f), (1f, -0.05f), (1.7f, 0f) };
+        var points = new List<Vector3>();
+        var places = new List<Vector2>();
+        var corners = new List<int>();
+        for (int i = 0; i < profile.Length; i++)
+            foreach (float end in new[] { 0f, 1f })
+            {
+                points.Add(new Vector3(profile[i].x, profile[i].y + Worn + 0.05f, Mathf.Lerp(-3.1f, 3.1f, end)));
+                places.Add(new Vector2(profile[i].x / 3.4f + 0.5f, end));
+                if (i > 0 && end == 1f) corners.AddRange(new[] { i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1 });
+            }
+        var mesh = new Mesh { name = "Shade", vertices = points.ToArray(), uv = places.ToArray(), triangles = corners.ToArray() };
+        shade.AddComponent<MeshFilter>().sharedMesh = mesh;
+        shade.AddComponent<MeshRenderer>().sharedMaterial = Looks("Shade");
+    }
+
+    const uint World = 1, People = 2;
+
+    // The low sun turns every skin orange and the Host blue-grey, and in the game they walk by pale lamplight. So people have a light of their own, that comes along with the camera.
+    static void LightPeople(Opening opening)
+    {
+        foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
+        {
+            var layers = light.GetUniversalAdditionalLightData();
+            bool isWarm = light == RenderSettings.sun || light.transform.parent == opening.Van.transform && light.type == LightType.Point;
+            layers.renderingLayers = isWarm ? World : World | People;
+            (layers.customShadowLayers, layers.shadowRenderingLayers) = (true, World | People);
+        }
+        foreach (GameObject one in opening.Seated.Concat(opening.Walkers.Select(w => w.gameObject)).Append(opening.Host.gameObject))
+            foreach (Renderer part in one.GetComponentsInChildren<Renderer>(true)) part.renderingLayerMask = People;
+        opening.PeopleLight = Glow("People light", opening.Eye.transform, Vector3.zero, 1f, opening.PeopleBright);
+        opening.PeopleLight.type = LightType.Directional;
+        opening.PeopleLight.transform.localRotation = Quaternion.Euler(18f, 22f, 0f);
+        opening.PeopleLight.color = new Color(1f, 0.89f, 0.79f);
+        opening.PeopleLight.GetUniversalAdditionalLightData().renderingLayers = People;
     }
 
     static Transform Limb(Transform friend, string name) => friend.GetComponentsInChildren<Transform>().First(t => t.name == name);
@@ -336,6 +382,7 @@ public static class Arrival
         opening.Hall.transform.SetParent(castle, false);
         opening.Hall.transform.localPosition = new Vector3(0f, 3.02f, -10.45f);
         HallScene.Furnish(opening.Hall.transform, true);
+        LightPeople(opening);
         opening.Look = Object.FindAnyObjectByType<UnityEngine.Rendering.Volume>();
         opening.World = Play(opening.transform, OpeningSound.WorldPath);
         opening.Voices = Play(opening.transform, OpeningSound.VoicesPath);

@@ -21,13 +21,13 @@ function show(name, rows, t, long) {
     light.addColorStop(0, '#120c0d'); light.addColorStop(1, '#000'); g.fillStyle = light; g.fillRect(0, 0, W, H);
     if (name.endsWith('title')) {
         g.globalAlpha = seen(t, 0, long - 0.35); row('ALL IN', 400, 600, 'Title', '#b3202c');
-        g.globalAlpha = seen(t, 0.6, long - 0.35); rows.forEach((text, i) => row(text, 84, 770 + i * 110, 'Title', Paper));
+        g.globalAlpha = seen(t, 0.25, long - 0.35); rows.forEach((text, i) => row(text, 84, 770 + i * 110, 'Title', Paper));
     } else {
         g.globalAlpha = seen(t, 0.04, long - 0.08); rows.forEach((text, i) => row(text, 164, H / 2 + 50 + (i - (rows.length - 1) / 2) * 180, 'Title', Paper));
     }
     g.globalAlpha = 1;
 }
-function says(text) { g.globalAlpha = 1; g.clearRect(0, 0, W, H); if (text) row(text, 78, 935, 'Words', '#fff6e2', 16); }
+function says(text, isCaption) { g.globalAlpha = 1; g.clearRect(0, 0, W, H); if (text) isCaption ? row(text, 88, 945, 'Title', Paper, 17) : row(text, 60, 952, 'Words', '#fff6e2', 13); }
 async function begin(w, h) {
     await Promise.all(['Title', 'Words'].map(async f => { if (!(await document.fonts.load(`40px ${f}`)).length) throw new Error(`Font ${f} is missing.`); }));
     const c = document.getElementById('c'); [c.width, c.height] = [w, h]; g = c.getContext('2d', { willReadFrequently: true }); g.scale(w / W, h / H);

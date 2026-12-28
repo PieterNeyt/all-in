@@ -20,7 +20,7 @@ public interface IUsable
 [RequireComponent(typeof(CharacterController))]
 public class Player : MonoBehaviour
 {
-    public static float WalkSpeed = 2.3f, SprintSpeed = 4.3f, CrouchSpeed = 1.1f;
+    public static float WalkSpeed = 2.7f, SprintSpeed = 4.7f, CrouchSpeed = 1.3f;
     const float Skin = 0.03f, StepHeight = 0.3f;
     static float Starting = 9f, Stopping = 7f, Bobbing = 1f;
     const float Gravity = 9.81f;
@@ -49,10 +49,14 @@ public class Player : MonoBehaviour
     [System.NonSerialized] public float Seated;
     // Hands tied: looks around and touches nothing.
     [System.NonSerialized] public bool IsTied;
+    // In the world, while the body bends without the feet: at the knot of a friend, or up from the bed.
+    [System.NonSerialized] public Vector3? EyeAt;
     // From 0 to 1: how heavy the legs are.
     [System.NonSerialized] public float Heavy;
     // No running and no jumping with something big in both arms.
     [System.NonSerialized] public bool HasArmsFull;
+    // A full bag on the back.
+    [System.NonSerialized] public bool MayNotRun;
 
     public Physique Physique => Physique.Of(Who);
     public float EyeHeight => Physique.Eye;
@@ -74,11 +78,9 @@ public class Player : MonoBehaviour
     string told = "";
     int toldAt = -1;
 
-    // Below the dot, with the keys as Prompts writes them, and what kind of thing it is about.
+    // At the bottom of the screen, with the keys as Prompts writes them, and what kind of thing it is about.
     public string Line { get; private set; } = "";
     public string About { get; private set; } = "";
-    // Where in the world the thing is that the line is about.
-    public Vector3? Spot { get; private set; }
     // A hint, for this frame.
     public string Told => toldAt == Time.frameCount ? told : "";
 
@@ -250,7 +252,7 @@ public class Player : MonoBehaviour
         }
         walkedAt = Time.frameCount;
         bool isLow = crouch || height < Physique.Tall && IsBelowSomething();
-        bool isSprinting = sprint && !isLow && !HasArmsFull && steer.y > 0f;
+        bool isSprinting = sprint && !isLow && !HasArmsFull && !MayNotRun && steer.y > 0f;
         height = Mathf.MoveTowards(height, isLow ? Physique.Low : Physique.Tall, 3.2f * delta);
 
         steer = Vector2.ClampMagnitude(steer, 1f);
@@ -269,7 +271,7 @@ public class Player : MonoBehaviour
         {
             fall = -Mathf.Sqrt(2f * Gravity * 1.15f * JumpHeight);
             (sinceGround, sinceJumpKey, wasGrounded) = (Forgiven + delta, 1f, false);
-            Step(0.7f);
+            Step(0.7f, Tread.Step);
         }
         float landing = fall;
         Vector3 before = transform.position;
@@ -281,7 +283,7 @@ public class Player : MonoBehaviour
         if (!wasGrounded && body.isGrounded && landing > 1.5f)
         {
             Sink(Mathf.Min(0.16f, landing * 0.035f));
-            Step(1f);
+            Step(1f, Tread.Run);
         }
         dip = Mathf.SmoothDamp(dip, 0f, ref dipSpeed, DipTime, 100f, delta);
 
@@ -327,16 +329,19 @@ public class Player : MonoBehaviour
         leaning = Mathf.MoveTowards(leaning, held != null && held.IsHeld ? 1f : 0f, Time.deltaTime * 4f);
         float moving = Settings.CalmCamera.IsOn ? 0f : 1f;
         Eye.localPosition = Sway + new Vector3(0f, (Seated > 0f ? Seated : EyeHeight - (Physique.Tall - height)) + climb - dip * moving - 0.07f * leaning, 0.08f * leaning);
+        if (EyeAt.HasValue) Eye.position = EyeAt.Value;
         Eye.localRotation = Quaternion.Euler(-pitch, 0f, 0f);
     }
 
-    void Step(float loudness) => Mixer.Here.Step(transform.position, loudness);
+    void Step(float loudness, Tread tread) => Mixer.Here.Step(transform.position, loudness, tread, Physique.Pitch);
 
     // A foot that is seen comes down, 0 is the left one. Also of a body that is moved on another computer.
     public void Landed(int foot)
     {
         stride.Landed(foot);
-        Step(Crouched > 0.5f ? 0.3f : Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(0.5f, SprintSpeed, went.magnitude)));
+        float pace = went.magnitude;
+        if (Crouched > 0.5f) Step(0.12f, Tread.Creep);
+        else Step(Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(0.5f, SprintSpeed, pace)), pace > (WalkSpeed + SprintSpeed) / 2f ? Tread.Run : Tread.Step);
     }
 
     void Touch(bool isUsing)
@@ -344,7 +349,6 @@ public class Player : MonoBehaviour
         Collider solid = null;
         Vector3 place = Vector3.zero;
         IUsable usable = aimed = held ?? Aim(out solid, out place);
-        Spot = usable == null ? null : solid != null ? place : heldAt != null ? heldAt.TransformPoint(grip) : null;
         string prompt = usable == null ? "" : usable.Prompt;
         blocked = wish != Vector3.zero && went.magnitude < 0.25f * wish.magnitude ? blocked + Time.deltaTime : 0f;
         if (prompt == "" && blocked > BlockedAfter) Say("", WayOn(), "way");

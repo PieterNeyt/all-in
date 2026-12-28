@@ -105,12 +105,13 @@ public static class Settings
         View = new Setting("Field of view", 60, 90, 2, 68, v => v + "\u00b0"),
         CalmCamera = new Setting("Reduce camera movement", false),
         JumpScares = new Setting("Jump scares", 0, 1, 1, 1, v => v == 1 ? "On" : "Fewer"),
+        FewFlashes = new Setting("Fewer flashes", false),
         Gore = new Setting("Gore", 0, 1, 1, 1, v => v == 1 ? "On" : "Less");
 
     public static readonly QualitySetting Quality = new QualitySetting();
 
     // In the order of the page.
-    public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, JumpScares, Gore, Volume, FriendVoice, Characters, Subtitles, SubtitleSize, Quality, FullScreen };
+    public static readonly Setting[] All = { MouseSpeed, Invert, View, CalmCamera, JumpScares, FewFlashes, Gore, Volume, FriendVoice, Characters, Subtitles, SubtitleSize, Quality, FullScreen };
 
     public static readonly Setting
         Headphones = new Setting("Headphones", true),

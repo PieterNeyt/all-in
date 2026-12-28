@@ -7,7 +7,7 @@ public class NightScares : MonoBehaviour
 {
     const float Bangs = 1.5f, Stands = 6f, Moves = 0.3f, Earliest = 40f;
 
-    // At shut doors of the ring, at the height of a chest; one of them is chosen every night.
+    // At the doors of the rooms upstairs, at the height of a chest; one of them is chosen every night.
     public Transform[] Doors;
 
     Transform door;

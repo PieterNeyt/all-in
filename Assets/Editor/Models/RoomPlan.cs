@@ -79,7 +79,7 @@ public class RoomPlan
         public Hide(HideKind kind, Vector3 at, float turn, string leaf = null) => (Kind, At, Turn, Leaf) = (kind, at, turn, leaf);
     }
 
-    // A floor that is heard Reach metres away, also below somebody who crouches. At is the middle.
+    // A floor that is heard Reach metres away, but not below somebody who crouches. At is the middle.
     public readonly struct Loud
     {
         public readonly Vector3 At, Size;

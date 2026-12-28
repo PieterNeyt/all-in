@@ -59,6 +59,13 @@ public static class Hall
     static readonly Paint Runner = Paint.Of("#5c1620", 0.12f).With(Pattern.Cloth, "#38090f", 1.2f), Border = Paint.Of("#7d6634", 0.3f, 0.45f);
     static readonly Paint Plank = Paint.Of("#4a2c1a", 0.22f).With(Pattern.Wood, "#1e1009", 1f), Ironwork = Paint.Of("#26242a", 0.45f, 0.6f).With(Pattern.Metal, "#33241c", 2f);
 
+    // The low door in the back of the stairs, down to the witch room. RitualStair goes on with the same stone behind it.
+    public const string LowDoor = "Under door";
+    public const float LowHalf = 0.72f, LowHigh = 2.1f;
+    // Where the port in it lies, on the axis of the hall.
+    public const float LowPort = StairEnd - RoomPlan.WallThick;
+    public static readonly Paint LowStone = SmoothDeep.Times(1.25f), LowFlag = Flag.Times(0.8f);
+
     static readonly float[] Sides = { -1f, 1f }, ColumnPlaces = { 4f, 11.5f, 18.5f };
     const float Upstairs = 5.4f, Underside = 5f, CeilingHeight = 14f, SideX = 13f, RailX = 10.4f, RailCorner = 18.2545f, SideDoor = 8f, LandingDoor = 5.5f, WindowPlace = 2.6f;
     const int Steps = 24;
@@ -102,7 +109,8 @@ public static class Hall
         foreach (float side in Sides) model.Part(side < 0f ? "Door L" : "Door R", null, V(side * 2.2f, 0f, 0f), FrontDoor(side));
         model.Part("Room doors", null, Vector3.zero, RoomDoors());
         // The dining hall has doors of its own.
-        foreach ((string name, string _, Vector3 at, float turn) in WaysOut) if (name != DiningDoors.Name) RoomDoor(model, name, at, turn);
+        foreach ((string name, string _, Vector3 at, float turn) in WaysOut) if (name != DiningDoors.Name && name != LowDoor) RoomDoor(model, name, at, turn);
+        LowLeaves(model, model.Joint(LowDoor, null, V(0f, 0f, StairEnd), Quaternion.Euler(0f, 180f, 0f)), LeafFront);
         DiningPortal.All();
         return model.Save();
     }
@@ -1132,7 +1140,8 @@ public static class Hall
         foreach (List<Vector3> path in new[] { rail, Mirror(rail) })
             Extrude(s, Deep, path, H(0.02f, -0.3f), H(0.1f, -0.3f), H(0.1f, -0.03f), H(0.103f, -0.01f), H(0.114f, 0.004f), H(0.13f, 0.014f), H(0.14f, 0.03f), H(0.143f, 0.05f), H(0.137f, 0.07f), H(0.122f, 0.082f), H(0.114f, 0.09f), H(0.112f, 0.105f), H(0.112f, 0.12f), H(0.104f, 0.134f), H(0.09f, 0.14f), H(-0.08f, 0.14f), H(-0.096f, 0.135f), H(-0.108f, 0.12f), H(-0.11f, 0.1f), H(-0.11f, 0.06f), H(-0.08f, 0.04f), H(-0.08f, -0.32f));
         foreach (float side in Sides) Below(s, side);
-        Masonry(s, new Face(V(0f, 0f, StairEnd), Vector3.right, Vector3.up, Vector3.forward), -StairTop - 0.02f, StairTop + 0.02f, u => Underside, (u, v) => 1f, 0);
+        Masonry(s, StairBack, -StairTop - 0.02f, StairTop + 0.02f, u => Underside, (u, v) => 1f, 0, LowArch);
+        Low(s);
 
         foreach (float side in Sides)
         {
@@ -1140,6 +1149,30 @@ public static class Hall
             Finial(s, Newel(s, V(side * StairTop, Upstairs - 0.5f, StairEnd), 0.17f, 1.72f), 0.17f);
         }
         return s;
+    }
+
+    static readonly Face StairBack = new Face(new Vector3(0f, 0f, StairEnd), Vector3.right, Vector3.up, Vector3.forward);
+    static readonly Arch LowArch = new Arch(0f, LowHalf, 0f, LowHigh + 0.1f, LowHigh + 0.72f);
+
+    // The way in to what lies under the hall: lower than all other doors, and somebody has scratched a sign over it.
+    static void Low(Sculpt s)
+    {
+        Face f = StairBack;
+        Opening(s, Deep, f, LowArch, PassageStart);
+        Flat(s, Deep, f, -LowHalf, LowHalf, LowHigh, LowArch.Top, -0.18f);
+        Slab(s, SmoothDeep, f, -LowHalf - 0.005f, LowHalf + 0.005f, LowHigh, LowHigh + 0.13f, -PassageStart, 0.03f, 0.02f);
+        Frame(s, SmoothTrim, f, LowArch, 0.11f, 0.1f);
+        Paint scratched = Paint.Of("#1d1a1f", 0.05f);
+        foreach (Vector2[] line in ShopTools.Signs[3])
+            for (int k = 1; k < line.Length; k++) Lean.Stroke(s, scratched, f.At(line[k - 1].x * 0.3f, LowHigh + 0.35f + line[k - 1].y * 0.3f, -0.177f), f.At(line[k].x * 0.3f, LowHigh + 0.35f + line[k].y * 0.3f, -0.177f), f.Out, 0.007f);
+        // From behind the leaves to where the stair begins, as wide and as high as that is there.
+        Vector3 Inner(float side, float v) => f.At(side * LowHalf, v, -PassageStart);
+        Vector3 Outer(float side, float v) => f.At(side * RitualStair.Half, v, -RoomPlan.WallThick);
+        foreach (float side in Sides) Splay(s, LowStone, Inner(side, 0f), Inner(side, LowHigh), Outer(side, 0f), Outer(side, RitualStair.Head), f.Right * -side, 5);
+        Splay(s, LowStone, Inner(-1f, LowHigh), Inner(1f, LowHigh), Outer(-1f, RitualStair.Head), Outer(1f, RitualStair.Head), -f.Up, 4);
+        // Not the floor of the hall: that ends a step before it.
+        Flat(s, LowFlag, f.Up, f.At(-LowHalf, 0.007f, 0f), f.At(LowHalf, 0.007f, 0f), Inner(1f, 0.007f), Inner(-1f, 0.007f));
+        Flat(s, LowFlag, f.Up, Inner(-1f, 0.007f), Inner(1f, 0.007f), Outer(1f, 0.007f), Outer(-1f, 0.007f));
     }
 
     // One carpet: from the front door over the dial, up the steps, and on to the great clock.
@@ -1695,13 +1728,14 @@ public static class Hall
         return s;
     }
 
-    // The four ways out of the hall. Seen from the hall: where it stands on the floor against the wall.
+    // The five ways out of the hall. Seen from the hall: where it stands on the floor against the wall.
     static readonly (string name, string port, Vector3 at, float turn)[] WaysOut =
     {
         ("Side door L", "Left", new Vector3(-SideX, 0f, SideDoor), -90f),
         ("Side door R", "Right", new Vector3(SideX, 0f, SideDoor), 90f),
         ("Upper door L", "UpperLeft", new Vector3(-LandingDoor, Upstairs, 27f), 0f),
-        ("Upper door R", "UpperRight", new Vector3(LandingDoor, Upstairs, 27f), 0f)
+        ("Upper door R", "UpperRight", new Vector3(LandingDoor, Upstairs, 27f), 0f),
+        (LowDoor, "Under", new Vector3(0f, 0f, StairEnd), 180f)
     };
 
     // In the space of the hall itself, so from the front doorway.
@@ -1723,6 +1757,19 @@ public static class Hall
             var s = new Sculpt();
             DoorLeaf(s, new Face(V(0f, 0f, LeafHalf), Vector3.right, Vector3.up, Vector3.back), side * -0.003f, side * -(LeafHinge - 0.0015f), LintelLow - 0.012f, 3, LeafHalf, new[] { 0.42f, 1.5f, 2.4f }, 0.075f, true);
             model.Part(side < 0f ? "Leaf L" : "Leaf R", door, V(side * LeafHinge, 0f, LeafFront), s);
+        }
+    }
+
+    // Both leaves of the low door, at either end of the way through the wall. The other side of it hangs in RitualStair.
+    public static void LowLeaves(Model model, Transform parent, float z)
+    {
+        random ??= new System.Random(28);
+        const float hinge = LowHalf - 0.008f;
+        foreach (float side in Sides)
+        {
+            var s = new Sculpt();
+            DoorLeaf(s, new Face(V(0f, 0f, LeafHalf), Vector3.right, Vector3.up, Vector3.back), side * -0.003f, side * -(hinge - 0.0015f), LowHigh - 0.012f, 3, LeafHalf, new[] { 0.32f, 1.02f, 1.72f }, 0.06f, true);
+            model.Part(side < 0f ? "Leaf L" : "Leaf R", parent, V(side * hinge, 0f, z), s);
         }
     }
 

@@ -139,7 +139,7 @@ public static class DinnerSetup
     static void CheckSounds(Mixer mixer)
     {
         foreach (string sound in Sounds)
-            if (!mixer.Clips.Any(c => c.name.TrimEnd(' ', '1', '2', '3', '4') == sound)) throw new FileNotFoundException($"The mixer has no sound {sound}.");
+            if (!mixer.Clips.Any(c => Mixer.Group(c.name) == sound)) throw new FileNotFoundException($"The mixer has no sound {sound}.");
     }
 
     // ---- Rooms

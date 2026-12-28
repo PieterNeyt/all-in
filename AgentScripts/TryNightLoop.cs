@@ -21,9 +21,12 @@ public static class TryNightLoop
         await Collect(hands);
         await ComeHome(hands);
         await Trade(hands);
+        await LeaveLoot(hands);
         await NextNight(hands);
+        await StillThere(hands, "a night later");
         await GetCaught(hands);
         await GoOn(hands);
+        await StillThere(hands, "after CONTINUE and one more night");
     });
 
     // Every room and every door of the castle, with all locks taken away.
@@ -38,13 +41,332 @@ public static class TryNightLoop
         await hands.Step("through the dining hall", hands.WalkDining);
     });
 
-    // Only with the real hunter: he takes him, and the night is over.
+    // Everything large, from the narrowest room to the own bedroom. The coffin needs two.
+    public static Task<string> Large(float seconds) => Play("night_large_", seconds, async hands =>
+    {
+        await Begin(hands, false);
+        await TakeKeyAtOnce(hands);
+        await Leave(hands);
+        foreach (Good what in Enum.GetValues(typeof(Good)).Cast<Good>().Where(g => Goods.Of(g).Size == Size.Large && g != Good.Coffin))
+            await hands.Step($"home with {Goods.Of(what).Name}", async () =>
+            {
+                int corridor = Array.FindIndex(House.Now.Rooms, r => r.Name == "Arched corridor");
+                House.Now.Bring(NightHands.FreeAt(corridor, Vector3.zero));
+                await hands.Wait(0.5f);
+                Bags.Now.Lay(what, NightHands.Beside());
+                await hands.Wait(0.5f);
+                await hands.Take(Bags.Now.State.Things.Last().Id);
+                await hands.Wait(0.7f);
+                try { await hands.Go(NightHands.Home); }
+                catch (NightHands.Trouble trouble) { hands.Shoot("stuck " + what); throw new NightHands.Trouble($"{trouble.Message}; {Before()}"); }
+                finally
+                {
+                    // Not in the way of the next one.
+                    House.Now.Bring(NightHands.FreeAt(NightHands.Home, new Vector3(-3f + (int)what % 7, 0f, 2f)));
+                    await hands.Wait(0.5f);
+                    Bags.Now.DropAll(NightHands.Me);
+                }
+                return "there";
+            });
+    });
+
+    // What the thing in his arms bumps into.
+    static string Before()
+    {
+        BagThing large = NightHands.Mines.Last();
+        LootThing load = UnityEngine.Object.FindObjectsByType<LootThing>().First(t => t.Id == large.Id);
+        Transform me = NightHands.Mine.transform;
+        // The same cast as Embrace.Press, straight at the door.
+        Vector3 size = load.Bounds.size, feet = me.position;
+        float low = Grips.Low(large.What, NightHands.Mine.Eye.position.y - feet.y), bottom = Mathf.Max(0.8f, low + size.y * 0.08f), top = low + size.y * 0.92f;
+        float needs = Grips.Far(NightHands.Mine.Physique.Radius, load.Bounds) + size.z / 2f;
+        Transform room = House.Now.Rooms[NightHands.Here].transform;
+        Vector3 ahead = room.forward * Mathf.Sign(room.InverseTransformPoint(feet).z);
+        var hits = Physics.BoxCastAll(feet + Vector3.up * (bottom + top) / 2f, new Vector3(size.x * 0.45f, (top - bottom) / 2f, 0.02f), ahead, Quaternion.LookRotation(ahead), needs, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        return $"size {size:0.00}, from {bottom:0.00} to {top:0.00} high, needs {needs:0.00}, near: {string.Join(", ", hits.Select(h => $"{h.transform.parent?.name}/{h.collider.name} at {h.distance:0.00} place {room.InverseTransformPoint(h.point):0.00}"))}";
+    }
+
+    // A pocket watch in every place that opens, in every room: open it and take it. With the eyes of the smallest, for whoever is taller sees more.
+    public static Task<string> Stashes(float seconds) => Play("night_stash_", seconds, async hands =>
+    {
+        await Begin(hands, false);
+        await TakeKeyAtOnce(hands);
+        await Leave(hands);
+        Physique.Of((Speaker)NightHands.Me).Eye = Physique.Small.Eye;
+        foreach (Room room in House.Now.Rooms.Where(r => r != null))
+        {
+            int number = Array.IndexOf(House.Now.Rooms, room);
+            foreach (Stash stash in room.GetComponentsInChildren<Stash>(true).Where(s => s.Lid != null))
+                await hands.Step($"{room.Name} {stash.Number} {stash.Kind}", async () =>
+                {
+                    NightHands.State.Left = Night.Length;
+                    Vector3 at = room.transform.InverseTransformPoint(stash.transform.position);
+                    House.Now.Bring(NightHands.FreeAt(number, new Vector3(at.x * 0.6f, 0f, at.z * 0.9f)));
+                    await hands.Wait(0.3f);
+                    foreach (BagThing old in Bags.Now.State.Things.Where(t => t.At.Room == number && t.Place == stash.Number).ToArray()) Bags.Now.Remove(old);
+                    Bags.Now.Lay(Good.PocketWatch, new RoomSpot(number, at, (Quaternion.Inverse(room.transform.rotation) * stash.transform.rotation).eulerAngles.y));
+                    BagThing watch = Bags.Now.State.Things.Last();
+                    watch.Place = stash.Number;
+                    await hands.Wait(0.2f);
+                    try { return await hands.Take(watch.Id); }
+                    finally { Bags.Now.Remove(watch); }
+                });
+        }
+    });
+
+    // Into every hiding place that fits, with the head straight, and turned and tilted as far as the neck goes: nothing may be seen through a leaf.
+    public static Task<string> Hides(float seconds) => Play("night_hide_", seconds, async hands =>
+    {
+        await Begin(hands, false);
+        await TakeKeyAtOnce(hands);
+        await Leave(hands);
+        // Only Hunter keeps the eyes in the place.
+        Hunter.Now.enabled = true;
+        foreach (Room room in House.Now.Rooms.Where(r => r != null))
+            foreach (HidePlace place in room.GetComponentsInChildren<HidePlace>(true).Where(h => h.Kind == HideKind.Cupboard))
+                await hands.Step($"{room.Name} {place.name}", async () =>
+                {
+                    NightHands.State.Left = Night.Length;
+                    int number = Array.IndexOf(House.Now.Rooms, room);
+                    House.Now.Bring(new RoomSpot(number, room.transform.InverseTransformPoint(place.transform.TransformPoint(0f, 0f, 0.9f))));
+                    await hands.Wait(0.3f);
+                    Hunter.Now.Scare(30f);
+                    Hunter.Now.Hide(place);
+                    await hands.Wait(1.6f);
+                    hands.Must(Hunter.Now.IsHidden(NightHands.Me), "he is not in it");
+                    hands.Must(Vector3.Distance(NightHands.Mine.Eye.position, place.Eye.position) < 0.1f, "his eyes are not in it");
+                    foreach ((string name, float aside, float up) in new[] { ("ahead", 0f, 0f), ("left", -90f, 0f), ("right", 90f, 0f), ("down", 0f, -60f) })
+                    {
+                        for (int i = 0; i < 3; i++)
+                        {
+                            NightHands.Mine.Place(NightHands.Mine.transform.position, place.transform.eulerAngles.y + aside, up);
+                            await hands.Frame();
+                        }
+                        hands.Shoot($"{room.Name} {place.name} {name}");
+                        await hands.Frame();
+                    }
+                    Hunter.Now.ComeOut();
+                    await hands.Wait(0.3f);
+                    return $"leaf {place.Leaf.name}, eye {place.transform.InverseTransformPoint(NightHands.Mine.Eye.position):0.00}";
+                });
+    });
+
+    // Every kind of loot in the hand: its face, the bite, and what the hunter hears.
+    public static Task<string> Alive(float seconds) => Play("night_alive_", seconds, async hands =>
+    {
+        await Begin(hands, false);
+        await TakeKeyAtOnce(hands);
+        await Leave(hands);
+        foreach (Good what in Enum.GetValues(typeof(Good)).Cast<Good>().Where(g => LifeRules.Of(g) != LifeKind.None && g != Good.Coffin))
+            await hands.Step($"alive: {Goods.Of(what).Name}", async () =>
+            {
+                Bags.Now.Lay(what, NightHands.Beside());
+                int id = Bags.Now.State.Last;
+                await hands.Wait(0.4f);
+                bool isBiter = LifeRules.WillBite(NightHands.Thing(id));
+                await hands.Take(id);
+                await hands.Wait(1f);
+                BagThing thing = NightHands.Thing(id);
+                hands.Shoot(what.ToString());
+                hands.Must(Bags.Now.Held(NightHands.Me) == what, $"he holds {Bags.Now.Held(NightHands.Me)}");
+                hands.Must(thing.Stirs >= (isBiter ? 2 : 1), $"it stirred {thing.Stirs} times");
+                hands.Must(thing.HasBitten == isBiter, isBiter ? "it did not bite" : "it bit");
+                int stirs = thing.Stirs;
+                await hands.Wait(1.5f);
+                hands.Must(thing.IsCarried, "he lost it again");
+                Bags.Now.DropAll(NightHands.Me);
+                await hands.Wait(0.5f);
+                Bags.Now.Remove(thing);
+                await hands.Wait(0.2f);
+                return $"{LifeRules.Of(what)}, stirred {stirs} times{(isBiter ? ", bit once" : "")}";
+            });
+        await hands.Step("he hears the groan", async () =>
+        {
+            Bags.Now.Lay(Good.Bust, NightHands.Beside());
+            int id = Bags.Now.State.Last;
+            await hands.Wait(0.4f);
+            HunterState he = Hunter.Now.State;
+            RoomSpot at = Crew.Now.At(NightHands.Me);
+            // Further than his panting is heard, and not further than the groan.
+            at.At += Vector3.right * 7f;
+            object rules = typeof(Hunter).GetField("rules", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Hunter.Now);
+            typeof(HunterRules).GetField("calm", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(rules, 0f);
+            (he.Mood, he.At) = (HunterMood.Wanders, at);
+            await hands.Take(id);
+            await hands.Wait(0.2f);
+            HunterMood mood = he.Mood;
+            hands.Must(mood == HunterMood.Listens, $"he is {mood}");
+            he.Mood = HunterMood.Away;
+            return $"Wanders became {mood}";
+        });
+    });
+
+    // Only with the real hunter: he takes him, and he gets himself loose.
     public static Task<string> Hunted(float seconds) => Play("night_hunter_", seconds, async hands =>
     {
         await Begin(hands, true);
         await TakeKeyAtOnce(hands);
         await Leave(hands);
         await MeetHim(hands);
+    });
+
+    static readonly Good[] parts = { Good.Brain, Good.Leg, Good.GeraldHeart, Good.Behind };
+
+    // The first meeting, every part of Gerald out of its room and to him, two before and two after CONTINUE.
+    public static Task<string> Parts(float seconds) => Play("night_part_", seconds, async hands =>
+    {
+        await Begin(hands, false);
+        foreach (Locks.Kind kind in Locks.All) Night.Now.Unlock(kind.Room);
+        await hands.Step("the first meeting", async () =>
+        {
+            string said = "";
+            for (int i = 1; i <= 3; i++)
+            {
+                int line = Lines.ById($"gerald.meet.{i}");
+                await hands.Until($"line {i}", () => Shop.Now.State.Says == line && Shop.Now.State.Said == i, 40f);
+                said += Lines.All[line].text + " ";
+            }
+            return said;
+        });
+        await TakeKeyAtOnce(hands);
+        await Leave(hands);
+        foreach (Good part in parts)
+            await hands.Step($"fetch {part}", async () =>
+            {
+                NightHands.State.Left = Night.Length;
+                BagThing thing = Bags.Now.State.Things.Single(t => t.What == part);
+                Room room = House.Now.Rooms[thing.At.Room];
+                House.Now.Bring(NightHands.FreeAt(thing.At.Room, new Vector3(thing.At.At.x + (part == Good.Leg ? 0.9f : 1.75f), Mathf.Min(thing.At.At.y, 0f), thing.At.At.z)));
+                await hands.Wait(1f);
+                NightHands.LookAt(room.transform.TransformPoint(thing.At.At + Vector3.up * 0.3f));
+                await hands.Wait(0.5f);
+                hands.Shoot($"{part} lies");
+                await hands.Frame();
+                await hands.Take(thing.Id);
+                await hands.Wait(1.2f);
+                hands.Shoot($"{part} carried");
+                if (part == Good.Behind) await hands.Go(NightHands.Home);
+                // Out of the way of the door.
+                else House.Now.Bring(NightHands.FreeAt(NightHands.Home, new Vector3(part == Good.Leg ? -2f : 2f, 0f, 0f)));
+                await hands.Wait(1f);
+                hands.Must(Bags.Now.Held(NightHands.Me) == part, "it is not in his arms any more");
+                if (part == Good.Brain)
+                {
+                    // Left behind in the hall: it has to be in the library again the next night.
+                    House.Now.Bring(NightHands.Inside(NightRing.Hall));
+                    await hands.Wait(0.7f);
+                }
+                Bags.Now.DropAll(NightHands.Me);
+                await hands.Wait(1f);
+                return $"from {room.Name}, lies in {NightHands.Name(Bags.Now.State.Things.Single(t => t.What == part).At.Room)}";
+            });
+        // Out of the doorway: a door that somebody stands in stays open.
+        House.Now.Bring(NightHands.Inside(NightHands.Home));
+        await ShutIt(hands);
+        await GiveIt(hands, Good.Leg);
+        await GiveIt(hands, Good.GeraldHeart);
+        await GoOn(hands);
+        await hands.Step("the same after CONTINUE", async () =>
+        {
+            await hands.Wait(1f);
+            hands.Must(GeraldGrowth.Count(Shop.Now.State.Parts) == 2 && Shop.Now.Gerald.Growth.Stage == 2f, $"parts {Shop.Now.State.Parts}, stage {Shop.Now.Gerald.Growth.Stage}");
+            hands.Must(Bags.Now.State.Things.Single(t => t.What == Good.Behind).At.Room == NightHands.Home, "the behind is not in the bedroom");
+            return "two parts on him, the behind at home";
+        });
+        if (NightHands.State.Phase == NightPhase.Home) House.Now.Open(NightHands.Home, Night.Now.DoorOut, true);
+        await hands.Step("the brain is back in the library", async () =>
+        {
+            await hands.Until("a night", () => NightHands.State.Phase == NightPhase.Out, 12f);
+            House.Now.Bring(NightHands.Inside(NightRing.Hall));
+            await hands.Until("the brain in the library", () => Bags.Now.State.Things.Count(t => t.What == Good.Brain && t.At.Room == 3) == 1, 8f);
+            BagThing brain = Bags.Now.State.Things.Single(t => t.What == Good.Brain);
+            House.Now.Bring(NightHands.FreeAt(3, new Vector3(brain.At.At.x + 1.75f, 0f, brain.At.At.z)));
+            await hands.Wait(1f);
+            await hands.Take(brain.Id);
+            House.Now.Bring(NightHands.Inside(NightHands.Home));
+            await hands.Wait(1f);
+            return "and home";
+        });
+        await ShutIt(hands);
+        await GiveIt(hands, Good.Brain);
+        Night.Now.Earn(1000);
+        await AskDynamite(hands, false);
+        await GiveIt(hands, Good.Behind);
+        await AskDynamite(hands, true);
+    });
+
+    // What is kept right after a part, given back and after CONTINUE. Other editors on this computer write the same save, so it is read at once.
+    public static Task<string> PartSave(float seconds) => Play("night_save_", seconds, async hands =>
+    {
+        await Begin(hands, false);
+        foreach (Good part in new[] { Good.Leg, Good.GeraldHeart })
+            await hands.Step($"kept after {part}", async () =>
+            {
+                Bags.Now.State.Things.RemoveAll(t => t.What == part);
+                Bags.Now.Give(NightHands.Me, part);
+                await hands.Wait(0.3f);
+                Shop.Now.GivePart(Bags.Now.Holds(NightHands.Me).Id);
+                await hands.Until("him to have it", () => Shop.Now.HasPart(part), 3f);
+                await hands.Frame();
+                await hands.Frame();
+                int want = Shop.Now.State.Parts;
+                hands.Must(KeptParts() == want, $"kept {KeptParts()} instead of {want}");
+                Shop.Now.State.Parts = 0;
+                NightSave.GiveBack();
+                hands.Must(Shop.Now.State.Parts == want, $"given back {Shop.Now.State.Parts} instead of {want}");
+                return $"parts {want} kept and given back";
+            });
+        await GoOn(hands);
+        await hands.Step("after CONTINUE", () => Task.FromResult($"parts {Shop.Now.State.Parts}, stage {Shop.Now.Gerald.Growth.Stage}, kept {KeptParts()}"));
+    });
+
+    static int KeptParts()
+    {
+        NightSave.Game kept = NightSave.Kept;
+        return JsonUtility.FromJson<ShopKept>(kept.Words[Array.IndexOf(kept.Names, ((IKept)Shop.Now).KeptName)]).Parts;
+    }
+
+    // Asked past the page, as a guest would: the host decides.
+    static Task AskDynamite(NightHands hands, bool isSold) => hands.Step(isSold ? "the dynamite is for sale" : "no dynamite yet", async () =>
+    {
+        int coins = NightHands.State.Money;
+        Shop.Now.Buy(Good.Dynamite);
+        await hands.Wait(1.5f);
+        bool isThere = Bags.Now.State.Things.Exists(t => t.What == Good.Dynamite);
+        hands.Must(isThere == isSold && NightHands.State.Money < coins == isSold, $"there: {isThere}, coins {coins} to {NightHands.State.Money}");
+        return $"coins {coins} to {NightHands.State.Money}";
+    });
+
+    static Task ShutIt(NightHands hands) => hands.Step("the door shut", async () =>
+    {
+        await hands.Wait(1f);
+        string State() => $"{NightHands.State.Phase}, number {NightHands.State.Number}, went out {NightHands.State.WentOut}, open {House.Now.IsDoorOpen(NightHands.Home, Night.Now.DoorOut)}, in {NightHands.Name(NightHands.Here)}, left {NightHands.State.Left:0.0}";
+        string was = State();
+        if (House.Now.IsDoorOpen(NightHands.Home, Night.Now.DoorOut)) House.Now.Open(NightHands.Home, Night.Now.DoorOut, false);
+        for (int i = 0; i < 12 && NightHands.State.Phase != NightPhase.Home; i++) await hands.Wait(0.5f);
+        hands.Must(NightHands.State.Phase == NightPhase.Home, $"{was}; after 6 s {State()}");
+        return $"{was}; {State()}";
+    });
+
+    static Task GiveIt(NightHands hands, Good part) => hands.Step($"give {part}", async () =>
+    {
+        BagThing thing = Bags.Now.State.Things.Single(t => t.What == part);
+        if (!thing.IsCarried) await hands.Take(thing.Id);
+        Transform window = Shop.Now.transform;
+        Vector3 before = House.Now.Rooms[NightHands.Home].transform.InverseTransformPoint(window.TransformPoint(0f, 0f, 1.5f));
+        House.Now.Bring(NightHands.FreeAt(NightHands.Home, new Vector3(before.x, 0f, before.z)));
+        await hands.Wait(0.8f);
+        int had = GeraldGrowth.Count(Shop.Now.State.Parts);
+        string said = await hands.Click(UnityEngine.Object.FindAnyObjectByType<GeraldFace>());
+        await hands.Until("him to have it", () => Shop.Now.HasPart(part), 3f);
+        hands.Must(!Bags.Now.State.Things.Exists(t => t.What == part), "it is also still in the castle");
+        await hands.Wait(3f);
+        hands.Shoot($"{part} given");
+        await hands.Until("him to grow", () => Shop.Now.Gerald.Growth.Stage == had + 1, 12f);
+        await hands.Wait(1f);
+        hands.Shoot($"with {had + 1}");
+        await hands.Wait(4f);
+        return $"{said}; {Lines.All[Shop.Now.State.Says].text}";
     });
 
     static async Task<string> Play(string pictures, float seconds, Func<NightHands, Task> play)
@@ -106,7 +428,7 @@ public static class TryNightLoop
 
     static async Task FindKey(NightHands hands)
     {
-        await hands.Step("the six places of the key", async () =>
+        await hands.Step("the twelve places of the key", async () =>
         {
             string said = "";
             foreach (KeySpot spot in UnityEngine.Object.FindAnyObjectByType<NightKey>().Spots)
@@ -115,11 +437,39 @@ public static class TryNightLoop
                 {
                     said += $"{spot.Number} {await hands.Click(spot)}, ";
                     await hands.Until($"place {spot.Number} to open", () => NightRules.Has(NightHands.State.Searched, spot.Number), 2f);
+                    await hands.Wait(0.7f);
+                    hands.Shoot($"place {spot.Number}");
                 }
                 catch (NightHands.Trouble e) { hands.Must(false, $"place {spot.Number}: {e.Message}"); }
             }
             await hands.Wait(0.7f);
             hands.Shoot("searched");
+            return said;
+        });
+        // In each of them it has to be seen and to be in reach.
+        await hands.Step("the key in each of the twelve", async () =>
+        {
+            var key = UnityEngine.Object.FindAnyObjectByType<NightKey>();
+            int real = NightHands.State.KeyPlace;
+            string said = "";
+            foreach (KeySpot spot in key.Spots)
+            {
+                NightHands.State.KeyPlace = spot.Number;
+                // It moves to its next place when it is seen again.
+                key.Model.SetActive(false);
+                await hands.Wait(0.3f);
+                try { said += $"{spot.Number} {await hands.Click(key)}, "; }
+                catch (NightHands.Trouble e) { hands.Must(false, $"key in place {spot.Number}: {e.Message}"); }
+                NightHands.State.HasKey = false;
+                await hands.Wait(0.3f);
+                NightHands.LookAt(key.transform.position);
+                await hands.Frame();
+                hands.Shoot($"key {spot.Number}");
+                await hands.Frame();
+            }
+            (NightHands.State.KeyPlace, NightHands.State.HasKey) = (real, false);
+            key.Model.SetActive(false);
+            await hands.Wait(0.3f);
             return said;
         });
         await hands.Step("the key", async () =>
@@ -234,6 +584,18 @@ public static class TryNightLoop
 
     static async Task Trade(NightHands hands)
     {
+        if (!Shop.Now.IsHere)
+        {
+            await hands.Step("Gerald is away", async () =>
+            {
+                int money = NightHands.State.Money;
+                Shop.Now.Buy(Good.Torch);
+                await hands.Wait(1f);
+                hands.Must(NightHands.State.Money == money && !Bags.Now.Has(NightHands.Me, Good.Torch), "he sold something all the same");
+                return "nothing is sold";
+            });
+            return;
+        }
         await hands.Step("sell", async () =>
         {
             string sold = "";
@@ -257,12 +619,60 @@ public static class TryNightLoop
                 how = " with coins from the trial";
             }
             int before = NightHands.State.Money;
-            string prompt = await hands.Click(Shop.Now.Wares.First(w => w.Good == Good.Torch));
+            Shop.Now.Buy(Good.Torch);
             await hands.Until("the coins to go", () => NightHands.State.Money == before - price, 3f);
             await hands.Until("the torch to be in a slot", () => Bags.Now.Has(NightHands.Me, Good.Torch), 2f);
             await hands.Wait(0.3f);
             hands.Shoot("bought");
-            return $"\"{prompt}\"{how}, {NightHands.State.Money} coins left; a game that stops now goes on with {NightSave.Kept.Money}";
+            return $"bought{how}, {NightHands.State.Money} coins left; a game that stops now goes on with {NightSave.Kept.Money}";
+        });
+    }
+
+    // Loot that nobody sold, by number: one put down with the key, two more laid in the bedroom.
+    static readonly System.Collections.Generic.Dictionary<int, RoomSpot> left = new System.Collections.Generic.Dictionary<int, RoomSpot>();
+
+    static async Task LeaveLoot(NightHands hands)
+    {
+        await hands.Step("loot left in the bedroom", async () =>
+        {
+            left.Clear();
+            Bags.Now.Lay(Good.Cutlery, NightHands.FreeAt(NightHands.Home, new Vector3(-2f, 0f, 1f)));
+            left.Add(Bags.Now.State.Last, default);
+            Bags.Now.Lay(Good.Teapot, NightHands.FreeAt(NightHands.Home, new Vector3(2f, 0f, -1f)));
+            left.Add(Bags.Now.State.Last, default);
+            Bags.Now.Lay(Good.Doll, NightHands.Beside());
+            int doll = Bags.Now.State.Last;
+            left.Add(doll, default);
+            await hands.Wait(0.5f);
+            await hands.Take(doll);
+            await hands.Push(Do.Slot1 + NightHands.Mines.First(t => t.Id == doll).Slot);
+            await hands.Until("the doll in the hand", () => Bags.Now.Held(NightHands.Me) == Good.Doll, 2f);
+            await hands.Push(Do.Put);
+            await hands.Until("the doll to be put down", () => !Lies(doll).IsCarried, 2f);
+            await hands.Wait(1f);
+            foreach (int id in left.Keys.ToArray()) left[id] = Lies(id).At;
+            hands.Shoot("left");
+            return string.Join(", ", left.Select(l => $"{Lies(l.Key).What} at {l.Value.At:0.00}"));
+        });
+    }
+
+    static BagThing Lies(int id) => Bags.Now.State.Things.FirstOrDefault(t => t.Id == id) ?? throw new NightHands.Trouble($"thing {id} is gone");
+
+    // With the room empty for a while: then nobody sees anything move.
+    static async Task StillThere(NightHands hands, string when)
+    {
+        await hands.Step("the loot lies where it was, " + when, async () =>
+        {
+            if (NightHands.Here == NightHands.Home) await hands.Go(NightRing.Hall);
+            await hands.Wait(1.5f);
+            foreach ((int id, RoomSpot at) in left)
+            {
+                RoomSpot now = Lies(id).At;
+                hands.Must(now.Room == at.Room && now.At == at.At && now.Turn == at.Turn, $"{Lies(id).What} lies at {now.At:0.00} in {NightHands.Name(now.Room)} instead of {at.At:0.00}");
+                Vector3 seen = Bags.Now.ThingOf(id).transform.localPosition;
+                hands.Must((seen - at.At).magnitude < 0.01f, $"{Lies(id).What} is shown at {seen:0.00} instead of {at.At:0.00}");
+            }
+            return $"{left.Count} pieces, night {NightHands.State.Number}";
         });
     }
 
@@ -283,13 +693,13 @@ public static class TryNightLoop
         });
         await hands.Step("a room of the new order", async () =>
         {
-            int room = NightHands.State.Order.First(r => House.Now.Way(NightHands.Here, r).Count > 0);
+            int room = NightHands.State.Order.Select(j => j >> 10).First(r => House.Now.Way(NightHands.Here, r).Count > 0);
             await hands.Go(room);
             return $"{NightHands.Name(room)}, {await hands.LookAround("new order")}";
         });
     }
 
-    // What the hunter does where it is decided, in the same order. With the hunter himself: Hunted.
+    // Alone on a hook the night goes on: he gets himself loose and goes home. With the hunter himself: Hunted.
     static async Task GetCaught(NightHands hands)
     {
         await hands.Step("caught, alone", async () =>
@@ -297,15 +707,31 @@ public static class TryNightLoop
             string where = NightHands.Name(NightHands.Here);
             Bags.Now.DropAll(NightHands.Me);
             await hands.Wait(1f);
+            int money = NightHands.State.Money;
             Night.Now.Tie(NightHands.Me);
-            return await AfterCatch(hands, $"without the hunter, in {where}");
+            hands.Must(NightTied.Now.HookOf(NightHands.Me).Room != NightHands.Here, "his hook is in the room where he was caught");
+            string told = await AfterCatch(hands, $"without the hunter, in {where}, loose after {await GetLoose(hands):0.0} s");
+            hands.Must(NightHands.State.Money == money && NightHands.State.Dead == 0, $"{NightHands.State.Money} coins and not {money}, dead {NightHands.State.Dead}");
+            return told;
         });
         if (NightHands.Here != NightHands.Home) House.Now.Bring(NightHands.Inside(NightHands.Home));
     }
 
+    static async Task<float> GetLoose(NightHands hands)
+    {
+        await hands.Wait(4f);
+        hands.Shoot("hangs");
+        hands.Must(NightHands.State.Phase == NightPhase.Out, $"{NightHands.State.Phase}: the night has to go on");
+        float took = await hands.PullLoose();
+        await hands.Until("him to stand on his feet", () => NightHands.Mine.HasControl && !NightHands.Mine.IsTied, 6f);
+        House.Now.Bring(NightHands.Inside(NightHands.Home));
+        House.Now.Open(NightHands.Home, Night.Now.DoorOut, false);
+        return took;
+    }
+
     static async Task<string> AfterCatch(NightHands hands, string how)
     {
-        await hands.Until("the night to be over", () => NightHands.State.Phase == NightPhase.Home, 3f);
+        await hands.Until("the night to be over", () => NightHands.State.Phase == NightPhase.Home, 6f);
         await hands.Wait(1.5f);
         hands.Shoot("caught");
         hands.Must(NightHands.Here == NightHands.Home, $"the night is over and he still stands in {NightHands.Name(NightHands.Here)}, not in his bedroom");
@@ -359,7 +785,7 @@ public static class TryNightLoop
 
     // ---- With the real hunter
 
-    static bool HasMe => Hunter.Now.State.Mood == HunterMood.Drags && Hunter.Now.State.Prey == NightHands.Me;
+    static bool HasMe => Hunter.Now.HoldsMe;
 
     static async Task MeetHim(NightHands hands)
     {
@@ -404,7 +830,7 @@ public static class TryNightLoop
             return $"after {Since():0} s in {NightHands.Name(NightHands.Here)}:{seen}";
         });
         if (!isTaken) return;
-        await hands.Step("the scare, the drag and the bed", async () =>
+        await hands.Step("the scare, the ride, loose and home", async () =>
         {
             float begun = Time.realtimeSinceStartup;
             // Silence, scream, over you, black, and the floor that goes by.
@@ -415,9 +841,10 @@ public static class TryNightLoop
                 hands.Must(HasMe, $"let go after {moment} s");
             }
             hands.Must(NightHands.Mines.Count == 0, "he still has what he carried");
-            await hands.Until("the end of the night", () => NightHands.State.Phase == NightPhase.Home, 8f);
+            await hands.Until("him to hang", () => Night.Now.IsTied(NightHands.Me), 40f);
             float took = Time.realtimeSinceStartup - begun;
-            return await AfterCatch(hands, $"dragged for {took:0.0} s");
+            Hunter.Now.Daze(60f);
+            return await AfterCatch(hands, $"dragged for {took:0.0} s, loose after {await GetLoose(hands):0.0} s");
         });
     }
 }

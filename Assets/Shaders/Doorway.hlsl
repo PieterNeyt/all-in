@@ -1,9 +1,10 @@
 #ifndef ALLIN_DOORWAY
 #define ALLIN_DOORWAY
+#include "TripFold.hlsl"
 
 // Of a room behind a doorway only what the doorway shows, because two such rooms can stand in the same place. Set by House, see Sightlines.
 // Every renderer knows its room (SetShaderUserValue: its number and one more); 0 is everywhere.
-#define ROOM_NUMBERS 14
+#define ROOM_NUMBERS 15
 float4 _DoorwaySides[ROOM_NUMBERS * 8];
 // A bit for every number whose light comes in.
 float _DoorwayLights[ROOM_NUMBERS];
@@ -20,10 +21,10 @@ DoorwayCut CutByDoorway(float3 world)
 {
     uint room = min(unity_RendererUserValue, ROOM_NUMBERS - 1);
     DoorwayCut cut;
-    cut.first = cut.second = 1.0;
+    cut.first = cut.second = tripFolded.w;
     if (room == 0) return cut;
     cut.first = DoorwayFour(world, room * 8);
-    cut.second = DoorwayFour(world, room * 8 + 4);
+    cut.second = min(DoorwayFour(world, room * 8 + 4), tripFolded.w);
     return cut;
 }
 

@@ -14,14 +14,18 @@ public class House : MonoBehaviour
     {
         public int Room, Port;
         public Door Door;
-        // Hangs in the open door of a room that is seen when what is behind it cannot stand there.
+        // Hangs in the open door of a room that is seen when what is behind it does not stand there.
         public GameObject Dark;
+        // Before a door that leads nowhere tonight. The great hall has none.
+        public GameObject Bricks;
     }
 
     // Walls and doorways stick out a little on the side of the room before them.
-    const float Parked = 1000f, ParkedApart = 100f, Near = 90f, Aside = 500f, Threshold = 0.6f, Feet = 0.2f, Outside = 0.5f, DeepIn = 1.5f;
+    const float Parked = 1000f, ParkedApart = 100f, Near = 90f, Aside = 500f, Threshold = 0.6f, Feet = 0.2f, Outside = 0.5f, DeepIn = 1.5f, Astride = 2.2f;
     // Metres that a sound would rather go around than through a shut door.
-    const float ShutCost = 8f, EarHigh = 1.5f;
+    // Around the stair of the witch room, where it comes up through the floor of the hall.
+    const float StairWide = 1.1f, StairLong = 4.5f;
+    const float ShutCost = 8f, AtDoor = 1.8f, EarHigh = 1.5f;
     // Unpacked at the start, because each takes up to 20 ms.
     static readonly string[] Sounds = { "Creak", "Door shuts", "Door handle", "Door banging", "Great bang", "Seal opens", "Chain tightens", "Clock strike", "Key picked up", "Coins ring", "Rope creaks", "Strains", "Shoe pat", "Step stone", "Step wood", "Step tiles", "Step carpet" };
     static readonly int Sides = Shader.PropertyToID("_DoorwaySides"), Lights = Shader.PropertyToID("_DoorwayLights");
@@ -47,9 +51,7 @@ public class House : MonoBehaviour
     RoomSpot[][] spots;
     RoomDoor[][] doors;
     NpcRoomGround[] grounds;
-    // What is solid in a room, and of a room that stands in the way what was switched off.
-    Collider[][] solids;
-    Collider[][] off;
+
     Vector3 mirrorSize, mirrorMiddle;
     readonly int[] marked = new int[Crew.Most];
     int hunterMarked;
@@ -57,6 +59,7 @@ public class House : MonoBehaviour
     // Locked doors that opened during the stare: nothing but black behind them until they are shut again.
     ulong black;
     ulong shown;
+    bool isLonely;
 
     // The room of this computer's own player.
     public int Here { get; private set; } = NightRing.Bedroom;
@@ -67,26 +70,47 @@ public class House : MonoBehaviour
     void Awake()
     {
         Now = this;
-        (ports, spots, doors, grounds) = (new Transform[Rooms.Length][], new RoomSpot[Rooms.Length][], new RoomDoor[Rooms.Length][], new NpcRoomGround[Rooms.Length]);
-        (solids, off) = (new Collider[Rooms.Length][], new Collider[Rooms.Length][]);
+        (ports, doors, grounds) = (new Transform[Rooms.Length][], new RoomDoor[Rooms.Length][], new NpcRoomGround[Rooms.Length]);
         (mirrorSize, mirrorMiddle) = (Mirror.size, Mirror.center);
+        spots = Spots();
+        plan = NewPlan(spots);
         for (int i = 0; i < Rooms.Length; i++)
         {
             if (Rooms[i] == null) continue;
-            solids[i] = Rooms[i].GetComponentsInChildren<Collider>(true);
-            int count = NightRing.Ports(i);
-            (ports[i], spots[i], doors[i]) = (new Transform[count], new RoomSpot[count], new RoomDoor[count]);
-            for (int port = 0; port < count; port++)
-            {
-                ports[i][port] = Rooms[i].At(NightRing.PortName(i, port));
-                spots[i][port] = SpotIn(i, ports[i][port].position, ports[i][port].eulerAngles.y);
-            }
+            (ports[i], doors[i]) = (new Transform[spots[i].Length], new RoomDoor[spots[i].Length]);
+            for (int port = 0; port < ports[i].Length; port++) ports[i][port] = Rooms[i].At(NightRing.PortName(i, port));
             Mark(Rooms[i], i);
             Rooms[i].GetComponent<RoomLight>().Number = i + 1;
         }
         foreach (RoomDoor door in Doors) doors[door.Room][door.Port] = door;
-        plan = new HousePlan(spots, Array.ConvertAll(Rooms, r => r == null ? default : r.Bounds));
         Place();
+    }
+
+    // A castle for this seed out of the rooms there are. Night asks for it before anything here is awake.
+    public int[] Deal(uint seed, int opened)
+    {
+        int rooms = 0;
+        for (int i = 0; i < Rooms.Length; i++) if (Rooms[i] != null) rooms |= 1 << i;
+        return NightRing.Deal(seed, opened, rooms, NewPlan(Spots()).Fits);
+    }
+
+    HousePlan NewPlan(RoomSpot[][] spots) => new HousePlan(spots, Array.ConvertAll(Rooms, r => r == null ? default : r.Bounds));
+
+    // On the floor in every doorway, seen from its own room.
+    RoomSpot[][] Spots()
+    {
+        var all = new RoomSpot[Rooms.Length][];
+        for (int i = 0; i < Rooms.Length; i++)
+        {
+            if (Rooms[i] == null) continue;
+            all[i] = new RoomSpot[NightRing.Ports(i)];
+            for (int port = 0; port < all[i].Length; port++)
+            {
+                Transform at = Rooms[i].At(NightRing.PortName(i, port));
+                all[i][port] = SpotIn(i, at.position, at.eulerAngles.y);
+            }
+        }
+        return all;
     }
 
     void Start()
@@ -131,7 +155,7 @@ public class House : MonoBehaviour
 
     public Vector3 World(RoomSpot spot) => Rooms[spot.Room].transform.TransformPoint(spot.At);
 
-    // Of a place in the world of this computer. Where two rooms stand in the same place it is the one that is seen there.
+    // Of a place in the world of this computer. In a doorway, where two rooms meet, it is the one that is seen there.
     public RoomSpot SpotOf(Vector3 place, float turn = 0f) => SpotIn(RoomAt(place), place, turn);
 
     RoomSpot SpotIn(int room, Vector3 place, float turn) => new RoomSpot(room, Rooms[room].transform.InverseTransformPoint(place), Mathf.Repeat(turn - Rooms[room].transform.eulerAngles.y, 360f));
@@ -149,7 +173,15 @@ public class House : MonoBehaviour
     {
         Bounds bounds = Rooms[room].Bounds;
         bounds.Expand(around * 2f);
-        return bounds.Contains(Rooms[room].transform.InverseTransformPoint(place + Vector3.up * Feet));
+        Vector3 at = Rooms[room].transform.InverseTransformPoint(place + Vector3.up * Feet);
+        return bounds.Contains(at) && (room != NightRing.Ritual || !IsAboveStair(at));
+    }
+
+    // The witch room goes as high as its doorway, and all around the head of its stair that is the great hall.
+    bool IsAboveStair(Vector3 at)
+    {
+        Vector3 door = spots[NightRing.Ritual][NightRing.Previous].At;
+        return at.y > door.y && (Mathf.Abs(at.x - door.x) > StairWide || at.z < door.z - StairLong);
     }
 
     // Whether what is in that room can be drawn and heard straight on this computer now. Behind a shut door it stands there too, but nobody sees it.
@@ -293,6 +325,14 @@ public class House : MonoBehaviour
         Arrange(open);
     }
 
+    // Only the room where you are, for the finale of the trip: the dollhouse stands where the others were.
+    public void ShowOnlyHere(bool isLonely)
+    {
+        this.isLonely = isLonely;
+        placed.here = -1;
+        Place();
+    }
+
     void Arrange(ulong open)
     {
         plan.Make(Here, Order, (room, port) => (open & ~black & HouseDoors.Bit(room, port)) != 0);
@@ -300,10 +340,10 @@ public class House : MonoBehaviour
         bool hasMoved = false;
         for (int i = 0; i < Rooms.Length; i++) if (Rooms[i] != null && plan.IndexOf(i) < 0) hasMoved |= Put(i, ParkedAt(i), Quaternion.identity);
         foreach (HousePlan.Place place in plan.Places) if (place.From >= 0) hasMoved |= Put(place.Room, World(new RoomSpot(Here, place.At)), Quaternion.Euler(0f, Mathf.Round(Rooms[Here].transform.eulerAngles.y + place.Turn), 0f));
-        for (int i = 0; i < Rooms.Length; i++) if (Rooms[i] != null) Clear(i, plan.IndexOf(i) >= 0 && plan.Places[plan.IndexOf(i)].IsInTheWay);
         if (hasMoved) Physics.SyncTransforms();
-        for (int i = 0; i < Rooms.Length; i++) if (Rooms[i] != null) Rooms[i].Show(plan.IndexOf(i) >= 0 && plan.Places[plan.IndexOf(i)].IsShown);
-        foreach (RoomDoor door in Doors) door.Dark.SetActive(Rooms[door.Room].IsShown && (open & HouseDoors.Bit(door.Room, door.Port)) != 0 && ((black & HouseDoors.Bit(door.Room, door.Port)) != 0 || !plan.IsJoined(door.Room, door.Port)));
+        foreach (RoomDoor door in Doors) if (door.Bricks != null) door.Bricks.SetActive(Behind(door.Room, door.Port, out _) == NightRing.Stone);
+        for (int i = 0; i < Rooms.Length; i++) if (Rooms[i] != null) Rooms[i].Show(plan.IndexOf(i) >= 0 && plan.Places[plan.IndexOf(i)].IsShown && (!isLonely || i == Here));
+        foreach (RoomDoor door in Doors) door.Dark.SetActive(Rooms[door.Room].IsShown && (open & HouseDoors.Bit(door.Room, door.Port)) != 0 && ((black & HouseDoors.Bit(door.Room, door.Port)) != 0 || isLonely || !plan.IsJoined(door.Room, door.Port)));
         ShareLight();
 
         Room hall = Rooms[NightRing.Hall];
@@ -323,14 +363,6 @@ public class House : MonoBehaviour
         return (at - Rooms[Here].transform.position).sqrMagnitude < Near * Near ? at + Vector3.right * Aside : at;
     }
 
-    // Nobody walks against a room that he does not see.
-    void Clear(int room, bool isInTheWay)
-    {
-        if (isInTheWay == (off[room] != null)) return;
-        if (isInTheWay) off[room] = Array.FindAll(solids[room], s => s != null && s.enabled);
-        foreach (Collider solid in off[room]) solid.enabled = !isInTheWay;
-        if (!isInTheWay) off[room] = null;
-    }
 
     bool Put(int room, Vector3 at, Quaternion turn)
     {
@@ -347,6 +379,12 @@ public class House : MonoBehaviour
         return at >= 0 && plan.Places[at].Port != port;
     }
 
+    bool IsHeAt(int room, int port)
+    {
+        RoomSpot him = Hunter.Now.State.At;
+        return him.Room == room && (PortOf(room, port).At - him.At).sqrMagnitude < AtDoor * AtDoor;
+    }
+
     void ShowDoors()
     {
         ulong now = Line.State.Open;
@@ -358,6 +396,8 @@ public class House : MonoBehaviour
             // Not in the middle of a sound: whoever walks through it changes sides.
             if (door.Door.Now.IsOpen != isOpen || !door.Door.Voice.isPlaying) door.Door.Voice.mute = !IsHeard(door.Room, door.Port);
             if (door.Door.Now.IsOpen != isOpen || door.Door.Now.IsLocked != isLocked) door.Door.Show(new Door.State { IsOpen = isOpen, IsLocked = isLocked, IsToFront = Locks.KindOn(door.Room, door.Port) >= 0 });
+            // Both leaves of one doorway: he is seen from the other side as well.
+            if (((now ^ shown) & HouseDoors.Bit(door.Room, door.Port)) != 0 && isOpen && his >= 0 && (IsHeAt(door.Room, door.Port) || IsHeAt(Behind(door.Room, door.Port, out int own), own))) door.Door.Throw();
             if (Night.Now.State.Phase == NightPhase.Stare && Locks.KindOn(door.Room, door.Port) >= 0) black |= HouseDoors.Bit(door.Room, door.Port);
             int behind = Behind(door.Room, door.Port, out _);
             door.Door.Answer = behind == NightRing.Stone ? "Nothing but stone behind it." : door.Room == NightRing.Bedroom && isLocked ? "Locked. The key must be somewhere in this room." : "Locked.";
@@ -383,18 +423,28 @@ public class House : MonoBehaviour
     {
         foreach (int body in Crew.Now.Playing)
         {
-            int number = Marking(body == Crew.Now.Me ? 0 : Crew.Now.At(body).Room + 1);
+            int number = Marking(body == Crew.Now.Me ? 0 : DrawnIn(Crew.Now.At(body)) + 1);
             if (marked[body] == number) continue;
             marked[body] = number;
             MarkBody(Crew.Now.Bodies[body], number);
         }
         // While he stares the hunter is not at work yet.
-        int hunter = Hunter.Now.HoldsMe || NightEyes.HasHim || Hunter.Now.IsFilmed ? 0 : (Night.Now.State.Phase == NightPhase.Stare ? NightRing.Hall : Hunter.Now.State.At.Room) + 1;
+        int hunter = Hunter.Now.HasMe || NightEyes.HasHim || Hunter.Now.IsFilmed ? 0 : (Night.Now.State.Phase == NightPhase.Stare ? NightRing.Hall : DrawnIn(Hunter.Now.State.At)) + 1;
         hunter = Marking(hunter);
         if (hunter == hunterMarked) return;
         hunterMarked = hunter;
         MarkBody(Him, hunter);
         Him.Sheen.enabled = hunter >= 0;
+    }
+
+    // Whoever stands in a doorway belongs to the room on this side of it, which is cut less: otherwise an arm or a leg is gone before the door.
+    public int DrawnIn(RoomSpot spot)
+    {
+        int at = plan.IndexOf(spot.Room);
+        if (at < 0) return spot.Room;
+        HousePlan.Place place = plan.Places[at];
+        bool isInDoorway = place.From >= 0 && Rooms[place.Room].IsShown && (PortOf(place.Room, place.Port).At - spot.At).sqrMagnitude < Astride * Astride;
+        return isInDoorway ? place.From : place.Room;
     }
 
     // Below 0 when that room is not seen.

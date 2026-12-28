@@ -30,7 +30,7 @@ public static class DreadSound
     }
 
     // Air through a mouth that forms something, but no words.
-    static float[] WhisperBeside()
+    public static float[] WhisperBeside()
     {
         float[] sound = Empty(2.2f);
         float at = 0f;

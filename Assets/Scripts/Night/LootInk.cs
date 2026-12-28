@@ -169,6 +169,21 @@ public static class LootInk
             Path(ink, Red, V(14f, 2f), V(17f, 5f));
             Path(ink, Red, V(-14f, 2f), V(-17f, 5f));
         } },
+        { Good.SoulWick, ink =>
+        {
+            Bow(ink, Dark, V(-9f, -15f), V(-13f, -4f), V(-6f, 5f), V(-10f, 16f));
+            Path(ink, Dark, V(-3f, -14f), V(-3f, 8f), V(3f, 8f), V(3f, -14f), V(-3f, -14f));
+            Path(ink, Red, V(-3f, -2f), V(3f, -2f));
+            Bow(ink, Dark, V(8f, 15f), V(12f, 4f), V(7f, -5f), V(13f, -15f));
+            Path(ink, Dark, V(10f, 0f), V(16f, -7f));
+            Path(ink, Red, V(-14f, 1f), V(15f, 3f));
+        } },
+        { Good.Brew, ink =>
+        {
+            Bow(ink, Dark, V(-14f, 2f), V(-10f, -11f), V(10f, -11f), V(14f, 2f));
+            Path(ink, Dark, V(-14f, 2f), V(14f, 2f));
+            foreach (float x in new[] { -6f, 1f, 8f }) Bow(ink, Red, V(x, 5f), V(x - 3f, 9f), V(x + 2f, 12f), V(x - 1f, 17f));
+        } },
         { Good.Torch, ink =>
         {
             Path(ink, Dark, V(-16f, -3f), V(3f, -3f), V(8f, -7f), V(8f, 7f), V(3f, 3f), V(-16f, 3f), V(-16f, -3f));
@@ -218,6 +233,29 @@ public static class LootInk
             Bow(ink, Dark, V(-12f, 8f), V(-9f, 16f), V(-3f, 12f), V(3f, 0f), V(12f, -15f));
             Path(ink, Red, V(-14f, 9f), V(-10f, 7f));
         } },
+        // What each is known by: his belly, his glasses, the flowers on his shirt and his arms.
+        { Good.DriverBody, ink =>
+        {
+            Dead(ink, 4f);
+            Bow(ink, Red, V(-10f, 3f), V(-2f, 13f), V(7f, 5f));
+        } },
+        { Good.NerdBody, ink =>
+        {
+            Dead(ink, 0f);
+            Round(ink, Red, V(6f, -8f), 2.5f, 2.5f);
+            Round(ink, Red, V(12f, -8f), 2.5f, 2.5f);
+        } },
+        { Good.TouristBody, ink =>
+        {
+            Dead(ink, 1f);
+            foreach (float x in new[] { -9f, -2f, 5f }) Round(ink, Red, V(x, x < -5f ? 0f : 5f), 1.6f, 1.6f);
+        } },
+        { Good.BroBody, ink =>
+        {
+            Dead(ink, 1f);
+            Bow(ink, Red, V(4f, 3f), V(14f, 5f), V(16f, -2f), V(13f, -9f));
+            Bow(ink, Red, V(13f, 4f), V(17f, 1f), V(16f, -3f));
+        } },
     };
 
     public static Ink[] Draw(Good what)
@@ -225,6 +263,17 @@ public static class LootInk
         var frames = new Ink[Frames];
         for (int f = 0; f < Frames; f++) All[what](frames[f] = new Ink(50 + f));
         return frames;
+    }
+
+    // Limp over a shoulder: legs on one side, head and arms on the other. What is his own goes on top.
+    static void Dead(Ink ink, float wide)
+    {
+        Bow(ink, Dark, V(-13f, -15f), V(-11f, 2f), V(-2f, 9f + wide), V(8f, 3f), V(9f, -4f));
+        Bow(ink, Dark, V(-8f, -15f), V(-6f, -2f), V(0f, 2f - wide), V(4f, -4f));
+        Path(ink, Dark, V(-13f, -15f), V(-17f, -14f));
+        Round(ink, Dark, V(8f, -9f), 5f, 5.5f);
+        Path(ink, Dark, V(3f, -3f), V(1f, -16f));
+        Bow(ink, Red, V(-3f, 5f), V(-1f, 0f), V(-3f, -8f));
     }
 
     static Vector2 V(float x, float y) => new Vector2(x, y);

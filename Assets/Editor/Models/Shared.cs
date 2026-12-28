@@ -1339,7 +1339,7 @@ public static partial class Shared
     static readonly Paint Hot = Paint.Of("#ffc04a", 0.3f, 0f, 3.6f), Orange = Paint.Of("#ff8a24", 0.3f, 0f, 3.2f), Red = Paint.Of("#d63a10", 0.3f, 0f, 2f), Ember = Paint.Of("#e0480f", 0.1f, 0f, 1.7f), Coal = Paint.Of("#171315", 0.12f), Char = Paint.Of("#1f1715", 0.15f).With(Pattern.Wood, "#080607", 2f);
 
     // Hot at the foot, red at the tips. Every tongue: where, how high, how thick and how far it leans.
-    static Sculpt Flame(params (float x, float z, float high, float thick, float lean)[] tongues)
+    public static Sculpt Flame(params (float x, float z, float high, float thick, float lean)[] tongues)
     {
         var s = new Sculpt();
         const int rows = 12, sides = 10;

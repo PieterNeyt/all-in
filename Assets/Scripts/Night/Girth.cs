@@ -97,6 +97,42 @@ public static class Girth
     }
 
     public static float Back(Walker body) => shapes[body.Who].Back;
+    // Where his front comes out furthest.
+    public static float Belly(Walker body) => Mathf.Max(shapes[body.Who].Ahead);
+    // Of his head: how thick from its middle, and how high that is above the neck.
+    public static (float thick, float high) Head(Walker body) => (shapes[body.Who].Head, shapes[body.Who].HeadHigh);
+
+    // How far the front of him is before his middle, this high above the hips and this far aside.
+    public static float Front(Walker body, float high, float aside)
+    {
+        Shape shape = shapes[body.Who];
+        float row = Mathf.Clamp((high - Lowest) / Slice, 0f, shape.Wide.Length - 1.001f);
+        int i = (int)row;
+        float part = aside / Mathf.Lerp(shape.Wide[i], shape.Wide[i + 1], row - i);
+        return Mathf.Lerp(shape.Ahead[i], shape.Ahead[i + 1], row - i) * Mathf.Sqrt(Mathf.Max(0f, 1f - part * part));
+    }
+
+    // Half as wide, this high above the hips.
+    public static float Side(Walker body, float high)
+    {
+        Shape shape = shapes[body.Who];
+        float row = Mathf.Clamp((high - Lowest) / Slice, 0f, shape.Wide.Length - 1.001f);
+        return Mathf.Lerp(shape.Wide[(int)row], shape.Wide[(int)row + 1], row - (int)row);
+    }
+
+    // How far one point has to go to be out of his body and his legs.
+    public static Vector3 Out(Walker body, Vector3 at)
+    {
+        Shape shape = shapes[body.Who];
+        Vector3 most = Torso(body, shape, at);
+        foreach (Walker.Limb leg in body.Legs)
+        {
+            Vector3 thigh = Bone(leg.Upper.position, leg.Lower.position, shape.Thigh, shape.Knee, at), shin = Bone(leg.Lower.position, leg.End.position, shape.Knee, Shin, at);
+            if (thigh.sqrMagnitude > most.sqrMagnitude) most = thigh;
+            if (shin.sqrMagnitude > most.sqrMagnitude) most = shin;
+        }
+        return most;
+    }
 
     // At the hips, from the middle.
     public static float Hips(Walker body) => shapes[body.Who].Wide[2];

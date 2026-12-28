@@ -88,7 +88,7 @@ public class Locks : Post<LocksState, LockAsk>
     static bool CanWork(int which, int room, int port, int body)
     {
         RoomSpot at = Crew.Now.At(body);
-        return Bags.Now.Held(body) == All[which].Tool && !Night.Now.IsTied(body) && at.Room == room && Vector3.Distance(at.At, House.Now.PortOf(room, port).At) < Reach;
+        return Bags.Now.Held(body) == All[which].Tool && Night.Now.IsLoose(body) && at.Room == room && Vector3.Distance(at.At, House.Now.PortOf(room, port).At) < Reach;
     }
 
     protected override void Update()

@@ -6,7 +6,7 @@ You only hear each other when you are near. So does he.
 </p>
 
 <p align="center">
-<a href="https://github.com/PieterNeyt/all-in/releases/latest/download/All.In.zip"><img src="https://img.shields.io/badge/DOWNLOAD-Windows%20%C2%B7%20234%20MB-c01f28?style=for-the-badge" alt="Download for Windows, 234 MB"></a>
+<a href="https://github.com/PieterNeyt/all-in/releases/latest/download/All.In.zip"><img src="https://img.shields.io/badge/DOWNLOAD-Windows%20%C2%B7%20495%20MB-c01f28?style=for-the-badge" alt="Download for Windows, 495 MB"></a>
 <a href="https://github.com/PieterNeyt/all-in/releases"><img src="https://img.shields.io/github/v/release/PieterNeyt/all-in?style=for-the-badge&label=version&color=3a2a24" alt="Newest version"></a>
 <img src="https://img.shields.io/badge/players-1%20to%204-3a2a24?style=for-the-badge" alt="1 to 4 players">
 <img src="https://img.shields.io/badge/Unity-6000.7-3a2a24?style=for-the-badge" alt="Unity 6000.7">
@@ -27,7 +27,7 @@ You are guests in a crooked castle, and you cannot leave. The front door only gi
 <tr>
 <td width="33%" valign="top"><img src="Plan/Pictures/sell.gif" alt="A basket with a skeleton goes up to Gerald" width="100%"><br><b>4. Sell</b><br>Gerald, behind your window, buys everything and asks no questions.</td>
 <td width="33%" valign="top"><img src="Plan/Pictures/weld.jpg" alt="A guest burns a welded door open" width="100%"><br><b>5. Go deeper</b><br>Buy tools and open the rooms that are sealed, welded and boarded up.</td>
-<td width="33%" valign="top"><img src="Plan/Pictures/tied.jpg" alt="A guest unties a friend in bed" width="100%"><br><b>Caught?</b><br>Then you lie tied to your bed until a friend comes. All tied: the night is over.</td>
+<td width="33%" valign="top"><img src="Plan/Pictures/tied.jpg" alt="A guest unties a friend in bed" width="100%"><br><b>Caught?</b><br>Then you lie tied to your bed. Work yourself loose, or wait for a friend. All tied: the night is over.</td>
 </tr>
 </table>
 
@@ -112,10 +112,11 @@ You can change them all in the settings. There is also a calm camera.
 
 ## How far it is
 
-Version 0.8.2 can be played from the first night to the front door.
+Version 0.9.0 can be played from the first night to the front door.
 
 - Tried: alone, and with two players on one computer for three nights.
 - Not tried yet: two real computers in different houses.
+- The code in this repository is still that of 0.8.2. The download is newer.
 - With three or four players it starts and plays, but whoever leaves and comes back in the middle of a night may not get in again.
 
 ## Open it in Unity

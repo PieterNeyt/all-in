@@ -106,9 +106,9 @@ public static class ChairRoom
         Lamps = new[]
         {
             // Shines down: what is above it stays black, and its shadow costs one picture instead of six.
-            new RoomPlan.Lamp("Bare lamp", "#ffb56a", LampAt + Vector3.down * (LampLength + 0.12f), 12f, 24f, true, 150f, LampAt + Vector3.down * 9f),
+            new RoomPlan.Lamp("Bare lamp", "#ffb56a", LampAt + Vector3.down * (LampLength + 0.12f), 12f, 36f, true, 150f, LampAt + Vector3.down * 9f),
             new RoomPlan.Lamp("Clean chair spot", "#f4e6cc", SpotAt, 11f, 90f, true, 24f, CleanAt + Vector3.up * 0.5f),
-            new RoomPlan.Lamp("Window", "#7f92bd", V(0f, 4.3f, 6.4f), 10f, 12f),
+            new RoomPlan.Lamp("Window", "#7f92bd", V(0f, 4.3f, 6.4f), 10f, 18f),
         },
         Spots = new[]
         {

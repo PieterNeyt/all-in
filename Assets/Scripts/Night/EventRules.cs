@@ -60,7 +60,7 @@ public static class EventRules
         return since >= RollsFrom && since < RollsTo;
     }
 
-    static uint Mixed(uint z)
+    public static uint Mixed(uint z)
     {
         z = (z ^ z >> 16) * 0x85EBCA6B;
         z = (z ^ z >> 13) * 0xC2B2AE35;

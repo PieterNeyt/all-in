@@ -47,7 +47,7 @@ public class EndPage : MonoBehaviour
         {
             float high = 118f - i * Row;
             bool isOut = NightRules.Has(state.Out, all[i]);
-            Say(card, Plan.Names[all[i]], -185f, high, TextAnchor.MiddleLeft, Paper.Ink);
+            Say(card, NetPlayer.NameOf(all[i]), -185f, high, TextAnchor.MiddleLeft, Paper.Ink);
             Say(card, isOut ? "got out" : "left behind", 25f, high, TextAnchor.MiddleLeft, isOut ? Paper.Ink : Paper.Red);
             Say(card, Times(state.Caught[all[i]]), 195f, high, TextAnchor.MiddleRight, Paper.Faded);
         }

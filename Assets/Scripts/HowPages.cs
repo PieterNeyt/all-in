@@ -28,18 +28,24 @@ public static class HowPages
         new Page("Walk.", Walk, () => Keys.IsPad ? new[] { Keys.Cap(Do.Forward) } : new[] { Keys.Cap(Do.Forward), Keys.Cap(Do.Left), Keys.Cap(Do.Back), Keys.Cap(Do.Right) }),
         new Page("Look around. Behind you as well.", Look, () => new[] { Keys.LookCap }),
         new Page("Run. Only forward, and never quietly.", Run, Do.Run),
-        new Page("Crouch. Low, slow and quiet.", Crouch, Do.Crouch),
+        new Page("Crouch. Slow, but he does not hear your steps.", Crouch, Do.Crouch),
         new Page("Jump. It helps less than you hope.", Jump, Do.Jump),
-        new Page("Use what has a word under the dot. Or what is in your hand.", Use, Do.Use),
+        new Page("Use what the words at the bottom name. Or what is in your hand.", Use, Do.Use),
         new Page("Take what is worth something. Bring it to your room.", Loot, Do.Use),
-        new Page("Three slots. Press one to take it in your hand.", Slots, () => Keys.IsPad ? new[] { Keys.Cap(Do.LastPage), Keys.Cap(Do.NextPage) } : new[] { Keys.Cap(Do.Slot1), Keys.Cap(Do.Slot2), Keys.Cap(Do.Slot3) }),
+        new Page("Three slots, and a fourth for the Nerd. Press one to take it in your hand.", Slots, () => Keys.IsPad ? new[] { Keys.Cap(Do.LastPage), Keys.Cap(Do.NextPage) } : new[] { Keys.Cap(Do.Slot1), Keys.Cap(Do.Slot2), Keys.Cap(Do.Slot3) }),
+        new Page("Everybody can do one thing that the others cannot. See the lobby.", Skills, Do.Skill),
         new Page("Put down what you carry. Big things fill both arms: no running, no cupboards.", PutDown, Do.Put),
         new Page("A night is five minutes. Be in your room before midnight, with the door shut.", Clock),
+        new Page("At midnight he is whole. Whoever is not in the room at one o'clock dies.", Clock),
         new Page("The later it gets, the worse he is.", Later),
         new Page("He growls when he sees you. Hide where he did not see you go.", Hide, Do.Use),
         new Page("Talk to your friends. Far away you sound softer.", Talk, Do.Talk),
         new Page("He hears you too. Whisper.", Whisper),
-        new Page("Caught? Tied to your bed, until a friend holds this. Alone, the night is over.", Caught, Do.Use),
+        new Page("Caught? You hang on a hook or a cross. Left and right in turn, until the ropes give way.", Caught, Do.Left, Do.Right),
+        new Page("A friend is faster: three seconds. Call, they hear you from far away.", Caught, Do.Use),
+        new Page("Three lives a night. The third time he kills you. Everybody dead: half of your coins is gone.", Lives),
+        new Page("Dead? Carry the body to the witch room, below the stairs of the hall. Lay it on the circle.", Circle),
+        new Page("Gerald sells a Soul wick. All three things in the kettle, stir, and throw the brew on the body.", Kettle, Do.Use),
         new Page("Everybody in and the door shut: the night is over. Now Gerald buys and sells.", Shop, Do.Use),
         new Page("Ready? Open the door. The next night begins.", Ready, Do.Use),
     };
@@ -303,6 +309,28 @@ public static class HowPages
         Arrow(ink, Pale, V(-22f + f * 90f, 62f), V(-90f, 50f));
     }
 
+    // A camera that flashes, the key of a car, and a bag.
+    static void Skills(Ink ink, int f)
+    {
+        Ground(ink);
+        Box(ink, Dark, -235f, -50f, -135f, 18f);
+        Box(ink, Dark, -205f, 18f, -165f, 32f);
+        Round(ink, Dark, Line, V(-185f, -16f), 24f, 24f);
+        Round(ink, Dark, Line, V(-185f, -16f), 11f, 11f);
+        if (f == 1) Rays(ink, Red, V(-185f, 62f), 8f, 26f, 5, 18f);
+
+        Box(ink, Dark, -36f, -50f, 6f, 10f);
+        Dot(ink, Red, V(-15f, -8f), f == 2 ? 13f : 8f);
+        Stroke(ink, Dark, Line, V(-22f, 10f), V(-22f, 60f), V(-15f, 68f), V(-8f, 60f), V(-8f, 10f));
+        foreach (float tooth in new[] { 34f, 48f }) Straight(ink, Dark, Line, V(-8f, tooth), V(0f, tooth));
+        if (f == 2) for (int i = 0; i < 2; i++) Round(ink, Red, Line, V(10f, -8f), 20f + i * 16f, 22f + i * 14f, -45f, 45f);
+
+        float full = f * 3f;
+        Stroke(ink, Dark, Line, V(172f, 22f), V(142f - full, -20f), V(140f - full, -66f), V(185f, -78f), V(230f + full, -66f), V(228f + full, -20f), V(198f, 22f));
+        Stroke(ink, Dark, Line, V(172f, 22f), V(160f, 44f), V(185f, 36f), V(210f, 44f), V(198f, 22f));
+        Straight(ink, Red, 4f, V(168f, 22f), V(202f, 22f));
+    }
+
     static void Loot(Ink ink, int f)
     {
         Ground(ink);
@@ -389,18 +417,73 @@ public static class HowPages
     static void Caught(Ink ink, int f)
     {
         Ground(ink);
-        // The big bed, and on it somebody on his back.
-        Straight(ink, Dark, 5f, V(-190f, -46f), V(30f, -46f));
-        Straight(ink, Dark, 5f, V(-192f, Floor), V(-192f, 50f));
-        Straight(ink, Dark, 5f, V(32f, Floor), V(32f, -30f));
-        Round(ink, Dark, Line, V(-160f, -36f), 22f, 9f);
-        Skull(ink, true, V(-158f, -14f), 15f, 1f);
-        Round(ink, Dark, Line, V(-108f, -26f), 32f, 13f);
-        Stroke(ink, Dark, Line, V(-76f, -26f), V(-34f, -24f), V(12f, -30f));
-        Straight(ink, Dark, Line, V(12f, -30f), V(13f, -14f));
-        // One rope less each time.
-        for (int i = f; i < 3; i++) Stroke(ink, Red, 5f, V(-128f + i * 40f, -44f), V(-122f + i * 40f, -8f), V(-108f + i * 40f, -8f), V(-102f + i * 40f, -44f));
-        Guest(ink, false, 100f, new Pose { Way = -1f, Hand = V(34f - f * 4f, -8f + f * 6f), Lean = -0.12f });
+        // The beam, the chain, and one ankle in the ring.
+        Straight(ink, Pale, 5f, V(-170f, 112f), V(10f, 112f));
+        float sway = Swing(f) * 0.5f;
+        Vector2 ring = V(-80f + sway * 0.4f, 62f), hips = V(-80f + sway * 0.8f, 6f), neck = V(-80f + sway, -42f);
+        for (int i = 0; i < 4; i++) Round(ink, Red, Line, Vector2.Lerp(V(-80f, 106f), ring + V(0f, 8f), i / 3f), 4f, 7f);
+        Stroke(ink, Dark, Line, ring, (ring + hips) / 2f + V(3f, 0f), hips);
+        // The other leg falls where it wants.
+        Stroke(ink, Dark, Line, hips + V(6f, 0f), hips + V(26f, 22f), hips + V(30f + sway * 0.3f, -6f));
+        Round(ink, Dark, Line, (hips + neck) / 2f, 9f, 24f);
+        foreach (float side in new[] { -1f, 1f }) Stroke(ink, Dark, Line, neck + V(side * 8f, 8f), neck + V(side * 18f, -10f), neck + V(side * 14f + sway * 0.4f, -34f));
+        Vector2 head = neck + V(sway * 0.1f, -17f);
+        Round(ink, Dark, Line, head, 13f, 15f);
+        foreach (float side in new[] { -1f, 1f }) Dot(ink, Dark, head + V(side * 5f, -2f), 3f);
+        Stroke(ink, Dark, 2.2f, head + V(-5f, 7f), head + V(0f, 5f), head + V(5f, 7f));
+        Guest(ink, false, 30f, new Pose { Way = -1f, Hand = V(-34f + f * 3f, 30f + f * 2f) });
+    }
+
+    // Every time one candle less.
+    static void Lives(Ink ink, int f)
+    {
+        Ground(ink);
+        for (int i = 0; i < 3; i++)
+        {
+            float x = -150f + i * 70f;
+            bool burns = i < 3 - f;
+            Box(ink, burns ? Dark : Pale, x - 14f, Floor, x + 14f, burns ? 20f : 0f);
+            if (burns) Stroke(ink, Red, 4f, V(x, 26f), V(x - 10f, 38f), V(x, 62f), V(x + 10f, 38f), V(x, 26f));
+            else Stroke(ink, Pale, Line, V(x, 6f), V(x + 7f, 20f), V(x - 6f, 36f), V(x + 4f, 54f));
+        }
+        Owner(ink, 150f + f * 10f);
+    }
+
+    static void Circle(Ink ink, int f)
+    {
+        Ground(ink);
+        Vector2 middle = V(-60f, Floor + 26f);
+        Round(ink, Red, 4f, middle, 150f, 24f);
+        Round(ink, Red, 2f, middle, 122f, 18f);
+        // Somebody lies in it.
+        Stroke(ink, Dark, Line, middle + V(-60f, 6f), middle + V(0f, 12f), middle + V(66f, 4f));
+        Round(ink, Dark, Line, middle + V(-6f, 12f), 34f, 11f);
+        Skull(ink, true, middle + V(-74f, 14f), 14f, 1f);
+        foreach (float x in new[] { -190f, -110f, -10f, 70f })
+        {
+            Straight(ink, Dark, 5f, V(x, Floor + 40f), V(x, Floor + 62f));
+            Stroke(ink, Red, Line, V(x, Floor + 66f), V(x + 5f - f * 3f, Floor + 74f), V(x, Floor + 84f));
+        }
+        Guest(ink, false, 170f, new Pose { Way = -1f, Hand = V(128f, -20f + f * 6f), Low = 0.2f });
+    }
+
+    // A pot on the fire, and somebody who stirs.
+    static void Kettle(Ink ink, int f)
+    {
+        Ground(ink);
+        Vector2 rim = V(-40f, -8f);
+        Round(ink, Dark, 4f, rim, 66f, 12f);
+        Round(ink, Dark, Line, rim, 66f, 62f, 180f, 360f);
+        foreach (float side in new[] { -1f, 1f }) Straight(ink, Dark, 5f, rim + V(side * 42f, -48f), V(rim.x + side * 52f, Floor));
+        foreach (float x in new[] { -62f, -40f, -18f }) Stroke(ink, Red, Line, V(x, Floor + 2f), V(x - 6f, Floor + 9f), V(x + (f - 1) * 4f, Floor + 23f), V(x + 6f, Floor + 9f), V(x, Floor + 2f));
+        for (int i = 0; i < 3; i++)
+        {
+            float x = -78f + i * 34f, bend = i % 2 == f % 2 ? 7f : -7f;
+            Stroke(ink, Pale, Line, V(x, 20f), V(x + bend, 42f), V(x - bend, 66f), V(x + bend, 90f));
+        }
+        Vector2 hand = V(48f - f * 8f, 34f);
+        Straight(ink, Dark, 5f, hand + V(6f, 8f), rim + V(26f - f * 14f, 0f));
+        Guest(ink, true, 96f, new Pose { Way = -1f, Hand = hand });
     }
 
     static void Shop(Ink ink, int f)

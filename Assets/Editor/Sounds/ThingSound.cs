@@ -37,10 +37,6 @@ public static class ThingSound
         // Below -6 dB, also after the compression.
         batch.Short("Scare jumps", 0.46f, () => InRoom(ScareJumps(), 3f, 2.5f, 0.3f));
 
-        batch.Four("Step carpet", 0.3f, () => InRoom(StepCarpet(), 0.6f, 0.8f, 0.12f));
-        batch.Four("Step tiles", 0.5f, () => InRoom(StepTiles(), 0.9f, 1.8f, 0.4f));
-        batch.Four("Step water", 0.2f, () => InRoom(StepWater(), 1.1f, 1.8f, 0.35f));
-        batch.Four("Step blood", 0.38f, () => InRoom(StepBlood(), 0.9f, 1f, 0.18f));
         return batch.Report;
     }
 
@@ -137,30 +133,30 @@ public static class ThingSound
         return sound;
     }
 
+    // A hand takes something small. Recordings, all CC0, see Recorded/LICENCES.md.
     static float[] KeyPickedUp()
     {
-        float[] sound = Empty(1.3f);
-        Hiss(sound, 0f, 0.14f, t => (2600f, 0.8f, 0.1f * Hump(t)));
-        foreach ((float at, float tone, float size) in new[] { (0.12f, 2150f, 0.8f), (0.2f, 2720f, 0.5f), (0.33f, 2150f, 0.35f), (0.5f, 2720f, 0.16f) }) Iron(sound, at, tone, 13f, size);
+        float[] sound = Empty(0.9f);
+        TurnSound.Lay(sound, 0f, TurnSound.Read("Cloth rubbed 1"), 0f, 0.3f, _ => 0.9f, t => 0.35f * Hump(t));
+        TurnSound.Lay(sound, 0.08f, TurnSound.Read("Thing taken"), 0f, 0.5f, _ => 0.94f, _ => 1f);
         return sound;
     }
 
-    // The flash, and then a small whine that climbs until it can do it again.
+    // A real camera (Recorded, CC0, see Recorded/LICENCES.md): the shutter, the lamp that pops, the film that winds on. Then our own small whine, until it can do it again.
     static float[] CameraFlash()
     {
-        float[] sound = Empty(2.8f);
-        Iron(sound, 0f, 2300f, 90f, 0.5f);
-        Burst(sound, FlashAt, 1500f, 0.6f, 55f, 1.1f);
-        Thud(sound, FlashAt, 210f, 60f, 0.3f);
+        float[] sound = Empty(2.8f), camera = TurnSound.Read("Camera winds and clicks");
+        TurnSound.Lay(sound, 0f, camera, 0.19f, 0.2f, _ => 1f, _ => 1f);
+        Burst(sound, FlashAt, 420f, 0.6f, 38f, 0.9f);
+        TurnSound.Lay(sound, 0.3f, camera, 0f, 0.35f, _ => 0.55f, _ => 0.6f);
         float turn = 0f;
         int first = (int)(0.25f * Rate), last = (int)(FlashReady * Rate);
         for (int i = first; i < last; i++)
         {
             float t = (i - first) / (float)(last - first);
             turn = (turn + Mathf.Lerp(900f, 6400f, 1f - (1f - t) * (1f - t)) / Rate) % 1f;
-            sound[i] += (Mathf.Sin(Circle * turn) + 0.3f * Mathf.Sin(Circle * 2f * turn)) * 0.045f * Mathf.Clamp01(t * 8f) * Mathf.Clamp01((1f - t) * 25f);
+            sound[i] += Mathf.Sin(Circle * turn) * 0.018f * Mathf.Clamp01(t * 8f) * Mathf.Clamp01((1f - t) * 6f);
         }
-        Ring(sound, FlashReady, 3100f, 45f, 0.12f);
         return sound;
     }
 
@@ -333,67 +329,6 @@ public static class ThingSound
             sound[i] = (float)Math.Tanh((throat.Band * 1.1f + teeth.Band * 0.6f) * 1.6f) * loud * 0.55f;
         }
         Thud(sound, 0f, 49f, 6f, 0.4f);
-        return sound;
-    }
-
-    // ---- Steps ----
-
-    // Carpet eats the heel. What is left is the weight.
-    static float[] StepCarpet()
-    {
-        float[] sound = Empty(0.4f);
-        float pitch = R(0.92f, 1.08f), toe = R(0.08f, 0.11f);
-        foreach ((float at, float size) in new[] { (0.002f, 1f), (toe, R(0.4f, 0.55f)) })
-        {
-            Ring(sound, at, 78f * pitch, 34f, 0.5f * size);
-            Burst(sound, at, 170f * pitch, 0.9f, 48f, 1.1f * size);
-            Burst(sound, at, 900f * pitch, 0.7f, 60f, 0.09f * size);
-        }
-        return sound;
-    }
-
-    static float[] StepTiles()
-    {
-        float[] sound = Empty(0.4f);
-        float pitch = R(0.94f, 1.06f), toe = R(0.07f, 0.1f);
-        foreach ((float at, float size) in new[] { (0.002f, 1f), (toe, R(0.3f, 0.45f)) })
-        {
-            Ring(sound, at, 205f * pitch, 70f, 0.18f * size);
-            Ring(sound, at, 1640f * pitch, 130f, 0.26f * size);
-            Ring(sound, at, 3320f * pitch, 190f, 0.16f * size);
-            Burst(sound, at, 1500f * pitch, 1.2f, 210f, 0.8f * size);
-            Burst(sound, at, 4300f * pitch, 1f, 280f, 0.45f * size);
-        }
-        // The floor is never quite dry.
-        Burst(sound, toe + 0.02f, 2600f, 0.9f, 45f, 0.07f * R(0.6f, 1.3f));
-        return sound;
-    }
-
-    static float[] StepWater()
-    {
-        float[] sound = Empty(0.8f);
-        float pitch = R(0.9f, 1.1f);
-        Ring(sound, 0.002f, 92f * pitch, 30f, 0.3f);
-        Burst(sound, 0f, 620f * pitch, 0.8f, 26f, 0.8f);
-        Burst(sound, 0.03f, 2300f * pitch, 0.7f, 17f, 0.22f);
-        // What was thrown up falls back.
-        int drops = (int)R(6f, 11.9f);
-        for (int k = 0; k < drops; k++)
-        {
-            float tone = R(480f, 1500f);
-            Glide(sound, R(0.05f, 0.5f), tone, tone * R(1.2f, 1.6f), 0.04f, R(45f, 90f), R(0.08f, 0.3f));
-        }
-        return sound;
-    }
-
-    // It does not splash, it holds on: a flat slap, and then the sole comes loose.
-    static float[] StepBlood()
-    {
-        float[] sound = Empty(0.6f);
-        float pitch = R(0.9f, 1.1f), loose = R(0.2f, 0.27f);
-        Ring(sound, 0.002f, 84f * pitch, 34f, 0.45f);
-        Burst(sound, 0f, 390f * pitch, 0.9f, 48f, 0.9f);
-        TortureSound.Sticky(sound, loose, 0.13f, pitch, 0.5f);
         return sound;
     }
 }

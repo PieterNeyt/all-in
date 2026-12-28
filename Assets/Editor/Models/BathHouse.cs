@@ -998,7 +998,7 @@ public static class BathHouse
         for (int i = 0; i < boards; i++)
         {
             // Between the two middle boards one can look out.
-            float a = i * wide + (i == boards / 2 ? 0.014f : 0.002f), b = (i + 1f) * wide - (i == boards / 2 - 1 ? 0.014f : 0.002f), foot = low + R(0f, 0.018f);
+            float a = i * wide + (i == boards / 2 ? 0.028f : 0.002f), b = (i + 1f) * wide - (i == boards / 2 - 1 ? 0.028f : 0.002f), foot = low + R(0f, 0.018f);
             Vector2[] outline = { H(a, foot), H(b, foot), H(b, Top(b)), H((a + b) / 2f, Top((a + b) / 2f)), H(a, Top(a)) };
             Paint paint = Painted.Times(R(0.88f, 1.1f));
             Plate(s, paint, front, outline, -0.001f, 0.018f, 0.007f);

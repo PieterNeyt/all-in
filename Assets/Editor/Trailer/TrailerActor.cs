@@ -18,6 +18,7 @@ public class TrailerActor : TrailerBody
     readonly Transform reached;
     readonly Vector3 middle;
     readonly Vector3 stands;
+    Transform bite;
     readonly Quaternion turned;
     // While he is dragged: the head, who drags him, the ankle that is held and how many metres.
     Vector3 head, him, held;
@@ -75,12 +76,12 @@ public class TrailerActor : TrailerBody
 
     public Vector3 EyeNow() => Root.position + Root.forward * InFront + Vector3.up * (body.Eye - Role.crouch * (body.Tall - body.Low));
 
-    // By one ankle, as Hunter.Drag. Before he acts, because his hand goes there.
+    // By one ankle, as Minions.Trail. Before he acts, because his hand goes there.
     public void DragBy(TrailerDemon demon)
     {
         him = demon.Root.position;
-        head = him - demon.Root.forward * DragPose.Reach(Walker, body.Eye);
-        held = DragPose.Held(him, head);
+        head = him - demon.Root.forward * DragPose.Reach(Walker, body.Eye, DragPose.ByDemon);
+        held = DragPose.Held(him, head, DragPose.ByDemon);
         dragged = demon.Metres;
         head += Vector3.up * Carpet;
         head += demon.Root.forward * demon.Short;
@@ -90,7 +91,7 @@ public class TrailerActor : TrailerBody
 
     public override void Act(float t, float delta, Vector3? looks, (float open, float round)? speaks)
     {
-        bool isLying = Role.pose != "Stand", holds = Thing != null && t >= Role.holdsFrom, isPickedUp = Thing != null && Role.rest.takes > 0f;
+        bool isLying = Role.pose == "Bed" || Role.pose == "Dragged", holds = Thing != null && t >= Role.holdsFrom, isPickedUp = Thing != null && Role.rest.takes > 0f;
         // From 0 to 1: it is up, and his hands are at it.
         float up = isPickedUp ? Mathf.SmoothStep(0f, 1f, (t - Role.holdsFrom) / Role.rest.takes) : 1f, has = isPickedUp ? Mathf.SmoothStep(0f, 1f, (t - Role.holdsFrom + Bends) / Bends) : 1f;
         if (isLying) Lie();
@@ -113,9 +114,31 @@ public class TrailerActor : TrailerBody
             Walker.Hand(0, reached.TransformPoint(Role.touches[0]), 0.4f);
             Walker.Hand(1, reached.TransformPoint(Role.touches[1] + Vector3.forward * 0.03f * Mathf.Sin(t * 9f)), 0.4f);
         }
+        if (Role.eats > 0f) Eat(t);
         if (speaks == null) return;
         face.Mouth.Show(speaks.Value.open, speaks.Value.round);
         face.Skin.Show(speaks.Value.open, 0.2f);
+    }
+
+    // A mushroom out of his hand, and then he chews.
+    void Eat(float t)
+    {
+        if (bite == null)
+        {
+            bite = Copy("Shroom Green").transform;
+            bite.SetParent(Root, false);
+            bite.localScale = Vector3.one * 1.9f;
+        }
+        float up = Mathf.SmoothStep(0f, 1f, (t - Role.eats + 0.75f) / 0.6f) * (1f - Mathf.SmoothStep(0f, 1f, (t - Role.eats - 0.12f) / 0.5f));
+        Vector3 mouth = Walker.Head.TransformPoint(0.07f, -0.2f, 0.3f), low = Root.TransformPoint(0.24f, body.Eye - 0.5f, 0.42f);
+        Walker.Hand(1, Vector3.Lerp(low, mouth, up), 1.2f);
+        Stance.Shut(Walker, 1, true);
+        // It sticks out of his fist.
+        bite.SetPositionAndRotation(Walker.Arms[1].End.TransformPoint(0f, -0.07f, 0f) + Vector3.up * 0.03f, Root.rotation);
+        bite.gameObject.SetActive(t < Role.eats);
+        float open = t < Role.eats ? Mathf.SmoothStep(0f, 0.9f, (t - Role.eats + 0.45f) / 0.3f) : 0.16f + 0.16f * Mathf.Sin((t - Role.eats) * 15f);
+        face.Mouth.Show(open, 0.3f);
+        face.Skin.Show(open, 0.2f);
     }
 
     // On the back. The model has its feet on its origin.

@@ -43,7 +43,7 @@ TAGS="setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
 IN=(-f concat -safe 0 -i $SHOTS/list.txt)
 WITH=(-i "Assets/Sounds/Opening world.wav" -i "Assets/Sounds/Opening voices.wav" -filter_complex "$SOUND" -map 0:v -map "[a]")
 NEW=Film/next.mp4
-# For the game: at most 24 Mbit a second, so below 210 MB. No B-frames and no edit list: with them Windows shows every picture at a skewed time.
+# The full one: at most 24 Mbit a second, so below 210 MB. No B-frames and no edit list: with them Windows shows every picture at a skewed time.
 "$F" -loglevel error -y "${IN[@]}" "${WITH[@]}" -vf "$TAGS,format=yuv420p" -c:v libx264 -profile:v high -level 4.2 -preset slow -crf 14 -maxrate 24M -bufsize 24M -bf 0 -g 60 -video_track_timescale 60000 -c:a aac -b:a 192k -use_editlist 0 -movflags +faststart $NEW
 
 Is(){ "$P" -v error -select_streams v:0 "$@" $NEW | tr -d '\r'; }

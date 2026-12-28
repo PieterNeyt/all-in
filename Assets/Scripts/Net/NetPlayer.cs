@@ -14,24 +14,62 @@ public struct Moved : INetworkSerializeByMemcpy
     public RoomSpot Him;
 }
 
-// A person behind a computer: who they are and whether they are ready, and in the castle where their body is.
+// A person behind a computer: their name, who they are, and in the castle where their body is.
 public class NetPlayer : NetworkBehaviour
 {
     public static readonly List<NetPlayer> Everybody = new List<NetPlayer>();
 
 
     readonly NetworkVariable<Speaker> who = new NetworkVariable<Speaker>(Speaker.Nerd);
-    readonly NetworkVariable<bool> isReady = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    // The body he would like to have of somebody else, or -1. See Roster.
+    readonly NetworkVariable<int> wish = new NetworkVariable<int>(-1);
+    readonly NetworkVariable<FixedString64Bytes> called = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    // Of his name, see NameColour.
+    readonly NetworkVariable<byte> colour = new NetworkVariable<byte>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     // The scene this computer has loaded and not entered, and the one it entered last. See Passage.
     readonly NetworkVariable<FixedString32Bytes> has = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<FixedString32Bytes> stands = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Moved> stoodAt = new NetworkVariable<Moved>(new Moved { Scene = -1 });
     readonly NetworkVariable<bool> isIn = new NetworkVariable<bool>();
+    readonly NetworkVariable<FixedString64Bytes> person = new NetworkVariable<FixedString64Bytes>();
 
     public static NetPlayer Mine => Everybody.Find(p => p.IsLocalPlayer);
     public static NetPlayer Of(Speaker who) => Everybody.Find(p => p.Who == who);
 
     public Speaker Who => who.Value;
+    public int Wish => wish.Value;
+
+    // At most this long, so that it fits on the line whatever is typed.
+    public const int LongestName = 14;
+    const string NameKey = "Name";
+    // Typed at the gate, kept on this computer.
+    public static string MyName
+    {
+        get => PlayerPrefs.GetString(NameKey, "");
+        set => PlayerPrefs.SetString(NameKey, value.Trim());
+    }
+
+    const string ColourKey = "Name colour";
+    // Chosen in the lobby, kept on this computer.
+    public static int MyColour => Mathf.Clamp(PlayerPrefs.GetInt(ColourKey, 0), 0, NameColour.Names.Length - 1);
+    public int Colour => Mathf.Min(colour.Value, NameColour.Names.Length - 1);
+
+    // Only by whoever sits behind this computer.
+    public void TurnColour(int way)
+    {
+        int next = (Colour + way + NameColour.Names.Length) % NameColour.Names.Length;
+        PlayerPrefs.SetInt(ColourKey, next);
+        colour.Value = (byte)next;
+    }
+
+    string typed = "";
+    // What the others call him: the name he typed, otherwise that of his body.
+    public string Called => typed != "" ? typed : Plan.Names[(int)Who];
+    // Whoever has left, or plays alone, is called after his body.
+    public static string NameOf(int body) => Of((Speaker)body)?.Called ?? Plan.Names[body];
+    void Hear(FixedString64Bytes _, FixedString64Bytes now) => typed = now.ToString();
+    // Of the computer: the same in every game, whoever they play. See FriendVolumes.
+    public string Person => person.Value.ToString();
     // Plays along in the night. Whoever comes later first waits for the door to be shut.
     public bool IsIn => isIn.Value;
     // Only on the host.
@@ -54,11 +92,6 @@ public class NetPlayer : NetworkBehaviour
     // Where the computer left this body, for somebody who comes in later.
     public Moved StoodAt => stoodAt.Value;
 
-    public bool IsReady
-    {
-        get => isReady.Value;
-        set => isReady.Value = value;
-    }
 
     public override void OnNetworkSpawn()
     {
@@ -67,9 +100,15 @@ public class NetPlayer : NetworkBehaviour
         if (IsServer)
         {
             who.Value = Session.Now.Enter(OwnerClientId);
+            person.Value = Session.Now.MarkOf(OwnerClientId);
             if (NetStage.Now != null) stoodAt.Value = new Moved { Scene = NetStage.Now.Scene, Body = Array.Find(NetStage.Now.Bodies, b => b.Who == Who).State };
         }
-        if (IsOwner) NetworkManager.NetworkTickSystem.Tick += Send;
+        called.OnValueChanged += Hear;
+        Hear(default, called.Value);
+        if (!IsOwner) return;
+        called.Value = MyName;
+        colour.Value = (byte)MyColour;
+        NetworkManager.NetworkTickSystem.Tick += Send;
     }
 
     public override void OnNetworkDespawn()
@@ -79,18 +118,32 @@ public class NetPlayer : NetworkBehaviour
         if (IsOwner) NetworkManager.NetworkTickSystem.Tick -= Send;
     }
 
-    // Before the game. Taking the other one swaps you, as long as they are not ready.
+    // Before the game: the next body to the right, 1, or to the left, -1. The host finds which one, so that two at once never get the same.
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-    public void ChooseRpc(Speaker wanted)
+    public void TurnRpc(int way)
     {
-        if (!Session.IsPlaying) Take(wanted);
+        if (Session.IsPlaying) return;
+        Session.Now.Turn(OwnerClientId, way < 0 ? -1 : 1);
+        TellWho();
+    }
+
+    // Only on the host, and only while nobody else is there.
+    public void Take(Speaker wanted)
+    {
+        while (Session.Now.BodyOf(OwnerClientId) != wanted) Session.Now.Turn(OwnerClientId, 1);
+        TellWho();
     }
 
     // Only on the host.
-    public void Take(Speaker wanted)
+    public static void TellWho()
     {
-        if (!Session.Now.Choose(OwnerClientId, wanted, id => Everybody.Exists(p => p.OwnerClientId == id && p.IsReady))) return;
-        foreach (NetPlayer player in Everybody) player.who.Value = Session.Now.BodyOf(player.OwnerClientId);
+        foreach (NetPlayer player in Everybody)
+        {
+            Speaker body = Session.Now.BodyOf(player.OwnerClientId);
+            // Just gone.
+            if (body < 0) continue;
+            (player.who.Value, player.wish.Value) = (body, Session.Now.WishOf(player.OwnerClientId));
+        }
     }
 
     void Send()
