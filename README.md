@@ -136,8 +136,6 @@ Nearly everything is made from code: the models, the rooms, the scenes, the ligh
 | `CHANGES.md`, `techniques.md` | What was done and when, and how things are made to look good and run fast |
 | `AgentScripts` | Tests, builds, the opening film and the trailer |
 
-`GAME.md` and `Blueprints` describe the game from before the nights. Blueprints has spoilers.
-
 ## Credits
 
 Movement of the demon and the friends: "The 100STYLE Dataset" by Ian Mason, with Sebastian Starke and Taku Komura (https://ianxmason.github.io/100style/, https://doi.org/10.1145/3522618). The friends use the version retargeted by Daniel Holden (https://github.com/orangeduck/100style-retarget). Both are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted: cut, put on our own bodies and blended.

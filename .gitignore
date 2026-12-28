@@ -18,3 +18,17 @@ bin/
 *.log
 # Work rounds and copies of the code, only on the PC of Pieter
 /Drafts/
+# Plans and drawings of the game from before the nights, only on the PC of Pieter
+/Blueprints
+/Blueprints.zip
+/All In bouwplan.pdf
+/All In verbeterplan.pdf
+/GAME.md
+/script.md
+/Plan/PLAN.md
+/Plan/SCRIPT.md
+/Plan/KAMERS.md
+/Plan/MULTIPLAYER.md
+/Plan/HORROR.md
+/Plan/FEEDBACK-24-12.md
+/Plan/OVERDRACHT.md
