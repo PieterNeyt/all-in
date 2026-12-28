@@ -158,7 +158,7 @@ public static partial class Shared
         return (V(side * RoundX, Spring, 0f) + outward * (Round + away), outward);
     }
 
-    static float ArchHeight(float x, float away)
+    public static float ArchHeight(float x, float away)
     {
         float across = Mathf.Abs(x) - RoundX, round = Round + away;
         return Spring + Mathf.Sqrt(Mathf.Max(0f, round * round - across * across));
@@ -632,7 +632,9 @@ public static partial class Shared
 
     static readonly Vector3 Shoulder = new Vector3(0.255f, 1.4f, -0.01f), Neck = new Vector3(0f, 1.5f, 0f);
 
-    public static GameObject ArmourSword() => Knight("Armour sword", 3, (s, weapon) =>
+    public static GameObject ArmourSword() => Knight("Armour sword", 3, HoldSword);
+
+    static void HoldSword(Sculpt s, Sculpt weapon)
     {
         // Leaning on it with both hands, as if it has been standing here for a long time.
         Vector3 At(float y) => V(0.006f - 0.012f * y, y, 0.3f - 0.02f * y);
@@ -663,9 +665,11 @@ public static partial class Shared
         weapon.Tube(Strap, 0.0155f, 8, At(guard), At(1.115f));
         for (int i = 0; i < 13; i++) Ring(weapon, Strap.Times(0.7f), At(0.915f + i * 0.0155f), Turn(8f, 0f, 0f), 0.015f, 0.015f, 0.0035f, 10, 4);
         weapon.Lathe(Gold, At(1.108f), Vector3.up, 14, H(0.016f, 0f), H(0.02f, 0.006f), H(0.034f, 0.02f), H(0.038f, 0.036f), H(0.032f, 0.054f), H(0.014f, 0.066f), H(0.01f, 0.074f), H(0f, 0.078f));
-    });
+    }
 
-    public static GameObject ArmourHalberd() => Knight("Armour halberd", 11, (s, weapon) =>
+    public static GameObject ArmourHalberd() => Knight("Armour halberd", 11, HoldHalberd);
+
+    static void HoldHalberd(Sculpt s, Sculpt weapon)
     {
         // One hand on the shaft, the other on his hip: he has been told to wait.
         Vector3 At(float y) => V(0.335f + 0.018f * y, y, 0.3f - 0.02f * y);
@@ -701,9 +705,11 @@ public static partial class Shared
             HallFurniture.Soft(weapon, Plume, 9, 3, (r, c) => Down(r, 1f - c), (r, c) => 1.1f - 0.4f * r);
             HallFurniture.Soft(weapon, Plume, 9, 3, Down, (r, c) => 0.7f - 0.2f * r);
         }
-    });
+    }
 
-    public static GameObject ArmourAxe() => Knight("Armour axe", 23, (s, weapon) =>
+    public static GameObject ArmourAxe() => Knight("Armour axe", 23, HoldAxe);
+
+    static void HoldAxe(Sculpt s, Sculpt weapon)
     {
         // Across the chest, ready since the last guests.
         Vector3 low = V(-0.2f, 0.66f, 0.33f), high = V(0.265f, 1.7f, 0.315f), along = (high - low).normalized;
@@ -735,7 +741,7 @@ public static partial class Shared
             Vector3 at = Vector3.Lerp(low, high, 0.8f - i * 0.014f);
             Ring(weapon, Strap, at, lean * Turn(6f, 0f, 0f), 0.019f, 0.019f, 0.0055f, 12, 5);
         }
-    });
+    }
 
     static GameObject Knight(string name, int seed, Action<Sculpt, Sculpt> hold)
     {
@@ -750,7 +756,9 @@ public static partial class Shared
         // Every one of them sags another way.
         Transform joint = model.Part("Body", null, V(0f, 0.255f, 0f), body, Turn(1.2f, seed % 5 - 2f, seed % 3 == 0 ? -1.6f : 1.5f));
         model.Part("Weapon", joint, Vector3.zero, weapon);
-        model.Part("Head", joint, Neck, Helmet(name));
+        Sculpt head = Helmet(name);
+        if (name == "Armour sword") Feathers(head);
+        model.Part("Head", joint, Neck, head);
         return model.Save();
     }
 
@@ -937,6 +945,17 @@ public static partial class Shared
         s.Tube(DarkSteel, Enumerable.Range(0, 7).Select(n => On(0.036f + n * 0.004f, -20f - n * 24f, shaft + 0.016f)).ToArray(), t => 0.0155f - 0.003f * t, 8);
     }
 
+    // What the moths have left of the feathers.
+    static void Feathers(Sculpt s)
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            float way = (i - 2.5f) * 0.011f, high2 = 0.075f + 0.014f * (i * 5 % 4), back = 0.17f + 0.02f * (i * 3 % 5);
+            s.Tube(Plume.Times(0.75f + 0.09f * i), Enumerable.Range(0, 10).Select(n => n / 9f).Select(t => V(way * (1f + 3f * t), 0.455f + high2 * Mathf.Sin(t * 2.5f) - 0.13f * t * t, -0.012f - back * t)).ToArray(), t => 0.006f + 0.017f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.7f)) * (0.85f + 0.15f * Mathf.Sin(t * 40f + i)), 7);
+        }
+        s.Lathe(Gold, V(0f, 0.445f, -0.012f), V(0f, 1f, -0.3f), 12, H(0.024f, 0f), H(0.02f, 0.018f), H(0.011f, 0.028f), H(0.013f, 0.045f), H(0f, 0.047f));
+    }
+
     static Sculpt Helmet(string name)
     {
         var s = new Sculpt();
@@ -971,13 +990,6 @@ public static partial class Shared
                     s.Lathe(Black, Snout(r, c), outward, 8, H(0.0062f, -0.004f), H(0.0062f, 0.0012f), H(0f, 0.0015f));
                 }
             foreach (float side in Sides) s.Lathe(WornIron, skull.At(0.52f, side * 84f, 0f), V(side, 0f, 0f), 12, H(0.027f, 0f), H(0.025f, 0.01f), H(0.012f, 0.016f), H(0f, 0.018f));
-            // What the moths have left of the feathers.
-            for (int i = 0; i < 6; i++)
-            {
-                float way = (i - 2.5f) * 0.011f, high2 = 0.075f + 0.014f * (i * 5 % 4), back = 0.17f + 0.02f * (i * 3 % 5);
-                s.Tube(Plume.Times(0.75f + 0.09f * i), Enumerable.Range(0, 10).Select(n => n / 9f).Select(t => V(way * (1f + 3f * t), 0.455f + high2 * Mathf.Sin(t * 2.5f) - 0.13f * t * t, -0.012f - back * t)).ToArray(), t => 0.006f + 0.017f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.7f)) * (0.85f + 0.15f * Mathf.Sin(t * 40f + i)), 7);
-            }
-            s.Lathe(Gold, V(0f, 0.445f, -0.012f), V(0f, 1f, -0.3f), 12, H(0.024f, 0f), H(0.02f, 0.018f), H(0.011f, 0.028f), H(0.013f, 0.045f), H(0f, 0.047f));
         }
         else if (name == "Armour halberd")
         {

@@ -6,11 +6,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Eats in the scene Night, alone. "caught": the demon takes him in the middle of the trip. "whole": to the end of the finale, and then a blue one that ends with the landing. "rainbow": the giant one, every act for a moment. Each about 60 s.
+// Eats in the scene Night, alone. "safe": pressing eats nothing, holding does, and on the trip the demon leaves him alone while his hands take nothing. "whole": to the end of the finale, and a second one is refused. "last": the last day takes it all away. Each about 60 s.
 // try-shroom.sh runs them all.
 public static class TryShroom
 {
-    const string Log = "Temp/Shots/game_shroom.txt", SaveKey = "Night kept", Backup = "Night kept before the shroom";
+    const string Log = "Temp/Shots/game_shroom.txt", SaveKey = "Night kept by name", Backup = "Night kept before the shroom";
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
 
     static int Me => NightHands.Me;
@@ -33,10 +33,10 @@ public static class TryShroom
         try
         {
             await Begin(hands);
-            await Eat(hands, what == "rainbow" ? TripKind.Rainbow : TripKind.Green);
-            if (what == "caught") await Caught(hands);
+            await Eat(hands, Good.GreenShroom);
+            if (what == "safe") await Safe(hands);
             else if (what == "whole") await Whole(hands);
-            else await Rainbow(hands);
+            else await Last(hands);
         }
         catch (TimeoutException) { Tell("STOPPED: not everything was tried"); }
         finally
@@ -60,29 +60,65 @@ public static class TryShroom
         State.HasKey = true;
         House.Now.Open(NightHands.Home, Night.Now.DoorOut, true);
         await hands.Until("the clock to run", () => State.Phase == NightPhase.Out, 14f);
-        hands.Must(Night.Now.State.Order.Length == 9 && Array.Exists(State.Order, j => j >> 10 == NightRing.Drug), "the drug room is not in the order");
+        hands.Must(House.Now.Way(NightRing.Hall, NightRing.Drug).Count > 0, "the drug room is not in the order");
         House.Now.Bring(NightHands.Inside(NightRing.Drug));
         await hands.Wait(0.5f);
         return $"order {string.Join(" ", State.Order)}, {Bags.Now.State.Things.Count(t => t.At.Room == NightRing.Drug)} things lie in the drug room";
     });
 
-    static Task Eat(NightHands hands, TripKind kind) => hands.Step("eat one", async () =>
+    static BagThing Lying(Good what) => Bags.Now.State.Things.Find(t => t.What == what && !t.IsCarried && t.At.Room == NightRing.Drug);
+
+    static Task Eat(NightHands hands, Good what) => hands.Step("eat one", async () =>
     {
-        Shroom shroom = Array.Find(Trips.Shrooms, s => s.Kind == kind);
-        hands.Must(shroom.Prompt == $"Eat the {kind.ToString().ToLowerInvariant()} one", $"it says {shroom.Prompt}");
-        Vector3 at = House.Now.Rooms[NightRing.Drug].transform.InverseTransformPoint(shroom.transform.position);
-        Mine.Place(House.Now.World(NightHands.FreeAt(NightRing.Drug, at)), 0f, 0f);
-        NightHands.LookAt(shroom.transform.position);
+        // Far away from here, or it is "Not now."
+        Hunter.Now.enabled = false;
+        Hunter.Now.State.Mood = HunterMood.Away;
+        Maid.Now.enabled = false;
+        Maid.Now.State.Mood = MaidMood.Away;
+        foreach (TripKind kind in Enum.GetValues(typeof(TripKind))) hands.Must(Bags.Now.State.Things.Count(t => t.What == Goods.ShroomOf(kind) && t.At.Room == NightRing.Drug) == 2, $"not two {kind} ones");
+        BagThing thing = Lying(what);
+        RoomSpot at = NightHands.FreeAt(NightRing.Drug, thing.At.At);
+        Mine.Place(House.Now.World(at), 0f, 0f);
+        NightHands.LookAt(House.Now.World(thing.At));
         await hands.Wait(0.3f);
         hands.Shoot("before");
         await hands.Frame();
-        NightHands.LookAt(House.Now.Rooms[NightRing.Drug].transform.TransformPoint(House.Now.Rooms[NightRing.Drug].Bounds.center.x, 1.2f, 0f));
-        shroom.Use(Mine);
-        await hands.Wait(0.75f);
+        await hands.Take(thing.Id);
+        hands.Must(Trips.SecondsOf(Me) < 0f, "picking it up is eating it");
+        BagThing other = Lying(Good.RedShroom);
+        LootThing second = Bags.Now.ThingOf(other.Id);
+        hands.Must(second.Prompt.Contains("One is enough"), $"of a second one it says {second.Prompt}");
+        second.Use(Mine);
+        await hands.Wait(0.3f);
+        hands.Must(!NightHands.Thing(other.Id).IsCarried, "he has two of them");
+        Bags.Now.State.Chosen[Me] = NightHands.Thing(thing.Id).Slot;
+        NightHands.LookAt(Mine.Eye.position + Vector3.up * 2f + Mine.transform.forward);
+        await hands.Wait(0.3f);
+        hands.Shoot("in the hand");
+        Bags.Now.Give(Me, Good.PocketWatch);
+        await hands.Down(Do.Tool);
+        await hands.Wait(0.3f);
+        hands.Must(Mine.Told.Contains("Empty your pockets"), $"with loot in his pocket it says {Mine.Told}");
+        hands.Shoot("full pockets");
+        await hands.Wait(TripRules.Holds);
+        await hands.Up();
+        hands.Must(Trips.SecondsOf(Me) < 0f, "he eats with loot in his pocket");
+        Bags.Now.State.Things.RemoveAll(t => t.Body == Me && t.What == Good.PocketWatch);
+        for (int i = 0; i < 20; i++) await hands.Push(Do.Tool);
+        hands.Must(Trips.SecondsOf(Me) < 0f, "pressing twenty times is a trip");
+        await hands.Down(Do.Tool);
+        await hands.Wait(1f);
+        hands.Shoot("ring");
+        await hands.Up();
+        await hands.Wait(1f);
+        hands.Must(Trips.SecondsOf(Me) < 0f, "letting go halfway is a trip");
+        await hands.Down(Do.Tool);
+        await hands.Until("the trip", () => Trips.SecondsOf(Me) > 0f && Trip.IsOn, TripRules.Holds + 1f);
+        await hands.Wait(0.5f);
         hands.Shoot("eats");
-        await hands.Wait(0.4f);
-        hands.Must(Trips.SecondsOf(Me) > 0f && Trip.IsOn, "there is no trip");
-        hands.Must(!shroom.IsHere && Trips.Shrooms.Count(s => s.IsHere) == Trips.Shrooms.Length - 1, "it still stands there");
+        await hands.Up();
+        hands.Must(!Bags.Now.Has(Me, what), "it is still in his hand");
+        hands.Must(!Bags.Now.HasSpoils(Me), "he trips with loot on him");
         hands.Must(Mine.HasControl, "he cannot walk");
         await hands.Until("the words", () => Trips.SecondsOf(Me) > 4f, 5f);
         hands.Shoot("nothing");
@@ -94,36 +130,25 @@ public static class TryShroom
         return $"acts {string.Join(" ", Trip.Parts.Select(p => p.Act.GetType().Name))}";
     });
 
-    static Task Caught(NightHands hands) => hands.Step("he comes in the middle", async () =>
+    static Task Safe(NightHands hands) => hands.Step("he stands before him, and his hands take nothing", async () =>
     {
-        Trips.GoTo(Trip.Parts[1].From + 3f);
-        await hands.Wait(1f);
+        BagThing thing = Lying(Good.RedShroom);
+        LootThing loot = Bags.Now.ThingOf(thing.Id);
+        hands.Must(Trips.Refuses(loot), "his hands listen");
+        loot.Use(Mine);
+        await hands.Wait(0.4f);
+        hands.Must(!NightHands.Thing(thing.Id).IsCarried, "he takes something on a trip");
+        hands.Must(!Chores.CanWork(Me), "he can do a task on a trip");
+        Hunter.Now.enabled = true;
         object rules = typeof(Hunter).GetField("rules", Hidden).GetValue(Hunter.Now);
-        RoomSpot me = Crew.Now.At(Me);
-        RoomSpot beside = NightHands.FreeAt(NightRing.Drug, me.At + Vector3.right);
-        // With his face to him: he only knows where somebody is whom he sees.
+        typeof(HunterRules).GetMethod("Wander", Hidden).Invoke(rules, null);
+        RoomSpot me = Crew.Now.At(Me), beside = NightHands.FreeAt(NightRing.Drug, me.At + Vector3.right * 2f);
         Hunter.Now.State.At = new RoomSpot(beside.Room, beside.At, Quaternion.LookRotation(me.At - beside.At).eulerAngles.y);
-        // As when he has just seen him.
-        var known = (Array)typeof(HunterRules).GetField("known", Hidden).GetValue(rules);
-        object memory = known.GetValue(Me);
-        memory.GetType().GetField("Last").SetValue(memory, me);
-        known.SetValue(memory, Me);
-        typeof(HunterRules).GetMethod("Enter", Hidden).Invoke(rules, new object[] { HunterMood.Hunts, Me });
-        string seen = "";
-        for (float t = Time.time + 12f, next = 0f; !Hunter.Now.HoldsMe; await hands.Frame())
-        {
-            if (Time.time > next) (seen, next) = ($"{seen}{Hunter.Now.State.Mood} {(Hunter.Now.State.At.At - Crew.Now.At(Me).At).magnitude:0.0} m, ", Time.time + 1f);
-            if (Time.time > t) { hands.Shoot("not caught"); throw new NightHands.Trouble($"he did not take me in 12 s: {seen}I stand at {Crew.Now.At(Me).At:0.0}, he at {Hunter.Now.State.At.At:0.0} in room {Hunter.Now.State.At.Room}"); }
-        }
-        hands.Must(!Trip.IsOn, "the trip goes on in his arms");
-        await hands.Wait(0.5f);
-        hands.Shoot("scare");
-        hands.Must(Trips.SecondsOf(Me) < 0f && Trips.State.Had == 0, $"seconds {Trips.SecondsOf(Me)}, had {Trips.State.Had}");
-        await hands.Until("the bed", () => State.Phase == NightPhase.Home, 25f);
-        await hands.Until("the control", () => Mine.HasControl, 5f);
-        hands.Must(Trips.Keep().Contains("\"HasHad\":false") && Trips.Shrooms.All(s => s.IsHere), "it counts, or one is gone");
-        hands.Must(Trips.Shrooms[0].Prompt.Contains("Not now"), $"at home it says {Trips.Shrooms[0].Prompt}");
-        return "back in bed, and he may eat again";
+        Trips.GoTo(12f);
+        for (float t = Time.time + 20f; Time.time < t; await hands.Frame())
+            if (Hunter.Now.State.Mood is HunterMood.Hunts or HunterMood.Drags) throw new NightHands.Trouble($"he {Hunter.Now.State.Mood} at {Trips.SecondsOf(Me):0} s of the trip");
+        hands.Shoot("beside him");
+        return "20 s in sight of him";
     });
 
     static Task Whole(NightHands hands) => hands.Step("the finale", async () =>
@@ -131,46 +156,36 @@ public static class TryShroom
         float finale = Trip.Ending, wakes = TripRules.WakesAt(Trips.State.Acts[Me]);
         Trips.GoTo(finale - 1f);
         await hands.Until("the finale", () => Trips.SecondsOf(Me) > finale + 1.5f, 5f);
-        hands.Must(!Mine.HasControl && Trips.IsRapt(Me), "he still walks in the finale");
+        hands.Must(!Mine.HasControl, "he still walks in the finale");
         hands.Shoot("finale");
         Trips.GoTo(wakes - 2f);
         await hands.Until("the end of it", () => Trips.SecondsOf(Me) < 0f, 5f);
+        hands.Must(Trips.IsSafe(Me), "he is hunted at once");
         await hands.Wait(0.3f);
         hands.Shoot("awake");
         hands.Must(!Trip.IsOn && Mine.HasControl, "he is not awake");
-        hands.Must(Trips.State.Had == 1 << Me && Trips.State.Sick[Me] == 1, $"had {Trips.State.Had}, sick {Trips.State.Sick[Me]}");
+        hands.Must(Trips.State.Had == 1 << Me && Trips.State.Ate == 1 << Me && Trips.State.Sick[Me] == 1, $"had {Trips.State.Had}, ate {Trips.State.Ate}, sick {Trips.State.Sick[Me]}");
         hands.Must(NightSave.Kept.Words.Any(w => w.Contains("\"HasHad\":true")), "it is not kept");
-        hands.Must(Trips.Shrooms.All(s => s.IsHere && s.Prompt.StartsWith("Eat the")), $"it says {Trips.Shrooms[0].Prompt}");
-        Shroom blue = Array.Find(Trips.Shrooms, s => s.Kind == TripKind.Blue);
-        Mine.Place(House.Now.World(NightHands.FreeAt(NightRing.Drug, House.Now.Rooms[NightRing.Drug].transform.InverseTransformPoint(blue.transform.position))), 0f, 0f);
-        blue.Use(Mine);
-        await hands.Until("the second trip", () => Trips.SecondsOf(Me) > 0.3f, 2f);
-        hands.Must(!Trip.HasFinale, "he gets the finale twice");
-        Trips.Shrooms[0].Use(Mine);
+        await hands.Wait(TripRules.After + 0.2f);
+        hands.Must(!Trips.IsSafe(Me), "he is left alone for ever");
+        Bags.Now.Hand(Me, Good.BlueShroom);
         await hands.Wait(0.3f);
-        hands.Must(Trips.State.Shroom[Me] == blue.Number && Trips.Shrooms[0].Prompt == "", "he eats while he trips");
-        Trips.GoTo(Trip.Ending - 0.5f);
-        await hands.Until("the nausea", () => Trips.SecondsOf(Me) > Trip.Ending + TripRules.LandingSick - 0.6f, 5f);
-        hands.Must(Mine.HasControl, "he cannot walk in the landing");
-        hands.Shoot("landing");
-        await hands.Until("the end of the landing", () => Trips.SecondsOf(Me) < 0f, 6f);
-        await hands.Frame();
-        hands.Must(Trips.State.Sick[Me] == 2 && Quaternion.Angle(Trip.View.transform.localRotation, Quaternion.identity) < 0.01f, $"sick {Trips.State.Sick[Me]}, view {Trip.View.transform.localEulerAngles}");
-        hands.Shoot("level");
-        return "the finale once, and after that the landing";
+        await hands.Down(Do.Tool);
+        await hands.Wait(0.3f);
+        hands.Must(Mine.Told.Contains("One a night"), $"it says {Mine.Told}");
+        hands.Shoot("one a night");
+        await hands.Wait(TripRules.Holds + 0.3f);
+        await hands.Up();
+        hands.Must(Trips.SecondsOf(Me) < 0f && Bags.Now.Has(Me, Good.BlueShroom), "he eats a second one tonight");
+        return "the finale, and no second one";
     });
 
-    static Task Rainbow(NightHands hands) => hands.Step("all of them", async () =>
+    static Task Last(NightHands hands) => hands.Step("the last day", async () =>
     {
-        hands.Must(Trip.Parts.Length == 10 && Trip.HasFinale, $"{Trip.Parts.Length} parts");
-        float worst = 0f;
-        foreach (Tripping.Part part in Trip.Parts)
-        {
-            Trips.GoTo(part.From - 0.3f);
-            for (float t = Time.time + 2.6f; Time.time < t; await hands.Frame()) worst = Mathf.Max(worst, Time.unscaledDeltaTime);
-            hands.Shoot(part.Act.GetType().Name);
-            await hands.Frame();
-        }
-        return $"worst frame {worst * 1000f:0} ms";
+        Bags.Now.Hand(Me, Good.BlueShroom);
+        typeof(LastDay).GetMethod("BeginToTry", Hidden).Invoke(LastDay.Now, null);
+        await hands.Until("the end of the trip", () => !Trip.IsOn && Trips.SecondsOf(Me) < 0f, 3f);
+        await hands.Until("the shrooms to go", () => !Bags.Now.State.Things.Exists(t => Goods.IsShroom(t.What)), 5f);
+        return "no trip and no shrooms";
     });
 }

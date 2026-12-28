@@ -28,12 +28,12 @@ public static partial class HallScene
 
     static Transform[] All(Component root, Func<string, bool> isWanted) => root.GetComponentsInChildren<Transform>().Where(t => isWanted(t.name)).ToArray();
 
-    // Everything that stands and hangs in the hall, with its light.
-    public static Transform Furnish(Transform parent, bool isFilm)
+    // Everything that stands and hangs in the hall, with its light. The film sees it through the front door; not fine is with the models of the game.
+    public static Transform Furnish(Transform parent, bool isFilm, bool isFine = true)
     {
         Transform Put(string name, Vector3 place, float turn)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Model.Folder}/{name}{(isFilm ? " film" : "")}.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Model.Folder}/{name}{(isFilm && isFine ? " film" : "")}.prefab");
             Transform item = ((GameObject)PrefabUtility.InstantiatePrefab(prefab)).transform;
             item.SetParent(parent, false);
             item.localPosition = place;
@@ -250,7 +250,7 @@ public static partial class HallScene
             return Block(name, (a + b) / 2f + Vector3.up * high / 2f, V(thick, high, flat.magnitude + thick * 0.5f), Quaternion.LookRotation(flat));
         }
         // Open below the stairs, where the stair to the witch room goes down.
-        const float wayFrom = 16.4f, wayTo = 21.5f, wayHalf = 1.1f;
+        const float wayFrom = 16.4f, wayTo = 21.5f, wayHalf = 1.6f;
         Block("Floor", V(0f, -0.25f, (wayFrom - 1f) / 2f), V(28f, 0.5f, wayFrom + 1f));
         Block("Floor", V(0f, -0.25f, (wayTo + 28f) / 2f), V(28f, 0.5f, 28f - wayTo));
         foreach (float side in new[] { -1f, 1f }) Block("Floor", V(side * (wayHalf + 14f) / 2f, -0.25f, (wayFrom + wayTo) / 2f), V(14f - wayHalf, 0.5f, wayTo - wayFrom));
@@ -285,7 +285,7 @@ public static partial class HallScene
                 Fence("Stair railing", V(side * Hall.HalfWidth(z), Upstairs * i / 12f, z), V(side * Hall.HalfWidth(next), Upstairs * i / 12f, next), 1.4f, 0.16f);
             }
             Fence("Stair foot", V(side * Hall.HalfWidth(12.5f), 0f, 12.5f), V(side * 5.12f, 0f, 11.95f), 1.4f, 0.3f);
-            Block("Gallery", V(side * 11.7f, Upstairs - 0.2f, 10f), V(2.6f, 0.4f, 18f));
+            Block("Gallery", V(side * 11.7f, Upstairs - 0.2f, 9.5f), V(2.6f, 0.4f, 19f));
             Vector3 a = V(side * 13f, 0f, 19f), b = V(side * 8f, 0f, 27f), inward = Vector3.Cross(b - a, Vector3.up).normalized * side;
             if (Vector3.Dot(inward, V(-side, 0f, 0f)) < 0f) inward = -inward;
             Vector3 along = (b - a).normalized;

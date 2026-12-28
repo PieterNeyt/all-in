@@ -1,9 +1,10 @@
+using System.Linq;
 using UnityEngine;
 
-// The big one empties the van, one case at a time and in a hurry, their own last. Everybody else watches the case that moves. The nerd and the tourist never let go of theirs.
+// The van is emptied one case at a time and in a hurry. Everybody watches the case that moves.
 public static class Unpacking
 {
-    public const float Pace = 1.45f, Gate = 0.45f, First = 1.05f, Second = 2f, Third = 2.9f;
+    public const float Pace = 1.45f, Gate = 0.45f;
     const float Slide = 0.35f;
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
@@ -16,48 +17,73 @@ public static class Unpacking
     static readonly Vector3[] Boot = { V(-0.4f, 50.575f, -27.95f), V(-0.4f, 50.575f, -27.73f), V(0.2f, 50.575f, -27.95f) };
     const float ToVan = 55f, ToStrong = 168f, Facing = 112f;
 
+    // When a case starts to move, for one, two or three of them.
+    static readonly float[][] Starts = { new[] { 1.5f }, new[] { 1.2f, 2.5f }, new[] { 1.05f, 2f, 2.9f } };
+
     // What everybody looks at.
     static Vector3 watched;
+    static float[] starts;
+    // This many of the cases are for somebody else.
+    static int given;
 
-    public static void Show(Walker giver, Walker strong, Walker tiny, Walker thin, Transform gate, float since)
+    // Who is there, the strongest first. The first one empties the van for the second and for themselves; the rest never let go of theirs.
+    static readonly Speaker[] Strongest = { Speaker.Driver, Speaker.Bro, Speaker.Nerd, Speaker.Tourist };
+    public static Walker[] Order(Walker[] here) => here.OrderBy(w => System.Array.IndexOf(Strongest, w.Who)).ToArray();
+
+    public static float[] StartsOf(Walker[] crew) => Starts[crew.Take(2).Sum(w => w.Cases.Length) - 1];
+
+    public static void Show(Walker[] crew, Transform gate, float since)
     {
-        float t = since * Pace;
-        float effort = Mathf.Max(Mathf.Max(Bump(First, 0.7f, t), Bump(Second, 0.7f, t)), Bump(Third, 0.7f, t));
+        float t = since * Pace, effort = 0f, bows = 0f, turns = 0f, leans = 0f;
+        Walker giver = crew[0], taker = crew.Length > 1 ? crew[1] : null;
+        (starts, given) = (StartsOf(crew), taker == null ? 0 : taker.Cases.Length);
+        foreach (float start in starts) effort = Mathf.Max(effort, Bump(start, 0.7f, t));
+        for (int i = 0; i < given; i++)
+        {
+            bows = Mathf.Max(bows, Bump(starts[i] + 0.25f, 0.8f, t));
+            turns += Bump(starts[i] + 0.8f, 0.5f, t) * (i == 0 ? -12f : 10f);
+            if (i == 0) leans = Bump(starts[i] + 1f, 0.5f, t) * -5f;
+        }
         Plant(giver, Giver, Facing, Quaternion.Euler(4f + effort * 13f, Mathf.DeltaAngle(Facing, Turned(t)), 0f));
-        Plant(strong, Strong, Face(Strong, Giver), Quaternion.Euler(16f * Mathf.Max(Bump(First + 0.25f, 0.8f, t), Bump(Second + 0.25f, 0.8f, t)), Bump(Second + 0.8f, 0.5f, t) * 10f - Bump(First + 0.8f, 0.5f, t) * 12f, Bump(First + 1f, 0.5f, t) * -5f));
         watched = gate.position + V(-0.4f, 0.4f, -0.4f);
-
         // The boot: one hand on the edge until it falls.
-        if (t < First - 0.15f) giver.Hand(0, Vector3.Lerp(giver.Hanging(0), gate.TransformPoint(-0.8f, 0.72f, -0.1f), Ease(0f, 0.3f, t) * (1f - Ease(Gate + 0.25f, Gate + 0.5f, t))));
-
-        Give(giver, strong, 1, 0, 0, First, t);
-        Give(giver, strong, 0, 1, 1, Second, t);
-        Keep(giver, t);
-        Plant(tiny, Tiny, Face(Tiny, Giver), Quaternion.Euler(0f, 0f, 3f));
-        tiny.Carry(1, 0, Mathf.Sin(t * 1.3f) * 1.5f);
-        Plant(thin, Thin, Face(Thin, Giver), Quaternion.identity);
-        thin.Carry(1, 0, Mathf.Sin(t * 1.1f + 1f) * 1.5f);
-        foreach (Walker who in new[] { giver, strong, tiny, thin }) Watch(who, watched);
+        if (t < starts[0] - 0.15f) giver.Hand(0, Vector3.Lerp(giver.Hanging(0), gate.TransformPoint(-0.8f, 0.72f, -0.1f), Ease(0f, 0.3f, t) * (1f - Ease(Gate + 0.25f, Gate + 0.5f, t))));
+        if (taker != null)
+        {
+            Plant(taker, Strong, Face(Strong, Giver), Quaternion.Euler(16f * bows, turns, leans));
+            for (int held = 0; held < given; held++) Give(giver, taker, held, held, t);
+        }
+        for (int held = 0; held < giver.Cases.Length; held++) Keep(giver, held, given + held, t);
+        for (int i = 2; i < crew.Length; i++)
+        {
+            Vector3 place = crew[i].Who == Speaker.Nerd ? Thin : Tiny;
+            Plant(crew[i], place, Face(place, Giver), Quaternion.Euler(0f, 0f, i == 3 ? 3f : 0f));
+            crew[i].Carry(1, 0, Mathf.Sin(t * 1.2f + i) * 1.5f);
+        }
+        foreach (Walker who in crew) Watch(who, watched);
     }
 
-    static void Give(Walker giver, Walker taker, int hand, int held, int place, float start, float t)
+    static void Give(Walker giver, Walker taker, int held, int place, float t)
     {
+        float start = starts[place];
         Transform item = taker.Cases[held];
-        (Vector3 middle, Quaternion turn, float grip) = Take(item, place, start, t, 0.95f);
-        Pass(taker, hand, held, middle, turn, Ease(start + 0.3f, start + 0.62f, t), Ease(start + 0.62f, start + 0.95f, t), Mathf.Sin((t - start - 0.95f) * 9f) * 9f * Mathf.Exp((start + 0.95f - t) * 4f));
+        (Vector3 middle, Quaternion turn, float grip) = Take(giver, item, place, start, t, 0.95f);
+        Pass(taker, 1 - held, held, middle, turn, Ease(start + 0.3f, start + 0.62f, t), Ease(start + 0.62f, start + 0.95f, t), Mathf.Sin((t - start - 0.95f) * 9f) * 9f * Mathf.Exp((start + 0.95f - t) * 4f));
         if (t < start - 0.15f || t > start + 0.95f) return;
         Grab(giver, item.localScale.y, middle, turn, grip * (1f - Ease(start + 0.62f, start + 0.8f, t)));
         watched = Vector3.Lerp(watched, middle, Ease(start - 0.1f, start + 0.2f, t));
     }
 
-    // The last one is their own.
-    static void Keep(Walker giver, float t)
+    // Their own come last. Whoever has two takes each by the handle, because the other hand is full.
+    static void Keep(Walker giver, int held, int place, float t)
     {
-        Transform item = giver.Cases[0];
-        (Vector3 middle, Quaternion turn, float grip) = Take(item, 2, Third, t, 0.8f);
-        if (t >= Third - 0.15f) Grab(giver, item.localScale.y, middle, turn, grip * (1f - Ease(Third + 0.62f, Third + 0.8f, t)));
-        Pass(giver, 1, 0, middle, turn, Ease(Third + 0.35f, Third + 0.62f, t), Ease(Third + 0.62f, Third + 0.95f, t), Mathf.Sin((t - Third - 0.95f) * 9f) * 9f * Mathf.Exp((Third + 0.95f - t) * 4f));
-        if (t >= Third - 0.15f) watched = Vector3.Lerp(watched, middle, Ease(Third - 0.1f, Third + 0.2f, t));
+        float start = starts[place];
+        bool isByHandle = giver.Cases.Length > 1;
+        Transform item = giver.Cases[held];
+        (Vector3 middle, Quaternion turn, float grip) = Take(giver, item, place, start, t, 0.8f);
+        if (t >= start - 0.15f && !isByHandle) Grab(giver, item.localScale.y, middle, turn, grip * (1f - Ease(start + 0.62f, start + 0.8f, t)));
+        Pass(giver, 1 - held, held, middle, turn, isByHandle ? grip : Ease(start + 0.35f, start + 0.62f, t), Ease(start + 0.62f, start + 0.95f, t), Mathf.Sin((t - start - 0.95f) * 9f) * 9f * Mathf.Exp((start + 0.95f - t) * 4f));
+        if (t >= start - 0.15f) watched = Vector3.Lerp(watched, middle, Ease(start - 0.1f, start + 0.2f, t));
     }
 
     // From wherever the case is into one hand, by the handle, and down along the leg. The hand goes to the handle first.
@@ -103,9 +129,7 @@ public static class Unpacking
         float turn = Facing;
         void Go(float start, float to, float from, float until) => turn = Mathf.Lerp(Mathf.Lerp(turn, ToVan, Ease(start - 0.3f, start + 0.1f, t)), to, Ease(start + from, start + until, t));
         Go(0.3f, ToVan, 0f, 0.1f);
-        Go(First, ToStrong, 0.3f, 0.72f);
-        Go(Second, ToStrong, 0.3f, 0.72f);
-        Go(Third, Facing, 0.3f, 0.72f);
+        for (int i = 0; i < starts.Length; i++) Go(starts[i], i < given ? ToStrong : Facing, 0.3f, 0.72f);
         return turn;
     }
 
@@ -115,7 +139,7 @@ public static class Unpacking
     static void Place(Transform item, Vector3 middle, Quaternion turn) => item.SetPositionAndRotation(middle - turn * Vector3.up * 0.255f * item.localScale.y, turn);
 
     // Out of the boot into the hands of the giver.
-    static (Vector3 middle, Quaternion turn, float grip) Take(Transform item, int place, float start, float t, float high)
+    static (Vector3 middle, Quaternion turn, float grip) Take(Walker giver, Transform item, int place, float start, float t, float high)
     {
         float slid = Ease(start - 0.05f, start + Slide, t), lifted = Ease(start + Slide - 0.05f, start + Slide + 0.4f, t);
         Vector3 middle = Vector3.Lerp(Vector3.Lerp(Boot[place], Edge, slid) + Vector3.up * 0.255f * item.localScale.y, Between(t, high), lifted);

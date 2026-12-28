@@ -232,7 +232,9 @@ public class DemonPoses
                 want.Head = new Vector3(14f, Mathf.Lerp(-24f, 24f, In(t, 1.35f, 2.05f)) * side, side * -52f * looks);
                 want.HeadMuch = goes;
                 want.Aside = -side * 9f * goes;
-                To(hand, Stays(t, 0.25f, 0.9f, 2.25f, 2.7f), place + heading * new Vector3(side * (0.34f + 0.24f * danger), 0.1f + 0.16f * danger, 0.42f), forward * 0.8f + right * (side * 0.35f) + Vector3.down * 0.55f, Vector3.down, right * side - forward * 0.4f);
+                // In a duct it feels around, from one wall to the other.
+                if (act.Much > 0f) To(hand, Stays(t, 0.25f, 0.9f, 2.25f, 2.7f), act.At + right * (0.2f * Mathf.Sin(t * 4.3f)) + act.Out * (0.12f * Mathf.Sin(t * 2.9f)), -act.Out + Vector3.down * 0.25f, Vector3.down, right * side + Vector3.up * 0.3f);
+                else To(hand, Stays(t, 0.25f, 0.9f, 2.25f, 2.7f), place + heading * new Vector3(side * (0.34f + 0.24f * danger), 0.1f + 0.16f * danger, 0.42f), forward * 0.8f + right * (side * 0.35f) + Vector3.down * 0.55f, Vector3.down, right * side - forward * 0.4f);
                 // The other one rests on his knee, and an arm that is too long for that goes to the floor beside him.
                 float isLong = Mathf.InverseLerp(0.3f, 0.5f, danger);
                 To(other, Stays(t, 0.2f, 0.7f, 2.4f, 2.85f), place + heading * Vector3.Lerp(new Vector3(-side * 0.23f, 0.66f * leg, 0.4f), new Vector3(-side * 0.68f, 0.26f, 0.12f), isLong), forward * 0.75f + right * (side * Mathf.Lerp(0.3f, -0.4f, isLong)) + Vector3.down * 0.5f, Vector3.down, right * -side - forward * 0.3f * isLong);

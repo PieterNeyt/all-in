@@ -186,7 +186,7 @@ public class RoomsFeel : MonoBehaviour
             (shivering[count], less[count]) = (room.Lamps[i].Lamp, Mathf.Min(strength * Gust(i * 7f) * (0.35f + 0.9f * flutter) * Dims, Darkest));
             lost += less[count++];
         }
-        return lost / room.Lamps.Length;
+        return room.Lamps.Length == 0 ? 0f : lost / room.Lamps.Length;
     }
 
     static void Tremble(FeelPlaces room, Felt felt, float shake)
@@ -206,8 +206,20 @@ public class RoomsFeel : MonoBehaviour
     {
         shake = 1f;
         int here = House.Now.Here;
-        if (felt[here].Now == 0f) return;
+        if (Rooms[here] == null || felt[here].Now == 0f) return;
         FeelPlaces room = Rooms[here];
+        if (room.Rings.Length > 0) Ring(here, room);
+        Vector4 top = room.Ceiling[Random.Range(0, room.Ceiling.Length)];
+        float strength = Strength(felt[here], top);
+        if (Random.value > strength) return;
+        falling.Fall(here, top, strength);
+        if (untilTrickle > 0f) return;
+        Mixer.Here.Play("Dust trickle", House.Now.World(new RoomSpot(here, top)), DustLoud * strength);
+        untilTrickle = TrickleRest;
+    }
+
+    void Ring(int here, FeelPlaces room)
+    {
         FeelPlaces.Ringing ring = room.Rings[Random.Range(0, room.Rings.Length)];
         float strength = Strength(felt[here], ring.At);
         if (untilRing <= 0f && strength > RingLeast && Random.value < 0.3f + strength)
@@ -216,12 +228,5 @@ public class RoomsFeel : MonoBehaviour
             source.pitch = Random.Range(0.92f, 1.08f);
             untilRing = RingRest;
         }
-        Vector4 top = room.Ceiling[Random.Range(0, room.Ceiling.Length)];
-        strength = Strength(felt[here], top);
-        if (Random.value > strength) return;
-        falling.Fall(here, top, strength);
-        if (untilTrickle > 0f) return;
-        Mixer.Here.Play("Dust trickle", House.Now.World(new RoomSpot(here, top)), DustLoud * strength);
-        untilTrickle = TrickleRest;
     }
 }

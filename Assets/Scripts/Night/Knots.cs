@@ -84,7 +84,7 @@ public class Knots : Post<KnotState, KnotAsk>
     string Words(string how)
     {
         int full = Mathf.RoundToInt(BarWide * Mine / KnotRules.Strands);
-        return $"{Prompts.Key(Do.Left)}{Prompts.Key(Do.Right)} {how} left and right  [{new string('|', full)}{new string('.', BarWide - full)}]  or call a friend";
+        return $"{Prompts.Key(Do.Left)}{Prompts.Key(Do.Right)} {how} left and right  [{new string('|', full)}{new string('.', BarWide - full)}]{(Night.Now.HasLooseFriend(Me) ? "  or call a friend" : "")}";
     }
 
     void Hang()
@@ -129,7 +129,7 @@ public class Knots : Post<KnotState, KnotAsk>
 
     bool CanHelp(int helper, int body)
     {
-        if (!Crew.Now.IsPlaying(helper) || !Night.Now.IsLoose(helper) || Hunter.Now.Drags(helper) || LastBlow.Now.Has(helper)) return false;
+        if (!Crew.Now.IsPlaying(helper) || !Night.Now.IsLoose(helper) || Hunter.Now.Drags(helper) || LastBlow.Now.Has(helper) || Trips.Now.IsTripping(helper)) return false;
         RoomSpot at = Crew.Now.At(helper), hook = Tied.SpotOf(body);
         return at.Room == hook.Room && Vector3.Distance(at.At, hook.At) < Reaches;
     }

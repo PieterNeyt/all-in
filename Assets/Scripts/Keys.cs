@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
 // What a player can do with a key. The order is that of the settings.
-public enum Do { Forward, Back, Left, Right, Run, Crouch, Jump, Focus, Use, Tug, Talk, Point, Put, Skill, Case, Book, Note, NextPage, LastPage, Body, Slot1, Slot2, Slot3, Slot4 }
+public enum Do { Forward, Back, Left, Right, Run, Crouch, Jump, Focus, Use, Tool, Talk, Put, Skill, NextPage, LastPage, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Log, Whistle, Emote }
 
 // The one place where keyboard, mouse and gamepad are read. Every deed has two keys and a button, which the player can choose.
 // A key is remembered by its place on a qwerty keyboard and shown with the name it has on the keyboard of the player.
@@ -32,23 +32,23 @@ public static class Keys
         new Deed("Run", "Keyboard/leftShift", "Keyboard/rightShift", "Gamepad/leftTrigger"),
         new Deed("Crouch", "Keyboard/leftCtrl", "Keyboard/c", "Gamepad/buttonEast"),
         new Deed("Jump", "Keyboard/space", "", "Gamepad/buttonSouth"),
-        new Deed("Focus", "Keyboard/z", "Mouse/rightButton", "Gamepad/leftStickPress"),
-        new Deed("Use", "Keyboard/e", "Mouse/leftButton", "Gamepad/buttonWest"),
-        new Deed("Tug the chain", "Keyboard/r", "", "Gamepad/rightShoulder"),
+        new Deed("Hold: light up loot", "Mouse/rightButton", "Keyboard/f", "Gamepad/leftStickPress"),
+        new Deed("Open, take, touch", "Keyboard/e", "", "Gamepad/buttonWest"),
+        new Deed("Use what you hold", "Mouse/leftButton", "Keyboard/r", "Gamepad/rightShoulder"),
         new Deed("Talk", "Keyboard/v", "", "Gamepad/leftShoulder"),
-        new Deed("Point", "Mouse/middleButton", "Keyboard/t", "Gamepad/rightStickPress"),
         new Deed("Put down", "Keyboard/g", "", "Gamepad/rightTrigger"),
         new Deed("What only you can", "Keyboard/q", "", "Gamepad/dpad/up"),
-        new Deed("Suitcase", "Keyboard/x", "", "Gamepad/dpad/up"),
-        new Deed("Guest book", "Keyboard/b", "", "Gamepad/buttonNorth"),
-        new Deed("Your note", "Keyboard/n", "", "Gamepad/dpad/down"),
         new Deed("Next slot", "Keyboard/pageDown", "", "Gamepad/dpad/right"),
         new Deed("Slot before", "Keyboard/pageUp", "", "Gamepad/dpad/left"),
-        new Deed("Other body, alone", "Keyboard/tab", "", "Gamepad/select"),
-        new Deed("Slot 1", "Keyboard/1", "", ""),
-        new Deed("Slot 2", "Keyboard/2", "", ""),
-        new Deed("Slot 3", "Keyboard/3", "", ""),
-        new Deed("Slot 4", "Keyboard/4", "", ""),
+        new Deed("Tool 1", "Keyboard/1", "", ""),
+        new Deed("Tool 2", "Keyboard/2", "", ""),
+        new Deed("Pocket 1", "Keyboard/3", "", ""),
+        new Deed("Pocket 2", "Keyboard/4", "", ""),
+        new Deed("Pocket 3", "Keyboard/5", "", ""),
+        new Deed("Pocket 4, of the Nerd", "Keyboard/6", "", ""),
+        new Deed("Logbook", "Keyboard/l", "", "Gamepad/dpad/down"),
+        new Deed("Whistle for your friends", "Keyboard/h", "", ""),
+        new Deed("Hold: act something out", "Keyboard/b", "", "Gamepad/select"),
     };
 
     static Keyboard keyboard;
@@ -129,6 +129,10 @@ public static class Keys
         return turn + new Vector2(stick.x, Settings.Invert.IsOn ? -stick.y : stick.y) * (Comforts.StickSpeed.Value * StickTurn * delta);
     }
 
+    // For the wheel of the acts: how far the mouse went, and where the right stick is.
+    public static Vector2 MouseMoved => mouse == null ? Vector2.zero : mouse.delta.ReadValue();
+    public static Vector2 Stick => pad == null ? Vector2.zero : pad.rightStick.ReadValue();
+
     // Up is above 0.
     public static float Wheel => mouse == null ? 0f : mouse.scroll.ReadValue().y;
 
@@ -171,9 +175,6 @@ public static class Keys
 
     public static string NameOf(Do what) => deeds[(int)what].Name;
 
-    // The others belong to the evening before the nights.
-    public static bool IsUsed(Do what) => !(what is Do.Tug or Do.Point or Do.Case or Do.Book or Do.Note or Do.Body);
-
     // The key for this on what the player holds in the hands now. A dash when there is none.
     public static string Cap(Do what)
     {
@@ -189,7 +190,7 @@ public static class Keys
         if (path == "") return "-";
         ButtonControl button = ButtonsOf(what)[slot];
         // No gamepad here at the moment.
-        if (button == null) return path.Substring(path.IndexOf('/') + 1);
+        if (button == null) return KeyNames.Button(path.Substring(path.IndexOf('/') + 1));
         if (button.device is Mouse) return button.name switch { "leftButton" => "Left click", "rightButton" => "Right click", "middleButton" => "Wheel click", _ => button.displayName };
         // On azerty the keyboard calls it "&", but everybody calls it 1.
         if (button.name.Length == 1 && char.IsDigit(button.name[0])) return button.name;
@@ -250,7 +251,7 @@ public static class Keys
         string path = deeds[(int)what].Paths[slot];
         if (path == "") return null;
         for (Do other = 0; (int)other < Count; other++)
-            if (other != what && IsUsed(other) && Array.IndexOf(deeds[(int)other].Paths, path) >= 0) return NameOf(other);
+            if (other != what && Array.IndexOf(deeds[(int)other].Paths, path) >= 0) return NameOf(other);
         return null;
     }
 }
@@ -270,6 +271,10 @@ public static class Press
     public static bool Down => IsOn(Board?.downArrowKey) || IsOn(Board?.sKey) || IsOn(Pad?.dpad.down) || IsOn(Pad?.leftStick.down);
     // To the next tab or page, 1, or the one before, -1.
     public static int Leaf => Keys.IsChoosing ? 0 : (IsOn(Board?.pageDownKey) || IsOn(Pad?.rightShoulder) ? 1 : 0) - (IsOn(Board?.pageUpKey) || IsOn(Pad?.leftShoulder) ? 1 : 0);
+    // The next friend to watch, 1, or the one before, -1.
+    public static int Side => (IsOn(Board?.rightArrowKey) || IsOn(Pad?.rightShoulder) ? 1 : 0) - (IsOn(Board?.leftArrowKey) || IsOn(Pad?.leftShoulder) ? 1 : 0);
+    public static string SideCap(int way) => !Keys.IsPad ? way > 0 ? ">" : "<" : (way > 0 ? Pad.rightShoulder : Pad.leftShoulder).displayName;
     public static bool IsSkipHeld => Board != null && Board.spaceKey.isPressed || Pad != null && Pad.buttonSouth.isPressed;
+    public static bool Skip => IsOn(Board?.spaceKey) || IsOn(Pad?.buttonSouth);
     public static bool Anything => Board != null && Board.anyKey.isPressed || IsSkipHeld;
 }

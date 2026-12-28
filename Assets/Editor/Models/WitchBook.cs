@@ -8,13 +8,13 @@ using static WitchParts;
 public static class WitchBook
 {
     public const string Name = "Witch book";
-    const float Off = 0.023f, Half = 2.62f, PileX = 1.75f, PileHigh = 0.6f, PageWide = 0.38f, PageDeep = 0.27f, DrawnHigh = 2.25f, DrawnSize = 0.62f;
+    const float Off = 0.023f, Half = 2.62f, PileX = 1.75f, PileHigh = 0.6f, PageWide = WitchPage.Wide, PageDeep = WitchPage.Deep, DrawnHigh = 2.25f, DrawnSize = 0.62f;
 
-    static readonly Vector3 Lies = V(0f, 1.16f, 0.95f);
-    static readonly Quaternion Leans = Quaternion.Euler(30f, 0f, 0f);
+    public static readonly Vector3 Lies = V(0f, 1.16f, 0.95f);
+    public static readonly Quaternion Leans = Quaternion.Euler(30f, 0f, 0f);
     static readonly Vector3[] Posts = { V(-0.56f, 0f, 0.8f), V(0.56f, 0f, 0.8f) };
 
-    static readonly Paint Vellum = Paint.Of("#8a7c5c", 0.08f), Brown = Paint.Of("#1c0d09", 0.15f), Hide = Paint.Of("#2e1a14", 0.25f).With(Pattern.Leather, "#120906", 4f);
+    static readonly Paint Vellum = Paint.Of("#8a7c5c", 0.08f), Hide = Paint.Of("#2e1a14", 0.25f).With(Pattern.Leather, "#120906", 4f);
 
     public static RoomPlan.Piece Lectern(Vector3 at, float turn) => Piece(Name, at, turn, new[] { Solid("Lectern", -0.6f, 0.6f, 0f, 1.45f, 0.7f, 1.22f), Solid("Old books", PileX - 0.2f, PileX + 0.42f, 0f, PileHigh + 0.2f, 0.02f, 0.42f) });
 
@@ -22,21 +22,8 @@ public static class WitchBook
 
     static Vector3 InRoom(float x, float y, float z) => Lies + Leans * V(x, y, z);
 
-    static float Bulge(float u) => 0.022f + 0.05f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.1f + 0.84f * Mathf.Clamp01(u))), 0.7f);
-
     // U from the fold to the edge, v from the far side to the reader.
-    static Vector3 Page(float side, float u, float v, float lift = 0f) => InRoom(side * (0.006f + PageWide * u), Bulge(u) + lift, Mathf.Lerp(-PageDeep, PageDeep, v));
-
-    static void Written(Sculpt s, float side, Vector2 from, Vector2 to, float wide)
-    {
-        // It follows the bend of the page.
-        int pieces = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(to.x - from.x) / 0.16f));
-        for (int i = 0; i < pieces; i++)
-        {
-            Vector2 a = Vector2.Lerp(from, to, i / (float)pieces), b = Vector2.Lerp(from, to, (i + 1f) / pieces);
-            Lean.Stroke(s, Brown, Page(side, a.x, a.y, 0.0022f), Page(side, b.x, b.y, 0.0022f), Leans * Vector3.up, wide);
-        }
-    }
+    static Vector3 Page(float side, float u, float v, float lift = 0f) => InRoom(side * (WitchPage.Fold + PageWide * u), WitchPage.Bulge(u) + lift, Mathf.Lerp(-PageDeep, PageDeep, v));
 
     static Sculpt Book()
     {
@@ -52,27 +39,11 @@ public static class WitchBook
                 float a = i / (float)bends, b = (i + 1f) / bends;
                 Flat(s, Vellum.Times(Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(a * 5f))), Leans * Vector3.up, Page(side, a, 0f), Page(side, b, 0f), Page(side, b, 1f), Page(side, a, 1f));
                 // The thickness of all those pages, at the far side and at the reader.
-                foreach (float v in new[] { 0f, 1f }) Flat(s, Vellum.Times(0.55f), Leans * V(0f, 0f, v * 2f - 1f), Page(side, a, v), Page(side, b, v), Page(side, b, v, cover - Bulge(b)), Page(side, a, v, cover - Bulge(a)));
+                foreach (float v in new[] { 0f, 1f }) Flat(s, Vellum.Times(0.55f), Leans * V(0f, 0f, v * 2f - 1f), Page(side, a, v), Page(side, b, v), Page(side, b, v, cover - WitchPage.Bulge(b)), Page(side, a, v, cover - WitchPage.Bulge(a)));
             }
-            Flat(s, Vellum.Times(0.5f), Leans * V(side, 0f, 0f), Page(side, 1f, 0f), Page(side, 1f, 1f), Page(side, 1f, 1f, cover - Bulge(1f)), Page(side, 1f, 0f, cover - Bulge(1f)));
+            Flat(s, Vellum.Times(0.5f), Leans * V(side, 0f, 0f), Page(side, 1f, 0f), Page(side, 1f, 1f), Page(side, 1f, 1f, cover - WitchPage.Bulge(1f)), Page(side, 1f, 0f, cover - WitchPage.Bulge(1f)));
         }
-        // On the one page how it is done, on the other the room in which it is done.
-        for (int row = 0; row < 6; row++)
-            for (int k = 0; k < 5; k++)
-            {
-                Vector2 In(Vector2 p) => H(0.18f + 0.165f * k + p.x * 0.11f, 0.12f + 0.15f * row - p.y * 0.1f);
-                foreach (Vector2[] line in ShopTools.Signs[(row * 5 + k * 3) % ShopTools.Signs.Length])
-                    for (int i = 1; i < line.Length; i++) Written(s, -1f, In(line[i - 1]), In(line[i]), row == 0 ? 0.0028f : 0.0017f);
-            }
-        foreach ((Vector2 from, Vector2 to) in Map(1f)) Written(s, 1f, H(0.54f + from.x * 0.36f, 0.42f + from.y * 0.27f), H(0.54f + to.x * 0.36f, 0.42f + to.y * 0.27f), 0.0023f);
-        for (int k = 0; k < 6; k++) Written(s, 1f, H(0.2f + 0.12f * k, 0.86f), H(0.27f + 0.12f * k, 0.8f + 0.05f * (k % 2)), 0.0018f);
-
-        // One page is on its way over, and stays there.
-        foreach (float back in new[] { 0f, 1f })
-            HallFurniture.Soft(s, Vellum.Times(0.85f), 7, 4, (r, c) => InRoom(0.02f + 0.2f * r * r + 0.05f * Mathf.Sin(r * 2.6f) + 0.0015f * -back, 0.03f + 0.3f * Mathf.Sin(r * 1.35f), Mathf.LerpUnclamped(-PageDeep, PageDeep, back > 0f ? 1f - c : c) * (1f - 0.05f * r)), (r, c) => 0.7f + 0.3f * r);
-        // Whoever read it last held it with a wet hand.
-        Vector3 across = (Page(1f, 0.93f, 0.82f) - Page(1f, 0.67f, 0.82f)).normalized, away = Leans * Vector3.back;
-        Filth.Hand(s, new WallFace(Page(1f, 0.8f, 0.82f, 0.004f), across, away, Vector3.Cross(across, away)), 0f, 0f, 0f, 20f, 0f, true);
+        // Nothing is written on them: WitchPage does that when the kettle burns.
         // The ribbon.
         Lean.Cord(s, Clotted.Times(1.6f), new[] { Page(1f, 0f, 0.1f, 0.03f), Page(1f, 0.02f, 0.6f, 0.012f), Page(1f, 0.05f, 1f, 0.004f), InRoom(0.04f, -0.05f, PageDeep + 0.03f), InRoom(0.05f, -0.2f, PageDeep - 0.03f) }, _ => 0.0045f, 4);
         return s;

@@ -14,6 +14,10 @@ public static class WitchJars
     // The next numbers are for the herbs and the book.
     public const string Loose = "Loose jar ";
     const float Deep = 0.42f;
+    // The first case has two boards at the height of the hands for what goes in the kettle: a place for each, with its name in front of it. KettleSetup puts the things there.
+    public const string PlaceOf = "Place of ";
+    static readonly Good[][] Kept = { new[] { Good.Salt, Good.Knuckles, Good.Tail }, new[] { Good.ToadSweat, Good.ColdMoon, Good.WidowsBlush } };
+    const int LowestKept = 2;
 
     static readonly Paint[] Brines = { Paint.Of("#2f3018", 0.85f), Paint.Of("#3b2413", 0.85f), Paint.Of("#231d14", 0.88f), Paint.Of("#2c3320", 0.85f), Paint.Of("#41331a", 0.82f), Paint.Of("#2a1512", 0.88f) };
     static readonly JarKind[] Row = { JarKind.Gut, JarKind.Bones, JarKind.Heart, JarKind.Root, JarKind.Kidneys, JarKind.Moved, JarKind.Bones, JarKind.Finger, JarKind.Heart, JarKind.Gut, JarKind.Root, JarKind.Kidneys, JarKind.Finger };
@@ -120,9 +124,9 @@ public static class WitchJars
         Seed(61);
         var model = new Model(Name);
         int number = 1;
-        number = Case(model, 1.74f, 0.74f, 2.75f, 1.5f, new[] { 0.1f, 0.68f, 1.12f, 1.54f, 1.96f, 2.36f }, 100, number, new[] { 3 }, -1);
-        number = Case(model, 0f, 0.84f, 3.2f, -1.3f, new[] { 0.1f, 0.62f, 1.08f, 1.5f, 1.92f, 2.34f, 2.76f }, 200, number, new[] { 2, 3 }, -1);
-        Case(model, -1.8f, 0.64f, 2.5f, 2.4f, new[] { 0.1f, 0.6f, 1.1f, 1.55f, 1.98f }, 300, number, new[] { 3, 4 }, 2);
+        number = Case(model, 1.74f, 0.74f, 2.75f, 1.5f, new[] { 0.1f, 0.68f, 1.12f, 1.54f, 1.96f, 2.36f }, 100, number, new[] { 4 }, -1, true);
+        number = Case(model, 0f, 0.84f, 3.2f, -1.3f, new[] { 0.1f, 0.62f, 1.08f, 1.5f, 1.92f, 2.34f, 2.76f }, 200, number, new[] { 2, 3 }, -1, false);
+        Case(model, -1.8f, 0.64f, 2.5f, 2.4f, new[] { 0.1f, 0.6f, 1.1f, 1.55f, 1.98f }, 300, number, new[] { 3, 4 }, 2, false);
 
         // An iron arm between the first two, with three candles that ran down it.
         var s = new Sculpt();
@@ -145,7 +149,7 @@ public static class WitchJars
     }
 
     // Leans over to one side as a whole, and every board to its own. Loose: the boards with a jar that bursts; open: the board on which one lies on its side. Gives the next free number.
-    static int Case(Model model, float x, float half, float high, float lean, float[] boards, int seed, int number, int[] loose, int open)
+    static int Case(Model model, float x, float half, float high, float lean, float[] boards, int seed, int number, int[] loose, int open, bool isPantry)
     {
         Quaternion leans = Quaternion.Euler(0f, 0f, lean);
         Vector3 stands = V(x, 0f, 0f);
@@ -163,6 +167,11 @@ public static class WitchJars
             Filth.Drips(frame, Front(Deep - 0.007f), -half * 0.8f, half * 0.8f, -0.003f, 0f, 0.13f, 3);
             frame.Move(first, up, tilt, 1f);
 
+            if (isPantry && b >= LowestKept && b < LowestKept + Kept.Length)
+            {
+                Keeps(model, Kept[b - LowestKept], half, stands + leans * up, leans * tilt);
+                continue;
+            }
             float room = (b + 1 < boards.Length ? boards[b + 1] : high) - boards[b] - 0.11f;
             var jars = new Sculpt();
             int count = 0;
@@ -212,6 +221,22 @@ public static class WitchJars
         Filth.Cobweb(frame, corner, corner + V(0.07f, 0.1f, 0.09f), corner + V(-0.3f, 0.1f, 0.08f), corner + V(0.07f, -0.28f, 0.07f), corner + V(0.06f, 0f, -0.25f));
         model.Part("Case", null, Vector3.zero, frame);
         return number;
+    }
+
+    static void Keeps(Model model, Good[] goods, float half, Vector3 at, Quaternion turn)
+    {
+        var s = new Sculpt();
+        float each = (2f * half - 0.1f) / goods.Length;
+        for (int i = 0; i < goods.Length; i++)
+        {
+            float x = (i - (goods.Length - 1) / 2f) * each;
+            model.Joint(PlaceOf + goods[i], null, at + turn * V(x, 0f, 0.27f), turn);
+            // Hangs from the edge of the board, so that nothing stands before it.
+            Ingredients.Label(s, new WallFace(V(x, -0.036f, Deep - 0.002f), Vector3.left, Vector3.forward), goods[i], each - 0.09f);
+            if (goods[i] == Good.Tail) Ingredients.Tray(s, V(x, 0.001f, 0.27f), each / 2f - 0.02f, 0.085f);
+        }
+        s.Move(0, at, turn, 1f);
+        model.Part("Names", null, Vector3.zero, s);
     }
 
     // The largest one of all lies open, and nobody took out what was in it.

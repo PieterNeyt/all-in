@@ -10,9 +10,10 @@ public class TripPlan : MonoBehaviour
 
     public void Begin(uint seed, List<TripTurn> turns, float at)
     {
+        TripKind kind = TripRules.KindOf(turns[0].What);
         turns = turns.FindAll(t => Acts[(int)t.What] != null);
         Trip.Parts = turns.ConvertAll(t => new Tripping.Part { Act = Acts[(int)t.What], From = t.From, Length = t.Length }).ToArray();
-        Trip.Begin(seed);
+        Trip.Begin(seed, kind);
         Trip.GoTo(at);
     }
 

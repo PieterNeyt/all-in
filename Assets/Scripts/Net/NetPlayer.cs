@@ -24,14 +24,14 @@ public class NetPlayer : NetworkBehaviour
     // The body he would like to have of somebody else, or -1. See Roster.
     readonly NetworkVariable<int> wish = new NetworkVariable<int>(-1);
     readonly NetworkVariable<FixedString64Bytes> called = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-    // Of his name, see NameColour.
-    readonly NetworkVariable<byte> colour = new NetworkVariable<byte>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    // Of his name.
+    readonly NetworkVariable<NameLook> look = new NetworkVariable<NameLook>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     // The scene this computer has loaded and not entered, and the one it entered last. See Passage.
     readonly NetworkVariable<FixedString32Bytes> has = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<FixedString32Bytes> stands = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-    readonly NetworkVariable<Moved> stoodAt = new NetworkVariable<Moved>(new Moved { Scene = -1 });
     readonly NetworkVariable<bool> isIn = new NetworkVariable<bool>();
     readonly NetworkVariable<FixedString64Bytes> person = new NetworkVariable<FixedString64Bytes>();
+    readonly NetworkVariable<bool> ready = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     public static NetPlayer Mine => Everybody.Find(p => p.IsLocalPlayer);
     public static NetPlayer Of(Speaker who) => Everybody.Find(p => p.Who == who);
@@ -49,24 +49,24 @@ public class NetPlayer : NetworkBehaviour
         set => PlayerPrefs.SetString(NameKey, value.Trim());
     }
 
-    const string ColourKey = "Name colour";
-    // Chosen in the lobby, kept on this computer.
-    public static int MyColour => Mathf.Clamp(PlayerPrefs.GetInt(ColourKey, 0), 0, NameColour.Names.Length - 1);
-    public int Colour => Mathf.Min(colour.Value, NameColour.Names.Length - 1);
+    // The host decides when it begins, so he always is.
+    public bool IsReady => IsOwnedByServer || ready.Value;
+    // Only by whoever sits behind this computer.
+    public void TurnReady() => ready.Value = !ready.Value;
+
+    public NameLook Look => look.Value;
 
     // Only by whoever sits behind this computer.
-    public void TurnColour(int way)
-    {
-        int next = (Colour + way + NameColour.Names.Length) % NameColour.Names.Length;
-        PlayerPrefs.SetInt(ColourKey, next);
-        colour.Value = (byte)next;
-    }
+    public void TurnLook(NamePart part, int way) => look.Value = NameLook.Turn(part, way);
 
     string typed = "";
     // What the others call him: the name he typed, otherwise that of his body.
     public string Called => typed != "" ? typed : Plan.Names[(int)Who];
     // Whoever has left, or plays alone, is called after his body.
     public static string NameOf(int body) => Of((Speaker)body)?.Called ?? Plan.Names[body];
+    public static NameLook LookOf(int body) => Of((Speaker)body)?.Look ?? default;
+    // With his title, where there is room for it.
+    public static string FullNameOf(int body) => $"{NameOf(body)} {LookOf(body).TitleWords}".TrimEnd();
     void Hear(FixedString64Bytes _, FixedString64Bytes now) => typed = now.ToString();
     // Of the computer: the same in every game, whoever they play. See FriendVolumes.
     public string Person => person.Value.ToString();
@@ -89,8 +89,6 @@ public class NetPlayer : NetworkBehaviour
 
     public static bool IsHostIn(string scene) => Everybody.Exists(p => p.IsOwnedByServer && p.Stands == scene);
 
-    // Where the computer left this body, for somebody who comes in later.
-    public Moved StoodAt => stoodAt.Value;
 
 
     public override void OnNetworkSpawn()
@@ -101,13 +99,12 @@ public class NetPlayer : NetworkBehaviour
         {
             who.Value = Session.Now.Enter(OwnerClientId);
             person.Value = Session.Now.MarkOf(OwnerClientId);
-            if (NetStage.Now != null) stoodAt.Value = new Moved { Scene = NetStage.Now.Scene, Body = Array.Find(NetStage.Now.Bodies, b => b.Who == Who).State };
         }
         called.OnValueChanged += Hear;
         Hear(default, called.Value);
         if (!IsOwner) return;
         called.Value = MyName;
-        colour.Value = (byte)MyColour;
+        look.Value = NameLook.Mine;
         NetworkManager.NetworkTickSystem.Tick += Send;
     }
 
@@ -148,27 +145,13 @@ public class NetPlayer : NetworkBehaviour
 
     void Send()
     {
-        if (Crew.Now != null)
-        {
-            if (Crew.Now.IsIn) MovedRpc(Crew.Now.Tell());
-            return;
-        }
-        NetStage stage = NetStage.Now;
-        if (stage == null || !stage.IsReady) return;
-        MovedRpc(new Moved { At = Time.unscaledTime, Scene = stage.Scene, Body = stage.Me.State });
+        if (Crew.Now != null && Crew.Now.IsIn) MovedRpc(Crew.Now.Tell());
     }
 
     [Rpc(SendTo.NotMe, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Owner)]
     void MovedRpc(Moved moved)
     {
         if (Crew.Now != null) Crew.Now.Hear(OwnerClientId, (int)Who, moved);
-        else if (NetStage.Now != null) NetStage.Now.Hear(Who, moved);
-    }
-
-    [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Owner)]
-    public void PointRpc(Vector3 place, int scene)
-    {
-        if (NetStage.Now != null && NetStage.Now.Scene == scene) Pointing.Hear(place);
     }
 
     // The editor can keep statics between two games.

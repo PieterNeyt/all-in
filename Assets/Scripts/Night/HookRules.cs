@@ -13,7 +13,7 @@ public static class HookRules
     public static int Next(int row, bool isCross) => isCross ? Math.Max(0, row) + 1 : Math.Min(0, row) - 1;
 
     // Rooms and crosses: of every place the room it is in, and whether it is a cross. Never where he was caught, never in the great hall beside the bedroom, never down in the cellar where he does not come, and never behind a lock.
-    public static int Pick(int[] order, int opened, int from, int[] rooms, bool[] crosses, bool wantsCross, Func<int, bool> isTaken, int chance)
+    public static int Pick(int[] order, bool[] opened, int from, int[] rooms, bool[] crosses, bool wantsCross, Func<int, bool> isTaken, int chance)
     {
         List<int> places = PlacesOf(order, opened, from, rooms, place => crosses[place] == wantsCross && !isTaken(place));
         // Not every room has a wall for a cross.
@@ -27,7 +27,7 @@ public static class HookRules
     }
 
     // All that are far enough, or else those that are near.
-    static List<int> PlacesOf(int[] order, int opened, int from, int[] rooms, Predicate<int> isRight)
+    static List<int> PlacesOf(int[] order, bool[] opened, int from, int[] rooms, Predicate<int> isRight)
     {
         var (far, near) = (new List<int>(), new List<int>());
         for (int place = 0; place < rooms.Length; place++)

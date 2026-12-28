@@ -33,10 +33,12 @@ public class GeraldWords
     // Every line that was said in this round, the last one behind. And how much of his own story.
     public List<int> Said = new List<int>();
     public int Told;
-    // How much of who he is he has told, and how many parts of him are back.
+    // How much of who he is he has told, and which parts of him are back.
     public int Met, Parts;
 
     public bool IsTalking => left > 0f;
+    // They know who he is, and there is nothing that he is about to say.
+    public bool IsFree => left <= 0f && wish == null && next < 0 && Met >= linesOf("meet").Count;
 
     public GeraldWords(Func<string, List<int>> linesOf, Func<int, float> lengthOf, Func<int, int> nextOf, Random chance) => (this.linesOf, this.lengthOf, this.nextOf, this.chance) = (linesOf, lengthOf, nextOf, chance);
 
@@ -52,6 +54,9 @@ public class GeraldWords
         if (wait > 0f || IsAgain(occasion)) return;
         (wish, wait, fresh, isNoticed) = (occasion, later, Fresh, false);
     }
+
+    // What he kept for later he says now.
+    public void Sooner() => wait = Math.Min(wait, 0.4f);
 
     // Something he sees and could also keep to himself. Only when it has been quiet; says whether he is going to say it.
     public bool Notice(string occasion, float later = 0f)
@@ -107,8 +112,13 @@ public class GeraldWords
         return Say(mustHelp ? "hint" : hasStory ? "story" : chance.Next(3 + Math.Clamp(night, 0, 3)) == 0 ? "hint" : chance.Next(3) > 0 ? Mood() : "idle");
     }
 
-    // The weaker he is the less he jokes; and when he is nearly whole he mostly wants more. Whole, he lacks nothing.
-    string Mood() => Parts == 0 ? "begs" : Parts == 1 ? "thanks" : Parts is 2 or GeraldGrowth.All || chance.Next(3) == 0 ? "joke" : "greedy";
+    // The weaker he is the less he jokes. Whole he says little, and all of it is polite. With his thoughts back he sometimes says one out loud.
+    string Mood()
+    {
+        int count = GeraldGrowth.Count(Parts);
+        if (GeraldGrowth.Has(Parts, Good.Brain) && count < GeraldGrowth.All && chance.Next(4) == 0) return "clear";
+        return count switch { 0 => "begs", 1 => "thanks", 2 => chance.Next(3) == 0 ? "joke" : "taller", 3 => chance.Next(3) == 0 ? "greedy" : "friend", _ => "quiet" };
+    }
 
     int Say(string occasion)
     {

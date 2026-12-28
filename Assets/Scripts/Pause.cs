@@ -22,7 +22,7 @@ public class Pause : MonoBehaviour
                 held.HasControl = true;
                 held = null;
             }
-            if (Press.Pause && !ShopPage.IsOpen && !Passage.IsShut && !GreatDoor.IsEnd) Open();
+            if (Press.Pause && !ShopPage.IsOpen && !LogPage.IsOpen && !Passage.IsShut && !GreatDoor.IsEnd) Open();
             return;
         }
         // With two the story goes on, and can give the keyboard back behind the paper.
@@ -44,7 +44,7 @@ public class Pause : MonoBehaviour
         Show();
     }
 
-    static bool IsHeldByStory => NetStage.Now != null && NetStage.Now.Story != null && NetStage.Now.Story.State.IsHeld || Hunter.Now != null && Hunter.Now.HoldsMe;
+    static bool IsHeldByStory => Hunter.Now != null && (Hunter.Now.HoldsMe || Bride.Now.HoldsMe);
 
     void Hold()
     {
@@ -60,15 +60,16 @@ public class Pause : MonoBehaviour
         page = Paper.Screen("Pause", 10);
         Paper.Block("Dark", page.transform, Vector2.zero, new Vector2(4000f, 2000f), new Color(0.02f, 0.01f, 0.02f, 0.62f));
         NetPlayer[] friends = NetPlayer.Everybody.Where(p => !p.IsLocalPlayer).ToArray();
-        float more = friends.Length == 0 ? 0f : friends.Length * VoiceSlider.High + 40f, up = more / 2f;
+        float parts = Shop.Now != null ? 74f : 0f, more = parts + (friends.Length == 0 ? 0f : friends.Length * VoiceSlider.High + 40f), low = more / 2f, up = low - parts;
         RectTransform card = Paper.Card(page.transform, new Vector2(friends.Length == 0 ? 420f : 520f, 420f + more), "DO NOT DISTURB");
+        if (Shop.Now != null) PartsTally.Add(card, new Vector2(0f, 98f + low), 58f, 22);
         Paper.Button(card, "CONTINUE", new Vector2(0f, 80f + up), Line, Continue).Select();
         Paper.Button(card, "HOW TO PLAY", new Vector2(0f, 20f + up), Line, () => Cover(HowPage.Open));
         Paper.Button(card, "SETTINGS", new Vector2(0f, -40f + up), Line, () => Cover(SettingsPage.Open));
         if (friends.Length > 0) Paper.Write(card, "How loud you hear them. Only for you.", 17, new Vector2(0f, -84f + up), new Vector2(460f, 30f), TextAnchor.MiddleCenter, Paper.Faded);
         for (int i = 0; i < friends.Length; i++) VoiceSlider.Add(card, new Vector2(0f, -116f - i * VoiceSlider.High + up), 460f, friends[i]);
-        Paper.Button(card, "MAIN MENU", new Vector2(0f, -100f - up), Line, Session.Home);
-        Paper.Write(card, Session.IsTogether ? "He does not pause." : "For now, even he stands still.", 17, new Vector2(0f, -168f - up), new Vector2(380f, 30f), TextAnchor.MiddleCenter, Paper.Faded);
+        Paper.Button(card, "MAIN MENU", new Vector2(0f, -100f - low), Line, Session.Home);
+        Paper.Write(card, Session.IsTogether ? "He does not pause." : "For now, even he stands still.", 17, new Vector2(0f, -168f - low), new Vector2(380f, 30f), TextAnchor.MiddleCenter, Paper.Faded);
     }
 
     void Cover(Func<Action, Sheet> open)

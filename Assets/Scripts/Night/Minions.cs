@@ -170,6 +170,8 @@ public class Minions : Post<MinionState, MinionAsk>
     // From the moment the demon takes him until he hangs.
     public bool Has(int body) => Of(body) != null;
     public bool IsBusy => State.Rides.Count > 0;
+    // The demon still stands before him.
+    public bool IsWaiting(int body) => Of(body) is MinionRide ride && ride.Since < 0f;
     // Where the minion is that has him; ask Has first. The body is a leg behind it.
     public RoomSpot At(int body) => Of(body).At();
 
@@ -306,7 +308,7 @@ public class Minions : Post<MinionState, MinionAsk>
     // In the world. The room behind a door may not be there yet; then it goes on straight from the minion, this many metres.
     static Pose PoseOf(Shown now, RoomSpot spot, float ahead)
     {
-        if (House.Now.IsPlaced(spot.Room)) return new Pose(House.Now.World(spot), Quaternion.Euler(0f, WorldTurn(spot), 0f));
+        if (House.Now.IsPlaced(spot.Room) && House.Now.IsJoined(now.Spot.Room, spot.Room)) return new Pose(House.Now.World(spot), Quaternion.Euler(0f, WorldTurn(spot), 0f));
         Quaternion heading = Quaternion.Euler(0f, WorldTurn(now.Spot), 0f);
         return new Pose(House.Now.World(now.Spot) + heading * (Vector3.forward * ahead), heading);
     }

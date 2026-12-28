@@ -101,6 +101,7 @@ public class LastBlow : Post<BlowState, BlowAsk>
     {
         if (Has(body)) return BlowAct.Of(how).Length;
         if (Minions.Now.Has(body)) Minions.Now.Drop(body);
+        Bags.Now.LoseCompass(body);
         Bags.Now.DropAll(body);
         bool hasRoom = false;
         RoomSpot at = how == BlowAct.Hook ? NightTied.Now.SpotOf(body) : FindBlow(ref how, isHis, body, him, out hasRoom);

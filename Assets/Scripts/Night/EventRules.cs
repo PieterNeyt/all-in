@@ -6,8 +6,8 @@ public enum NightEvent : byte { None, Dark, Fast, Rich, Thunder, Guest }
 // Everything about the events that follows from the seed, apart from the scene. The same on every computer.
 public static class EventRules
 {
-    public const int First = 3, Reward = 15, FastExtra = 2, RichTimes = 2;
-    public const float FastPace = 1.25f;
+    public const int First = 3, Reward = 15;
+    public const float FastPace = 1.25f, FastMore = 1.2f;
     // Seconds: the first flash, how far apart they are, and how much later one can come.
     const float FirstFlash = 15f, Apart = 25f, Later = 10f;
     // Since the flash: when the thunder is here and when it is gone. The sound lasts as long.
@@ -26,17 +26,16 @@ public static class EventRules
         return fit[chance.Next(fit.Length)];
     }
 
-    // The room that Rich and Guest are about. Only one without a lock: everybody can get there, and it stays the same when a lock is opened.
-    public static int RoomOf(uint seed, int free)
+    // The room that Rich and Guest are about, out of those of tonight. Only one that never had a lock: everybody can get there.
+    public static int RoomOf(uint seed, bool[] cast)
     {
-        int count = 0;
-        for (int room = 0; room < 32; room++) if (NightRules.Has(free, room)) count++;
-        int left = (int)(Mixed(seed) % (uint)count);
-        for (int room = 0; ; room++) if (NightRules.Has(free, room) && left-- == 0) return room;
+        bool[] free = NightRooms.Free;
+        int[] rooms = Array.FindAll(Array.ConvertAll(NightRooms.All, r => NightRooms.NumberOf(r.Name)), room => free[room] && cast[room] && !NightRooms.All[room].Has(RoomIs.End | RoomIs.Strange));
+        return rooms[Mixed(seed) % (uint)rooms.Length];
     }
 
-    // How many pieces of loot lie in a room where there are count on another night.
-    public static int Pieces(NightEvent tonight, int count, bool isTheRoom) => tonight == NightEvent.Fast ? count + FastExtra : tonight == NightEvent.Rich && isTheRoom ? count * RichTimes : count;
+    // How many pieces of loot there are when there are count on another night.
+    public static int Pieces(NightEvent tonight, int count) => tonight == NightEvent.Fast ? (int)Math.Round(count * FastMore) : count;
 
     // Seconds of the night in one second.
     public static float Pace(NightEvent tonight) => tonight == NightEvent.Fast ? FastPace : 1f;

@@ -25,6 +25,8 @@ Shader "All In/Blood"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/Shaders/Doorway.hlsl"
             #include "Assets/Shaders/Trip.hlsl"
+            #include "Assets/Shaders/Screw.hlsl"
+            #include "Assets/Shaders/Cliff.hlsl"
 
             UNITY_INSTANCING_BUFFER_START(UnityPerMaterial)
                 UNITY_DEFINE_INSTANCED_PROP(float, _Grown)
@@ -72,10 +74,11 @@ Shader "All In/Blood"
                 output.normalWS = TransformObjectToWorldNormal(input.normal);
                 output.rest = input.position.xyz;
                 output.film = input.film;
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                float3 bent = Cliff(Screw(output.positionWS));
+                output.positionCS = TransformWorldToHClip(bent);
                 // Same place on the screen, but as deep as something a little nearer: uneven stones do not come through.
-                float3 toEye = GetCameraPositionWS() - output.positionWS;
-                float4 nearer = TransformWorldToHClip(output.positionWS + toEye * min((OWN(_Lift) + 0.4 * (_Breath + _Melt)) / max(length(toEye), 1e-3), 0.5));
+                float3 toEye = GetCameraPositionWS() - bent;
+                float4 nearer = TransformWorldToHClip(bent + toEye * min((OWN(_Lift) + 0.4 * (_Breath + _Melt)) / max(length(toEye), 1e-3), 0.5));
                 output.positionCS.z = nearer.z / nearer.w * output.positionCS.w;
                 return output;
             }
@@ -197,7 +200,7 @@ Shader "All In/Blood"
                     float gleam = saturate(dot(normal, normalize(light.direction + view)));
                     float bend = 0.04 + 0.96 * Pow4(1.0 - saturate(dot(light.direction, normalize(light.direction + view))));
                     float shine = lerp(pow(gleam, 420.0) * 60.0 + pow(gleam, 40.0) * 3.0, pow(gleam, 14.0) * 0.25, film.old) * bend;
-                    thrown += light.color * (light.distanceAttenuation * light.shadowAttenuation * facing) * (body * film.depth + shine);
+                    thrown += light.color * (ThroughDoorway(light.layerMask, input.positionWS, light.direction) * light.distanceAttenuation * light.shadowAttenuation * facing) * (body * film.depth + shine);
                 LIGHT_LOOP_END
                 #endif
 

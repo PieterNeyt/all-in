@@ -14,9 +14,13 @@ public static class NightSetup
     const float DoorTime = 0.5f, HoleWide = 3f, HoleHigh = 3.8f;
     static readonly string[] Kept = { "Hall", "Night", "Dust", "Look", "Mirror", "Pause" };
     // By number, see NightRing.
-    static readonly string[] RoomNames = { null, "Bedroom", "Arched corridor", "Library", "Shrinking corridor", "BathHouse", "Chair room", null, "Clock room", "Portrait gallery", "Crypt", "Drug room", "Dining hall", "Witch room" };
+    // The hall is in the scene already, and the mirrored bedroom comes with LastDaySetup.
+    static string[] RoomNames => Array.ConvertAll(NightRooms.All, r => r.Name == "Hall" || r.Name == "Mirrored bedroom" ? null : r.Name);
     // Bounced light of the rooms: how much stronger than worked out, and the least light. Tried out with Drafts/Round11/bright/Check.
-    static readonly (int room, float gain, float least)[] Bounced = { (NightRing.Bedroom, 1f, 0.2f), (2, 7f, 0.6f), (3, 8f, 0.7f), (NightRing.Shrinking, 1.5f, 0.35f), (5, 8f, 0.85f), (6, 6f, 0.85f), (NightRing.Clock, 4f, 0.35f), (9, 8f, 0.6f), (NightRing.Crypt, 8f, 0.9f), (NightRing.Drug, 8f, 0.9f), (NightRing.Ritual, 7f, 0.75f), (NightRing.Dining, 8f, 1f) };
+    static readonly (int room, float gain, float least)[] Bounced = { (NightRing.Bedroom, 1.5f, 0.4f), (2, 10f, 0.9f), (3, 9.5f, 0.85f), (NightRing.Shrinking, 2f, 0.6f), (5, 10.5f, 1.1f), (6, 8f, 1.1f), (NightRing.Clock, 4f, 0.35f), (9, 12f, 0.95f), (NightRing.Crypt, 9.5f, 1.05f), (NightRing.Drug, 10f, 1.1f), (NightRing.Ritual, 7f, 0.75f), (NightRing.Dining, 8f, 1f), (NightRing.Throne, 6f, 0.6f), (NightRing.Glutton, 4f, 0.45f), (NightRing.Torture, 6f, 0.45f), (NightRing.Cellar, 7.5f, 0.6f), (NightRing.Kitchen, 6f, 0.45f), (NightRooms.NumberOf(Orangery.Name), 7f, 0.75f), (NightRooms.NumberOf(JesterTheatre.Name), 7f, 0.7f), (NightRooms.NumberOf(Ballroom.Name), 9f, 0.7f), (NightRooms.NumberOf(WeddingHall.Name), 9f, 0.8f),
+        (NightRooms.NumberOf("Gullet"), 7f, 0.7f), (NightRooms.NumberOf("Corkscrew"), 6f, 0.7f), (NightRooms.NumberOf("Cliff"), 6f, 0.7f), (NightRooms.NumberOf("Split stairs"), 7f, 0.7f),
+        (NightRooms.NumberOf("Laundry corridor"), 7f, 0.7f), (NightRooms.NumberOf("Boot corridor"), 7f, 0.7f), (NightRooms.NumberOf("Dungeon corridor"), 7f, 0.5f), (NightRooms.NumberOf("Breathing corridor"), 10f, 0.9f), (NightRooms.NumberOf("Mirror corridor"), 7f, 0.7f),
+        (NightRooms.NumberOf("Bent corridor"), 7f, 0.5f), (NightRooms.NumberOf("Entrance corridor"), 7f, 0.5f), (NightRooms.NumberOf(Armoury.Name), 7f, 0.6f), (NightRooms.NumberOf(UpsideRoom.Name), 7f, 0.6f), (NightRooms.NumberOf(GambleRoom.Name), 7f, 0.6f) };
     static readonly Color Moonlight = new Color(1f, 1.1f, 1.3f);
     // Before the foot of the bed, with the eyes on the door.
     static readonly Vector3[] Starts = { new Vector3(-1.35f, 0f, 0.4f), new Vector3(-0.45f, 0f, 0.4f), new Vector3(0.45f, 0f, 0.4f), new Vector3(1.35f, 0f, 0.4f) };
@@ -24,6 +28,9 @@ public static class NightSetup
     [MenuItem("Hotel/Night/Scene")]
     public static string Build()
     {
+        steps = new List<string>();
+        watch = System.Diagnostics.Stopwatch.StartNew();
+        LampLayers.Make();
         // Over the old one, so that the scene keeps its number.
         var scene = EditorSceneManager.OpenScene(HallPath, OpenSceneMode.Single);
         if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException($"Could not save {ScenePath}.");
@@ -31,20 +38,22 @@ public static class NightSetup
         foreach (string name in Kept) if (!roots.Any(r => r.name == name)) throw new InvalidOperationException($"The hall has no {name} any more.");
         GameObject Root(string name) => roots.First(r => r != null && r.name == name);
         Transform hall = Root("Hall").transform;
-        // Those leaves belong to the hall again.
-        foreach (Transform leaf in Root("Door upstairs").GetComponent<Door>().Leaves) leaf.SetParent(CastleSetup.Named(hall, "Upper door R"), true);
         foreach (GameObject root in roots.Where(r => !Kept.Contains(r.name))) Object.DestroyImmediate(root);
         Root("Mirror").transform.SetParent(hall, true);
         CastleSetup.PrepareHall(hall, LightPath);
+        foreach (int port in new[] { NightRing.FrontLeft, NightRing.FrontRight }) CastleSetup.OpenWall(hall.Find("Blocks"), hall.GetComponent<Room>().At(NightRing.PortName(NightRing.Hall, port)));
         // Only here it leads somewhere.
         Object.DestroyImmediate(CastleSetup.Named(hall.Find("Blocks"), Hall.LowDoor).gameObject);
-        // There is no dinner behind them.
+        // There is no dinner behind them, and mostly not even the dining hall.
         var dining = hall.GetComponentInChildren<DiningDoors>(true);
         dining.Murmur.mute = true;
         foreach (Transform foot in dining.Feet) foot.gameObject.SetActive(false);
+        Object.DestroyImmediate(CastleSetup.Named(dining.transform, "Name").gameObject);
+        Step("Hall");
 
         // With every sound there is now.
         MixerSetup.Add();
+        Step("MixerSetup");
 
         Room[] rooms = Array.ConvertAll(RoomNames, name => name == null ? null : CastleSetup.Load(name));
         rooms[NightRing.Hall] = hall.GetComponent<Room>();
@@ -54,11 +63,14 @@ public static class NightSetup
             (light.Gain, light.Least) = (gain, Moonlight * least);
         }
 
+        Step("Rooms loaded");
         var house = new GameObject("Castle").AddComponent<House>();
         (house.Rooms, house.Line) = (rooms, house.gameObject.AddComponent<HouseDoors>());
         Mesh dark = Dark();
         HalfDoors.Begin();
         house.Doors = Enumerable.Range(0, rooms.Length).Where(i => rooms[i] != null).SelectMany(i => Enumerable.Range(0, NightRing.Ports(i)).Select(port => NewDoor(rooms[i], i, port, dark))).ToArray();
+        ChoresSetup.TakeDoor(house);
+        Step("Doors");
 
         house.Air = Root("Dust").GetComponent<Air>();
         house.Unease = hall.GetComponent<Unease>();
@@ -71,31 +83,91 @@ public static class NightSetup
         Transform viewer = crew.View.transform;
         house.Unease.Viewers = new List<Camera> { crew.View };
         CastleSetup.Named(hall, "Great clock").GetComponent<Midnight>().Viewers = new List<Camera> { crew.View };
+        Step("Crew");
         RoomScenery.Build(rooms.Where(r => r != null), viewer);
         RoomScenery.Pendulum(rooms[NightRing.Clock]);
+        Step("RoomScenery");
         ChairSetup.Add(rooms[6], 6);
+        Step("ChairSetup");
         LibrarySetup.Add(rooms[3]);
+        Step("LibrarySetup");
         CryptSetup.Add(rooms[NightRing.Crypt], NightRing.Crypt);
+        Step("CryptSetup");
         RitualSetup.Add(rooms[NightRing.Ritual]);
+        Step("RitualSetup");
         KettleSetup.Add(rooms[NightRing.Ritual]);
+        Step("KettleSetup");
+        ThroneSetup.Add(rooms[NightRing.Throne]);
+        Step("ThroneSetup");
+        GluttonSetup.Add(rooms[NightRing.Glutton]);
+        Step("GluttonSetup");
+        WaysSetup.Add(rooms);
+        Step("WaysSetup");
+        NewRoomsSetup.Add(rooms);
+        Step("NewRoomsSetup");
+        ArmourySetup.Row(rooms);
+        Step("ArmourySetup Row");
+        ChairLibraryBathSetup.Add(house);
+        Step("ChairLibraryBathSetup");
         var shadows = house.gameObject.AddComponent<LampShadows>();
         (shadows.Rooms, shadows.Viewer) = (rooms, viewer);
 
         var night = new GameObject("The night").AddComponent<Night>();
         night.Castle = house;
-        (night.Bedroom, night.DoorOut, night.Free) = (NightRing.Bedroom, NightRing.ToHall, 1 << 2 | 1 << NightRing.Shrinking | 1 << 6 | 1 << NightRing.Clock | 1 << 9 | 1 << NightRing.Crypt | 1 << NightRing.Drug);
+        (night.Bedroom, night.DoorOut) = (NightRing.Bedroom, NightRing.ToHall);
         LootSetup.Add(house, crew);
+        Step("LootSetup");
         house.Him = CastleSetup.Put("The Demon", null).GetComponent<DemonLook>();
         HunterSetup.Add(house, crew);
+        Step("HunterSetup");
+        MaidSetup.Add();
+        Step("MaidSetup");
         GeraldSetup.Add(house, crew);
+        Step("GeraldSetup");
+        BehindSetup.Add(house);
+        Step("BehindSetup");
         NightBegin.Add(house, crew);
+        Step("NightBegin");
         EventSetup.Add(house);
+        Step("EventSetup");
         TripSetup.Add(house, crew);
+        Step("TripSetup");
         DiningNightSetup.Add(house, crew);
+        Step("DiningNightSetup");
         LodgeSetup.Add(house, crew);
+        Step("LodgeSetup");
+        BombSetup.Add(house);
+        Step("BombSetup");
+        BombRunSetup.Add(house);
+        Step("BombRunSetup");
+        ChoresSetup.Add(house);
+        Step("ChoresSetup");
+        PorterSetup.Add(house);
+        Step("PorterSetup");
+        ChoreSetup.Add(house);
+        Step("ChoreSetup");
+        ChoresBSetup.Add(house);
+        Step("ChoresBSetup");
+        ChoresDeepSetup.Add(house);
+        Step("ChoresDeepSetup");
+        RoomScaresSetup.Add(house);
+        Step("RoomScaresSetup");
+        ChoreCSetup.Add(house);
+        Step("ChoreCSetup");
+        ChoresDSetup.Add(house);
+        Step("ChoresDSetup");
+        ArmourySetup.Helmets(house);
+        Step("ArmourySetup Helmets");
+        ArmourySetup.Heave(house);
+        Step("ArmourySetup Heave");
+        GambleSetup.Add(house);
+        Step("GambleSetup");
+        CrownSetup.Add(house);
+        Step("CrownSetup");
         string hooks = HookSetup.Add(house);
+        Step("HookSetup");
         var scares = new GameObject("Scares").AddComponent<NightScares>();
-        scares.Doors = new[] { 2, 3, NightRing.Shrinking, 5, 6, NightRing.Clock, 9, NightRing.Crypt, NightRing.Drug }.SelectMany(i => new[] { NightRing.Previous, NightRing.Next }.Select(port =>
+        scares.Doors = new[] { 2, 3, NightRing.Shrinking, 5, 6, NightRing.Clock, 9, NightRing.Crypt, NightRing.Drug, NightRing.Dining, NightRing.Throne, NightRing.Torture, NightRing.Cellar, NightRing.Kitchen, NightRooms.NumberOf(Orangery.Name), NightRooms.NumberOf(JesterTheatre.Name), NightRooms.NumberOf(Ballroom.Name), NightRooms.NumberOf(WeddingHall.Name), NightRooms.NumberOf(Armoury.Name), NightRooms.NumberOf(UpsideRoom.Name), NightRooms.NumberOf(GambleRoom.Name) }.SelectMany(i => new[] { NightRing.Previous, NightRing.Next }.Where(port => port < NightRing.Ports(i)).Select(port =>
         {
             Transform door = new GameObject("Behind the door").transform;
             door.SetParent(rooms[i].At(NightRing.PortName(i, port)), false);
@@ -105,12 +177,48 @@ public static class NightSetup
 
         foreach (Room room in rooms) if (room != null) foreach (Transform part in room.GetComponentsInChildren<Transform>(true)) part.gameObject.isStatic = false;
         house.gameObject.AddComponent<StashMap>().House = house;
+        Step("Scares and StashMap");
+        LordSetup.Add(crew);
+        Step("LordSetup");
+        FinaleSetup.Add();
+        Step("FinaleSetup");
         FeelSetup.Add(house);
+        Step("FeelSetup");
         LifeSetup.Add(house);
+        Step("LifeSetup");
+        LastDaySetup.Add(house, dark);
+        Step("LastDaySetup");
+        SoulSetup.Add(house);
+        Step("SoulSetup");
+        Debug.Log("Woods\n" + WoodsSetup.Add());
+        Step("WoodsSetup");
+        // It looks for walls and floors where nothing stands, so after everything.
+        Debug.Log("Secret ducts\n" + DuctSetup.Add(house));
+        Step("DuctSetup");
+        Debug.Log(CartThingsMake.Look(Object.FindAnyObjectByType<Maid>(), house));
+        Step("CartThingsMake");
+        // Her lamps are those that no task made dim already.
+        BrideSetup.Add(house);
+        Step("BrideSetup");
+        VisitorSetup.Add(house);
+        Step("VisitorSetup");
         CheapShadows.Scene(scene);
+        Step("CheapShadows Scene");
         EditorSceneManager.SaveScene(scene);
+        Step("Saved");
         if (!EditorBuildSettings.scenes.Any(s => s.path == ScenePath)) EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(ScenePath, true)).ToArray();
-        return $"{house.Doors.Length} doors, {rooms.Sum(r => r == null ? 0 : r.GetComponentsInChildren<Stash>(true).Length)} places for loot, {rooms.Sum(r => r == null ? 0 : r.GetComponentsInChildren<HidePlace>(true).Length)} places to hide, {hooks}";
+        return $"{house.Doors.Length} doors, {rooms.Sum(r => r == null ? 0 : r.GetComponentsInChildren<Stash>(true).Length)} places for loot, {rooms.Sum(r => r == null ? 0 : r.GetComponentsInChildren<HidePlace>(true).Length)} places to hide, {hooks}\n{string.Join("\n", steps)}";
+    }
+
+    static List<string> steps;
+    static System.Diagnostics.Stopwatch watch;
+
+    // How long everything since the step before took. In the file at once, for when a later one fails.
+    static void Step(string name)
+    {
+        steps.Add($"{watch.Elapsed.TotalSeconds,7:0.0} s  {name}");
+        File.WriteAllLines("Temp/night_steps.txt", steps);
+        watch.Restart();
     }
 
     static Crew AddCrew(Room bedroom)
@@ -128,16 +236,16 @@ public static class NightSetup
         return CrewSetup.Add(player, starts);
     }
 
-    static House.RoomDoor NewDoor(Room room, int number, int port, Mesh dark)
+    public static House.RoomDoor NewDoor(Room room, int number, int port, Mesh dark)
     {
-        Moving.RoomDoor made = CastleSetup.NewDoor(room, number, port);
-        if (number == NightRing.Hall && port is NightRing.UpperLeft or NightRing.UpperRight) LightWay(room, room.At(NightRing.PortName(number, port)));
-        else Object.DestroyImmediate(made.Shelf.gameObject);
-        made.Door.SwingTime = DoorTime;
-        made.Door.Creaks = Enumerable.Range(1, 3).Select(i => StorySetup.Clip($"Real/Door turns {i}")).ToArray();
-        made.Door.Thud = StorySetup.Clip("Door falls shut");
-        if (made.Door.Leaves.Length == 1) HalfDoors.Halve(made.Door);
-        HalfDoors.Fold(made.Door);
+        (Door door, CandleShelf shelf) = CastleSetup.NewDoor(room, number, port);
+        if (number == NightRing.Hall && Array.IndexOf(NightRing.HallDoors, port) >= 0) LightWay(room, room.At(NightRing.PortName(number, port)));
+        else Object.DestroyImmediate(shelf.gameObject);
+        door.SwingTime = DoorTime;
+        door.Creaks = Enumerable.Range(1, 3).Select(i => StorySetup.Clip($"Real/Door turns {i}")).ToArray();
+        door.Thud = StorySetup.Clip("Door falls shut");
+        if (door.Leaves.Length == 1) HalfDoors.Halve(door);
+        HalfDoors.Fold(door);
         var curtain = new GameObject("Dark", typeof(MeshFilter), typeof(MeshRenderer));
         curtain.transform.SetParent(room.At(NightRing.PortName(number, port)), false);
         curtain.GetComponent<MeshFilter>().sharedMesh = dark;
@@ -146,7 +254,7 @@ public static class NightSetup
         curtain.AddComponent<BoxCollider>().size = new Vector3(HoleWide, 2f * HoleHigh, 0.1f);
         curtain.SetActive(false);
         GameObject bricks = number == NightRing.Hall ? null : CastleSetup.Put(Bedroom.BricksName, room.At(NightRing.PortName(number, port))).gameObject;
-        return new House.RoomDoor { Room = number, Port = port, Door = made.Door, Dark = curtain, Bricks = bricks };
+        return new House.RoomDoor { Room = number, Port = port, Door = door, Dark = curtain, Bricks = bricks };
     }
 
     // Midnight does not know this lamp, so it also burns when the others go out: the way into the castle, and back.

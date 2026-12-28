@@ -25,6 +25,8 @@ public class RoomLight : MonoBehaviour
     public float Gain = 1f;
     // Linear. Reaches every corner, from above a little more than from below.
     [ColorUsage(false, true)] public Color Least = Color.clear;
+    // The light of another room as in a mirror.
+    public bool IsMirrored;
     // Of the room, and one more, when rooms can stand in the same place (House); 0 lights everything.
     [NonSerialized] public int Number;
 
@@ -68,7 +70,7 @@ public class RoomLight : MonoBehaviour
             // A room that is not shown may be anywhere, even inside another. Beside you it still lights the doorway in between.
             if (own.room != null && !own.room.IsShown && !own.room.IsBeside) continue;
             float scale = 1f / own.Cell;
-            into[count] = Matrix4x4.Scale(Vector3.one * scale) * Matrix4x4.Translate(-own.Middle) * own.transform.worldToLocalMatrix;
+            into[count] = Matrix4x4.Scale(Vector3.one * scale) * Matrix4x4.Translate(-own.Middle) * (own.IsMirrored ? Matrix4x4.Scale(new Vector3(-1f, 1f, 1f)) * own.transform.worldToLocalMatrix : own.transform.worldToLocalMatrix);
             half[count] = (own.Size / 2f + Vector3.one * Reach) * scale;
             half[count].w = own.Cell;
             page[count] = new Vector4(own.Grid.width / 4, own.Grid.height, own.Grid.depth, first[own.Grid]);

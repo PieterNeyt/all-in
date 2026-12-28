@@ -2,20 +2,21 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+// Eats what is in the hand.
 [Serializable]
-public struct TripAsk { public int Shroom; }
+public struct TripAsk { }
 
 // Who trips, the same on every computer. What he sees is only on his own: Tripping. The host decides, and keeps by person who has seen the finale.
 // Right after Night and before everybody who takes the view or the control, so that a trip has given both back by then.
 [DefaultExecutionOrder(-39)]
 public class Trips : Post<TripsState, TripAsk>, IKept
 {
-    const float Reach = 4.5f, SickHeard = 6f, Staggers = 1.2f, KnowEvery = 1f, TellsFrom = 3.4f, TellsTo = 7f;
+    const float SickHeard = 6f, Staggers = 1.2f, KnowEvery = 1f, TellsFrom = 3.4f, TellsTo = 7f;
     static readonly float[] Beats = { 4.6f, 5.7f, 6.7f, 7.5f };
 
     public static Trips Now { get; private set; }
 
-    // By number.
+    // Where they grow.
     public Shroom[] Shrooms;
     public TripPlan Plan;
 
@@ -23,7 +24,10 @@ public class Trips : Post<TripsState, TripAsk>, IKept
     TripRules rules;
     bool isOn, isHeld, hadControl;
     int beat;
-    float untilKnow;
+    float untilKnow, held;
+    // The key went down for this, and not to pick it up.
+    bool isEating;
+    EatRing ring;
 
     protected override string Line => "trips";
     static Player Mine => Crew.Now.Mine;
@@ -33,8 +37,13 @@ public class Trips : Post<TripsState, TripAsk>, IKept
     // Below 0 for whoever is sober.
     public float SecondsOf(int body) => State.Seconds[body];
     // What he ate last.
-    public TripKind KindOf(int body) => Shrooms[State.Shroom[body]].Kind;
-    public bool IsRapt(int body) => TripRules.IsRapt(State.Seconds[body], State.Acts[body]) && !Hunter.Now.IsHidden(body);
+    public TripKind KindOf(int body) => (TripKind)State.Kind[body];
+    // His hands do nothing useful.
+    public bool IsTripping(int body) => State.Seconds[body] >= 0f;
+    // Only where it is decided: nobody begins a hunt on him, pulls him out of a hiding place or takes hold of him.
+    public bool IsSafe(int body) => rules.IsSafe(body);
+    // What whoever trips here cannot touch: loot, a task, a lock, the kettle, and a friend in need.
+    public static bool Refuses(IUsable usable) => Now != null && Now.IsTripping(Myself) && usable is (LootThing or Handle or RoomLock or TiedRope or MaidRider or Kettle or Ingredient or RitualCircle);
 
     void Awake()
     {
@@ -44,7 +53,8 @@ public class Trips : Post<TripsState, TripAsk>, IKept
 
     void Start()
     {
-        foreach (TripKind kind in (TripKind[])Enum.GetValues(typeof(TripKind))) Tune.Button($"Night/Trip/Eat {kind}", () => { if (Decides) Begin(Myself, Array.Find(Shrooms, s => s.Kind == kind)); }, this);
+        ring = EatRing.Add();
+        foreach (TripKind kind in (TripKind[])Enum.GetValues(typeof(TripKind))) Tune.Button($"Night/Trip/Eat {kind}", () => { if (Decides) Begin(Myself, kind); }, this);
         Tune.Button("Night/Trip/To the next act", () => { if (isOn && Trip.Seconds < Trip.Ending) GoTo(Array.Find(Trip.Parts, p => p.From > Trip.Seconds).From); }, this);
         Tune.Button("Night/Trip/To the ending", () => { if (isOn) GoTo(Trip.Ending); }, this);
         Tune.Button("Night/Trip/Everybody gets the finale again", () => { if (Decides) rules.Kept = new TripBook(); }, this);
@@ -74,37 +84,64 @@ public class Trips : Post<TripsState, TripAsk>, IKept
 
     // ---- For everybody
 
-    public string PromptFor(Shroom shroom)
+    static bool MayTrip(int body) => TripRules.MayTrip(Crew.Now.IsPlaying(body), Night.Now.State.Phase == NightPhase.Out && !Night.Now.IsTurning, Night.Now.IsLoose(body), Hunter.Now.Drags(body) || LastBlow.Now.Has(body), GreatDoor.IsBlown || GreatDoor.IsEnd || GreatDoor.Now.State.Left >= 0f, LastDay.Now.IsOn);
+
+    // What keeps this body from eating now, or "".
+    string WhyNot(int body)
     {
-        if (!shroom.IsHere || State.Seconds[Myself] >= 0f) return "";
-        if (!MayTrip(Myself)) return Prompts.No("Not now.");
-        return Bags.Now.IsLaden(Myself) ? Prompts.No("Your arms are full") : $"Eat the {shroom.Kind.ToString().ToLowerInvariant()} one";
+        if (!MayTrip(body) || IsTripping(body) || Hunter.Now.IsHidden(body) || Maid.Now.Has(body) || Ducts.Now.Holds(body) || IsHunted(body)) return IsHunted(body) ? "Not with somebody after you." : "Not now.";
+        if (TripRules.Has(State.Ate, body)) return "One a night is enough.";
+        return Bags.Now.HasSpoils(body) ? "Put down your loot first, then you can eat it." : "";
     }
 
-    public void Eat(Shroom shroom) => Ask(new TripAsk { Shroom = shroom.Number });
+    // Somebody is after him, or near enough to be.
+    static bool IsHunted(int body)
+    {
+        RoomSpot at = Crew.Now.At(body);
+        if (Hunter.Now.State.Chased == body || Hunter.Now.IsAbout && Stretch.Between(at, Hunter.Now.Where) < TripRules.Clear) return true;
+        if (Maid.Now.State.Mood != MaidMood.Away && Stretch.Between(at, Maid.Now.State.At) < TripRules.Clear) return true;
+        foreach (MinionRide ride in Minions.Now.State.Rides) if (Stretch.Between(at, ride.At()) < TripRules.Clear) return true;
+        return false;
+    }
 
-    static bool MayTrip(int body) => TripRules.MayTrip(Crew.Now.IsPlaying(body), Night.Now.State.Phase == NightPhase.Out && !Night.Now.IsTurning, Night.Now.IsLoose(body), Hunter.Now.Drags(body) || LastBlow.Now.Has(body), GreatDoor.IsBlown || GreatDoor.IsEnd || GreatDoor.Now.State.Left >= 0f);
+    // The key has to go down with the shroom in the hand, and stay down. Why it cannot be eaten now is always there to read.
+    void Chew(float delta)
+    {
+        bool isReady = Goods.IsShroom(Bags.Now.Held(Myself)) && Mine.HasControl;
+        string why = isReady ? WhyNot(Myself) : "";
+        if (isReady && Keys.Down(Do.Tool)) isEating = true;
+        if (!isReady || why != "" || !Keys.Held(Do.Tool)) isEating = false;
+        if (isReady && !IsTripping(Myself)) Mine.Tell(why == "" ? Prompts.Key(Do.Tool) + " hold: Eat it" : why);
+        held = isEating ? held + delta : 0f;
+        if (held >= TripRules.Holds)
+        {
+            (held, isEating) = (0f, false);
+            Ask(new TripAsk());
+        }
+        ring.Show(held / TripRules.Holds);
+    }
 
     // ---- Where it is decided
 
     protected override void Judge(TripAsk ask, int body)
     {
-        if (ask.Shroom < 0 || ask.Shroom >= Shrooms.Length || !MayTrip(body) || Hunter.Now.IsHidden(body) || Bags.Now.IsLaden(body) || !rules.MayEat(body)) return;
-        RoomSpot at = Crew.Now.At(body);
-        Vector3 shroom = House.Now.Rooms[NightRing.Drug].transform.InverseTransformPoint(Shrooms[ask.Shroom].transform.position);
-        if (at.Room == NightRing.Drug && Vector3.Distance(at.At, shroom) <= Reach) Begin(body, Shrooms[ask.Shroom]);
+        Good shroom = Bags.Now.Held(body);
+        if (!Goods.IsShroom(shroom) || WhyNot(body) != "") return;
+        Bags.Now.Spend(body);
+        Begin(body, Goods.KindOf(shroom));
     }
 
-    void Begin(int body, Shroom shroom)
+    void Begin(int body, TripKind kind)
     {
-        if (!rules.MayEat(body)) return;
-        rules.Eat(body, Session.PersonOf(body), shroom.Number, shroom.Kind, (uint)UnityEngine.Random.Range(1, int.MaxValue));
+        if (IsTripping(body)) return;
+        rules.Eat(body, Session.PersonOf(body), kind, (uint)UnityEngine.Random.Range(1, int.MaxValue), Night.Now.State.Seed);
         Changed();
     }
 
     void Decide()
     {
         if ((untilKnow -= Time.deltaTime) <= 0f) Know();
+        rules.Rest(Time.deltaTime);
         for (int body = 0; body < Crew.Most; body++)
         {
             if (State.Seconds[body] < 0f) continue;
@@ -120,7 +157,7 @@ public class Trips : Post<TripsState, TripAsk>, IKept
             if (isOver || State.Sick[body] != wasSick) Changed();
             if (!isOver || !TripRules.HasFinale(State.Acts[body])) continue;
             // Whoever saw the finale never sees it again, also when the game stops now.
-            NightSave.Keep(Night.Now.State);
+            Night.Now.Keep();
             Know();
         }
     }
@@ -129,7 +166,7 @@ public class Trips : Post<TripsState, TripAsk>, IKept
     void Know()
     {
         untilKnow = KnowEvery;
-        foreach (int body in Crew.Now.Playing) if (rules.Know(body, Session.PersonOf(body))) Changed();
+        foreach (int body in Crew.Now.Playing) if (rules.Know(body, Session.PersonOf(body), Night.Now.State.Seed)) Changed();
     }
 
     // ---- On every computer
@@ -146,7 +183,7 @@ public class Trips : Post<TripsState, TripAsk>, IKept
         if (Decides) Decide();
         else for (int body = 0; body < Crew.Most; body++) if (State.Seconds[body] >= 0f) State.Seconds[body] += Time.deltaTime;
         ShowMine();
-        ShowShrooms();
+        Chew(Time.deltaTime);
         for (int body = 0; body < Crew.Most; body++) if (sick[body] != State.Sick[body]) BeSick(body);
     }
 
@@ -188,11 +225,6 @@ public class Trips : Post<TripsState, TripAsk>, IKept
         if (isNow) Mine.Move(Vector2.zero, false, false, Time.deltaTime);
         if (isHeld && !isNow && hadControl) (hadControl, Mine.HasControl) = (false, true);
         isHeld = isNow;
-    }
-
-    void ShowShrooms()
-    {
-        foreach (Shroom shroom in Shrooms) shroom.IsHere = State.Seconds[Myself] < 0f || State.Shroom[Myself] != shroom.Number;
     }
 
     void BeSick(int body)

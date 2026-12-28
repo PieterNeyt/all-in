@@ -16,7 +16,7 @@ public static class GeraldParts
     [MenuItem("Hotel/Parts/Gerald parts")]
     static void MakeAll() => Debug.Log(string.Join("\n", All().Select(m => Model.Report(m, 25000))));
 
-    public static GameObject[] All() => new[] { PartsInner.Brain(), PartsOuter.Leg(), PartsInner.Heart(), PartsOuter.Behind(), PortraitGallery.GeraldPortrait(), Words() };
+    public static GameObject[] All() => new[] { PartsInner.Brain(), PartsOuter.Leg(), PartsInner.Heart(), PartsOuter.Behind(), PartsOuter.VelvetCushion(), ThroneBarriers.Pedestal(), ThroneBarriers.Cords(), PortraitGallery.GeraldPortrait(), Words() };
 
     // In somebody's arms they have to fit through every door: no wider than the golden chair.
     static GameObject Shrunk(GameObject prefab, float size)
@@ -78,7 +78,7 @@ public static class GeraldParts
 
     // ---- Served. 77 x 49 x 68 cm with the cover shut.
 
-    // ---- It takes the throne. 89 x 60 x 57 cm.
+    // ---- It takes the throne, see BehindModel. 41 x 50 x 29 cm.
 
     // ---- On a wall: its origin is the middle of the words on the face of the wall, +z goes into the room. 112 x 95 cm.
 

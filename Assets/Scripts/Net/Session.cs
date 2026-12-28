@@ -21,7 +21,7 @@ public class Session : MonoBehaviour
     public const string Menu = "Menu";
 #if ALLIN_TOUR
     // Somebody can have his own castle open while the test runs.
-    const ushort Port = 7787;
+    static ushort Port => Slot.Port;
 #else
     const ushort Port = 7777;
 #endif
@@ -96,13 +96,6 @@ public class Session : MonoBehaviour
         if (Decides) Passage.Prepare(scene);
     }
 
-    // The same as Go, behind a movement of your own. Call it on both computers, from what both know.
-    public static void Take(string scene, Cover cover)
-    {
-        Passage.Behind(cover);
-        Go(scene);
-    }
-
     // Out of the castle, also when nobody else is there.
     public static void Home()
     {
@@ -127,7 +120,7 @@ public class Session : MonoBehaviour
     void ShowCard(string online) => Manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version + "\n" + Person() + "\n" + online + "\n" + NetPlayer.MyName);
 
     // The night is going on already: no choosing any more, and a body waits for whoever leaves.
-    public static bool IsPlaying => Crew.Now != null || NetStage.Now != null;
+    public static bool IsPlaying => Crew.Now != null;
 
     // Only for the host.
     public Speaker Enter(ulong id) => (Speaker)roster.Enter(id, CardOf(id));
@@ -353,9 +346,7 @@ public class Session : MonoBehaviour
     {
         if (!wasHost && SceneManager.GetActiveScene().name != Menu) lost = SceneManager.GetActiveScene();
         string reason = Manager.DisconnectReason;
-        // In the last part the host can be done first.
-        bool isOver = Chapters.IndexOf(SceneManager.GetActiveScene().name) == Chapters.All.Length - 1;
-        if (!isLeaving && !wasHost && !isOver) Problem = reason == Full ? reason : reason == Different ? $"{reason}\nYou have {Application.version}. Everybody needs the newest one." : IsOn ? HostGone : NotIn();
+        if (!isLeaving && !wasHost) Problem = reason == Full ? reason : reason == Different ? $"{reason}\nYou have {Application.version}. Everybody needs the newest one." : IsOn ? HostGone : NotIn();
         (IsOn, IsBusy, isGoingHome) = (false, false, true);
         knocking.Clear();
         if (online != null) LeaveOnline();

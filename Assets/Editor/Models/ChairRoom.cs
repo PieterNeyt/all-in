@@ -172,7 +172,7 @@ public static class ChairRoom
         model.Spread(name, null, place + Vector3.down * Dry, s, turn);
     }
 
-    public static GameObject[] Things() => new[] { Make(Ladder, LadderChair), Make(Bentwood, BentwoodChair), Make(Windsor, SpindleChair), Make(Medallion, s => MedallionChair(s, Chalk, Rose, Chalk)), Make(Pointed, PointedChair), Make(Child, HighChair), Make(Clean, s => MedallionChair(s, CleanGold, CleanRose, CleanGold)), Shrouded.GuestModel() }.Concat(ChairPlaces.Things()).ToArray();
+    public static GameObject[] Things() => new[] { Make(Ladder, LadderChair), Make(Bentwood, BentwoodChair), Make(Windsor, SpindleChair), Make(Medallion, Medal), Make(Pointed, PointedChair), Make(Child, HighChair), Make(Clean, s => MedallionChair(s, CleanGold, CleanRose, CleanGold)), Shrouded.GuestModel() }.Concat(ChairPlaces.Things()).ToArray();
 
     static GameObject Make(string name, System.Action<Sculpt> shape)
     {
@@ -874,6 +874,9 @@ public static class ChairRoom
             Rung(s, Chalk.Times(0.92f), V(x, SeatHigh - 0.01f, -0.172f), Bow(Mathf.PI / 2f + Mathf.Atan2(x, 0.11f)), 0.009f);
         }
     }
+
+    // The same chair for a room where it does not stand upright.
+    public static void Medal(Sculpt s) => MedallionChair(s, Chalk, Rose, Chalk);
 
     static void MedallionChair(Sculpt s, Paint frame, Paint cloth, Paint trim)
     {

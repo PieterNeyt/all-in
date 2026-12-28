@@ -40,6 +40,7 @@ public static class RoomSound
 
         batch.Short("Door opens", 0.5f, () => InRoom(DoorOpens(), 4f, 3f, 0.35f));
         batch.Short("Door shuts", 0.66f, () => InRoom(DoorShuts(), 4.5f, 4f, 0.45f));
+        batch.Short("Door falls shut", 0.66f, () => InRoom(DoorFallsShut(), 3.9f, 3.4f, 0.4f));
         batch.Short("Door flies open", 0.5f, () => InRoom(DoorFliesOpen(), 3.5f, 3.2f, 0.4f));
         batch.Short("Door handle", 0.35f, () => InRoom(DoorHandle(), 1.6f, 1.5f, 0.3f));
         batch.Short("Door chain", 0.5f, () => InRoom(DoorChain(), 2.4f, 1.8f, 0.3f));
@@ -550,9 +551,22 @@ public static class RoomSound
     {
         float[] sound = Empty(3f);
         TurnSound.Lay(sound, 0f, TurnSound.Read("Door creaks"), 0f, DoorShutsAt, _ => 0.6f, t => 0.12f * Hump(t));
-        TurnSound.Lay(sound, DoorShutsAt - 0.02f, TurnSound.Read("Door closes 1"), 0.165f, 0.6f, _ => 0.75f, _ => 1f);
-        TurnSound.Lay(sound, DoorShutsAt - 0.01f, TurnSound.Read("Door closes 2"), 0.125f, 1f, _ => 0.6f, _ => 0.8f);
-        Burst(sound, DoorShutsAt, 70f, 0.6f, 12f, 0.9f);
+        DoorLands(sound, DoorShutsAt);
+        return sound;
+    }
+
+    static void DoorLands(float[] sound, float at)
+    {
+        TurnSound.Lay(sound, at - 0.02f, TurnSound.Read("Door closes 1"), 0.165f, 0.6f, _ => 0.75f, _ => 1f);
+        TurnSound.Lay(sound, at - 0.01f, TurnSound.Read("Door closes 2"), 0.125f, 1f, _ => 0.6f, _ => 0.8f);
+        Burst(sound, at, 70f, 0.6f, 12f, 0.9f);
+    }
+
+    // Only the end of it: the doors of the night creak by themselves.
+    static float[] DoorFallsShut()
+    {
+        float[] sound = Empty(1.6f);
+        DoorLands(sound, 0.03f);
         return sound;
     }
 

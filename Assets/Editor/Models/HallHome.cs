@@ -15,7 +15,7 @@ public static partial class Bedroom
     {
         var made = new List<GameObject>();
         void Make(string name, Action<Sculpt> add) => made.Add(Merged(name, add));
-        for (int i = 0; i < 3; i++) { int which = i; Make($"{HallTrophy} {i}", s => Trophy(s, which)); }
+        for (int i = 0; i < Locks.All.Length; i++) { int which = i; Make($"{HallTrophy} {i}", s => Trophy(s, which)); }
         for (int i = 0; i < 5; i++) { int which = i; Make($"{HallTool} {i}", s => WornTool(s, which)); }
         for (int i = 1; i <= LodgeRules.Posters; i++) { int upTo = i; Make($"{HallPoster} {i}", s => Wanted(s, upTo)); }
         for (int i = 1; i <= LodgeRules.Candles; i++) { int upTo = i; Make($"{HallCandles} {i}", s => OwnCandles(s, upTo)); }
@@ -55,6 +55,12 @@ public static partial class Bedroom
             s.Lathe(Paint.Of("#c56a2a", 0.4f, 0.3f), at + V(-0.004f, -0.238f, 0f), Vector3.down, 12, H(0.027f, 0f), H(0.03f, 0.012f), H(0.018f, 0.03f), H(0f, 0.022f));
             s.Tube(Castle.Iron, Enumerable.Range(0, 13).Select(i => at + V(-0.02f, 0.01f, 0f) + (Vector3)Ring(i * 30f, 0.045f, 0.045f)).ToArray(), _ => 0.009f, 7);
         }
+        else if (which == Locks.Mouth)
+        {
+            // A tooth that came out when the mouth tore, with some of the gum.
+            s.Tube(Paint.Of("#a08e62", 0.7f).With(Pattern.Enamel, "#3a2410", 1f), new[] { at + V(0.004f, 0.01f, 0f), at + V(-0.004f, -0.07f, 0.004f), at + V(0f, -0.15f, 0.006f), at + V(0.006f, -0.215f, 0.002f) }, t => Mathf.Lerp(0.024f, 0.044f, Mathf.SmoothStep(0f, 1f, t * 1.4f)) * Mathf.Sqrt(Mathf.Max(0.02f, 1f - Mathf.Pow(t, 14f))), 12);
+            s.Tube(Paint.Of("#4a1216", 0.8f), Enumerable.Range(0, 13).Select(i => at + V(-0.002f, -0.055f + 0.012f * Mathf.Sin(i * 2.6f), 0f) + Quaternion.Euler(90f, 0f, 0f) * (Vector3)Ring(i * 30f, 0.034f, 0.034f)).ToArray(), t => 0.009f, 6);
+        }
         else
         {
             // A plank of the dining hall with the nails still in it, and a fork.
@@ -66,7 +72,7 @@ public static partial class Bedroom
         Quaternion lies = AtWall * Quaternion.Euler(0f, 0f, which * 4f - 4f);
         Vector3 label = nail + V(0f, -0.52f, 0.012f);
         Pinned(s, Aged, label, lies, 0.145f, 0.05f);
-        Says(s, Pencil, Blunt, label + V(0f, -0.004f, 0.012f), lies, new[] { "LIBRARY", "BATHS", "DINING HALL" }[which], 0.0046f, 0.28f);
+        Says(s, Pencil, Blunt, label + V(0f, -0.004f, 0.012f), lies, new[] { "LIBRARY", "BATHS", "DINING HALL", "THRONE ROOM" }[which], 0.0046f, 0.28f);
     }
 
     // What Gerald sold them, after they used it, in the order of Lodge.Tools. Too far gone to pick up.

@@ -20,7 +20,7 @@ public static class ShopReal
 
     static readonly Color Bare = Paint.Of("#8d8a84").Color, Rusty = Paint.Of("#5b2f18").Color, RustDark = Paint.Of("#2c170d").Color, Blood = Paint.Of("#2a0705").Color, Dirt = Paint.Of("#15100b").Color, Green = Paint.Of("#4d6a55").Color, Dust = Paint.Of("#8f8370").Color, Greasy = Paint.Of("#3a2415").Color;
 
-    public static GameObject[] Tools() => new[] { One("Torch", Torch(), 7f), One("Crowbar", Crowbar()), One("Welder", Welder()), One("Dynamite", Dynamite()), One("Horn", Horn()), One("Broom", Broom(), 5f), One("Night goggles", Goggles()), One("Spell", Spell()), One("Rope", Coil()), One("Rope strung", Strung()), One("Bell", Bell(), 6f) };
+    public static GameObject[] Tools() => new[] { One("Torch", Torch(), 7f), One("Crowbar", Crowbar()), One("Welder", Welder()), One("Dynamite", Dynamite()), One("Horn", Horn()), One("Broom", Broom(), 5f), One("Night goggles", Goggles()), One("Spell", Spell()), One("Rope", Coil()), One("Bell", Bell(), 6f) };
     public static string All() => string.Join("\n", Tools().Select(m => Model.Report(m, 60000) + " " + m.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.ToString("F3")));
 
     // Held right before the eyes, so finer than Model.Part makes it.
@@ -687,16 +687,7 @@ public static class ShopReal
         return s;
     }
 
-    // One metre, for Tools to make as long as it has to be.
-    static Sculpt Strung()
-    {
-        var s = new Sculpt();
-        Rope(s, Hemp, Along(260, t => V(0f, t, 0f)), 0.0115f, 36f, 10);
-        s.Shade(0, (p, n, c) => Mix(c, Dirt, 0.6f * Step(0.5f, 0.7f, Patches(p, 20f))));
-        return s;
-    }
-
-    // To call servants with. Somebody took the tongue out of it, and it still answers the other one.
+    // To call servants with. Somebody took the tongue out of it, and something still answers.
     static Sculpt Bell()
     {
         var s = new Sculpt();

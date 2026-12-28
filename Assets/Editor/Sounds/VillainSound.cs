@@ -10,7 +10,7 @@ public static class VillainSound
     public static string Make(params string[] again)
     {
         var batch = new Batch(again);
-        batch.Short("Host laughs", 0.92f, () => InRoom(Laugh(0, DinnerLaugh.All.Length - 1), DinnerLaugh.Length + 4f, 3.2f, 0.42f));
+        batch.Short("Host laughs", 0.92f, () => InRoom(Laugh(DinnerLaugh.All, 0, DinnerLaugh.All.Length - 1), DinnerLaugh.Length + 4f, 3.2f, 0.42f));
         batch.Short("Host behind the door once", 0.5f, () => InRoom(Behind(1, 520f), 3f, 2.4f, 0.3f));
         batch.Short("Host behind the door twice", 0.65f, () => InRoom(Behind(2, 760f), 5f, 2.4f, 0.3f));
         batch.Short("Host behind the door again", 0.85f, () => InRoom(Behind(3, 1150f), 8f, 2.8f, 0.36f));
@@ -22,11 +22,11 @@ public static class VillainSound
     }
 
     // The same throat as in Babble, but nobody holds him back: the louder the sharper, and a second one an octave below him.
-    static float[] Laugh(int from, int to)
+    public static float[] Laugh(DinnerLaugh.Ha[] all, int from, int to)
     {
-        float start = DinnerLaugh.All[from].At;
-        float[] sound = Empty(DinnerLaugh.All[to].At + DinnerLaugh.All[to].Length - start + 0.07f);
-        foreach (DinnerLaugh.Ha ha in DinnerLaugh.All[from..(to + 1)])
+        float start = all[from].At;
+        float[] sound = Empty(all[to].At + all[to].Length - start + 0.07f);
+        foreach (DinnerLaugh.Ha ha in all[from..(to + 1)])
         {
             Filter one = new Filter(), two = new Filter(), three = new Filter(), breath = new Filter();
             float phase = R(0f, 1f), low = R(0f, 1f), edge = Mathf.Lerp(1.7f, 6f, ha.Loud), flat = 1f / (edge + 1f), rough = 0.6f * ha.Loud * ha.Loud;
@@ -52,7 +52,7 @@ public static class VillainSound
             }
         }
         // All the air of the hall goes in before the big one.
-        if (DinnerLaugh.All[to].At > DinnerLaugh.Gasps) Hiss(sound, DinnerLaugh.Gasps - start, 0.4f, t => (Mathf.Lerp(900f, 2600f, t), 1.6f, 0.5f * t * Mathf.Clamp01((1f - t) * 12f)));
+        if (all == DinnerLaugh.All && all[to].At > DinnerLaugh.Gasps) Hiss(sound, DinnerLaugh.Gasps - start, 0.4f, t => (Mathf.Lerp(900f, 2600f, t), 1.6f, 0.5f * t * Mathf.Clamp01((1f - t) * 12f)));
         return sound;
     }
 
@@ -60,7 +60,7 @@ public static class VillainSound
     static float[] Behind(int mistakes, float tone)
     {
         (int first, int last, float length) = DinnerLaugh.Behind(mistakes);
-        float[] laugh = Laugh(first, last), sound = Empty(length + 0.1f);
+        float[] laugh = Laugh(DinnerLaugh.All, first, last), sound = Empty(length + 0.1f);
         int late = mistakes == 1 ? (int)(DinnerLaugh.Knocks * Rate) : 0;
         Filter one = new Filter(), two = new Filter();
         for (int i = 0; i < laugh.Length && i + late < sound.Length; i++)

@@ -7,6 +7,8 @@ public static class LastOut
     // True when something changed that everybody has to know.
     public static bool Step(GreatDoorState state, float delta, int playing, int outside)
     {
+        // Whoever lived left the game.
+        if (playing == 0) return Finish(state, 0, 0);
         if (outside == 0)
         {
             bool wasWaiting = state.Ends >= 0f;

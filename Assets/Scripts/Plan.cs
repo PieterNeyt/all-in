@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum Speaker { Driver, Nerd, Tourist, Bro, Host, Guest, Gerald }
+public enum Speaker { Driver, Nerd, Tourist, Bro, Host, Guest, Gerald, Radio }
 
 public enum View { Behind, Van, World }
 
@@ -66,23 +66,35 @@ public static class Plan
         new Shot { Start = Leave, View = View.World, From = V(1.7f, 53.6f, -21.6f), FromEnd = V(-0.2f, 55f, -17f), To = V(0.1f, 54f, -13.5f), ToEnd = V(0f, 55f, -7f), Zoom = 50f },
     };
 
+    // In the van, in the order of Speaker.
+    public static readonly Vector3[] Seats = { V(-0.43f, 0f, 0.66f), V(0.43f, 0f, 0.66f), V(-0.43f, 0f, -0.64f), V(0.43f, 0f, -0.64f) };
+
     static Vector2 P(float x, float z) => new Vector2(x, z);
 
-    // To the door in a row; inside everybody finds a place of their own. Three steps of the stairs apart, and from where every foot comes down on the middle of a step.
-    static Walk Climb(Speaker who, float x, float z) => new Walk { Who = who, Start = Stairs, Go = Stairs - 0.6f, Speed = 0.95f, Stride = 0.84f, Path = new[] { P(x, z - 0.38f), P(x, 0f) } };
-
-    static Walk Enter(Speaker who, float x, float z, float inside, float stop)
+    // To the door in a row, and inside everybody finds a place of their own. The places are three steps of the stairs apart, and from where every foot comes down on the middle of a step.
+    static readonly (float across, float climbs, float enters, Vector2 inside)[] Row =
     {
-        Vector2 from = P(x, z - 0.38f), door = P(x * 0.6f, -14.2f), end = P(inside, stop);
-        return new Walk { Who = who, Start = Leave, Go = Leave - 0.6f, Speed = 0.95f, Stride = 0.84f, Path = new[] { from, door, end }, Stop = (door - from).magnitude + (end - door).magnitude };
+        (0.3f, -19.358f, -14.738f, P(1.1f, -11.6f)), (-0.25f, -20.618f, -15.998f, P(0.2f, -11.7f)), (0.25f, -21.878f, -17.258f, P(-1.05f, -11.8f)), (-0.2f, -23.138f, -18.518f, P(-0.5f, -12.1f)),
+    };
+    public const int LastInRow = 3;
+
+    // Whoever is there closes up, at the end of the row that the camera is behind.
+    public static int PlaceInRow(int nth, int count) => nth + Mathf.Min(2, Row.Length - count);
+
+    public static Walk Climb(int place)
+    {
+        var at = Row[place];
+        return new Walk { Start = Stairs, Go = Stairs - 0.6f, Speed = 0.95f, Stride = 0.84f, Path = new[] { P(at.across, at.climbs - 0.38f), P(at.across, 0f) } };
     }
 
-    public static readonly Walk[] Walks =
+    public static Walk Enter(int place)
     {
-        Climb(Speaker.Bro, 0.3f, -19.358f), Climb(Speaker.Tourist, -0.25f, -20.618f), Climb(Speaker.Nerd, 0.25f, -21.878f), Climb(Speaker.Driver, -0.2f, -23.138f),
-        Enter(Speaker.Bro, 0.3f, -14.738f, 1.1f, -11.6f), Enter(Speaker.Tourist, -0.25f, -15.998f, 0.2f, -11.7f), Enter(Speaker.Nerd, 0.25f, -17.258f, -1.05f, -11.8f), Enter(Speaker.Driver, -0.2f, -18.518f, -0.5f, -12.1f),
-        new Walk { Who = Speaker.Host, Start = HostEnters, Go = HostEnters, Speed = 1.5f, Path = new[] { P(1.8f, -15.85f), P(0.7f, -14.4f), P(0.15f, -12.9f) }, Stop = 3.4f, TurnsAround = HostWaves - 0.45f },
-    };
+        var at = Row[place];
+        Vector2 from = P(at.across, at.enters - 0.38f), door = P(at.across * 0.6f, -14.2f);
+        return new Walk { Start = Leave, Go = Leave - 0.6f, Speed = 0.95f, Stride = 0.84f, Path = new[] { from, door, at.inside }, Stop = (door - from).magnitude + (at.inside - door).magnitude };
+    }
+
+    public static readonly Walk HostWalk = new Walk { Start = HostEnters, Go = HostEnters, Speed = 1.5f, Path = new[] { P(1.8f, -15.85f), P(0.7f, -14.4f), P(0.15f, -12.9f) }, Stop = 3.4f, TurnsAround = HostWaves - 0.45f };
 
     // The twelve steps in front of the door.
     const float Ground = 50f, FirstStep = -20.2f, Deep = 0.42f, High = 0.25f;
@@ -102,31 +114,12 @@ public static class Plan
     // From 0 to 1: whoever climbs keeps the knees bent.
     public static float OnStairs(float z) => Mathf.SmoothStep(0f, 1f, (z + 20.7f) / 0.5f) * (1f - Mathf.SmoothStep(0f, 1f, (z + 15.5f) / 0.6f));
 
-    public static readonly Line[] Lines =
-    {
-        new Line { Start = 6f, Who = Speaker.Tourist, Text = "Are we there yet? I already took four hundred pictures." },
-        new Line { Start = 9.4f, Who = Speaker.Driver, Text = "Almost. I hope there is dinner." },
-        new Line { Start = 12f, Who = Speaker.Nerd, Text = "A castle. For nineteen euros a night. That is a trap." },
-        new Line { Start = 15.2f, Who = Speaker.Bro, Text = "Bro. Does it have a gym?" },
-        new Line { Start = 16.9f, Who = Speaker.Nerd, Text = "It has four hundred stairs." },
-        new Line { Start = 18.7f, Who = Speaker.Bro, Text = "So... yes." },
-        new Line { Start = Reading - 0.8f, Who = Speaker.Nerd, Text = "There is only one review. \"So fun! I never left!\"" },
-        new Line { Start = 24.9f, Who = Speaker.Bro, Text = "Never left? Bro. That is loyalty." },
-        new Line { Start = 40f, Who = Speaker.Tourist, Text = "Someone is waving at us." },
-        new Line { Start = 41.6f, Who = Speaker.Nerd, Text = "Since when?" },
-        new Line { Start = 43.3f, Who = Speaker.Host, Text = "Welcome, welcome! You are exactly on time." },
-        new Line { Start = 46.8f, Who = Speaker.Nerd, Text = "We never told you a time." },
-        new Line { Start = Midnight, Who = Speaker.Host, Text = "Dinner is at midnight." },
-    };
-
-    public static readonly string[] Names = { "THE BIG ONE", "THE NERD", "PIP THE TOURIST", "THE GYM BRO", "THE HOST", "", "GERALD" };
-    public static readonly string[] Colors = { "#8fe0b8", "#f1ead2", "#ff9d7a", "#ff8fc4", "#e8d34a", "#b9b2a6", "#ffb35c" };
+    public static readonly string[] Names = { "THE BIG ONE", "THE NERD", "PIP THE TOURIST", "THE GYM BRO", "THE HOST", "", "GERALD", "THE RADIO" };
+    public static readonly string[] Colors = { "#8fe0b8", "#f1ead2", "#ff9d7a", "#ff8fc4", "#e8d34a", "#b9b2a6", "#ffb35c", "#9fc7e8" };
 
     public static int ShotIndex(float at) => Mathf.Max(0, Array.FindLastIndex(Shots, s => s.Start <= at));
 
     public static Shot ShotAt(float at) => Shots[ShotIndex(at)];
-
-    public static int LineAt(float at) => Array.FindLastIndex(Lines, l => l.Start <= at);
 
     public static float DistanceAt(float at)
     {
@@ -181,7 +174,7 @@ public static class Plan
     }
 
     static readonly float[] Openness = { 1f, 0.66f, 0.42f, 0.8f, 0.45f }, Roundness = { 0f, 0f, 0f, 0.75f, 1f };
-    static readonly List<Syllable>[] spoken = Array.ConvertAll(Lines, Manner.Syllables);
+    static readonly List<Syllable>[] spoken = Array.ConvertAll(DriveTalk.Lines, Manner.Syllables);
 
     // How far the mouth of a line is open, and how round. A moment ahead of the sound, as in life.
     public static (float open, float round) MouthAt(int line, float since) => MouthOf(spoken[line], since);
@@ -210,13 +203,5 @@ public static class Plan
     {
         float t = Mathf.Max(0f, (at - Unload) * Unpacking.Pace - Unpacking.Gate);
         return t < 0.4f ? 96f * t * t / 0.16f : 96f - 7f * Mathf.Abs(Mathf.Sin((t - 0.4f) * 9f)) * Mathf.Exp(-(t - 0.4f) * 5f);
-    }
-
-    // How much somebody is talking, without hard edges.
-    public static float TalkAt(float at)
-    {
-        float most = 0f;
-        foreach (Line line in Lines) most = Mathf.Max(most, Mathf.Min(Mathf.InverseLerp(line.Start - 0.35f, line.Start - 0.05f, at), Mathf.InverseLerp(line.Start + line.Length + 0.5f, line.Start + line.Length, at)));
-        return most;
     }
 }

@@ -137,73 +137,216 @@
 - Portrait gallery: de vier luiken achter de schilderijen waren stuk. De Tourist en de Big one zagen de buit niet en konden er niet bij (rand op 1,50 m, ogen op 1,25 en 1,40 m); één luik ging niet open omdat er "Poke it" op zat. De buit ligt nu vooraan, en een portret dat iets verbergt kun je niet meer porren. Nieuwe proef `night-loop.sh stashes` opent elke plek met een deksel in elke kamer, met de ogen van de kleinste.
 - Proeven met echte exe's: ze lopen nu van het bed, weten dat Gerald soms weg is, en melden zich na het weggaan weer met hun eigen nummer. De laatste twee zijn nog niet opnieuw gebouwd en gespeeld.
 
-## 25-12-2026, avond: versie 0.9.5
-- Kasten: je oog zit nu achter de spleet en niet in het hout; bredere spleet. Alle 21 kasten bekeken.
-- Sneller stappen (2,7 / rennen 4,7 / hurken 1,3 m/s).
-- Voetstappen van opgenomen schoenen (CC0, zie `Recorded/LICENCES.md`); de oude hadden een vaste toon. Hurken: de demon hoort je stappen niet, ook niet op een luide vloer.
-- De sleutel ligt op 12 plekken en nooit twee keer na elkaar op dezelfde.
-- Losraken uit de touwen: links en rechts om de beurt, alleen ongeveer 10 s.
-- Middernacht: de film één keer per spel, daarna alleen de schreeuw.
-- Trips: per speler onthouden wat hij al zag, ook in een volgend spel.
-- Instellingen in de lobby zonder weg te gaan. Toeter, bril en zaklamp houden hun lading per stuk bij.
-- **Vaardigheden** (`SkillRules.cs`, `Skills.cs`), knop Q: Driver laat één keer per nacht 15 s de auto toeteren, de demon gaat kijken (niet als hij binnen 3 m achter iemand zit). Tourist: 3 flitsfoto's per nacht, 8 m, in beeld en zonder muur ertussen, 3 s verblind. Bro: zware dingen vertragen 15% in plaats van 35%, en één stuk past in zijn tas (dan 15% trager en niet rennen; niet de kist voor twee). Nerd: vierde vak (toets 4), zware dingen draagt hij in de armen zoals iedereen. Niets in het spel vereist er een. Icoon rechtsonder met het aantal dat over is, één zin in de lobby.
-- Openingsfilm van 201 MB naar 57 MB (h264, crf 23). De grote staat in `Drafts/Round16/film/Opening full.mp4`.
-- Hersteld: een blad boven de instellingen bleef staan als de host startte; de balk van de touwen kon bij een gast te vol staan.
-- Shop: dynamiet 100, koevoet 80. Gerald verkoopt de dynamiet pas als hij zijn vier lichaamsdelen terug heeft. De eetzaal is nu de rijkste kamer: 16 stukken, tot 4 dure, minstens 5 open en bloot.
-- **Levende loot** (`LifeRules.cs`): klein trilt in de hand, middelgroot fluistert, groot kreunt (de demon hoort dat tot 9 m). Duur en niet groot (vanaf 15) schudt en springt één keer uit je handen; dat blijft bewaard en de demon hoort het niet. Bij loot staat "life force", zelfde getal. De ogen en monden zijn er op vraag van Pieter weer uit (`Drafts/Round16/out`): levendiger betekende realistischer. Alle loot, de delen van Gerald en zijn gereedschap hebben nieuwe, realistische modellen (`Drafts/Round16/NOTES-props.md`).
-- **Naamkleuren** (`NameColour.cs`, `NameRainbow.cs`): acht in de lobby, van wit tot regenboog. Te zien boven het hoofd in de lobby en in de nacht. Niet bewezen tussen twee computers.
-- **Demon herwerkt** (`HunterRules.cs`): onthoudt per kamer en per kast waar hij keek, volgt waar je heen liep, zoekt kast na kast, snijdt soms de weg naar huis af of doet alsof hij weggaat, en wisselt tussen spelers. Elk uur sneller (3,4 tot 4,6 m/s, demon 6,6). Raakt hij je kwijt binnen 12 m van de slaapkamer, dan blijft hij 30 s weg. Als demon kent hij enkel je kamer, behalve bij de slaapkamerdeur en na de lont. 240 gesimuleerde nachten zonder vastlopen. Voorzichtige spelers worden voor middernacht nog vaker gepakt dan vroeger. Notities: `Drafts/Round16/NOTES-demon.md`.
-- **Minion, portaal en kruisen** (`Minions.cs`, `MinionModels.cs`): de demon sleept niemand meer. Hij pakt je, na 2 s jaagt hij verder, en uit een portaal komt een minion die je aan één enkel door het kasteel naar een van de vier kruisen in de slaapkamer trekt. Je spullen vallen waar je gepakt bent, en een dichte slaapkamerdeur gaat achter hem weer dicht. Een toeter binnen 8 m, een bezem of een foto van de minion maakt je los, met 4 s voorsprong. Bewegingen in `MinionPoses.cs` en `DragPose.cs`, uiterlijk met open wonden en bloedspoor in `MinionModels.cs`. De foto van de Tourist maakt ook zijn slachtoffer los.
-- **Clock room en Shrinking corridor** (`ClockRoom.cs`, `NightPendulum.cs`, `Corridors.cs`): twee kamers erbij, elk 3 deuren, 5 schuilplekken en 30 plekken voor buit. De nacht telt nu 36 deuren, 300 plekken en 52 schuilplekken. 480 kastelen gelegd zonder vastlopen. Niet geprobeerd: met twee spelers in die kamers, en hoe ze klinken.
-- **Verhaal van Gerald** (`Shop.cs`, `GeraldGrowth.cs`): bij de eerste ontmoeting zegt hij eerst zijn drie zinnen. Vier dingen van hem liggen in bibliotheek, badhuis en eetzaal (twee), elk in beide armen te dragen en één voor één te geven aan het raam met de deur dicht. Ze zijn geen munten waard en raken nooit kwijt: wat bij het begin van een nacht niet thuis is, ligt weer op zijn plek. Hij verandert zichtbaar bij elk deel. Zonder alle vier geen dynamiet, zonder teller of uitleg; wie al dynamiet heeft, kan ze gebruiken. Teksten over de stad, het bed en vastbinden vervangen. Het einde is niet gebouwd. Notities: `Drafts/Round16/NOTES-gerald.md`.
-- Nieuwe proef `AgentScripts/night-two.sh` (`NightTwo.cs`, alleen in de testbuild): twee echte exe's, hoogstens 7 minuten, alleen wat het samen spelen breekt: vaardigheden, minion, levende loot, middernacht, weggaan en terugkomen. Gespeeld op 25-12: beide exe's zagen twee nachten lang hetzelfde.
-- **Echte opnames voor nog meer geluid (code klaar, wavs nog maken in Unity).** `Car horn` (twee keer kort, dof door de deur), `Camera flash` (echte sluiter en filmtransport, eigen zachte jank), nieuw `Bag rustles` 1-4 (`BagSound.cs`), en de vijf ergste op toon gemeten: `Door shuts`, `Loot thuds`, `Loot clangs`, `Key picked up`, `Horn blows`. Alles CC0, bronnen in `Recorded/LICENCES.md`. Alleen gemeten, niet beluisterd. `Bag rustles` wordt nog door niets afgespeeld.
-- Proeven op het eind: `break.sh` 18 van 18, `night-two.sh` met twee exe's goed (35 tot 60 fps met twee tegelijk op één computer). `TryNewRooms`: Clock room helemaal goed; Shrinking corridor tot plek 19, waar de testspeler een open kastdeur niet dichtdeed. De rest van die gang is in de andere Unity wel nagelopen. Niet geprobeerd: twee huizen, drie of vier spelers.
+## 26-12-2026, avond: plan 0.10.0 en eerste twee punten
+- Nieuw plan: `Plan/AllIn_plan_0.10.0.md` (alles in 1 release).
+- Hangt de bom aan de deur, dan kan Gerald ze niet meer nemen en niemand meer neerslaan. Compileert, nagerekend met `chase-sim.sh`, nog niet gespeeld.
+- Open microfoon is de standaard. Wie al zelf koos, houdt zijn keuze.
 
-## 25-12-2026: voetstappen opnieuw
-- `StepSound.cs`: echte laarzen (CC0, `Recorded/LICENCES.md`), 8 variaties voor hout, steen, tapijt en tegels, aparte geluiden voor lopen (`Step`), rennen (`Run`) en sluipen (`Creep`). Zwaar lichaam klinkt lager (`Physique.Pitch`). Hoe ver de demon stappen hoort is niet veranderd.
-- Nog te doen in Unity: `StepSound.Make("all")`, daarna `MixerSetup.Refresh()`. Luisterbestand: `Drafts/Round16/steps.mp3`.
+## 27-12-2026, nacht: de Slokkop (model)
+- `Glutton.prefab`: gezicht dat uit de kasteelmuur breekt, met wonden, vleeswortels in de muur, slijm, plas en brokken. `Glutton.cs` maakt muur en wortels, `GluttonFace.cs` het gezicht, `GluttonMouth.cs` beweegt het (ademen, kauwen, slikken, met geluid).
+- Neus, lippen, tanden en mondbewegingen komen uit ICT-FaceKit (MIT). De licentie staat in `Assets/Editor/Models/Face` en moet in de credits.
+- Ogen zijn dichtgenaaide wonden, tanden staan vast in de kaak, het hoofd ademt mee. `GluttonSlime.cs`: slijm blijft tussen de tanden of loopt over de huid.
+- Tanden door de lippen: 0 op 9 momenten van een ronde (`bash AgentScripts/glutton-check.sh`).
+- 60 677 driehoeken van dichtbij, 4 851 van ver. De muur is 3 m hoog. Snelheid in het spel niet gemeten, en nog niet in een nacht gezet.
+- `bash AgentScripts/glutton.sh` maakt hem opnieuw, met `Temp/Shots/glutton.gif`.
+- Eigen geluiden: `GluttonSound.cs`, gebouwd op de adem, slok en het malen van de tandenmond. Adem in/uit, kauwen, slijm, druppels, hartslag, slikken, en `Glutton eats` voor als hij gevoed wordt (nog nergens aangeroepen, want het voeden bestaat nog niet).
+- `bash AgentScripts/glutton-sound.sh` maakt ze opnieuw en zet ze onder het beeld in `Temp/Shots/glutton.mp4`. De Mixer kent ze pas als de scène Night opnieuw gemaakt is.
 
-## 25-12-2026, avond: update 2 (versie 0.9.6), begonnen
-- De besluiten staan onderaan `Plan/BESLIST.md`.
-- Er wordt gewerkt in een losse kopie van de code, `Drafts/Round17/tree`, omdat het team speelt. Nog niets hiervan zit in het spel, en er is nog niets gecompileerd of getest.
-- Klaar in die kopie: de gedeelde regels voor levens, haken, 01:00, dood en half geld (`Night.cs`, `NightRules.cs`, `HookRules.cs`).
-- Linux geschrapt op vraag van het team: de openingsfilm blijft MP4 en `AgentScripts/film.sh` is weer zoals daarvoor. De WebM-versie staat nog in `Drafts/Round16/film`.
-- Geschreven in de kopie, nog niet gecompileerd: toekijken als je dood bent, drie kaarsen als levens, de melding en de klok van 00:00 tot 01:00 (`NOTES-death.md`), en de cutscène van 13 s in de rituele cirkel (`NOTES-scene.md`). De voetstappen zijn stiller en met veel minder dreun; de geluiden zelf zijn nog niet opnieuw gemaakt.
-- Nieuw plan van het team verwerkt: `Plan/AllIn_plan_Revive_en_Catch_Rework.md`, met de keuzes in `Plan/BESLIST.md`. De kamer met de sleutel boven vervalt en wordt de heksenkamer in de kelder.
-- Geschreven in de kopie, nog niet gecompileerd: de rit van de minion naar de haak, over één lijn op de zichtbare vloer (`NOTES-ride.md`), en de finale kills, vijf gewone en twee voor 01:00 (`NOTES-blow.md`).
-- Plan Portaaldeuren ontvangen en vastgelegd. De test (grote hal, twee kamers, deuren) wordt apart geschreven en zit niet in 0.9.6. De metingen van het huidige spel (FPS en haperingen) moeten nog gebeuren.
-- Geschreven in de kopie, nog niet gecompileerd: 3 of 4 haken per kamer (`NOTES-hooks.md`), ondersteboven hangen dat enkel een vriend kan oplossen (`NOTES-poses.md`), de stem van wie hangt drie keer zo ver, doden die met elkaar praten, de instelling "Fewer flashes", en de demon die 12 m van haken blijft en nooit naar de heksenkamer gaat (`NOTES-hunter.md`).
-- Geschreven in de kopie, nog niet gecompileerd: shrooms in groen, blauw en rood met elk drie vaste trips, de regenboog-gigashroom met alle negen, en het grote einde enkel tot je het één keer gezien hebt (`NOTES-shrooms.md`). Het ritueel, tweede versie, 14 s (`NOTES-scene.md`).
-- Geschreven in de kopie, nog niet gecompileerd: lichamen, brouwen en ritueelregels (`NOTES-ritual.md`). Op papier doorlopen op fouten die het spel breken met 1 tot 4 spelers (`NOTES-play.md`): zeven opgelost, daarna nog drie.
-- Geschreven in de kopie, nog niet gecompileerd: heksenkamer (zeshoek), trap en lage deur (`NOTES-room.md`), platform en lijnen (`NOTES-circle.md`), ketel (`NOTES-kettle.md`), geluiden (`NOTES-sounds.md`), tests (`NOTES-trials.md`).
-- Het ziellont-pakket is altijd te koop voor 15 munten. Enkel als er iemand dood is, neemt Gerald ook minder. Anders kan je met twee nooit dezelfde nacht reviven.
-- Portaaldeuren geschreven als patch op 0.9.6, niet gecompileerd: `Drafts/Round18/web.patch`, uitleg in `Drafts/Round17/NOTES-web.md`. Verdeling nagerekend in node: 1000 van 1000 nachten lukken, 2 van 30 deuren meestal dicht. Eerst meten, dan pas toepassen. De kleine testscène staat apart in `Drafts/Round18/test`.
-- Gecompileerd: de hele kopie staat in het echte project (187 bestanden), vijf fouten met dezelfde oorzaak opgelost (`Loose` is ook een klasse). `Hotel-models4` is de tweede Unity voor de portaaldeuren; wat daar uniek was, staat in `Hotel-kopieen-bewaard/Hotel-models4-voor-portalen`.
-- Als losse patches klaar, wachten op een ja van het team: bonus na 23:00 en minder rommel (`Drafts/Round19/loot`), nachtblad (`Drafts/Round19/sheet`).
-- 0.9.6 draait: alle modellen, kamers en scènes gemaakt; `break.sh death` 17 van 17, `break.sh first` 16 van 18 (naam van de nepvriend is een fout van de test zelf; een bestek op de vloer nog na te kijken), `night-two.sh` met twee echte exe's: alles gelijk; losmaken door de host lukte wel, maar de test telde echte seconden en gaf te vroeg op (het spel stond 2 tot 3 s stil, oorzaak nog te zoeken).
-- Opgelost: `CircleSetup` nam de plaats "Platform" in plaats van het ding. De hapering bij elke deur (17 tot 34 ms fysica na het verschuiven van de kamers) blijft voorlopig: fysica op script lost ze op, maar dan blijf je steken in de lage deur, want `Door.LetPass` ziet de speler niet meer.
-- Let op: na meer kamers in `Doorway.hlsl` moet Unity opnieuw starten. Anders blijft de laatste kamer zwart in de editor; in de exe niet.
-- Fakkels: twee `Wall torch` in de heksenkamer en drie smalle `Stair torch` langs de trap (`RitualStair.Torches`), elk met een eigen lamp. De smalle steekt maar 17 cm uit, zodat je er op de trap van 1,5 m niet met je camera door loopt.
-- De vier vakjes van de nerd staan naast elkaar .
-- Polsen: nieuwe `Wrist.cs`. Een ding draait eerst in de hand, dan gaat de elleboog opzij, en pas dan geeft de pols mee (60 graden, opzij 28).
-- Laatste slag: contacten op de huid en niet op het gewricht, afstand naar de dikte van het slachtoffer, polsen tot 60 graden, het lichaam valt vrij van zijn voeten (`Drafts/Round19/blows`).
-- Schrik: 14 varianten in vier fasen (Host, Cracks, Half, Demon), hoe minder demon hoe stiller, nooit twee keer dezelfde na elkaar binnen een fase (`ScareAct.cs`).
-- Hapering bij elke deur opgelost: Physics > Broadphase Type staat op Automatic Box Pruning (Sweep and Prune is traag als honderden colliders tegelijk verspringen). In de kopie gemeten: langste frame van 30-44 naar 14-27 ms.
-- Laatste slag, tweede ronde: elke slag zegt hoeveel vloer hij nodig heeft en `FindStage` zoekt die echt vrij, anders een andere slag. Hoofd draait in `Stance.Mix` op de nek mee (het lichaam aan de haak kreeg 164 graden).
-- Nieuw logo: vier gasten, vijf schaduwen (`Drafts/Round19/logo/v2`).
-- Handen bij grote dingen (hart, brein, been, buste, skelet, klok, stoel) liggen er nu onder, met de palmen omhoog (`Grips.cs`, `Wrist.cs` hoogstens 300 graden per seconde).
-- Achtervolgingsmuziek: vijf nummers uit code (`ChaseSound.cs`, `ChaseMusic.cs`), wilder naarmate de nacht vordert, nooit twee keer na elkaar hetzelfde, meteen stil als hij je pakt.
-- Lassen en koevoet zijn echte bewegingen (`LockAct.cs`, `WeldAct.cs`, `PryAct.cs`, `LockFall.cs`), tweede versie: armen voor het lichaam, knieën en voeten doen mee.
-- Kruisen tussen de haken en jezelf losmaken met links en rechts (`HookSetup.cs`, `CrossBody.cs`, `Knots.cs`). De nacht eindigt niet meer als iedereen hangt.
-- 26-12, 11.35 uur: speelversie 0.9.6 opnieuw gebouwd van de huidige stand (`Build/All In`, zip in `Build/0.9.6`), start op. Het team test zelf; `break.sh` en `night-two.sh` niet gedraaid. Portaaldeuren zitten er niet in. Niets online gezet.
-- 26-12, 11.40 uur: 0.9.6 online gezet (GitHub, nieuwste versie).
-- 26-12, 12.10 uur: versie 0.9.7 met de portaaldeuren, gebouwd in de kopie `Hotel-models4`. In het hoofdproject zit dit nog NIET: `Drafts/Round18/web-0.9.7.patch` (vervangt `web.patch`), daarna `Interior.Shell` en `night.sh hall`.
-- Zwarte deuropeningen verder weg opgelost (`House.ChooseDoors`, `LooksShut`): een kamer die achter twee deuren hoort, staat aan de deur die in beeld is; de andere, en open deuren drie kamers ver, lijken dicht. `TryWebWalk` telt zwart nu als fout: 3 nachten, 0 fouten. Langste beeld bij een deur 11 tot 22 ms in de editor. Nog niet met twee spelers geprobeerd; `break.sh` niet gedraaid.
+## 27-12-2026, nacht: nieuwe loot, groep 1 van A3 (alleen de modellen)
+- `LootGore.cs`: Pen through an eye, Watching book, Skull goblet, Served hand, Iron mask, Ring finger. Elk onder 20 000 driehoeken van dichtbij. Nog niet in `Goods` (prijs, gewicht) en nog niet in de kamers.
+- `bash AgentScripts/gore.sh` maakt ze opnieuw en geeft `Temp/Shots/gore.png`.
+- Groep 2, `LootCurious.cs`: Stuffed toad, Bone hourglass, Soap with hair, Thumbscrew, Hand mirror, Restless bottle (het beest erin beweegt, `BottleThing.cs`). Ook alleen modellen. Foto: `Temp/Shots/curious.png`.
+- De 12 stukken van 170 203 naar 71 462 driehoeken samen (-58%), nu 2 200 tot 8 000 per stuk. `Sculpt.WithoutUnseen` (`SculptUnseen.cs`) bekijkt een model van 120 kanten en haalt weg wat nergens te zien is; ogen hebben ringen op de kleurranden (`EyeRings`); minder zijden aan haren, parels en klinknagels; lagere fijnheid.
+- Slokkop van 130 751 naar 45 156 driehoeken van dichtbij (-65%). Gezicht 70 074 -> 17 270 en 35 550 -> 9 333 punten (die bewegen met 10 mondvormen), muur 32 774 -> 11 658 (achterkant weg). Tanden door lippen: 0 op 9 momenten. `Model.Report` telde bewegende huid niet mee, nu wel.
+- Plan 0.10.0 bijgewerkt: wat klaar is staat erin, elk nieuw model moet meteen licht zijn, en een lijst "Renders die nu al kunnen".
 
-## 26-12-2026: 0.9.8 samengevoegd
-- 27 delen, elk door een eigen agent in een eigen kopie (`UnityProjects/HotelAgents`), samengevoegd met git in `HotelAgents/hub.git`, tak `all`. Het volledige project staat in `HotelAgents/all`. Notities per deel in `HotelAgents/notes`.
-- Voordeur: kamers naast de deur stonden op de grond van de porch (109 van 200 kastelen). Die worden nu weggehaald. Twee kopieën van het spel, 10 kastelen: iedereen geraakt buiten.
-- Stem door een geheime gang loopt nu langs dezelfde weg als die van wie aan een haak hangt (`NightTied.Call`).
-- De plaats van de bom heet `BombWhere`, `BombPlace` is de plek waar men de delen brengt. Op de laatste dag geen geheime gangen en geen poetsvrouw die jaagt.
-- Weg: `Hunter.CallWithin`, `Night.Rush`, dynamiet in de winkel.
+## 27-12-2026, nacht: de spiegeldeur van de laatste nacht (A1, alleen het model)
+- `MirrorDoorModel.cs`, `MirrorDoor.cs`: zwarte keel met tanden, 34 ogen die volgen en knipperen, zwarte spiegel met een gestalte die te laat meebeweegt, 7 handen aan tralies, vlees over de scharnieren dat klopt en scheurt, slijm van de Slokkop. `Show(..., opening)` is het openen (7 s).
+- Nog niet: in het kasteel hangen, geluid, zwart gas over de vloer, je eigen personage in de spiegel.
+- `bash AgentScripts/mirrordoor.sh` maakt ze opnieuw en geeft `Temp/Shots/mirrordoor.gif`.
+- Spiegeldeur van 49 977 naar 22 126 driehoeken (-56%). De gestalte is nu een plaatje van 96 x 160 op 2 driehoeken in plaats van 3 816. `Count.Of` (`AgentScripts/Count.cs`) toont de driehoeken per deel van een model.
+- Loot groep 3, `LootDead.cs`: Wine of 1666, Two-headed rat, Grave crown, Finger inkpot, Pearl razor, Headsman's axe. 270 tot 1 400 driehoeken per stuk. Alleen modellen. Foto: `Temp/Shots/dead.png`.
+- Groep 1 en 2 nog eens verlaagd: samen van 71 462 naar 31 490 driehoeken.
+
+## 27-12-2026: plan 0.10.0 geknipt in NU en LATER
+- `Plan/AllIn_plan_0.10.0.md` herschreven, met 24 minigames als voorstel (B9). Nog niets gebouwd.
+- Nagekeken in de code: er zijn 24 taken, en de deurnummers (`NightRing.DoorId`, `ulong` in `House`) laten nog maar 1 extra kamer toe.
+- Tweede ronde: riem, aanval van de poetsvrouw, onmogelijke verbindingen, TortureRoom, Cellar, Kitchen, orangerie, narrentheater, 2 trippy gangen en logboek naar NU. Nu 34 minigames als voorstel.
+
+## 27-12-2026: splitsende trapgang en lootgroep 4 (modellen)
+
+- `SplitStairs.cs`: gang die splitst, links een trap omhoog, rechts een trap omlaag, elk om een bocht met een deur aan het einde. Hoogteverschil 3,6 m per kant, trap 3 m breed. 23.032 driehoeken (Bent corridor: 39.275). Tonen: `bash AgentScripts/stairs.sh`. Nog geen botsing, schuilplek of loot, en nog niet in het kasteel (stap 8).
+- `LootStately.cs`: urn, scepter, wandelstok, portret dat de ogen sluit (`PortraitLids`), pruik in doos, lantaarn. Nog niet in het spel. Alle 33 nieuwe stukken moeten nog gedetailleerder en enger.
+
+## 27-12-2026: de Kurkentrekker, testgang
+
+- `Screw.hlsl` in de kleishader draait enkel de plaats op het scherm; licht, schaduw en botsing blijven die van de rechte gang. Staat uit zolang `ScrewHall` er niet is.
+- `Screw.unity`: gang van 26 m (3.228 driehoeken) met een gast op het plafond (2.742) en een vriend. In Play doorgelopen, 88 tot 188 beelden per seconde in de editor. Met `CalmCamera` helt hij enkel 40 graden: nog niet bekeken.
+- Nog niet getest: met 2 spelers, en de overgang naar een echte kamer. Zonder TAA in deze scène, want draaien geeft daar mogelijk vegen.
+- De Klif: `Cliff.hlsl`, `CliffHall.cs`, `Cliff.unity`. Gang 3.228 driehoeken, wie er hangt 2.695. In Play tot halverwege gelopen, 115 tot 164 beelden per seconde in de editor: de eerste laat los, de tweede hangt klaar maar is nog niet van dichtbij bekeken. `CalmCamera` nog niet bekeken. Maken: `screw.sh Screw` of `screw.sh Cliff`.
+- De Klif heeft een zijgang naar rechts, halverwege; de vloer zakt nu naar alle kanten weg. Zwart springend plafond opgelost, ook in de Kurkentrekker: de dieptepas en de kleurpas rekenden de buiging niet exact gelijk uit, nu `precise` in `Screw.hlsl` en `Cliff.hlsl`. `AgentScripts/Jumps.cs` meet het: ergste sprong van 133 naar 56, een rechte gang geeft 49.
+
+## 27-12-2026: 0.9.9, alles van NU
+Uit de verslagen in `HotelAgents/notes/010-*.md`. **[gezien]** = in Unity bekeken of gemeten door wie het maakte, alleen en op 1 computer. Al de rest compileert, maar is **niet getest**. Met 2 echte computers is nog niets getest.
+
+**Kasteel**
+- Geen limiet op kamers meer. Elke nacht een andere greep uit de kamers (12, 16, 20, 24, daarna wisselen er 6) en andere verbindingen, ook onmogelijke. Een kamer met een lichaam, een deel van Gerald of een bomonderdeel blijft.
+- Nieuwe kamers: Kitchen, Torture room, Cellar, orangerie (een wortel kruipt naar je voeten), narrentheater (het gordijn gaat open en een spiegel zoekt je) en de kamer van de Slokkop.
+- Nieuwe gangen: splitsende trap, wasgang, laarzengang, kerkergang, ademende gang, spiegelgang; Bent en Entrance corridor doen mee. Hoogstens 1 vreemde gang per nacht: slokdarm, Kurkentrekker of Klif.
+- Overal weer de standaarddeur, rustigere kamers, geen deuren meer vlak naast jullie kamer, en de eetzaal de eerste avond op haar oude plek.
+- Geheime gang door een kast met een losse achterwand. De andere vijf soorten: zie "Na 17.15 uur".
+- De ramen van de troonzaal tonen dezelfde tekening als het licht op de vloer **[gezien]**. De zijdeuren van de troonzaal blijven dicht tot er iemand binnen is geweest.
+- De Cellar heeft een eigen achtergrondgeluid; 2 plaatsen voor loot waar je niet bij kon (Crypt, Drug room) zijn verzet.
+
+**Nachten en taken**
+- Nacht 1 duurt 6 minuten, daarna 9.
+- Taken zijn van het team, zonder namen, en vragen samen precies zoveel mensen als er spelers zijn. 1 of 2 bomtaken per nacht; de andere geven munten, een voorwerp, een slot dat opengaat, of een demon die achterloopt.
+- De bom vraagt 5, 6, 7 of 7 onderdelen voor 1 tot 4 spelers. Een los onderdeel tikt, en ligt vanaf de vierde nacht in de mand in de grote hal.
+- 34 minigames: 24 van de oude kamers korter of nieuw, 6 in Kitchen, Torture room en Cellar, 4 in orangerie en narrentheater. Een fout kost nergens voortgang en lokt de demon hoogstens 1 keer per taak.
+- De pop naaien: een prik duwt een vriend ongeveer een halve meter opzij.
+
+**Loot en voorwerpen**
+- 33 nieuwe stukken met prijs, gewicht, kamer, greep en tekening **[gezien]**. Daarna nog 2, niet getest: Golden orange (orangerie) en Jester's collar (narrentheater).
+- 38 tot 46 stukken per nacht in plaats van 110, volgens spelers en nacht; hoogstens 6 per kamer, en in elke kamer 1 zeldzaam stuk dat enkel daar ligt.
+- Nieuw bij Gerald: Door wedge, Wind-up mouse, Homesick yarn, Nosebleed tonic, Chalk (vrij tekenen) en Lonely heart. Het touw span je alleen voor een deur, de bril toont warmte, de Bell is weg.
+- Shrooms gaan in je zak en eet je pas door 1,5 s in te houden, 1 per nacht en niet met loot op zak. Tijdens een trip jaagt niemand op je en neem je niets. Rainbow is weg. Elke trip heeft eigen muziek.
+- De Slokkop: voer hem loot tot hij boert en slaapt. Wat geen loot is, spuwt hij terug **[gezien, alleen de host]**.
+
+**Vijanden**
+- De demon weet niet meer in welke kast je zit; je stappen verraden enkel door welke deur je ging **[gemeten in het echte kasteel]**. In nacht 1 en 2 begint hij rustig en ver weg. In een vreemde gang ben je maar 30 s veilig.
+- Hij zoekt afwisselend spelers op. Nieuwe stappen per vloer, en je hoort je eigen hart en adem als hij dichtbij is, met een schuif "Steps, heart and breath" **[gezien, niet beluisterd]**.
+- Fluiten met H: vrienden horen je tot 3 kamers ver, de demon ook.
+- De kar van de poetsvrouw gaat nergens meer door **[gemeten: 0 op 7.500]**. Grotere, spiegelende plassen; ze valt aan en gooit je in haar kar, een vriend kan je redden **[gezien, met een nagebootste vriend]**.
+
+**Laatste dag**
+- Spiegeldeur met een spiegel waarin je jezelf net te laat ziet, en nieuwe films: Gerald breekt uit de muur, de demon en de poetsvrouw.
+- Hangt de bom aan de deur, dan is het gewonnen: nieuwe slotscene, en daarna wandelen jullie naar buiten **[gezien]**. Wie Gerald doodt, hangt met zijn hoofd aan zijn riem **[gezien]**.
+- Iedereen dood: Dinner, een film van 28,2 s, daarna TRY AGAIN of NEW GAME. TRY AGAIN geeft de munten en spullen van voor die dag terug **[gezien, 1 keer als host]**.
+- Doden zijn die dag voor iedereen te horen.
+- Muziek die opbouwt tot aan de deur; je hartslag volgt de maat.
+- De jacht is moeilijker. In de simulatie wint een beginner 26 tot 34%, een gemiddelde ploeg 67 tot 77%, een goede 78 tot 84%. Niemand wordt 2 keer binnen 14 s geraakt.
+
+**Scherm**
+- Nieuwe lobby, takenlijst kort in beeld en volledig in focus, taken blauw in focus, loot feller, winkel in 3 bladen, logboek met L, een tekening van het doel op de muur bij de bom.
+
+**Weten**
+- **Oude bewaarde spellen vallen weg.**
+- A9 (onzichtbare spelers in de crypte) is niet na te maken en dus niet hersteld.
+- Fluiten heeft nog geen knop op de gamepad.
+
+### Na 17.15 uur, 27-12-2026 (`next` tot 18.10 uur)
+Zelfde afspraak: **[gezien]** is bekeken of gemeten door wie het maakte, de rest is **niet getest**. De volledige bouw van dit geheel is nog niet af, dus niemand speelde het al.
+
+**Kasteel**
+- Zeven gangen kregen onderweg een afslag met een derde deur: slokdarm, Kurkentrekker, wasgang, laarzengang, kerkergang, ademende gang en spiegelgang. Zo heeft elke gang naast de ingang minstens 2 uitgangen; een uitgang kan dichtgemetseld zijn. In de simulatie heeft nog 6,2% van de nachten te weinig onmogelijke deuren (was 15,0%).
+- Spiegelgang: stenen vloer en doffe, gevlekte spiegels. Bent en Entrance corridor zijn ongeveer 30% donkerder.
+- Vreemde gangen: de Klif boog bijna niet en doet dat nu wel. Deuren, namen, prijzen, richten op loot, geluid en glas gaan mee met de bocht.
+- Torture room en Kitchen waren veel te licht en zijn nu donker zoals de Cellar **[gezien en gemeten in Night]**.
+- De zes soorten geheime gangen (kast, schilderij, boekenkast op de galerij, haard, rooster, luik) zijn klaar in de tak `rooms`, maar zitten **nog niet in `next`**. Van elke soort is 1 weg gelopen in een kasteel van 12 kamers **[gezien]**; in de nieuwe kamers staan ze nog niet. Ze leiden nooit naar een kamer die dicht of er niet is (nageteld, 0 op 3 x 200 nachten).
+
+**Laatste dag**
+- **De spiegeldeur kon niemand aanklikken**, dus de laatste dag was niet uit te spelen. Hersteld (`MirrorHandle`), enkel in code.
+- De ene film gaat zonder los beeld over in de volgende. Gasten horen de doden. Wie midden in de laatste dag stopt, begint die dag weer helemaal. De dag eindigt ook als iedereen die nog leefde het spel verlaat.
+- De jacht is zachter voor beginners (cijfers hierboven).
+
+**Loot en geld**
+- Meer spelers geven minder extra loot: 38 stukken voor 1 speler in nacht 1, 46 voor 4 spelers vanaf nacht 6. Volgens de rekening van hele spellen (`coins-sim.sh`, met geschatte spelers) worden 4 spelers nog altijd te rijk vanaf nacht 4 of 5. Voorstel aan het team: elke nacht iets duurs bij Gerald.
+- De Slokkop blijft zoals hij is, zonder beloning **[beslist]**.
+
+**Scherm en geluid**
+- De vloer in de lobby flikkerde als de deuren opengingen: er lagen er twee op elkaar. Hersteld **[gezien en gemeten]**.
+- Lobby met 1, 2 en 4, winkel, logboek, instellingen en eindblad zijn bekeken en opgekuist **[gezien, met een oudere scene Night]**.
+- Fluiten riep een geluid op dat niet bestond. `night.sh` maakte 18 geluidsbestanden niet, en van een nieuw kasteel de gele jas, de schoenen en het briefje niet. Hersteld.
+
+**Proeven, allemaal geschreven en nog niet gedraaid**
+- `big-test.sh`: alle bestaande proeven na elkaar met 1 tabel. `core 1/2` en `core 2/2`: het belangrijkste, elk hoogstens 25 minuten.
+- Host en gast als 2 echte exe's op 1 computer: `two-lastday.sh`, `night-cases.sh`, `night-tasks.sh`, `night-items.sh`.
+- `names-check.sh` vergelijkt zonder Unity elke naam van een geluid of model met wat er gemaakt wordt.
+
+### Van 18.30 tot 19.20 uur, 27-12-2026 (`next`)
+De geheime gangen zitten nu wel in `next` en staan in 13 kamers. De laatste dag is alleen helemaal uitgespeeld: 3 wegen, iedereen dood, stoppen en verder spelen, 0 fouten **[gespeeld]**.
+
+**Hersteld**
+- Introscène in de auto: een witte lichtbol sprong aan en uit op de borst van de nerd. Zijn model heeft 48 punten zonder richting, daar deelde `Clay.shader` door nul en de gloed maakte er een bol van. Nu op 3 plaatsen `SafeNormalize` **[gezien, live met de nerd en de dikke]**. `TryDrive.cs` meet het flikkeren, `BadPoints.cs` zoekt zulke punten in alle modellen (175 modellen hebben er).
+- Ontsnapping van Gerald: hij ging door de geschilderde nacht achter hem; die staat nu 2 keer zo ver **[gezien]**.
+- De donkerste kamers kregen meer licht (`NightSetup.Bounced`) en de laatste minuut dimt minder (`NightClock.Milder` 0,5 naar 0,38).
+- Wie het pauzemenu open had als de vluchtfilm begon, kon daarna niet meer bewegen. Iemand die net binnenkwam gaf een fout in de winkel. Spullen die je liet vallen in een kamer die bij de host niet staat, vielen seconden lang. Het spel verlaten tijdens het ritueel gaf een fout. Vlees of een emmer in je armen duwde je door de muur. In de drugkamer stonden een gordijn en een bank voor de kranen.
+
+## 27-12-2026: 0.9.10, nieuwe kamers en Het Bos
+- Nieuwe kamers met taken, loot, schuilplaatsen en geheime doorgangen: orangerie, narrentheater, balzaal, trouwzaal, wapenzaal, omgekeerde kamer.
+- **Het Bos** achter de Slokkop, 1 keer per spel. Door de keel kruipen, uitgespuwd in het bos, oog als maan, man in de boom, hart (200 munten), brandend uilbeeld, figuren met kappen die enkel bewegen als je niet kijkt, terug naar de mond, cutscene waarin hij je uitspuwt. De slaapkamer die er geen is, is weg.
+- Regels van Pieter: niemand moet mee en niemand kan het blokkeren. De mond telt 10 s vanaf de eerste. Voor wie buiten blijft loopt de nacht door. Middernacht in het bos telt als thuis. Eruit voor middernacht: minstens 60 s. Niet starten na middernacht, op de laatste dag of met een brandende lont. Veilig in de mond: meekijken met wie nog buiten is. Te laat: dood.
+- Kaarsen van luchters sprongen: alle vlammen zaten in 1 deel met oorsprong nul. Nu elk op haar eigen lont, en RoomMaker weigert een model waar dat fout is.
+- Haspel van het zilver vissen duwde de speler weg: botst niet meer zolang iemand hem vasthoudt.
+- NightSetup van 8,5 naar 3,75 minuten.
+- Bekend, voor 0.9.11: maan en spiegellamp in het theater zijn hoekig van dichtbij; twee proefparen naast elkaar (SLOT) werkt nog niet; mond en achtervolging tot 630.000 driehoeken.
+
+## 28-12-2026: opgeruimd, voor 0.9.11
+- Het verhaal van voor de nachten is eruit: scènes Castle, Dinner, Cellar, Below, Escape, Home en Hunt, de rondleiding in de hal, de oude video van de opening, de ketting tussen twee spelers, gastenboek, privébriefjes, schouders, en alle code en tests die enkel daarbij hoorden. Ruim 35.000 regels minder. Terug te vinden met de git-tag `before-cleanup`; de scènes zelf staan nog in de andere mappen van HotelAgents.
+- Alle kamers en modellen blijven. `Hall.unity` blijft, want `NightSetup` bouwt er de nacht op.
+- `lines.json` en `Parts` blijven: de dwaler in de trip (`TripWanderer`) zegt er nog zinnen uit.
+- Zes toetsen die niets meer deden zijn weg (ketting, wijzen, koffer, gastenboek, briefje, ander lichaam).
+- `TryNightLoop` rekende nog met de volle prijs van een fakkel, Gerald vraagt solo de helft.
+
+## 28-12-2026: na het spelen
+- **Intro:** gesprek herschreven per groep van 1 tot 4 (alleen: de radio), Geralds recensie altijd erin, alles live. Overslaan: geen rood scherm meer, de film loopt door tot iedereen overslaat. Uitladen hangt af van wie en met hoeveel je bent.
+- **Bediening:** links klikken opent geen deuren meer (enkel E); een deur luistert na een klik even niet; hoorn en deur zitten elkaar niet meer in de weg; shrooms zijn te eten.
+- **Onder de kaart vallen** is doodgaan (getest: na 3 s dood, spullen liggen boven).
+- **Nacht:** 8 minuten (de eerste 6). Ritueel: 3 ingrediënten en 1 keer roeren. Winkel: uitleg enkel bij erover hangen.
+- **Finale:** nieuwe film in 8 shots. Gerald lijdt, zijn vingers groeien 1 voor 1, zijn hoofd verandert schokkend, zijn rug groeit, dan breekt hij uit. De ketting hangt nu na de arm (`LordChain`). Het nachtdoek achter het raam stond 65 cm achter hem en sneed door hem: nu 3,6 m.
+- **Vrij zicht:** het bordje met de beweging staat links van de tekst en niet meer op het werk; de takenlijst verdwijnt zolang je aan een taak bezig bent; hand weg voor het slot van de ijzeren maagd, de sluier en de marionet.
+- **Vakken:** 2 voor hulpmiddelen (toets 1 en 2) en 3 voor loot (3 tot 5, Nerd ook 6). Een hulpmiddel mag ook in een lootvak, loot niet in een hulpmiddelvak. `CarryRules.cs` was dode code en is weg.
+- **Martelkamer, keuken, kelder:** stroomstoel voor een vriend, slippers, bel met hand, bonnen met jullie namen, hand in de nis, schommelstoel, plus nieuwe props. Zie `Assets/Scripts/Night/Scares`.
+
+## 28-12-2026, middag: portier, minigames ronde 2, angst
+- **Nachtportier** (`NightPorter`, `PorterBody`, `PorterSetup`): komt uit een portaal in de vloer achter de balie links van de slaapkamerdeur, vertelt de taken, wijst en zakt weg. Komt enkel terug als iemand met een bewijs in de buurt is. Elke taak geeft nu een **vinger met een kaartje** (`Good.Proof`) in plaats van de beloning zelf; hij eet hem op en geeft het bombonderdeel, de munten, het hulpmiddel, de open deur of een uur rust. **[gespeeld]**
+- **Minigames ronde 2:** ketting (elke lus gaat uit in haar eigen richting), doodskist (eerst 3 nagels zoeken bij kaarsjes op de grond), brouwsel (2 kranen mengen tot de kleur van het staal), borden (de naamkaartjes zeggen wie na wie eet), kaarsen (zoek het luik dat rammelt en duw het dicht), portretten (alle ogen wijzen naar wat nog scheef hangt en daarna naar de vinger). Nieuw samen: **hendels in de kerkergang** (`CellLevers`): een leest de tekens achter het rooster, een trekt.
+  Niet gebouwd: de pop die beweegt als niemand kijkt (stoelen, kappen en de Bruid doen dat al) en de patiënt met losse lichaamsdelen (te gelijk aan de muzikanten die hun botten terug krijgen).
+- **Eigen vaardigheid** staat altijd onderaan met toets en uitleg, wordt rood als het moment daar is, en staat bij het begin van elke nacht in het geel.
+- **Kar van de kuisvrouw:** wie in dezelfde kamer is, ziet nu onderaan dat hij zijn vriend eruit kan trekken (bestond al: E 3 s vasthouden).
+- **Angst** (`Plan/ANGST.md`, 32 bronnen): het hart begint elke keer op een andere afstand (7 tot 14 m, 1 keer op 5 pas op 5 m); 1 à 2 keer per nacht valt het stil zonder dat hij er is; na hem of na een schrik 30 tot 35 s rust in plaats van 12 tot 20.
+- **Bord en portier:** het bord hangt nu ook in de hal, naast de slaapkamerdeur. Je vraagt de portier met E wat er te doen is, hij wijst, en dan pas staan de taken op beide borden (na 60 s ook zonder hem). Wat hij nog moet geven zit in de save.
+- **Vakken:** een hulpmiddel gaat eerst in een hulpmiddelvak, pas als die vol zijn in een lootvak.
+- **Intro overslaan** kan nu voor iedereen, ook de eerste keer: anders wachtten de anderen op wie geen toets te zien kreeg.
+- **Taken hersteld:** kraantjes (halve flesjes telden niet), klok samen (liep de tweede keer niet terug), portretten die recht moeten kan je niet meer porren.
+- **Let op bij de release:** wie toetsen voor "Use" of "Slot 1-4" zelf had ingesteld, moet dat opnieuw doen (die toetsen heten en doen nu iets anders).
+- **Portier is nu de sleutelkolos** (`PorterKeys`): leren zak als hoofd, dichtgenaaide mond, honderden sleutels die meezwaaien, eigen geluiden (`PorterSound`). Hij leek te veel op Gerald.
+- **Koffers in plaats van vingers** (`LuggageKinds`, `LuggagePile`): elke taak geeft een koffer van een dode gast. Zwaar, twee armen, nooit kwijt, maakt geluid; de stapel groeit naast de balie.
+- **Handen reiken nu tot aan het werk:** het lichaam leunt mee (`ChoreHands`), ook bij de zaag.
+- **Nachtevents** staan groot onder het nachtnummer en op beide borden.
+- **Gokkamer en stenen Bruid** erbij. Een verlies in de gokkamer kan je niet ongedaan maken door af te sluiten.
+- **Fluiten:** wie een kamer verder fluit klonk luider dan wie even ver in je eigen kamer staat; nu wordt het overal stiller met de afstand. Meer lucht en minder galm in de toon, zodat je hoort van waar hij komt.
+- **Uitleg bij wat je vasthoudt** (`HeldWords`): 8 seconden na het oppakken en zolang je focus vasthoudt; ook wie vastgehouden wordt leest hoe hij vrijkomt, en bij volle vakken staat er welke. "Alles inzetten" in de gokkamer werkt nu.
+- **Emotewiel** (`Emotes`, toets B inhouden): middelvinger, "Thank you!", doodvallen, opgesloten in een doos, grote vis, wc. Het gooien en verdoven stopt een emote.
+- **Gooien** (`Throwing`, `ThrowRules`, G inhouden): boog met stippen, hoe zwaarder hoe minder ver (0,1 kg 9,4 m; 2 kg 6,5 m; 7 kg 3,4 m; 18 kg 1,7 m). De demon ligt 1,5 tot 3 s neer, daarna 12 s niet opnieuw. Kort tikken legt neer.
+- **Bezoekers tussen de nachten** (`Visitors`, uit te zetten met `Visitors.IsOn`): niemand (natte schoenen), de waarzegster (6 kaarten) en de fotograaf (foto blijft hangen). Vanaf nacht 2, ongeveer 2 op 3 avonden, de waarzegster hoogstens 2 keer per spel.
+- **Waarzegster, vervolg:** iedereen trekt om de beurt, niemand krijgt twee keer dezelfde kaart, nieuwe kaarten groot hoofd en casinochip (gratis draai aan het rad, de pitboss reageert). Heel klein zijn is nog niet gemaakt: het spel kan spelers nog niet van grootte veranderen.
+## 28-12-2026, namiddag: het einde eerlijker en leuker
+Gecompileerd en nagerekend met `chase-sim.sh`, **nog niets gespeeld in Unity**.
+- **Bom op een bagagekar** (`TrolleyModel`, `BombBody`, `BombRun`): 2,1 m/s alleen tot 2,5 m/s met vier, slingert nog om de 28 tot 45 m en duwt je niet meer om. Aan de deur hou je E ingedrukt om hem vast te maken (alleen begonnen: 2,8 s; in een groep 6, 7, 10 of 11 s voor 1 tot 4 die nog leven); valt hij, dan begin je opnieuw.
+- **Omgooien is zeldzaam** (`LordRules`): eerst reikt hij 1 s, je kan wegstappen. Na een worp laat hij je 29 tot 38 s met rust, korter als er al iemand dood is. Doodgaan bij de derde keer, en per dode een keer minder.
+- **Gerald doet nu van alles** (`LordTricks`, `LordActs`), nooit 2 keer na elkaar hetzelfde: stoel gooien (stap opzij), plafond naar beneden trekken (kijk omhoog en stop), licht uit en luisteren (sta stil en zwijg), over het plafond kruipen en de deur versperren (roep, schijn met de fakkel, maak lawaai of gooi munten).
+- **Wat op hem valt** (`RoadPieces`, `LordPieces`): plafond of luchter valt vanzelf op hem (2,8 s), een kast met een touw trek je zelf om (5,5 s). Vaste plaatsen per spel, nooit op spelers of de bom.
+- **5 munten gooien** met lege handen: hij raapt ze op, elke keer sneller.
+- **"Spend your coins"**: Gerald zegt het voor de laatste dag, de slaapkamerdeur zegt hoeveel munten je nog hebt. Wie niets heeft en niets kan betalen, krijgt een fakkel.
+- **Iedereen dood in de achtervolging:** TRY AGAIN begint naast de bom, met de munten en spullen van dat moment. Ook na afsluiten: de slaapkamerdeur leidt dan naar de achtervolging.
+## 28-12-2026, namiddag: het einde nagekeken
+Fouten uit een onafhankelijke controle, gecompileerd en nagerekend, **nog niet gespeeld**.
+- De stoel is te ontwijken: hij vliegt nu 0,85 s in plaats van 0,45, en gaat naar waar je zou zijn als je gewoon doorloopt.
+- Na TRY AGAIN krijgt iedereen altijd zijn besturing terug. Spullen van wie weg is liggen naast de bom, een gespannen touw is er geen twee keer meer, de teksten kloppen, en de kleine Gerald staat niet meer in zijn raam.
+- De bom vastmaken telt enkel wie nog leeft. Vlak voor de deur kan je er nu altijd aan (de kar staat 8 cm dichter bij je).
+- Na een onderbroken aanval wacht Gerald even voor de volgende. In de grote hal doet hij het licht niet meer uit: wie de bom vastmaakt staat daar toch stil.
+- Alleen spelen: de tekst bij de versperde deur zegt niet meer dat je moet roepen. Een fakkel in zijn gezicht werkt daar nu altijd.
+- **Clipping opgeruimd:** de pitboss, portretten (4 kleine in plaats van 6), helmen (opstapje), schilderdoek, spiegel, poppenkast en tak hangen lager.
+- **Voetstappen in de hel:** as, vlees en bot, elk 8 varianten voor stappen, lopen en sluipen.
+- **Het bos is nu de hel** (`WoodsHell*`, `WoodsChase`): lavazee, eilanden, poort met ogen, reus, demonen, en de man die loskomt en jullie achtervolgt. Per persoon 16% kans om achter te blijven. De brandende uil is weg.
+- **De Slokkop slaapt na de hel**: hij is voor de rest van het spel klaar en zijn kamer komt niet meer terug, ook niet na opslaan en verdergaan (`HasGluttonHad`). Enkel als jullie er iets achterlieten dat nog nodig is, staat ze er de volgende nacht nog.
+- **Zes deuren van de hal gingen niet open** (blad hing niet aan de deur): hersteld in `CastleSetup.PrepareHall`, en de bouw stopt voortaan als een blad niet loskomt.
+- **De Bruid kost een leven** als ze je 6 s vasthoudt, en dan brengt een minion je naar een haak. Je laatste leven pakt ze nooit: dan hang je enkel.
+- **Een extra leven** van de waarzegster (4 kaarsen) wordt nu getekend; ervoor stopte het scherm met werken.
+- **De borden in de gokkamer** zijn donkerder: een lamp maakte de tekst op het linkse onleesbaar.
+- **Tekstvakken** voor naam en adres tonen een zwart knipperend streepje en een zwarte rand zodra je erin staat (`FieldMark`).
+- **Schedels in de gokkamer:** hij schuift door terwijl het pikdonker is, dus het is 1 op 3, en goed raden geeft 2 keer je inzet. Met de nachtbril, of met een zaklamp in de kamer, zie je hem wel schuiven (bewust erin gelaten, en hij zegt er iets van). Hij speelt niet meer vals. In het donker komt zijn hoofd naar je toe; wie verkeerd wijst, wordt uitgelachen.
+- **Nieuw hoofd voor de pitboss:** een oude schedel met opgedroogde huid, lege oogkassen, lange bruine tanden en teruggetrokken lippen.
+- **Te veel gewonnen (30 munten):** de pitboss luidt drie keer een bel en de demon komt 20 seconden voor de deur van de gokkamer kijken.
+- **Teruggaan naar de gokkamer als ze dicht is:** acht snijdende zinnen in plaats van twee brave.

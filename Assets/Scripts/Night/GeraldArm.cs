@@ -5,8 +5,6 @@ using UnityEngine;
 [Serializable]
 public class GeraldArm
 {
-    // Metres, as GeraldShop makes them.
-    const float Upper = 0.3f, Lower = 0.27f;
     const float WristBends = 78f, Nearest = 0.15f, Folded = 0.08f, ElbowThick = 0.035f;
     static readonly Vector3 Below = new Vector3(0.27f, 0.99f, -0.42f), InTin = new Vector3(0.27f, 1.235f, -0.09f);
     const int PocketPlace = 900, TinPlace = 901;
@@ -16,8 +14,9 @@ public class GeraldArm
     public Face.Shape Fingers;
     // By GeraldThing; nothing for those of the other hand.
     public Transform[] Things;
-    public Vector3 ShoulderRest;
 
+    // Metres, and how large the hand is: they grow. By GeraldBody.
+    [NonSerialized] public float Upper = 0.3f, Lower = 0.27f, Size = 1f;
     [NonSerialized] public GeraldThing Has;
     // What comes in from the room or goes to it, instead of from below: he takes it and lets it go where everybody sees it.
     [NonSerialized] public bool IsOpenly, IsGiving;
@@ -37,7 +36,7 @@ public class GeraldArm
     // For so many seconds already.
     public bool IsThere(int wanted, float seconds) => place == wanted && !isLate && gone >= lasts + seconds;
 
-    public Vector3 OffsetOf(GeraldTouch with) => with switch
+    public Vector3 OffsetOf(GeraldTouch with) => Size * (with switch
     {
         GeraldTouch.Palm => new Vector3(0f, -0.06f, 0.018f),
         GeraldTouch.Tips => new Vector3(0f, -0.16f, 0.018f),
@@ -45,7 +44,7 @@ public class GeraldArm
         GeraldTouch.Point => new Vector3(Side * 0.0195f, -0.141f, 0.091f),
         GeraldTouch.Rag => new Vector3(0f, -0.085f, 0.074f),
         _ => new Vector3(0f, -0.092f, 0.028f),
-    };
+    });
 
     public static Quaternion TurnOf(Vector3 fingers, Vector3 palm) => Quaternion.LookRotation(Vector3.ProjectOnPlane(palm, fingers), -fingers);
 
@@ -103,6 +102,7 @@ public class GeraldArm
         Vector3 pole = bend.Step(wanted.Elbow, 6f, 1f, delta).normalized + new Vector3(Side * 0.7f, 1f, -0.3f) * lifted;
 
         Shoulder.localPosition = shoulder;
+        (Elbow.localPosition, Hand.localPosition, Hand.localScale) = (Vector3.down * Upper, Vector3.down * Lower, Vector3.one * Size);
         Quaternion inside = Quaternion.Inverse(body);
         Vector3 way = wrist.Now - joint;
         if (way.magnitude < Folded) way = way.normalized * Folded;

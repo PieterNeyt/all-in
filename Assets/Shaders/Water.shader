@@ -130,7 +130,7 @@ Shader "All In/Water"
                 uint pixelLightCount = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(pixelLightCount)
                     Light light = GetAdditionalLight(lightIndex, input.positionWS);
-                    float3 arriving = light.color * light.distanceAttenuation;
+                    float3 arriving = light.color * light.distanceAttenuation * ThroughDoorway(light.layerMask, input.positionWS, light.direction);
                     float facing = saturate(dot(normal, normalize(light.direction + view)));
                     scatter += arriving * (0.25 + 0.75 * saturate(light.direction.y));
                     shine += arriving * (pow(facing, 900.0) * 5.0 + pow(facing, 90.0) * 0.06);

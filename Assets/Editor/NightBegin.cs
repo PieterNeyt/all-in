@@ -27,6 +27,7 @@ public static class NightBegin
         // It copies him as he stands on The hunter.
         var blow = Object.FindAnyObjectByType<Hunter>(FindObjectsInactive.Include).gameObject.AddComponent<LastBlow>();
         blow.Pool = AssetDatabase.LoadAssetAtPath<GameObject>($"{Model.Folder}/Blood pool.prefab");
+        root.AddComponent<Whistles>();
         root.AddComponent<HourScream>().Clips = HourSound.Clips();
 
         var key = Child("Night key", bedroom, Vector3.zero, 0f).gameObject.AddComponent<NightKey>();
@@ -39,7 +40,7 @@ public static class NightBegin
         // In front of the reception desk, and he stands where the big clock on the floor ends, before the red doors.
         stare.Starts = Enumerable.Range(0, Crew.Most).Select(i => Child($"Stare from {i}", hall, V(-4.5f, 0.03f, 6.2f + i * 1.2f), 90f)).ToArray();
         // The planks of GeraldSetup.AddLock hang around this place; DemonWorm is measured from it.
-        (stare.Stands, stare.Planks) = (Child("He stands", hall, V(5f, 0f, 8.1f), -90f), Child("The planks", hall, V(12.93f, 0f, 8f), 90f));
+        (stare.Stands, stare.Planks) = (Child("He stands", hall, V(2f, 0f, 8.1f), -90f), Child("The planks", hall, V(12.93f, 0f, 8f), 90f));
         root.AddComponent<NightWorm>().Stare = stare;
 
         var tied = root.AddComponent<NightTied>();

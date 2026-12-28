@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // All triangles of a room in a tree, to shoot rays at on the processor. Safe to use from many threads at once.
@@ -20,7 +21,7 @@ public class RoomRays
         public int First, Count;
     }
 
-    const int Bins = 12, Leaf = 4, Deepest = 64;
+    const int Bins = 12, Leaf = 4, Deepest = 64, Alone = 4096;
 
     public readonly Vector3[] A, Ab, Ac, Normal;
     public readonly Color[] Color;
@@ -46,8 +47,9 @@ public class RoomRays
             if (mesh == null) continue;
             Matrix4x4 into = root.worldToLocalMatrix * filter.transform.localToWorldMatrix;
             bool isMirrored = into.determinant < 0f;
-            Vector3[] points = mesh.vertices.Select(into.MultiplyPoint3x4).ToArray();
+            Vector3[] points = Array.ConvertAll(mesh.vertices, into.MultiplyPoint3x4);
             Color[] color = mesh.colors;
+            string part = filter.name;
             var surface = new List<Vector4>();
             mesh.GetUVs(0, surface);
             int[] order = mesh.GetTriangles(0, 0, true);
@@ -61,7 +63,7 @@ public class RoomRays
                 // A metal throws back less light in all directions.
                 colors.Add(color[a] * (1f - 0.5f * surface[a].y));
                 glows.Add(surface[a].z);
-                parts.Add(filter.name);
+                parts.Add(part);
             }
         }
         return new RoomRays(corners, colors, glows, parts);
@@ -74,17 +76,17 @@ public class RoomRays
         var low = new Vector3[count];
         var high = new Vector3[count];
         var order = new int[count];
-        for (int i = 0; i < count; i++)
+        Parallel.For(0, count, i =>
         {
             Vector3 a = corners[i * 3], b = corners[i * 3 + 1], c = corners[i * 3 + 2];
             (low[i], high[i], order[i]) = (Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c)), i);
-        }
+        });
         nodes = new Node[count * 2];
         Split(0, 0, count, 0, order, low, high);
 
         (A, Ab, Ac, Normal) = (new Vector3[count], new Vector3[count], new Vector3[count], new Vector3[count]);
         (Color, Glow, Part) = (new Color[count], new float[count], new string[count]);
-        for (int i = 0; i < count; i++)
+        Parallel.For(0, count, i =>
         {
             int from = order[i];
             A[i] = corners[from * 3];
@@ -93,7 +95,7 @@ public class RoomRays
             Vector3 cross = Vector3.Cross(Ab[i], Ac[i]);
             Normal[i] = cross / cross.magnitude;
             (Color[i], Glow[i], Part[i]) = (colors[from], glows[from], parts[from]);
-        }
+        });
     }
 
     static float Area(Vector3 size) => size.x * size.y + size.y * size.z + size.z * size.x;
@@ -124,25 +126,47 @@ public class RoomRays
             int k = order[i], bin = Bin(k);
             (lows[bin], highs[bin]) = counts[bin]++ == 0 ? (low[k], high[k]) : (Vector3.Min(lows[bin], low[k]), Vector3.Max(highs[bin], high[k]));
         }
-        float Cost(int from, int to)
+        // What every cut costs: first the part before it, then the part after it.
+        Span<float> before = stackalloc float[Bins];
+        Sweep(0, 1, before);
+        Span<float> after = stackalloc float[Bins];
+        Sweep(Bins - 1, -1, after);
+        int cut = 1;
+        float least = float.PositiveInfinity;
+        for (int c = 1; c < Bins; c++)
+        {
+            float cost = before[c - 1] + after[c];
+            if (cost < least) (cut, least) = (c, cost);
+        }
+
+        void Sweep(int from, int step, Span<float> costs)
         {
             int inside = 0;
             Vector3 a = Vector3.positiveInfinity, b = Vector3.negativeInfinity;
-            for (int bin = from; bin < to; bin++)
+            for (int bin = from; bin >= 0 && bin < Bins; bin += step)
+            {
                 if (counts[bin] > 0) (inside, a, b) = (inside + counts[bin], Vector3.Min(a, lows[bin]), Vector3.Max(b, highs[bin]));
-            return inside == 0 ? float.PositiveInfinity : inside * Area(b - a);
+                costs[bin] = inside == 0 ? float.PositiveInfinity : inside * Area(b - a);
+            }
         }
-        int cut = Enumerable.Range(1, Bins - 1).OrderBy(c => Cost(0, c) + Cost(c, Bins)).First();
 
         int middle = first;
         for (int i = first; i < first + count; i++)
             if (Bin(order[i]) < cut) (order[i], order[middle], middle) = (order[middle], order[i], middle + 1);
-        int child = used;
-        used += 2;
+        int child = Interlocked.Add(ref used, 2) - 2;
         (nodes[at].First, nodes[at].Count) = (child, 0);
+        if (count > Alone)
+        {
+            Together(child, first, middle, first + count, depth + 1, order, low, high);
+            return;
+        }
         Split(child, first, middle - first, depth + 1, order, low, high);
         Split(child + 1, middle, first + count - middle, depth + 1, order, low, high);
     }
+
+    void Together(int child, int first, int middle, int end, int depth, int[] order, Vector3[] low, Vector3[] high) => Parallel.Invoke(
+        () => Split(child, first, middle - first, depth, order, low, high),
+        () => Split(child + 1, middle, end - middle, depth, order, low, high));
 
     // The nearest triangle on the way, seen from the front or the back.
     public bool Shoot(Vector3 from, Vector3 direction, float far, out Hit hit) => Shoot(from, direction, far, false, out hit);

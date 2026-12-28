@@ -131,7 +131,7 @@ public class Skills : Post<SkillsState, SkillAsk>
             if (IsBusy) Tell("Not now. He would not turn around for it", 2f);
             else Ask(new SkillAsk { What = SkillWhat.Honk });
         }
-        else if (!Hunter.Now.IsHidden(body)) Ask(new SkillAsk { What = SkillWhat.Flash, IsHim = Hunter.Now.State.Mood != HunterMood.Away && IsInPicture(Hunter.Now.State.At, HeadHigh), Freed = Freed() });
+        else if (!Hunter.Now.IsHidden(body)) Ask(new SkillAsk { What = SkillWhat.Flash, IsHim = Hunter.Now.IsAbout && IsInPicture(Hunter.Now.Where, HeadHigh), Freed = Freed() });
     }
 
     static int Freed()
@@ -145,7 +145,7 @@ public class Skills : Post<SkillsState, SkillAsk>
     static bool IsInPicture(RoomSpot at, float high)
     {
         if (!House.Now.IsPlaced(at.Room)) return false;
-        Vector3 head = House.Now.World(at) + Vector3.up * high, eye = Crew.Now.Mine.Eye.position, seen = Crew.Now.View.WorldToViewportPoint(head);
+        Vector3 head = House.Now.World(at) + Vector3.up * high, eye = Crew.Now.Mine.Eye.position, seen = Crew.Now.View.WorldToViewportPoint(StrangeHall.Seen(head));
         float far = Vector3.Distance(eye, head);
         if (far > SkillRules.FlashReach || seen.z <= 0f || seen.x is < 0f or > 1f || seen.y is < -0.3f or > 1.3f) return false;
         return !Bags.Hits(eye, (head - eye) / far, far - 0.6f, out _);

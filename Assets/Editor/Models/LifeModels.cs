@@ -160,7 +160,7 @@ public static class LifeModels
             for (int i = 0; i < Around; i++)
             {
                 float turn = Mathf.PI * i / (Around - 1f), size = i == 0 || i == Around - 1 ? 1f : R(0.86f, 1.12f);
-                edge[i] = right * (-Mathf.Cos(turn) * wide * size + lean * Mathf.Sin(turn)) + Vector3.up * (Mathf.Pow(Mathf.Sin(turn), 0.75f) * high * size);
+                edge[i] = right * (-Mathf.Cos(turn) * wide * size + lean * Mathf.Sin(turn)) + Vector3.up * (Mathf.Pow(Mathf.Max(0f, Mathf.Sin(turn)), 0.75f) * high * size);
             }
             Vector3 At(Vector3 place, float into) => hole.Mouth + place + hole.In * into;
             int middle = s.Add(At(Vector3.up * high * 0.35f, 0.001f), -hole.In, Black), first = s.Count;

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum RitualWish { Lay, PickUp, Pour, Throw, Stir, Rest, Take }
+public enum RitualWish { Lay, PickUp, Pour, Throw, Stir, Rest, Take, Fetch }
 
 [Serializable]
 public class RitualState
@@ -11,9 +11,21 @@ public class RitualState
     // How long ago it began.
     public float Since;
     public bool Plays;
-    // Of the kettle: how many of the three things are in it, how far it is stirred from 0 to 1, and a bit for everybody who stirs.
-    public int Thrown, Stirring;
+    // Of the kettle: the Soul wick burns below it. What it wants, see KettleRules, and how much of that is done.
+    public bool IsLit;
+    public int[] Recipe = new int[0];
+    public int Step;
+    // A bit for everybody who stirs, and how far that is from 0 to 1.
+    public int Stirring;
     public float Stirred;
+    // Only goes up: how often something went in. The last one, who threw it, whether it was right, and how long the kettle is still busy with it.
+    public int Throws;
+    public Good Last;
+    public int LastBy;
+    public bool WasRight;
+    public float Settles;
+    // It went wrong since it was lit.
+    public bool IsSooty;
     public bool HasBrew;
 }
 
@@ -21,17 +33,17 @@ public class RitualState
 public struct RitualAsk
 {
     public RitualWish What;
+    // To fetch: the Good.
+    public int Which;
+    // To throw: the Throws he saw, so that two at the same moment do not spoil it for each other.
+    public int Throws;
 }
 
-// How a dead friend comes back in the witch room: his body on the circle, three things in the kettle, stir, and throw what comes of it over him. From then on it goes by itself, and RitualScene shows it.
+// How a dead friend comes back in the witch room: his body on the circle, a Soul wick below the kettle, in it what the witch book says, and throw what comes of it over him. From then on it goes by itself, and RitualScene shows it.
 public class Ritual : Post<RitualState, RitualAsk>, IKept
 {
-    public const int Things = 3;
     // How far somebody may be from what he does, and what still counts as on the circle.
-    const float Reach = 3.2f, Inside = 0.7f;
-    // Seconds of stirring, by how many do it.
-    static readonly float[] Takes = { 0f, 15f, 8f, 6f, 5f };
-    static readonly string[] Names = { "wick of hair", "vial", "root" };
+    const float Reach = TouchRules.Far + 1.6f, Inside = 0.7f;
     // The whole hall hears it. In the middle and not at the door to here: there he can be deaf for a while.
     const float Heard = 200f;
     static readonly RoomSpot InHall = new RoomSpot(NightRing.Hall, new Vector3(0f, 0f, 8f), 0f);
@@ -97,7 +109,7 @@ public class Ritual : Post<RitualState, RitualAsk>, IKept
     // ---- For the next evening ----
 
     public string KeptName => "ritual";
-    public string Keep() => JsonUtility.ToJson(new RitualState { Thrown = State.Thrown, Stirred = State.Stirred, HasBrew = State.HasBrew || State.Plays });
+    public string Keep() => JsonUtility.ToJson(new RitualState { IsLit = State.IsLit, Recipe = State.Recipe, Step = State.Step, Stirred = State.Stirred, IsSooty = State.IsSooty, HasBrew = State.HasBrew || State.Plays });
 
     public void GiveBack(string words)
     {
@@ -141,9 +153,8 @@ public class Ritual : Post<RitualState, RitualAsk>, IKept
         if (Bags.Now.Has(Me, Good.Brew)) return "Or take the brew in your hand";
         if (State.HasBrew) return "The brew is ready in the kettle";
         if (Find(Good.Brew) is BagThing brew) return brew.IsCarried ? $"{NetPlayer.NameOf(brew.Body)} has the brew" : "The brew was put down somewhere";
-        if (State.Thrown == Things) return "The kettle has to be stirred";
-        if (State.Thrown > 0) return $"The {Names[State.Thrown]} still has to go in the kettle";
-        return Find(Good.SoulWick) != null ? "The Soul wick has to go in the kettle" : "The kettle wants a Soul wick from Gerald";
+        if (State.IsLit) return "The brew is not done. The witch book says what it wants";
+        return Find(Good.SoulWick) != null ? "The Soul wick has to go below the kettle" : "The kettle wants a Soul wick from Gerald";
     }
 
     static BagThing Find(Good good)
@@ -156,18 +167,23 @@ public class Ritual : Post<RitualState, RitualAsk>, IKept
     {
         get
         {
-            if (State.HasBrew) return Bags.Now.HasRoom(Me, Good.Brew) ? "Take the brew" : Prompts.No("The brew is ready, but your pockets are full");
-            if (State.Thrown == Things) return (State.Stirring & ~(1 << Me)) != 0 ? "Stir along" : "Stir. It goes faster together";
-            if (State.Thrown > 0 || Bags.Now.Held(Me) == Good.SoulWick) return "Throw in the " + Names[State.Thrown];
+            if (State.Settles > 0f) return Prompts.No("It is still swallowing");
+            if (State.HasBrew) return Bags.Now.HasRoom(Me, Good.Brew) ? "Take the brew" : Prompts.No("The brew is ready. " + Bags.Now.WhyFull(Good.Brew));
+            if (IsForStirring) return (State.Stirring & ~(1 << Me)) != 0 ? "Stir along" : "Stir. It goes faster together";
+            Good held = Bags.Now.Held(Me);
+            if (State.IsLit) return Goods.IsIngredient(held) ? "Throw in the " + Goods.Of(held).Name.ToLowerInvariant() : Prompts.No("It waits. The witch book says what it wants");
+            if (held == Good.SoulWick) return "Light it with the Soul wick";
             return Prompts.No(Bags.Now.Has(Me, Good.SoulWick) ? "Take the Soul wick in your hand" : "It wants a Soul wick. Gerald sells it");
         }
     }
 
     // The button has to stay down for it.
-    public bool MayStir => !State.HasBrew && State.Thrown == Things;
+    public bool MayStir => !State.HasBrew && IsForStirring && State.Settles <= 0f;
+    bool IsForStirring => State.IsLit && State.Recipe[State.Step] == KettleRules.Stir;
 
     public void UseCircle() => Ask(new RitualAsk { What = Laid() == null ? RitualWish.Lay : Bags.Now.Held(Me) == Good.Brew ? RitualWish.Pour : RitualWish.PickUp });
-    public void UseKettle() => Ask(new RitualAsk { What = State.HasBrew ? RitualWish.Take : MayStir ? RitualWish.Stir : RitualWish.Throw });
+    public void UseKettle() => Ask(new RitualAsk { What = State.HasBrew ? RitualWish.Take : MayStir ? RitualWish.Stir : RitualWish.Throw, Throws = State.Throws });
+    public void Fetch(Good what) => Ask(new RitualAsk { What = RitualWish.Fetch, Which = (int)what });
     public void Rest() => Ask(new RitualAsk { What = RitualWish.Rest });
 
     // ---- Where it is decided ----
@@ -178,24 +194,24 @@ public class Ritual : Post<RitualState, RitualAsk>, IKept
         else
         {
             bool isOfCircle = ask.What <= RitualWish.Pour;
-            if (isOfCircle && State.Plays || !CanWork(body, isOfCircle ? Middle : Pot) || !Does(ask.What, body)) return;
+            if (isOfCircle && State.Plays || !CanWork(body, isOfCircle ? Middle : ask.What == RitualWish.Fetch ? SpotOf(Kettle.Now.ShelfOf((Good)ask.Which).position, 0f) : Pot) || !Does(ask, body)) return;
         }
         Changed();
     }
 
     static bool CanWork(int body, RoomSpot where)
     {
-        if (!Crew.Now.IsPlaying(body) || !Night.Now.IsLoose(body) || Hunter.Now.IsHidden(body) || Hunter.Now.Drags(body)) return false;
+        if (!Crew.Now.IsPlaying(body) || !Night.Now.IsLoose(body) || Hunter.Now.IsHidden(body) || Hunter.Now.Drags(body) || Trips.Now.IsTripping(body)) return false;
         RoomSpot at = Crew.Now.At(body);
         return at.Room == where.Room && Vector3.Distance(at.At, where.At) < Reach;
     }
 
     // False when somebody else was first.
-    bool Does(RitualWish what, int body)
+    bool Does(RitualAsk ask, int body)
     {
         Good held = Bags.Now.Held(body);
         BagThing there = Laid();
-        switch (what)
+        switch (ask.What)
         {
             case RitualWish.Lay:
                 if (there != null || !Goods.IsBody(held) || !MayReturn(Goods.Whose(held))) return false;
@@ -210,22 +226,50 @@ public class Ritual : Post<RitualState, RitualAsk>, IKept
                 Hunter.Now.Noise(InHall, Heard);
                 return true;
             case RitualWish.Throw:
-                if (State.HasBrew || State.Thrown == Things || State.Thrown == 0 && held != Good.SoulWick) return false;
-                // The other two stay at the kettle from now on, for whoever is near.
-                if (State.Thrown == 0) Bags.Now.Spend(body);
-                State.Thrown++;
+                // Somebody else was a moment earlier: he keeps it in his hand.
+                if (State.HasBrew || State.Settles > 0f || ask.Throws != State.Throws || IsForStirring || !(State.IsLit ? Goods.IsIngredient(held) : held == Good.SoulWick)) return false;
+                Bags.Now.Spend(body);
+                Swallow(held, body);
                 return true;
             case RitualWish.Stir:
                 if (!MayStir) return false;
                 State.Stirring |= 1 << body;
                 return true;
             case RitualWish.Take:
-                if (!State.HasBrew || !Bags.Now.Give(body, Good.Brew)) return false;
+                if (!State.HasBrew || State.Settles > 0f || !Bags.Now.Give(body, Good.Brew)) return false;
                 State.HasBrew = false;
                 return true;
+            case RitualWish.Fetch:
+                return Bags.Now.Hand(body, (Good)ask.Which);
             default:
-                throw new ArgumentException($"{what} is not something to do here.");
+                throw new ArgumentException($"{ask.What} is not something to do here.");
         }
+    }
+
+    void Swallow(Good what, int body)
+    {
+        State.Throws++;
+        (State.Last, State.LastBy, State.Settles) = (what, body, KettleRules.Swallows);
+        if (!State.IsLit)
+        {
+            (State.IsLit, State.Recipe, State.Step, State.Stirred, State.WasRight, State.IsSooty) = (true, KettleRules.Draw(new System.Random()), 0, 0f, true, false);
+            return;
+        }
+        State.WasRight = State.Recipe[State.Step] == (int)what;
+        if (State.WasRight)
+        {
+            Next();
+            return;
+        }
+        // Only the last step is lost, and everybody hears it.
+        (State.Step, State.Stirred, State.IsSooty) = (Mathf.Max(0, State.Step - 1), 0f, true);
+        Hunter.Now.Noise(InHall, Heard);
+    }
+
+    void Next()
+    {
+        (State.Step, State.Stirred, State.Stirring) = (State.Step + 1, 0f, 0);
+        if (State.Step == State.Recipe.Length) (State.HasBrew, State.IsLit, State.Recipe, State.Step) = (true, false, new int[0], 0);
     }
 
     protected override void Update()
@@ -233,7 +277,8 @@ public class Ritual : Post<RitualState, RitualAsk>, IKept
         base.Update();
         // Every computer counts, as with the locks.
         if (State.Plays) State.Since += Time.deltaTime;
-        if (MayStir && State.Stirring != 0) State.Stirred = Mathf.Min(1f, State.Stirred + Time.deltaTime / Takes[Stirrers]);
+        if (MayStir && State.Stirring != 0) State.Stirred = Mathf.Min(1f, State.Stirred + Time.deltaTime / KettleRules.Takes[Stirrers]);
+        State.Settles = Mathf.Max(0f, State.Settles - Time.deltaTime);
         if (Decides) Decide();
         Show();
     }
@@ -248,10 +293,18 @@ public class Ritual : Post<RitualState, RitualAsk>, IKept
         }
         if (State.Stirred >= 1f)
         {
-            (State.HasBrew, State.Thrown, State.Stirred, State.Stirring) = (true, 0, 0f, 0);
+            Next();
             Changed();
         }
+        PutBack();
         if (State.Plays) GoOn();
+    }
+
+    // What is not in a hand or a pocket in this room is on its shelf again: nothing of it lies around, and nothing goes along into the castle.
+    void PutBack()
+    {
+        BagThing lost = Bags.Now.State.Things.Find(t => Goods.IsIngredient(t.What) && (!t.IsCarried || Crew.Now.At(t.Body).Room != NightRing.Ritual));
+        if (lost != null) Bags.Now.Remove(lost);
     }
 
     void GoOn()
@@ -281,7 +334,7 @@ public class Ritual : Post<RitualState, RitualAsk>, IKept
 
     void Show()
     {
-        Kettle.Now.Show(State.Thrown, State.Stirred, Stirrers, State.HasBrew);
+        Kettle.Now.Show(State, Stirrers);
         if (State.Plays)
         {
             RitualScene.Now.Show(State.Body, Circle, State.Since);

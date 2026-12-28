@@ -12,10 +12,17 @@ public class NightState
 {
     public NightPhase Phase;
     public int Number = 1, Money, KeyPlace;
-    public float Left = Night.Length;
+    // Seconds that this night lasts, and that are left of it.
+    public float Long = NightRules.LongOf(1), Left = NightRules.LongOf(1);
     public bool HasKey;
-    // A bit for every room, by number.
-    public int Opened;
+    // By number of the room. Always a new one when a lock opens, never changed.
+    public bool[] Opened = new bool[NightRing.Most];
+    // Somebody walked into the throne room in this game.
+    public bool HasEnteredThrone;
+    // The Glutton had them inside. He sleeps, and his room does not come back.
+    public bool HasGluttonHad;
+    // What may hang by any door: the throne room only when somebody has been in there, however long its lock is off.
+    public bool[] Known => HasEnteredThrone ? Opened : NightRing.Without(Opened, NightRing.Throne);
     // How the rooms hang together tonight, see NightRing.
     public int[] Order = new int[0];
     // A bit for every body that hangs on a hook or a cross; and by number of the body on which one, see NightTied.Hooks.
@@ -43,11 +50,21 @@ public class NightState
     public float Turning;
     // Somebody saw all of it in this game: from now on the short one.
     public bool HasTurned;
-    // On which days Gerald is away follows from this, see AwayRules.
-    public uint GeraldSeed;
+    // Drawn once, at the start of the game: the rooms of all nights and the days that Gerald is away follow from it.
+    public uint GameSeed;
+    // Which rooms hung together in the last nights, see NightWeb.Remember.
+    public int[] Met = new int[0];
+    // By number of the room: since which night it is in the castle or away, see NightCast. The first after tonight, the other before it.
+    public int[] Since = new int[0], Before = new int[0];
+    // Something lay there that may not go away, when this night was dealt.
+    public bool[] Stays = new bool[0];
+    // The room that Rich and Guest are about.
+    public int EventRoom;
     public bool IsGeraldAway;
     // Time is up, and he still has to change: he has somebody just then.
     public bool IsDue;
+    // Out of a task: until it is over he is an hour behind.
+    public bool IsCalm;
 }
 
 public enum NightWhat { Look, TakeKey, Skip, Untie, Ring }
@@ -65,12 +82,14 @@ public class Night : Post<NightState, NightAsk>
     const string LastKeyPlace = "Last key place";
 
     // In seconds.
-    public const float Length = 300f, LateFor = 60f;
-    const float TellAgain = 5f;
+    public const float LateFor = 60f;
+    const float TellAgain = 5f, Calmer = 0.2f;
     public static Night Now { get; private set; }
+    // Of this night, or of the next one while the door is shut.
+    public static float Length => Now.State.Long;
 
-    // By number, from the scene builder: the bedroom, its door to the hall, and a bit for every room that has no lock.
-    public int Bedroom, DoorOut, Free;
+    // By number, from the scene builder: the bedroom and its door to the hall.
+    public int Bedroom, DoorOut;
     public House Castle;
 
     protected override string Line => "night";
@@ -89,29 +108,36 @@ public class Night : Post<NightState, NightAsk>
     readonly int[] crosses = new int[Crew.Most];
 
     // From 0 at the start of a night to 1 when time is up. How strong he is and how he looks follows from this and nothing else.
-    public float Danger => 1f - State.Left / Length;
+    public float Danger => State.Left == 0f ? 1f : Mathf.Max(0f, 1f - State.Left / Length - (State.IsCalm ? Calmer : 0f));
     // The door of the bedroom stays locked until somebody has the key.
     public bool IsShutIn => State.Phase == NightPhase.Locked && !State.HasKey;
+    // Only where it is decided.
+    public bool IsLastDay => rules.IsLast;
     public bool IsTurning => State.Turning > 0f;
     // How he looks, for Become. Until time is up never more than half a demon, so that the film changes him; what he can do follows Danger.
-    public float Looks => State.Phase == NightPhase.Demon && !State.IsDue ? 1f : HourRules.Looks(State.Left);
-    public bool IsOpened(int room) => NightRules.Has(State.Opened, room);
+    public float Looks => LastDay.Now.IsUnderway || State.Phase == NightPhase.Demon && !State.IsDue ? 1f : HourRules.Looks(State.Left);
+    public bool IsOpened(int room) => NightRing.IsOpened(State.Opened, room);
+    // The room came into the castle tonight, or for the next night while the door is shut.
+    public bool IsNew(int room) => NightCast.IsNew(State.Since, State.Phase == NightPhase.Home ? State.Number + 1 : State.Number, room);
     public bool IsTied(int body) => NightRules.Has(State.Tied, body);
     public bool IsDead(int body) => NightRules.Has(State.Dead, body);
     // He can walk and do something. Whoever is dragged can not, see Hunter.Drags.
     public bool IsLoose(int body) => !IsTied(body) && !IsDead(body);
+    public bool HasLooseFriend(int body) => Crew.Now.Playing.Any(other => other != body && IsLoose(other));
     // At work: an event is known before the night begins and does nothing after it.
     public bool IsNow(NightEvent one) => State.Event == one && State.Phase is NightPhase.Out or NightPhase.Demon;
 
     void Awake()
     {
         Now = this;
-        rules = new NightRules(State, new System.Random(), Castle.Deal);
+        rules = new NightRules(State, new System.Random(), Castle.Deal) { Road = Castle.DealRoad, Stays = Stays };
         if (!Session.Decides) return;
+        // Before the castle of tonight is dealt.
+        State.HasGluttonHad = NightSave.IsGoingOn && NightSave.Kept.HasGluttonHad;
         if (NightSave.IsGoingOn) NightSave.Kept.GiveTo(rules);
         else
         {
-            rules.Begin(Free, PlayerPrefs.GetInt(LastKeyPlace, -1));
+            rules.Begin(NightRooms.Free, PlayerPrefs.GetInt(LastKeyPlace, -1));
             PlayerPrefs.SetInt(LastKeyPlace, State.KeyPlace);
         }
         State.HasTurned = NightSave.IsGoingOn && NightSave.Kept.HasTurned;
@@ -154,8 +180,8 @@ public class Night : Post<NightState, NightAsk>
         // Everybody has the same clock; what the host says puts it right.
         // Only the host says when the film is over.
         else if (IsTurning) State.Turning = Mathf.Max(0.01f, State.Turning - Time.deltaTime);
-        else if (State.Phase == NightPhase.Out) State.Left = Mathf.Max(0f, State.Left - Time.deltaTime * EventRules.Pace(State.Event));
-        else if (State.Phase == NightPhase.Demon && !State.IsDue && !IsEndless && !LastBlow.Now.IsBusy) State.Late = Mathf.Max(0f, State.Late - Time.deltaTime);
+        else if (State.Phase == NightPhase.Out && !LastDay.Now.IsOn && !Woods.StopsNight) State.Left = Mathf.Max(0f, State.Left - Time.deltaTime * EventRules.Pace(State.Event));
+        else if (State.Phase == NightPhase.Demon && !State.IsDue && !IsEndless && !LastBlow.Now.IsBusy && !Woods.StopsNight) State.Late = Mathf.Max(0f, State.Late - Time.deltaTime);
         base.Update();
         if (shown == State.Phase) return;
         shown = State.Phase;
@@ -176,26 +202,29 @@ public class Night : Post<NightState, NightAsk>
             if (!IsTurning) EndTurning();
             return;
         }
-        if (GreatDoor.IsEnd) return;
+        if (GreatDoor.IsEnd || Woods.StopsNight) return;
         IReadOnlyList<int> playing = Crew.Now.Playing;
         int all = 0, inside = 0;
         foreach (int body in playing)
         {
             all |= 1 << body;
-            if (Crew.Now.At(body).Room == Bedroom && IsLoose(body) && !Minions.Now.Has(body)) inside |= 1 << body;
+            if (!IsLoose(body) || Minions.Now.Has(body)) continue;
+            int room = Crew.Now.At(body).Room;
+            if (room == Bedroom) inside |= 1 << body;
+            if (room == NightRing.Throne) State.HasEnteredThrone = true;
         }
         NightPhase before = State.Phase;
-        bool isDoorOpen = House.Now.IsDoorOpen(Bedroom, DoorOut);
-        (NightEvent tonight, uint seed) = (State.Event, State.Seed);
+        bool isDoorOpen = House.Now.IsDoorOpen(Bedroom, DoorOut) && !Visitors.HoldsDoor;
+        (NightEvent tonight, uint seed, int eventRoom) = (State.Event, State.Seed, State.EventRoom);
         // While somebody still has to change or is killed, nothing ends.
-        (rules.IsWaiting, rules.HasNoEnd) = (LastBlow.Now.IsBusy || State.IsDue, IsEndless);
+        (rules.IsWaiting, rules.HasNoEnd) = (LastBlow.Now.IsBusy || State.IsDue || LastDay.Now.IsWayBack, IsEndless);
         bool wasAway = State.IsGeraldAway, isNew = rules.Advance(Time.deltaTime, all, inside, isDoorOpen);
         if (wasAway != State.IsGeraldAway) Changed();
         Turn(isNew);
         if (State.Phase == NightPhase.Demon && State.Late == 0f && !IsEndless && !LastBlow.Now.IsBusy)
-            foreach (int body in playing) if (!IsDead(body) && !NightRules.Has(inside, body)) LastBlow.Now.Strike(body, Crew.Now.At(body));
+            foreach (int body in playing) if (!IsDead(body) && !NightRules.Has(inside, body) && !Woods.Holds(body)) LastBlow.Now.Strike(body, Crew.Now.At(body));
         if (isNew && State.Phase == NightPhase.Home && State.Dead == 0) Bags.Now.Bury();
-        if (isNew && State.Phase == NightPhase.Home && tonight == NightEvent.Guest && Bags.Now.GiveToGuest(seed)) rules.Earn(EventRules.Reward);
+        if (isNew && State.Phase == NightPhase.Home && tonight == NightEvent.Guest && Bags.Now.GiveToGuest(seed, eventRoom)) rules.Earn(EventRules.Reward);
         if (isNew || (untilTell -= Time.deltaTime) <= 0f)
         {
             untilTell = TellAgain;
@@ -203,7 +232,24 @@ public class Night : Post<NightState, NightAsk>
         }
         bool hasEntered = (inside & ~this.inside) != 0;
         this.inside = inside;
-        if (State.Phase == NightPhase.Home && isNew || rules.IsRunning && before != NightPhase.Home && hasEntered) NightSave.Keep(State);
+        if (State.Phase == NightPhase.Home && isNew || rules.IsRunning && before != NightPhase.Home && hasEntered) Keep();
+    }
+
+    // For the next evening.
+    public void Keep()
+    {
+        if (!Woods.IsBetween) NightSave.Keep(State, Stays());
+    }
+
+    // Rooms that may not go away before the next night. Nobody has laid anything before the first one.
+    static bool[] Stays()
+    {
+        var stays = new bool[NightRing.Most];
+        if (Bags.Now == null) return stays;
+        foreach (int room in Bags.Now.HeldRooms) stays[room] = true;
+        foreach (int room in Chores.Now.PartRooms.Concat(Chores.Now.ProofRooms)) stays[room] = true;
+        if (LonelyHeart.Now.Room >= 0) stays[LonelyHeart.Now.Room] = true;
+        return stays;
     }
 
     // They are on their way out: it does not become one o'clock.
@@ -221,8 +267,8 @@ public class Night : Post<NightState, NightAsk>
         }
         if (!State.IsDue || Hunter.Now.State.Mood == HunterMood.Drags || Minions.Now.IsBusy || LastBlow.Now.IsBusy || Ritual.Now.State.Plays) return;
         State.IsDue = false;
-        // The film once in a game. After that he is there at once, and HourScream lets everybody hear it.
-        State.Turning = State.HasTurned ? 0f : DemonTurn.Ends;
+        // The film once in a game, with everybody in the castle. After that he is there at once, and HourScream lets everybody hear it.
+        State.Turning = State.HasTurned || Woods.IsOn ? 0f : DemonTurn.Ends;
         Changed();
     }
 
@@ -240,7 +286,7 @@ public class Night : Post<NightState, NightAsk>
             case NightWhat.Look: rules.Look(ask.Which); break;
             case NightWhat.TakeKey: rules.TakeKey(); break;
             case NightWhat.Skip: rules.Skip(); break;
-            case NightWhat.Untie: if (IsLoose(body)) rules.Untie(ask.Which); break;
+            case NightWhat.Untie: if (IsLoose(body) && !Trips.Now.IsTripping(body)) rules.Untie(ask.Which); break;
             case NightWhat.Ring:
                 State.Rings++;
                 Rang?.Invoke();
@@ -270,16 +316,30 @@ public class Night : Post<NightState, NightAsk>
         Changed();
     }
 
-    // On every computer: this many seconds less.
-    public void Rush(float seconds)
+    // A stake that comes back was theirs already: only the profit counts for the end.
+    public void Win(int stake, int profit)
     {
-        if (State.Phase == NightPhase.Out) State.Left = Mathf.Max(0f, State.Left - seconds);
+        rules.Earn(stake);
+        Earn(profit);
     }
 
     public bool Pay(int coins)
     {
         Changed();
         return rules.Pay(coins);
+    }
+
+    public void Calm()
+    {
+        State.IsCalm = true;
+        Changed();
+    }
+
+    // At least so many seconds until midnight.
+    public void GiveTime(float seconds)
+    {
+        State.Left = Mathf.Max(State.Left, seconds);
+        Changed();
     }
 
     public void Unlock(int room)
@@ -299,13 +359,25 @@ public class Night : Post<NightState, NightAsk>
         return HunterRules.Lifts;
     }
 
+    // The stone bride is done with him: it costs a life and a minion takes him to a hook. She never takes the last one.
+    public void HandOver(int body)
+    {
+        if (State.Lives[body] > 1) rules.Survives(body);
+        Bags.Now.DropAll(body);
+        PickHook(body);
+        Minions.Now.Take(body, Crew.Now.At(body), 0f);
+        Changed();
+    }
+
+    // Somebody else than this one hangs there or is brought to it.
+    public bool IsHookTaken(int hook, int body) => Enumerable.Range(0, Crew.Most).Any(i => i != body && State.Hook[i] == hook && (IsTied(i) || Minions.Now.Has(i)));
+
     // In another room, a good way off, that nobody hangs on or is brought to.
     void PickHook(int body)
     {
-        bool IsTaken(int hook) => Enumerable.Range(0, Crew.Most).Any(i => i != body && State.Hook[i] == hook && (IsTied(i) || Minions.Now.Has(i)));
         Hook[] hooks = NightTied.Now.Hooks;
         bool wantsCross = HookRules.WantsCross(crosses[body], UnityEngine.Random.Range(0, int.MaxValue));
-        State.Hook[body] = HookRules.Pick(State.Order, State.Opened, Crew.Now.At(body).Room, hooks.Select(h => h.Room).ToArray(), hooks.Select(h => h.IsCross).ToArray(), wantsCross, IsTaken, UnityEngine.Random.Range(0, int.MaxValue));
+        State.Hook[body] = HookRules.Pick(State.Order, State.Known, Crew.Now.At(body).Room, hooks.Select(h => h.Room).ToArray(), hooks.Select(h => h.IsCross).ToArray(), wantsCross, hook => IsHookTaken(hook, body), UnityEngine.Random.Range(0, int.MaxValue));
         crosses[body] = HookRules.Next(crosses[body], hooks[State.Hook[body]].IsCross);
     }
 
@@ -313,8 +385,16 @@ public class Night : Post<NightState, NightAsk>
     public void Die(int body, RoomSpot at)
     {
         rules.Die(body);
+        Bags.Now.LoseCompass(body);
         Bags.Now.DropAll(body);
         Bags.Now.Lay(Goods.BodyOf(body), at);
+        Changed();
+    }
+
+    public void BeginLastDay()
+    {
+        rules.BeginLast();
+        Bags.Now.Bury();
         Changed();
     }
 
@@ -330,6 +410,14 @@ public class Night : Post<NightState, NightAsk>
     {
         // Only a trial hangs somebody without a ride.
         if (!Minions.Now.Has(body)) PickHook(body);
+        rules.Tie(body);
+        Changed();
+    }
+
+    // The cleaning lady brought him to this one.
+    public void TieAt(int body, int hook)
+    {
+        State.Hook[body] = hook;
         rules.Tie(body);
         Changed();
     }

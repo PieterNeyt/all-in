@@ -156,9 +156,9 @@ public static partial class DollCastle
                         Tile(stone, At(i, k), At(i + 1, k), At(i + 1, k + 1), At(i, k + 1));
                     }
         }
-        Deck(Hall.GalleryRail[0], V(13f, 0f, 19f), Hall.GalleryRail[1], Hall.GalleryRail[2], 13);
-        Deck(V(13f, 0f, 19f), V(8f, 0f, 27f), Hall.GalleryRail[2], Hall.GalleryRail[3], 6);
-        Deck(V(0f, 0f, 27f), V(8f, 0f, 27f), V(0f, 0f, 22f), Hall.GalleryRail[3], 6);
+        Deck(V(13f, 0f, 0f), V(13f, 0f, 19f), Hall.GalleryRail[0], Hall.GalleryRail[1], 14);
+        Deck(V(13f, 0f, 19f), V(8f, 0f, 27f), Hall.GalleryRail[1], Hall.GalleryRail[2], 6);
+        Deck(V(0f, 0f, 27f), V(8f, 0f, 27f), V(0f, 0f, 22f), Hall.GalleryRail[2], 6);
         Carpet(V(0f, 0.04f, 1f), V(0f, 0.04f, start - 0.03f), Vector3.up);
         Carpet(V(0f, 5.46f, 22f), V(0f, 5.46f, 26.7f), Vector3.up);
         for (int i = 0; i < 24; i++)

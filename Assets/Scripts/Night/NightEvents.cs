@@ -11,17 +11,28 @@ public class NightEvents : MonoBehaviour
     int money;
     bool wasGuest;
 
-    static string Room => House.Now.Rooms[EventRules.RoomOf(Now.Seed, Night.Now.Free)].Name.ToLowerInvariant();
-    static string Lost => Goods.Of(Bags.Now.Wanted(Now.Seed)).Name.ToLowerInvariant();
+    static string Room => House.Now.Rooms[Now.EventRoom].Name.ToLowerInvariant();
+    static string Lost => Goods.Of(Bags.Now.Wanted(Now.Seed, Now.EventRoom)).Name.ToLowerInvariant();
+
+    // What is different tonight in a few words, empty when nothing is. Also on the boards.
+    public static string Name => Now.Event switch
+    {
+        NightEvent.Dark => "all lamps are out",
+        NightEvent.Fast => "the clock runs fast",
+        NightEvent.Rich => "one room is full of loot",
+        NightEvent.Thunder => "a storm",
+        NightEvent.Guest => "a guest lost something",
+        _ => "",
+    };
 
     // In one line, under the number of the night.
     public static string InShort => Now.Event switch
     {
-        NightEvent.Dark => "All lamps are out tonight. He sees less too.",
-        NightEvent.Fast => $"The clock runs fast: {Night.Length / 60f / EventRules.FastPace:0} minutes until midnight. There is more to find.",
-        NightEvent.Rich => $"There is twice as much in the {Room}. He goes there first.",
-        NightEvent.Thunder => "A storm. While it thunders he hears nothing.",
-        NightEvent.Guest => $"A guest wants the {Lost} back, from the {Room}: {EventRules.Reward} coins.",
+        NightEvent.Dark => "Bring your own light. He sees less too.",
+        NightEvent.Fast => $"{Night.Length / 60f / EventRules.FastPace:0} minutes until midnight. There is more to find.",
+        NightEvent.Rich => $"It is the {Room}. He goes there first.",
+        NightEvent.Thunder => "While it thunders he hears nothing.",
+        NightEvent.Guest => $"Bring the {Lost} from the {Room} to your bedroom: {EventRules.Reward} coins.",
         _ => $"{Night.Length / 60f:0} minutes until midnight. He screams at every hour.",
     };
 

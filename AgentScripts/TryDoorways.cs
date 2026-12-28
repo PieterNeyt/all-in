@@ -14,7 +14,7 @@ using UnityEngine;
 // step: two centimetres before the threshold. cross: the same two centimetres over it. Opens has to look like still, and cross like step.
 public static class TryDoorways
 {
-    const string Log = "Temp/Shots/doorways.txt", Kept = "Night kept";
+    const string Log = "Temp/Shots/doorways.txt", Kept = "Night kept by name";
     // Metres a second, metres before and behind a door, and frames until the picture is at rest.
     const float Pace = 3f, Far = 2.2f, Beyond = 1.8f, Near = 0.03f, Little = 0.01f;
     const int Rest = 20, Skips = 4;
@@ -99,8 +99,10 @@ public static class TryDoorways
         Door door = House.Now.DoorOf(room, port), other = House.Now.DoorOf(behind, own);
         string name = $"{Name(room, port)} > {NightHands.Name(behind)}";
 
-        await Shut(room, port, door, other);
+        // First out of the doorway: it does not shut on anybody.
         await Before(room, port);
+        await Shut(room, port, door, other);
+        await Wait(1f);
         House.Now.Open(room, port, true);
         Cost opening = await Record(() => door.Swung < 0.99f);
         (Vector3 sill, Vector3 way, float turn) = Sill(room, port);
@@ -120,8 +122,9 @@ public static class TryDoorways
             return turned < 180f;
         });
 
-        await Shut(room, port, door, other);
         await Before(room, port);
+        await Shut(room, port, door, other);
+        await Wait(1f);
         Time.timeScale = 0f;
         await Settle();
         Color32[] first = await Picture(), second = await Picture();

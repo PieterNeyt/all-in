@@ -257,14 +257,14 @@ public static partial class Bedroom
         return s;
     }
 
-    // The room wanders through the castle, so it brings its own piece of night, right outside the windows.
+    // The room wanders through the castle, so it brings its own piece of night. So far outside the windows that whoever stands behind the bars does not go through it.
     static Sculpt BayNight()
     {
-        const float far = 2.1f;
+        const float far = 3.6f, wide = far / 2.1f, eyes = 1.6f;
         var s = new Sculpt();
-        HallFurniture.Soft(s, Night, 2, 25, (r, c) => BayAt(Mathf.Lerp(40f, 230f, c), far, Mathf.Lerp(5.4f, -0.2f, r)), (r, c) => 1f);
+        HallFurniture.Soft(s, Night, 2, 25, (r, c) => BayAt(Mathf.Lerp(40f, 230f, c), far, Mathf.Lerp(9f, -1.6f, r)), (r, c) => 1f);
         Face moon = BayFace(136.5f, far - 0.03f);
-        s.Lathe(Paint.Of("#dfe8ff", 0f, 0f, 1.7f), moon.At(0f, 2.62f), moon.Out, 32, H(0.13f, 0f), H(0f, 0.01f));
+        s.Lathe(Paint.Of("#dfe8ff", 0f, 0f, 1.7f), moon.At(0f, eyes + (2.62f - eyes) * wide), moon.Out, 32, H(0.13f * wide, 0f), H(0f, 0.01f));
         void Branch(Face f, Vector2 from, Vector2 way, float thick, int more)
         {
             Vector2 to = from + way;
@@ -276,8 +276,8 @@ public static partial class Bedroom
                 Branch(f, to, H(way.x * Mathf.Cos(a) - way.y * Mathf.Sin(a), way.x * Mathf.Sin(a) + way.y * Mathf.Cos(a)) * 0.74f, thick * 0.6f, more - 1);
             }
         }
-        Branch(BayFace(140f, far - 0.1f), H(0.2f, 0.7f), H(-0.05f, 0.62f), 0.035f, 2);
-        Branch(BayFace(84f, far - 0.1f), H(-0.2f, 0.8f), H(0.08f, 0.66f), 0.035f, 2);
+        Branch(BayFace(140f, far - 0.1f), H(0.2f * wide, eyes + (0.7f - eyes) * wide), H(-0.05f, 0.62f) * wide, 0.035f * wide, 2);
+        Branch(BayFace(84f, far - 0.1f), H(-0.2f * wide, eyes + (0.8f - eyes) * wide), H(0.08f, 0.66f) * wide, 0.035f * wide, 2);
         return s;
     }
 

@@ -19,6 +19,8 @@ public class Room : MonoBehaviour
     public Bounds Bounds;
     public Light[] Lamps;
     public Transform Things;
+    // You walk over its ceiling, see UpsideSteps: loot falls up there.
+    public bool IsUpside;
 
     public bool IsShown { get; private set; } = true;
     // Next to a room that is seen, with at most a door in between. Only the castle that stands still knows this.

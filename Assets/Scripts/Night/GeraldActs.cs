@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // What he can be busy with. The first thirteen are chores: he picks them himself when nobody needs him.
-public enum GeraldAct : byte { Wipe, Coins, Polish, Write, Scratch, Warm, Watch, Doze, Elbow, Door, Scales, Rain, Behind, Rest, Greet, Wave, Goods, Sold, Bought, TooDear, Freeze, Duck }
+public enum GeraldAct : byte { Wipe, Coins, Polish, Write, Scratch, Warm, Watch, Doze, Elbow, Door, Scales, Rain, Behind, Rest, Greet, Wave, Goods, Sold, Bought, TooDear, Freeze, Duck, Gift }
 
 // Every act as a pose at a moment: seconds since it began in, what he wants out. Nothing in here remembers anything, so everybody sees the same. In the space of the window.
 public static class GeraldActs
@@ -10,7 +10,7 @@ public static class GeraldActs
     const float Plank = GeraldPlace.Plank, Bars = GeraldPlace.Bars;
 
     static readonly Vector3 Up = Vector3.up, Down = Vector3.down, Ahead = Vector3.forward, Right = Vector3.right, Left = Vector3.left;
-    static readonly float[] Lasts = { 9.5f, 0f, 9f, 11.5f, 5f, 9f, 8f, 13.5f, 11f, 7.5f, 7.5f, 7f, 5f, 0f, 3.1f, 3.2f, 0f, 5.2f, 3.6f, 2.9f, 0f, 0f };
+    static readonly float[] Lasts = { 9.5f, 0f, 9f, 11.5f, 5f, 9f, 8f, 13.5f, 11f, 7.5f, 7.5f, 7f, 5f, 0f, 3.1f, 3.2f, 0f, 5.2f, 3.6f, 2.9f, 0f, 0f, 0f };
     // Where his eyes go when they have nothing to do.
     static readonly Vector3[] Idly = { V(-1.6f, 0.4f, 3f), V(0.9f, 1.2f, 2.8f), V(0.25f, 1.2f, 0.2f), V(-0.2f, 1.25f, -0.12f), V(0.1f, 3.4f, 0.4f), V(2.4f, 1.6f, 1.8f), V(-0.35f, 1.2f, 0.2f), V(0.1f, 1.1f, -0.2f), V(-2.2f, 1.7f, 1.4f) };
 
@@ -47,8 +47,14 @@ public static class GeraldActs
         return hand;
     }
 
+    static GeraldHand OnBarOf(this GeraldHand hand, float side)
+    {
+        hand.Bar = (int)side;
+        return hand;
+    }
+
     // Around the bar in the middle, which somebody has bent.
-    static GeraldHand OnBar(float side, float high, float grip = 0f) => At(10 + Mathf.RoundToInt(high * 50f), V(side * GeraldPlace.BarAt(high), high, Bars), GeraldTouch.Fist, V(-side * 0.1f, 0.42f - 0.5f * (high - 1.5f), 0.9f), V(-side, 0.05f, 0f), 0.12f - grip).Elbow(side, -0.75f, -0.25f);
+    static GeraldHand OnBar(float side, float high, float grip = 0f) => At(10 + Mathf.RoundToInt(high * 50f), V(side * GeraldPlace.BarAt(high), high, Bars), GeraldTouch.Fist, V(-side * 0.1f, 0.42f - 0.5f * (high - 1.5f), 0.9f), V(-side, 0.05f, 0f), 0.12f - grip).Elbow(side, -0.75f, -0.25f).OnBarOf(side);
     static GeraldHand OnPlank(float side, float x, float open = 0.8f) => At(200 + Mathf.RoundToInt(x * 50f), V(x, Plank, -0.205f), GeraldTouch.Palm, V(-side * 0.25f, 0.06f, 0.95f), Down, open).Elbow(side, -0.2f, -0.5f);
 
     // Nothing to do: how he sits this time.
@@ -98,7 +104,7 @@ public static class GeraldActs
         // The bar of his own cage, up and down, never quite the same, and then one spot that does not come off.
         float way = t * 4.1f + 0.7f * Mathf.Sin(t * 0.9f + seed % 7u), hard = While(t, 5.4f, 7.8f);
         float y = Mathf.Lerp(1.46f + 0.085f * Mathf.Sin(way), 1.53f + 0.014f * Mathf.Sin(t * 17f), hard);
-        p.Right = At(30, V(GeraldPlace.BarAt(y) + 0.014f, y, Bars), GeraldTouch.Rag, V(-0.35f, 0.3f, 0.9f), V(-1f, 0.05f, -0.2f), 0f, GeraldThing.Rag).Elbow(1f, -0.4f, -0.4f);
+        p.Right = At(30, V(GeraldPlace.BarAt(y) + 0.014f, y, Bars), GeraldTouch.Rag, V(-0.35f, 0.3f, 0.9f), V(-1f, 0.05f, -0.2f), 0f, GeraldThing.Rag).Elbow(1f, -0.4f, -0.4f).OnBarOf(1f);
         (p.Lean, p.Slump, p.Shift) = (6f + 3f * hard, 0.5f, V(-0.025f, 0f, -0.04f));
         p.Roll = (y - 1.46f) * 22f;
         // Leans back and looks at his work.
@@ -271,9 +277,17 @@ public static class GeraldActs
 
     static void Greet(ref GeraldPose p, float t, GeraldBody he, Vector3 eye)
     {
+        if (he.IsBare)
+        {
+            // There is no hat any more. A hand on his heart, and his head goes down, and his eyes do not.
+            float bows = While(t, 0.8f, 1.9f, 0.55f);
+            if (t < 2.5f) p.Right = At(131, he.OfChest(V(0.07f, -0.06f, 0.17f)), GeraldTouch.Palm, V(-0.9f, 0.35f, 0.1f), V(-0.1f, 0f, -1f), 0.7f).Elbow(1f, -0.6f, 0f);
+            (p.Looks, p.Follows, p.Nod, p.Lean, p.IsStaring) = (eye, 0.8f, 13f * bows, 9f + 3f * bows, true);
+            return;
+        }
         // Two fingers on what is left of the brim.
         float lifts = While(t, 0.95f, 1.75f, 0.28f);
-        if (t < 2.25f) p.Right = At(130, he.OfHead(V(0.085f, 0.262f + 0.045f * lifts, 0.135f)), GeraldTouch.Pinch, he.HeadTurn * V(-0.5f, 0.75f, 0.2f), he.HeadTurn * V(-0.75f, -0.35f, -0.5f), 0.1f).Elbow(1f, -0.35f, 0.1f);
+        if (t < 2.25f) p.Right = At(130, he.OfHead(he.HatRest + V(0.085f, 0.045f * lifts, 0.143f)), GeraldTouch.Pinch, he.HeadTurn * V(-0.5f, 0.75f, 0.2f), he.HeadTurn * V(-0.75f, -0.35f, -0.5f), 0.1f).Elbow(1f, -0.35f, 0.1f);
         (p.Hat, p.Looks, p.Follows) = (0.045f * lifts, eye, 0.95f);
         p.Nod = 9f * While(t, 1.05f, 1.6f, 0.3f);
         (p.Lean, p.Brows, p.Tilt) = (9f, 0.5f * While(t, 0.3f, 2f), -4f * lifts);

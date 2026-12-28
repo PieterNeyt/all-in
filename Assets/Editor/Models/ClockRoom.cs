@@ -114,10 +114,8 @@ public static class ClockRoom
         RoomPlan.Piece Wall(float angle, System.Func<Vector3, float, RoomPlan.Piece> piece) => piece(On(angle, back, 0f), angle + 180f);
         RoomPlan.Piece Open(int number, Size most, Vector3 at, float turn) => new RoomPlan.Piece { Loots = new[] { new RoomPlan.Loot(number, StashKind.Open, most, at, turn) } };
 
-        yield return Wall(2f, (at, turn) => Hideouts.SideTable(1, 2, at, turn));
         yield return Wall(17f, Hideouts.Cupboard);
         yield return Wall(27f, (at, turn) => Hideouts.LowCabinet(3, at, turn));
-        yield return Hideouts.Box(4, On(27f, back - 0.24f, 0.72f), 207f);
         yield return Wall(37f, (at, turn) => Hideouts.Console(5, 6, at, turn));
         yield return Wall(48f, Hideouts.Curtain);
         yield return Wall(59f, (at, turn) => Hideouts.ShowCase(7, at, turn));
@@ -128,20 +126,14 @@ public static class ClockRoom
         yield return Wall(151f, (at, turn) => Hideouts.ShowCase(11, at, turn));
 
         yield return Wall(208.5f, (at, turn) => Hideouts.LowCabinet(12, at, turn));
-        yield return Hideouts.Box(13, On(208.5f, back - 0.24f, 0.72f), 28.5f);
         yield return Wall(218.5f, Hideouts.Cupboard);
         yield return Wall(228f, (at, turn) => Hideouts.Console(14, 15, at, turn));
         yield return Wall(239f, Hideouts.Curtain);
 
         // Loose on the floor, next to where the pendulum comes.
         yield return Hideouts.Column(16, On(36f, 4.4f, 0f), 216f);
-        yield return Hideouts.Column(17, On(214f, 4.1f, 0f), 34f);
         yield return Hideouts.Plinth(18, On(325f, 4.1f, 0f), 145f);
-        yield return Hideouts.Plinth(19, On(140f, 4.1f, 0f), 320f);
-        yield return Hideouts.FallenChair(20, On(306f, 4.7f, 0f), 100f);
         yield return Hideouts.Mat(21, V(0f, 0f, -5.7f), 0f);
-        yield return Hideouts.Mat(22, On(-14f, 5.2f, 0f), 166f);
-        yield return Hideouts.Hatch(23, V(0.9f, 0f, -3.4f), 0f);
         yield return Hideouts.Hatch(24, V(0.9f, 0f, 4.9f), 180f);
         yield return Open(25, Size.Medium, On(4f, 6.4f, Platform + 0.013f), 190f);
         yield return Open(26, Size.Small, On(-15f, 6.4f, Platform + 0.013f), 150f);
@@ -245,7 +237,7 @@ public static class ClockRoom
     }
 
     // Turns around z, the front looks along +z, the axle goes back into the wall.
-    static Sculpt Gear(Wheel wheel)
+    public static Sculpt Gear(Wheel wheel)
     {
         var s = new Sculpt();
         int teeth = wheel.Teeth;

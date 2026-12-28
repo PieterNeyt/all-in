@@ -13,7 +13,7 @@ public static class TripSetup
     public const string RoomName = "Drug room";
     const string ScenePath = "Assets/Scenes/Trip.unity", LookPath = "Assets/Scenes/Trip look.asset";
     // How big the one in the hand is.
-    const float LeastSolid = 0.16f, BiteSize = 0.075f;
+    const float BiteSize = 0.075f;
     // By TripWhat: the class of the act, and the editor method that makes it with everything in it.
     static readonly (string act, string maker)[] Acts =
     {
@@ -30,34 +30,30 @@ public static class TripSetup
         trips.Shrooms = AddShrooms(house.Rooms[NightRing.Drug]);
         trips.gameObject.AddComponent<TripBody>().Bites = Enumerable.Range(0, Crew.Most * TripRules.Kinds).Select(i =>
         {
-            GameObject bite = UnityEngine.Object.Instantiate(trips.Shrooms.First(s => (int)s.Kind == i % TripRules.Kinds).Model, trips.transform);
+            GameObject bite = UnityEngine.Object.Instantiate(Prefab((TripKind)(i % TripRules.Kinds)), trips.transform);
             bite.name = "Bite";
             Vector3 size = bite.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; }).size;
             bite.transform.localScale *= BiteSize / Mathf.Max(size.x, size.y, size.z);
-            UnityEngine.Object.DestroyImmediate(bite.GetComponent<Collider>());
+            foreach (Collider solid in bite.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(solid);
             bite.SetActive(false);
             return bite;
         }).ToArray();
     }
 
-    static Shroom[] AddShrooms(Room room)
+    static GameObject Prefab(TripKind kind)
     {
-        return DrugRoom.Shrooms.Select((one, i) =>
-        {
-            string path = $"{Model.Folder}/{DrugShrooms.NameOf(one.kind)}.prefab";
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (prefab == null) throw new InvalidOperationException($"No {path}.");
-            Transform spot = CastleSetup.Named(room, DrugRoom.ShroomSpot(i));
-            var model = (GameObject)PrefabUtility.InstantiatePrefab(prefab, spot);
-            foreach (Collider old in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(old);
-            Bounds all = model.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
-            var box = model.AddComponent<BoxCollider>();
-            (box.center, box.size) = (model.transform.InverseTransformPoint(all.center), Vector3.Max(all.size, Vector3.one * LeastSolid));
-            var shroom = spot.gameObject.AddComponent<Shroom>();
-            (shroom.Number, shroom.Kind, shroom.Model) = (i, one.kind, model);
-            return shroom;
-        }).ToArray();
+        string path = $"{Model.Folder}/{DrugShrooms.NameOf(kind)}.prefab";
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null) throw new InvalidOperationException($"No {path}.");
+        return prefab;
     }
+
+    static Shroom[] AddShrooms(Room room) => DrugRoom.Shrooms.Select((one, i) =>
+    {
+        var spot = CastleSetup.Named(room, DrugRoom.ShroomSpot(i)).gameObject.AddComponent<Shroom>();
+        spot.Kind = one.kind;
+        return spot;
+    }).ToArray();
 
     static TripPlan AddPlan(GameObject on, Camera view, bool isWhole, out string[] missing)
     {
@@ -66,6 +62,7 @@ public static class TripSetup
         on.AddComponent<TripScreen>();
         (plan.Trip.View, plan.Trip.Parts) = (view, new Tripping.Part[0]);
         on.AddComponent<TripSounds>().Trip = plan.Trip;
+        on.AddComponent<TripMusic>().Trip = plan.Trip;
         var wrong = new List<string>();
         plan.Acts = Array.ConvertAll(Acts, a => Make(a.act, a.maker, on.transform, wrong));
         missing = wrong.ToArray();

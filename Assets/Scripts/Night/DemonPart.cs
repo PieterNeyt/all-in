@@ -16,6 +16,8 @@ public class DemonPart
     public MeshFilter Filter;
     // Open is empty for what has nothing to do with the mouth.
     public Mesh[] Shut, Open;
+    // Only the face and the mouth of the host: his smile, much too wide.
+    public Mesh Grin;
     // How much blood there has to be on him before it is on this point.
     public float[] Late;
     // The last points are runs of blood. Each grows out of the point that is its root.
@@ -24,16 +26,20 @@ public class DemonPart
     Mesh mesh;
     Vector3[][] points, normals;
     Color[][] colors;
+    Vector3[] grinPoints, grinNormals;
+    Color[] grinColors;
     Vector3[] point, normal;
     Color[] color;
     Vector4[] surface;
     float[] gloss;
     // How much every point goes with his left side.
     float[] share;
-    float shownRight = -1f, shownLeft = -1f, shownOpen = -1f, shownBlood = -1f;
+    float shownRight = -1f, shownLeft = -1f, shownOpen = -1f, shownBlood = -1f, shownGrins;
 
     // From 0 to about 1.5. Set before Show.
     [NonSerialized] public float Blood;
+    // From 0 to 1, only at the beginning of a night. Set before Show.
+    [NonSerialized] public float Grins;
 
     // Where a point is now, on the joint it hangs on.
     public Vector3 At(int i) => point[i];
@@ -51,6 +57,7 @@ public class DemonPart
             Mesh from = i < half ? Shut[i] : Open.Length > 0 ? Open[i - half] : null;
             if (from != null) (points[i], normals[i], colors[i]) = (from.vertices, from.normals, from.colors);
         }
+        if (Grin != null) (grinPoints, grinNormals, grinColors) = (Grin.vertices, Grin.normals, Grin.colors);
         var before = new List<Vector4>();
         mesh.GetUVs(0, before);
         (surface, gloss) = (before.ToArray(), before.ConvertAll(s => s.x).ToArray());
@@ -64,10 +71,10 @@ public class DemonPart
     public void Show(float right, float left, float open)
     {
         if (Open.Length == 0) open = 0f;
-        if (Mathf.Abs(right - shownRight) < Least && Mathf.Abs(left - shownLeft) < Least && Mathf.Abs(open - shownOpen) < Least && Mathf.Abs(Blood - shownBlood) < Least) return;
+        if (Mathf.Abs(right - shownRight) < Least && Mathf.Abs(left - shownLeft) < Least && Mathf.Abs(open - shownOpen) < Least && Mathf.Abs(Blood - shownBlood) < Least && Grins == shownGrins) return;
         if (mesh == null) Prepare();
         bool isBleeding = Blood != shownBlood;
-        (shownRight, shownLeft, shownOpen, shownBlood) = (right, left, open, Blood);
+        (shownRight, shownLeft, shownOpen, shownBlood, shownGrins) = (right, left, open, Blood, Grins);
         Array.Clear(point, 0, point.Length);
         Array.Clear(normal, 0, normal.Length);
         Array.Clear(color, 0, color.Length);
@@ -77,6 +84,7 @@ public class DemonPart
             Grow(right, open, 1f, -1f);
             Grow(left, open, 0f, 1f);
         }
+        if (Grins > 0f && Grin != null) Smile();
         Stain();
         Run();
         if (isBleeding) mesh.SetUVs(0, surface);
@@ -94,6 +102,16 @@ public class DemonPart
         Mix(k + 1, t * (1f - open), always, each);
         Mix(k + half, (1f - t) * open, always, each);
         Mix(k + 1 + half, t * open, always, each);
+    }
+
+    void Smile()
+    {
+        for (int i = 0; i < point.Length; i++)
+        {
+            point[i] += (grinPoints[i] - points[0][i]) * Grins;
+            normal[i] += (grinNormals[i] - normals[0][i]) * Grins;
+            color[i] += (grinColors[i] - colors[0][i]) * Grins;
+        }
     }
 
     // The youngest blood is red and shines, the oldest is a dull crust.

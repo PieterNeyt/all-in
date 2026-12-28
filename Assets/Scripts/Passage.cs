@@ -13,7 +13,6 @@ public class Passage : MonoBehaviour
     public AudioClip Door, Stone;
 
     static Passage here;
-    static Cover chosen;
 
     AudioSource door, stone;
     Transform canvas;
@@ -46,9 +45,6 @@ public class Passage : MonoBehaviour
         if (Session.IsTogether) NetWorld.Now.Prepare(scene);
         Here.Load(scene);
     }
-
-    // The next change on this computer goes behind this one.
-    public static void Behind(Cover next) => chosen = next;
 
     // Alone, or on the computer that decides, for both.
     public static void Go(string scene)
@@ -159,27 +155,19 @@ public class Passage : MonoBehaviour
 
     static Cover Choose(string from, string to)
     {
-        Cover own = chosen;
-        chosen = null;
-        bool isSameRoom = Threshold.Leave(from, to);
-        if (own != null) return own;
         // In and out of the castle through the keyhole of what was seen last. A calm picture only melts.
-        if (from == Session.Menu || from == NightSave.Scene) return Settings.CalmCamera.IsOn ? new PictureCover(false) : new KeyholeCover(to == Session.Menu ? KeyholeCover.Moon : KeyholeCover.Candle);
-        // Through the front door of the film.
-        if (to == "Hall") return new PictureCover(true);
-        return isSameRoom ? new PictureCover(false) : new EyesCover();
+        if (from == Session.Menu || from == NightSave.Scene) return Settings.CalmCamera.IsOn ? new PictureCover() : new KeyholeCover(to == Session.Menu ? KeyholeCover.Moon : KeyholeCover.Candle);
+        // Out of the van the last picture stays as it is, and melts into the bedroom.
+        return new PictureCover();
     }
 
     IEnumerator Cross(string scene, bool isTogether)
     {
         yield return Shut(scene);
         float since = Time.realtimeSinceStartup, longest = 0f;
-        if (cover is EyesCover or KeyholeCover)
-        {
-            door.PlayOneShot(Door);
-            stoneWanted = StoneLoud;
-            stone.Play();
-        }
+        door.PlayOneShot(Door);
+        stoneWanted = StoneLoud;
+        stone.Play();
         if (Mixer.Here != null) ringing.Take(Mixer.Here);
         // One frame that shows the cover alone, because the next one can last long.
         yield return Still();
@@ -235,5 +223,5 @@ public class Passage : MonoBehaviour
 
     // The editor can keep statics between two games.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Clear() => (here, chosen, IsShut, IsPassingBy) = (null, null, false, false);
+    static void Clear() => (here, IsShut, IsPassingBy) = (null, false, false);
 }

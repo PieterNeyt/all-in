@@ -4,7 +4,7 @@ using UnityEngine;
 [DefaultExecutionOrder(30)]
 public class Freer : MonoBehaviour
 {
-    const float Turns = 200f, Least = 0.12f;
+    const float Turns = 200f, Least = 0.12f, AsksAgain = 0.5f;
 
     public TiedPoses Poses;
     public Knots Knots;
@@ -15,7 +15,7 @@ public class Freer : MonoBehaviour
     public bool IsThere { get; private set; }
 
     Vector3 from, place;
-    float far, gone;
+    float far, gone, untilAsk;
     bool isGoing;
 
     static Player Mine => Crew.Now.Mine;
@@ -48,6 +48,8 @@ public class Freer : MonoBehaviour
         if (isGoing)
         {
             if (!IsThere) Go();
+            // Another friend was first and is gone now, or the host lost him for a moment.
+            else if (Knots.State.Helper[Friend] < 0 && (untilAsk -= Time.deltaTime) <= 0f) Reach();
             if (!Poses.IsAtIt(Crew.Now.Me)) Look();
         }
         // On his own feet again only when he stands.
@@ -64,6 +66,12 @@ public class Freer : MonoBehaviour
         Mine.Place(Room.TransformPoint(Vector3.Lerp(from, place, Mathf.SmoothStep(0f, 1f, gone))), Mine.transform.eulerAngles.y, Mine.State.Up);
         if (gone < 1f) return;
         IsThere = true;
+        Reach();
+    }
+
+    void Reach()
+    {
+        untilAsk = AsksAgain;
         Knots.Help(Friend);
     }
 

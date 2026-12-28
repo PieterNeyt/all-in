@@ -21,12 +21,29 @@ public class Tension : MonoBehaviour
 
     float held, left = SoundsEarly;
     bool isQuiet, wasChased;
+    int whose = -1;
     ChaseMusic music;
 
-    void Start() => music = new GameObject("Chase music").AddComponent<ChaseMusic>();
+    void Start()
+    {
+        music = new GameObject("Chase music").AddComponent<ChaseMusic>();
+        new GameObject("Heart and breath").AddComponent<HeartAndBreath>().Music = music;
+    }
 
     void LateUpdate()
     {
+        if (LordHunt.IsOn)
+        {
+            LordHunt.Now.Frighten(Whose, out float size, out float close);
+            if (LastDay.Now.IsUnderway)
+            {
+                music.Cut();
+                LastDayMusic.Now.Near = close;
+            }
+            else music.Follow(size, close, 1f);
+            (Mixer.Here.Danger, Mixer.Here.IsQuiet) = (size, false);
+            return;
+        }
         held = Whose >= 0 && Hunter.Now.Drags(Whose) ? held + Time.deltaTime : 0f;
         if (held > Forgets) Mixer.Here.Fear = 0f;
         bool isChased = Whose >= 0 && Hunter.Now.State.Chased == Whose;
@@ -38,7 +55,12 @@ public class Tension : MonoBehaviour
         float afraid = Afraid(), danger = !isChased ? afraid : isHunt ? 1f : Near;
         Mixer.Here.Danger = danger;
         if (him.Mood == HunterMood.Drags || Whose >= 0 && Hunter.Now.Drags(Whose)) music.Cut();
-        else music.Follow(!isHunt || him.IsLooking ? 0f : isChased ? 1f : ForFriends * afraid / Near, Closeness(him), Night.Now.Looks);
+        else
+        {
+            if (whose != Whose || Night.Now.State.Phase is not (NightPhase.Out or NightPhase.Demon)) music.End();
+            music.Follow(!isHunt || him.IsLooking ? 0f : isChased ? 1f : ForFriends * afraid / Near, Closeness(him), Night.Now.Looks);
+        }
+        whose = Whose;
         left -= Time.deltaTime;
         if (left <= 0f)
         {

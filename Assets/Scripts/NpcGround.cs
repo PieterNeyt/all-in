@@ -18,6 +18,9 @@ public abstract class NpcGround
     public abstract bool Route(Vector3 a, Vector3 b, List<Vector3> way);
     // How far it is to a wall in the middle of the way here. A corridor of 2.4 m gives 1.2.
     public abstract float Room(Vector3 place);
+    // Somebody stands here for a long time: nobody else walks through until Free. Not when that would cut off a part of the room.
+    public abstract bool Block(Vector3 place, float wide);
+    public abstract void Free();
 
     protected static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 }
@@ -76,6 +79,7 @@ public class NpcRoomGround : NpcGround
     readonly int[] from, stamp;
     readonly List<(float worth, int spot)> heap = new List<(float, int)>();
     int searches;
+    readonly List<(int spot, float clear)> blocked = new List<(int, float)>();
 
     static readonly int[] StepX = { 1, 0, -1, 0, 1, -1, -1, 1 }, StepZ = { 0, 1, 0, -1, 1, 1, -1, -1 };
 
@@ -225,6 +229,49 @@ public class NpcRoomGround : NpcGround
     void CutOff()
     {
         if (ports.Length == 0) return;
+        bool[] reached = Reached();
+        for (int i = 0; i < spots.Count; i++) if (!reached[i]) clear[i] = 0f;
+    }
+
+    public override bool Block(Vector3 place, float wide)
+    {
+        Vector3 p = In(place);
+        int before = Walked();
+        for (int i = 0; i < spots.Count; i++)
+        {
+            Vector3 off = Place(i) - p;
+            if (clear[i] < Narrowest || Flat(off).magnitude > wide || Mathf.Abs(off.y) > Head) continue;
+            blocked.Add((i, clear[i]));
+            clear[i] = 0f;
+        }
+        if (Walked() == before - blocked.Count) return true;
+        Free();
+        return false;
+    }
+
+    public override void Free()
+    {
+        foreach ((int spot, float was) in blocked) clear[spot] = was;
+        blocked.Clear();
+    }
+
+    // From the first door.
+    int Walked()
+    {
+        var seen = new HashSet<int>();
+        var left = new Stack<int>();
+        left.Push(At(ports[0] - portsOut[0] * 0.9f, 0f));
+        while (left.Count > 0)
+        {
+            int i = left.Pop();
+            if (clear[i] < Narrowest || !seen.Add(i)) continue;
+            for (int k = 0; k < 8; k++) if (next[i * 8 + k] >= 0) left.Push(next[i * 8 + k]);
+        }
+        return seen.Count;
+    }
+
+    bool[] Reached()
+    {
         var reached = new bool[spots.Count];
         var left = new Stack<int>();
         for (int i = 0; i < ports.Length; i++)
@@ -247,7 +294,7 @@ public class NpcRoomGround : NpcGround
                 else reached[n] = true;
             }
         }
-        for (int i = 0; i < spots.Count; i++) if (!reached[i]) clear[i] = 0f;
+        return reached;
     }
 
     int At(Vector3 p, float least)

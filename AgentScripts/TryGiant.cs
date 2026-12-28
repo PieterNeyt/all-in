@@ -10,7 +10,7 @@ using UnityEngine;
 // Needs a person who has not seen it: Tune, Night/Trip/Everybody gets the finale again.
 public static class TryGiant
 {
-    const string Log = "Temp/Shots/game_giant.txt", SaveKey = "Night kept", Backup = "Night kept before the shroom";
+    const string Log = "Temp/Shots/game_giant.txt", SaveKey = "Night kept by name", Backup = "Night kept before the shroom";
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
 
     static int Me => NightHands.Me;
@@ -60,7 +60,7 @@ public static class TryGiant
         State.HasKey = true;
         House.Now.Open(NightHands.Home, Night.Now.DoorOut, true);
         await hands.Until("the clock to run", () => State.Phase == NightPhase.Out, 14f);
-        hands.Must(Night.Now.State.Order.Length == 9 && Array.Exists(State.Order, j => j >> 10 == NightRing.Drug), "the drug room is not in the order");
+        hands.Must(House.Now.Way(NightRing.Hall, NightRing.Drug).Count > 0, "the drug room is not in the order");
         House.Now.Bring(NightHands.Inside(NightRing.Drug));
         await hands.Wait(0.5f);
         return $"order {string.Join(" ", State.Order)}, {Bags.Now.State.Things.Count(t => t.At.Room == NightRing.Drug)} things lie in the drug room";
@@ -68,29 +68,11 @@ public static class TryGiant
 
     static Task Eat(NightHands hands) => hands.Step("eat one", async () =>
     {
-        Shroom shroom = Trips.Shrooms[0];
-        hands.Must(shroom.Prompt == "Eat the green one", $"it says {shroom.Prompt}");
-        Vector3 at = House.Now.Rooms[NightRing.Drug].transform.InverseTransformPoint(shroom.transform.position);
-        Mine.Place(House.Now.World(NightHands.FreeAt(NightRing.Drug, at)), 0f, 0f);
-        NightHands.LookAt(shroom.transform.position);
-        await hands.Wait(0.3f);
-        hands.Shoot("before");
-        await hands.Frame();
-        NightHands.LookAt(House.Now.Rooms[NightRing.Drug].transform.TransformPoint(House.Now.Rooms[NightRing.Drug].Bounds.center.x, 1.2f, 0f));
-        shroom.Use(Mine);
-        await hands.Wait(0.75f);
-        hands.Shoot("eats");
-        await hands.Wait(0.4f);
-        hands.Must(Trips.SecondsOf(Me) > 0f && Trip.IsOn, "there is no trip");
-        hands.Must(!shroom.IsHere && Trips.Shrooms.Count(s => s.IsHere) == Trips.Shrooms.Length - 1, "it still stands there");
+        Bags.Now.Hand(Me, Good.GreenShroom);
+        await hands.Down(Do.Tool);
+        await hands.Until("the trip", () => Trips.SecondsOf(Me) > 0f && Trip.IsOn, 4f);
+        await hands.Up();
         hands.Must(Mine.HasControl, "he cannot walk");
-        await hands.Until("the words", () => Trips.SecondsOf(Me) > 4f, 5f);
-        hands.Shoot("nothing");
-        await hands.Frame();
-        Trips.GoTo(10f);
-        await hands.Wait(1f);
-        hands.Shoot("glow");
-        await hands.Frame();
         return $"acts {string.Join(" ", Trip.Parts.Select(p => p.Act.GetType().Name))}";
     });
 

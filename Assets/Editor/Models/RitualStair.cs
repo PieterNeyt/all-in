@@ -8,10 +8,10 @@ using static Stonework;
 public static class RitualStair
 {
     public const string DoorwayName = "Low doorway";
-    // The inside: half as wide, and as high above the ground everywhere.
-    public const float Half = 0.75f, Head = 2.45f;
+    // The inside: half as wide, and as high above the ground everywhere. Two people go down beside each other, also with a body on a shoulder.
+    public const float Half = 1.2f, Head = 2.95f;
     const int Steps = 32;
-    const float Going = 0.28f, Rise = RitualRoom.Deep / Steps, Spring = 1.75f, Landing = 1.1f, LeafIn = 0.605f, Flush = 0.007f;
+    const float Going = 0.28f, Rise = RitualRoom.Deep / Steps, Spring = 1.95f, Landing = 1.1f, LeafIn = 0.605f, Flush = 0.007f;
     // Where the wall of the room ends, where the last step lies, and the outer face of the wall under the stairs of the hall.
     public const float From = RitualRoom.MiddleZ + RitualRoom.Far + RitualRoom.DoorThick, To = From + Steps * Going, Port = To + Landing;
 
@@ -25,7 +25,7 @@ public static class RitualStair
     static Vector3 TorchAt((float side, float z) torch, float away) => V(torch.side * (Half - away), Level(torch.z) + 1.4f, torch.z);
 
     public static IEnumerable<RoomPlan.Spot> TorchThings() => Torches.Select(t => new RoomPlan.Spot(RitualThings.TorchName, TorchAt(t, 0f), t.side > 0f ? 270f : 90f));
-    public static IEnumerable<RoomPlan.Lamp> TorchLamps() => Torches.Select((t, i) => new RoomPlan.Lamp($"Stair torch {i}", "#ff8f3c", TorchAt(t, 0.25f) + Vector3.up * 0.4f, 5.5f, 7f));
+    public static IEnumerable<RoomPlan.Lamp> TorchLamps() => Torches.Select((t, i) => new RoomPlan.Lamp($"Stair torch {i}", "#ff8f3c", TorchAt(t, 0.25f) + Vector3.up * 0.4f, 7f, 10f));
 
     // ---- Solids
 
@@ -56,10 +56,11 @@ public static class RitualStair
         var s = new Sculpt();
         for (int i = 0; i < Steps; i++)
         {
-            float split = R(-0.35f, 0.35f);
+            // Three slabs beside each other, and the joints never above those of the step below.
+            float[] ends = { -Half - 0.02f, R(-0.62f, -0.2f), R(0.2f, 0.62f), Half + 0.02f };
             var f = new WallFace(V(0f, (i + 1) * Rise, From + i * Going), Vector3.right, Vector3.forward, Vector3.up);
-            foreach (float side in Sides)
-                Block(s, Hall.LowFlag.Times(R(0.82f, 1.05f)), f, side < 0f ? -Half - 0.02f : split + 0.004f, side < 0f ? split - 0.004f : Half + 0.02f, 0f, Going + 0.02f, -Rise - 0.03f, i == Steps - 1 ? Flush : R(-0.007f, 0.002f), 0.017f);
+            for (int k = 1; k < ends.Length; k++)
+                Block(s, Hall.LowFlag.Times(R(0.82f, 1.05f)), f, ends[k - 1] + 0.004f, ends[k] - 0.004f, 0f, Going + 0.02f, -Rise - 0.03f, i == Steps - 1 ? Flush : R(-0.007f, 0.002f), 0.017f);
         }
         // Level with the hall, and the last stone is the first one that lies there.
         var head = new WallFace(V(0f, RitualRoom.Deep, To), Vector3.right, Vector3.forward, Vector3.up);

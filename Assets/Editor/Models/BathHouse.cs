@@ -158,7 +158,6 @@ public static class BathHouse
         Put("BathHouse towel rail", SideX, 1.75f, 4.35f, 270f);
 
         Put("BathHouse towels", 6.8f, 1.6f, -3.99f, 318f);
-        Put("BathHouse towels", 5.91f, 1.6f, -4.87f, 309f);
 
         Put("BathHouse shelf", 6.5f, 1.6f, -4.5f, 315f);
 

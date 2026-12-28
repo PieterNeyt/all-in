@@ -7,15 +7,21 @@ public class GeraldBody
 {
     static readonly Vector3 Eyes = new Vector3(0f, 0.176f, 0.09f);
     const float NeckTurns = 58f, EyesTurn = 27f, EyesUp = 17f, EyesDown = 30f, BlinkLasts = 0.17f, HangsAt = 2.55f;
+    // Where his clothes hang, for a length of 1.
+    public const float ChestAt = 0.42f;
 
-    public Transform Root, Body, Head, Beard, Hat, Seat;
+    public Transform Root, Body, Head, Beard, Hat, Seat, Chest;
     public Face Face;
     // His shirt, with its breath and its round back.
     public Face.Shape Shirt;
     public GeraldArm Left, Right;
     public Light Lamp;
     public float Bright;
-    public Vector3 Hips, Neck, HatRest;
+    // Where the board was made, and where the hat is.
+    public Vector3 SeatAt, HatRest;
+    // How he is built now, and without his hat. By GeraldGrowth.
+    [NonSerialized] public GeraldShape Build = GeraldShape.OfStage(0);
+    [NonSerialized] public bool IsBare;
 
     GeraldSpring lean, roll, turn, slump, shoulders, headYaw, headUp, headRoll, nod, shake, tilt, lids, squint, brows, hat, weight, beardUp, beardRoll, beardYaw;
     GeraldSpring3 shift, board;
@@ -27,8 +33,10 @@ public class GeraldBody
 
     public float Brows => brows.Now;
     public Quaternion HeadTurn => head;
-    public Vector3 OfHead(Vector3 at) => Body.localPosition + spine * Head.localPosition + head * at;
-    public Vector3 OfBody(Vector3 at) => Body.localPosition + spine * at;
+    public Vector3 OfHead(Vector3 at) => Body.localPosition + spine * Head.localPosition + head * at * Build.Head;
+    // A place on the body that the acts were made for.
+    public Vector3 OfBody(Vector3 at) => Body.localPosition + spine * new Vector3(at.x * Build.Wide / 0.17f, at.y * Build.Tall, at.z);
+    public Vector3 OfChest(Vector3 at) => Body.localPosition + spine * (Chest.localPosition + Chest.localRotation * at);
 
     // The next picture is there at once: nobody saw the one before.
     public void Cut() => isCut = true;
@@ -63,17 +71,17 @@ public class GeraldBody
     {
         float haste = p.Haste, fast = Mathf.Min(haste, 2.2f);
         // Now on the one half of his seat and then on the other.
-        float side = To(ref weight, Mathf.PerlinNoise(time * 0.075f, 3.7f) > 0.5f ? 1f : -1f, 1.7f, 0.95f, delta) * alive;
+        float side = To(ref weight, Mathf.PerlinNoise(time * 0.075f, 3.7f) > 0.5f ? 1f : -1f, 1.7f, 0.95f, delta) * alive * Build.Sways;
         Vector3 sits = p.Shift + new Vector3(side * 0.018f, 0f, 0f);
         if (isCut) shift.Rest(sits);
         shift.Step(sits, 4.2f * haste, 0.86f, delta);
         // The board hangs on two long ropes: it answers late and goes on for a while.
-        Vector3 swings = new Vector3(Noise(1f, time * 0.21f) * 0.016f, 0f, Noise(2f, time * 0.17f) * 0.012f) * alive - new Vector3(shift.Now.x, 0f, shift.Now.z) * 0.3f;
+        Vector3 swings = new Vector3(Noise(1f, time * 0.21f) * 0.016f, 0f, Noise(2f, time * 0.17f) * 0.012f) * (alive * Build.Sways) - new Vector3(shift.Now.x, 0f, shift.Now.z) * 0.3f;
         if (isCut) board.Rest(swings);
         board.Step(swings, 1.95f, 0.22f, delta);
-        Vector3 hang = new Vector3(board.Now.x, 0f, board.Now.z);
+        Vector3 hang = new Vector3(board.Now.x, 0f, board.Now.z), hips = Build.Hips;
         Seat.localRotation = Quaternion.Euler(-hang.z / HangsAt * Mathf.Rad2Deg, 0f, hang.x / HangsAt * Mathf.Rad2Deg);
-        Seat.localPosition = Vector3.up * (Hips.y + HangsAt) - Seat.localRotation * Vector3.up * (Hips.y + HangsAt);
+        Seat.localPosition = Vector3.up * (SeatAt.y + HangsAt) - Seat.localRotation * Vector3.up * (SeatAt.y + HangsAt) + Vector3.up * (hips.y - SeatAt.y);
 
         // In quickly, out slowly, and then nothing for a moment. No two alike.
         breath = Mathf.Repeat(breath + delta * 0.24f * p.Breath * (1f + 0.3f * Noise(3f, time * 0.3f)), 1f);
@@ -88,23 +96,27 @@ public class GeraldBody
         // After the head, never before it.
         float around = To(ref turn, p.Turn + headYaw.Now * 0.24f + 1.6f * Noise(8f, time * 0.19f) * alive, 3.1f * fast, 0.85f, delta);
         spine = Quaternion.Euler(forward, around, aside);
-        Body.localPosition = Hips + shift.Now + hang;
+        Body.localPosition = hips + shift.Now + hang;
         Body.localRotation = spine;
+        Vector3 chest = Vector3.up * (ChestAt * Build.Tall);
+        (Chest.localPosition, Chest.localRotation) = (Bent(chest), Quaternion.Euler(GeraldSpine.Turned(ChestAt) * shownSlump, 0f, 0f));
     }
 
-    Vector3 Bent(Vector3 rest) => rest + GeraldSpine.Breath(rest) * shownBreath + GeraldSpine.Slump(rest) * shownSlump;
+    Vector3 Bent(Vector3 rest) => rest + GeraldSpine.Breath(rest, Build.Tall) * shownBreath + GeraldSpine.Slump(rest, Build.Tall) * shownSlump;
 
     // A shoulder goes along with a hand that reaches.
     Vector3 Joint(GeraldArm arm, Vector3 at)
     {
-        Vector3 rest = Bent(arm.ShoulderRest) + new Vector3(-arm.Side * 0.012f, 0.045f, 0.008f) * shoulders.Now, way = Quaternion.Inverse(spine) * (arm.Wrist - Body.localPosition) - rest;
+        (arm.Upper, arm.Lower, arm.Size) = (Build.Upper, Build.Lower, Build.Hand);
+        Vector3 rest = Bent(Build.Shoulder(arm.Side)) + new Vector3(-arm.Side * 0.012f, 0.045f, 0.008f) * shoulders.Now, way = Quaternion.Inverse(spine) * (arm.Wrist - Body.localPosition) - rest;
         return rest + Vector3.ClampMagnitude(way, 0.6f) * 0.04f;
     }
 
     void Turn(in GeraldPose p, float delta)
     {
         float up = To(ref shoulders, p.Shoulders + 0.05f * Noise(9f, time * 0.4f) * alive, 7f * p.Haste, 0.75f, delta);
-        Head.localPosition = Bent(Neck) - new Vector3(0f, 0.016f, -0.012f) * up;
+        Head.localScale = Vector3.one * Build.Head;
+        Head.localPosition = Bent(Build.Neck) - new Vector3(0f, 0.016f, -0.012f) * up;
         // Where he looks, seen from between his eyes.
         Vector3 way = p.Looks - OfHead(Eyes);
         float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, down = -Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg;
@@ -152,7 +164,9 @@ public class GeraldBody
         float half = To(ref lids, p.Lids, 13f, 0.85f, delta), one = To(ref squint, p.Squint, 10f, 0.8f, delta), low = Mathf.Clamp01(-look.y / 60f);
         for (int i = 0; i < 2; i++)
         {
-            Face.Eyes[i].localRotation = Quaternion.Euler(-look.y, look.x, 0f) * Face.EyeRest[i];
+            // The left one goes its own way for as long as nothing holds it.
+            float strays = i == 0 ? Build.Strays : 0f;
+            Face.Eyes[i].localRotation = Quaternion.Euler(-look.y - strays * (0.5f + 0.4f * Noise(13f, time * 0.4f)), look.x - strays * (1f + 0.7f * Noise(14f, time * 0.31f)), 0f) * Face.EyeRest[i];
             float now = Mathf.Max(shut, Mathf.Clamp(half + low + (i == 0 ? one : -0.25f * one), -0.3f, 1f));
             Face.Lids[i].localRotation = Quaternion.SlerpUnclamped(Face.LidRest[i], Quaternion.Euler(78f, 0f, 0f), now);
         }

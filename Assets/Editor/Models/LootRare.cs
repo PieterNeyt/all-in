@@ -90,7 +90,7 @@ public static class LootRare
         (part.GetComponent<MeshRenderer>().sharedMaterial, part.GetComponent<MeshRenderer>().shadowCastingMode) = (other, ShadowCastingMode.Off);
     }
 
-    static Material Clear(string name, Color color, float gloss, int queue)
+    public static Material Clear(string name, Color color, float gloss, int queue)
     {
         string path = Model.Folder + "/" + name + ".mat";
         var clear = AssetDatabase.LoadAssetAtPath<Material>(path);

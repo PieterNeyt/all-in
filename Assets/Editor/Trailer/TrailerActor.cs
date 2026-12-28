@@ -125,7 +125,7 @@ public class TrailerActor : TrailerBody
     {
         if (bite == null)
         {
-            bite = Copy("Shroom Green").transform;
+            bite = Copy("Green shroom").transform;
             bite.SetParent(Root, false);
             bite.localScale = Vector3.one * 1.9f;
         }

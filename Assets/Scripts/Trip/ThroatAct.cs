@@ -84,8 +84,8 @@ public class ThroatAct : TripAct
         float wave = isLast ? Mathf.Lerp(far, near, Mathf.Pow(Mathf.InverseLerp(7.9f, 10.8f, t), 1.25f)) : Mathf.Lerp(far, near, Mathf.InverseLerp(5.2f, 7.4f, t));
         float tight = (isLast ? 0.93f * Soft(7.6f, 8.3f, t) : 0.42f * Soft(5.2f, 5.7f, t) * Soft(7.4f, 6.9f, t)) * calm * settled;
         float grown = Mathf.Pow(Mathf.InverseLerp(0f, 3.6f, t), 1.3f) * (2f * half.z + half.x + 5f), bend = Soft(1.2f, 4.5f, t) * Mathf.SmoothStep(0f, 1f, settled);
-        // Two thumps and a rest.
-        float thump = Mathf.Repeat(t * 1.15f, 1f), beat = Bell((thump - 0.12f) * 9f) + 0.6f * Bell((thump - 0.4f) * 9f);
+        // Two thumps and a rest, with the heart of the music.
+        float thump = Mathf.Repeat((trip.Seconds - TripRules.Quiet) / TripTune.GreenBeat + 0.12f, 1f), beat = Bell((thump - 0.12f) * 9f) + 0.6f * Bell((thump - 0.4f) * 9f);
 
         Shader.SetGlobalVector(AxisId, new Vector4(axis.x, axis.y, axis.z, 1f));
         Shader.SetGlobalVector(RoomId, new Vector4(middle.x, middle.y, middle.z, half.y));

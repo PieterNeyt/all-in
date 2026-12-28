@@ -158,6 +158,30 @@ public class Model
         return joint;
     }
 
+    // The same part in several bodies, for whoever grows: every body is a mesh of its own with the same points, and the first is the one that hangs there. All shapes are made in the same order. See Face.Shape.Become.
+    public Transform Grown(string name, Transform parent, Vector3 place, float worth, params (Sculpt rest, (string name, Sculpt shape)[] shapes)[] bodies)
+    {
+        Finish();
+        Transform joint = Joint(name, parent, place);
+        Sculpt[] all = bodies.SelectMany(b => b.shapes.Select(s => s.shape).Prepend(b.rest)).ToArray();
+        foreach (Sculpt one in all) if (one.Count != all[0].Count) throw new InvalidOperationException($"{name}: a body has {one.Count} points instead of {all[0].Count}.");
+        Sculpt.Lighten(worth, all);
+        Mesh first = null;
+        for (int i = 0; i < bodies.Length; i++)
+        {
+            (Sculpt rest, (string name, Sculpt shape)[] shapes) = bodies[i];
+            if (i > 0) rest.TrianglesOf(bodies[0].rest);
+            Mesh mesh = rest.ToMesh($"{name} {i}");
+            if (i == 0) Slim.Begin(mesh, worth, all.Skip(1).Select(s => s.Points.ToArray()).ToArray())();
+            foreach ((string shapeName, Sculpt shape) in shapes) mesh.AddBlendShapeFrame(shapeName, 100f, shape.Points.Zip(rest.Points, (a, b) => a - b).ToArray(), null, null);
+            Keep(mesh);
+            first ??= mesh;
+        }
+        joint.gameObject.AddComponent<MeshFilter>().sharedMesh = first;
+        joint.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Clay();
+        return joint;
+    }
+
     // The jaw drops: everything in front below the lip goes along, the neck does not.
     public static Func<Vector3, Vector3> Jaw(float lip) => p =>
         p + new Vector3(0f, -0.019f, -0.004f) * (Mathf.SmoothStep(0f, 1f, (lip - p.y) / 0.02f) * Mathf.SmoothStep(0f, 1f, (p.y + 0.03f) / 0.05f) * Mathf.SmoothStep(0f, 1f, p.z / 0.05f));
@@ -179,7 +203,7 @@ public class Model
 
     public static string Report(GameObject prefab, int budget)
     {
-        Mesh[] meshes = prefab.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh).ToArray();
+        Mesh[] meshes = prefab.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh).Concat(prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.sharedMesh)).ToArray();
         long Count(Func<Mesh, int> lod) => meshes.Sum(m => (long)m.GetIndexCount(0, lod(m)) / 3);
         return $"{prefab.name}: {meshes.Length} parts, {Count(_ => 0):N0} triangles, {Count(m => m.lodCount - 1):N0} far away{(Count(_ => 0) > budget ? $" -- OVER THE BUDGET of {budget:N0}" : "")}";
     }

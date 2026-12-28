@@ -240,6 +240,17 @@ public static class WitchHerbs
         WitchJars.LooseJar(model, 6, V(-0.92f, BenchHigh + 0.001f, 0.3f), Quaternion.Euler(0f, 14f, 0f), 0.09f, 0.26f, JarKind.Moved, 611);
         WitchJars.LooseJar(model, 7, V(0.93f, BenchHigh + 0.001f, 0.24f), Quaternion.Euler(0f, -12f, 0f), 0.085f, 0.23f, JarKind.Heart, 612);
 
+        // Beside the mortar what goes in the kettle, with the name below it on the edge of the bench.
+        var kept = new Sculpt();
+        foreach ((Good good, float x) in new[] { (Good.Nightshade, -0.42f), (Good.Thistle, 0.01f) })
+        {
+            Vector3 foot = V(x, BenchHigh, 0.41f);
+            Ingredients.Crock(kept, foot, 0.062f);
+            Ingredients.Label(kept, new WallFace(V(x, BenchHigh - 0.05f, 0.562f), Vector3.left, Vector3.forward), good, 0.38f);
+            model.Joint(WitchJars.PlaceOf + good, null, foot + V(0f, Ingredients.CrockFloor, 0f));
+        }
+        model.Part("Names", null, Vector3.zero, kept);
+
         var wax = new Sculpt();
         var fire = new Sculpt();
         Vector3[] wicks = { Stub(wax, V(-0.6f, BenchHigh, 0.2f), 0.19f, 0.03f), Stub(wax, V(0.7f, BenchHigh, 0.16f), 0.13f, 0.034f) };

@@ -10,8 +10,8 @@ public static class WitchWalls
     const float CrownAt = 5f;
 
     // The lone robe steps away from the wall when nobody looks. Beside it stays room to walk in from the stair.
-    static readonly float[] RobesAt = { -2.45f, 1.4f, 1.97f, 2.54f };
-    const float LoneAt = -1.62f;
+    static readonly float[] RobesAt = { -2.6f, 1.98f, 2.56f };
+    const float LoneAt = -1.95f;
     static readonly (float wall, float along, float away)[] ChimesAt = { (60f, 0.6f, 1.5f), (120f, 1.1f, 2f), (240f, -1.2f, 1.6f), (300f, 1.5f, 1.9f), (0f, 1.2f, 1.7f) };
 
     public static IEnumerable<RoomPlan.Piece> Pieces()
@@ -19,8 +19,8 @@ public static class WitchWalls
         for (int i = 0; i < RobesAt.Length; i++) yield return RitualThings.Robe(i % 3, On(0f, RobesAt[i], 0f), 180f);
         yield return RitualThings.LoneRobe(On(0f, LoneAt, RobeAt), 180f);
         yield return RitualThings.EmptyHook(On(0f, LoneAt, 0f), 180f);
-        yield return RitualThings.Cluster(On(0f, -2.05f, 0.34f), 40f);
-        yield return RitualThings.Cluster(On(0f, 1.68f, 0.62f), 115f);
+        yield return RitualThings.Cluster(On(0f, -2.3f, 0.42f), 40f);
+        yield return RitualThings.Cluster(On(0f, 1.95f, 0.66f), 115f);
 
         yield return WitchJars.Shelves(On(60f, 0f, 0f), 240f);
         yield return WitchWax.Candles(On(180f, 0f, 0f), 0f);

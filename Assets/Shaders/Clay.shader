@@ -17,6 +17,9 @@ Shader "All In/Clay"
         // TEXCOORD1 belongs to the baker of bounced light.
         #define SECOND TEXCOORD2
         #include "TripWorld.hlsl"
+        #include "WoodsFold.hlsl"
+        #include "Screw.hlsl"
+        #include "Cliff.hlsl"
         ENDHLSL
 
         Pass
@@ -102,7 +105,7 @@ Shader "All In/Clay"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 output.positionWS = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w);
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = TransformWorldToHClip(Cliff(Screw(output.positionWS)));
                 output.cut = CutByDoorway(output.positionWS);
                 output.normalWS = TripTurn(TransformObjectToWorldNormal(input.normal));
                 output.folded = tripFolded;
@@ -297,14 +300,14 @@ Shader "All In/Clay"
                 float3 dx = ddx(position), dy = ddy(position), a = cross(dy, normal), b = cross(normal, dx);
                 float size = dot(dx, a);
                 float3 slope = sign(size) * (ddx_fine(height) * a + ddy_fine(height) * b);
-                return normalize(max(abs(size), 1e-12) * normal - clamp(slope, -abs(size), abs(size)));
+                return SafeNormalize(max(abs(size), 1e-12) * normal - clamp(slope, -abs(size), abs(size)));
             }
 
             // Gives how much of this place belongs to rooms that move: 0 to 1. Halfway a doorway two rooms count the same.
             float FromRooms(float3 position, float3 smoothNormal, float3 normal, float3 away, float roughness, out float3 light, out float3 mirror)
             {
                 float covered = 0.0, total = 0.0;
-                uint room = min(unity_RendererUserValue, ROOM_NUMBERS - 1);
+                uint room = unity_RendererUserValue;
                 TripUnfold(tripFolded, position, smoothNormal, normal, away);
                 light = 0.0;
                 mirror = 0.0;
@@ -339,12 +342,22 @@ Shader "All In/Clay"
                 }
                 light /= max(total, 1e-4);
                 mirror /= max(total, 1e-4);
-                return covered;
+                return covered * RoomLightInDuct(position);
             }
 
             float3 FromLamp(Light light, BRDFData brdf, InputData data, uint layers)
             {
                 return IsMatchingLightLayer(light, layers) ? LightingPhysicallyBased(brdf, light, data.normalWS, data.viewDirectionWS, true, false) : 0.0;
+            }
+
+            float3 FromLampAt(uint which, BRDFData brdf, InputData inputData, AmbientOcclusionFactor corners, uint layers)
+            {
+                Light light = GetAdditionalLight(which, inputData.positionWS);
+                float arrives = ThroughDoorway(light.layerMask, inputData.positionWS, light.direction);
+                // Less than this is not even one step of brightness on the screen.
+                [branch] if (Max3(light.color.r, light.color.g, light.color.b) * light.distanceAttenuation * arrives * dot(inputData.normalWS, light.direction) > 0.0008)
+                    return arrives * FromLamp(GetAdditionalLight(which, inputData, inputData.shadowMask, corners, true, false), brdf, inputData, layers);
+                return 0.0;
             }
 
             // The same sum as in URP, but the shadow only for a lamp that arrives.
@@ -356,22 +369,28 @@ Shader "All In/Clay"
                 #if USE_CLUSTER_LIGHT_LOOP
                 [loop] for (uint i = 0; i < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); i++)
                     sum += FromLamp(GetAdditionalLight(i, inputData, inputData.shadowMask, corners, true, false), brdf, inputData, layers);
+                // What is bent stands elsewhere on the screen than the lamps were sorted for: there all of them count.
+                [branch] if (_ScrewWay.w != 0.0 || _CliffSharp >= 0.0005)
+                {
+                    [loop] for (uint k = 0; k < URP_FP_PROBES_BEGIN; k++) sum += FromLampAt(k + URP_FP_DIRECTIONAL_LIGHTS_COUNT, brdf, inputData, corners, layers);
+                    return sum;
+                }
                 #endif
                 uint count = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(count)
-                    Light light = GetAdditionalLight(lightIndex, inputData.positionWS);
-                    // Less than this is not even one step of brightness on the screen.
-                    [branch] if (Max3(light.color.r, light.color.g, light.color.b) * light.distanceAttenuation * dot(inputData.normalWS, light.direction) > 0.0008)
-                        sum += FromLamp(GetAdditionalLight(lightIndex, inputData, inputData.shadowMask, corners, true, false), brdf, inputData, layers);
+                    sum += FromLampAt(lightIndex, brdf, inputData, corners, layers);
                 LIGHT_LOOP_END
                 #endif
                 return sum;
             }
 
+            #include "GlassLight.hlsl"
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                float3 smoothNormal = normalize(input.normalWS), normal = smoothNormal, restNormal = normalize(input.restNormal);
+                // Folds in a model can leave points without a direction: normalize would make that no number at all, and the glow makes a ball of light of it.
+                float3 smoothNormal = SafeNormalize(input.normalWS), normal = smoothNormal, restNormal = SafeNormalize(input.restNormal);
                 float3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 tripFolded = input.folded;
                 // Taken here, because a branch with a derivative inside is never skipped.
@@ -488,7 +507,7 @@ Shader "All In/Clay"
                 mirror = Cold(mirror);
                 #endif
                 float3 color = surface.emission + shine + (around * brdf.diffuse + mirror * EnvironmentBRDFSpecular(brdf, Pow4(1.0 - saturate(dot(normal, view))))) * occlusion;
-                color += FromLamps(brdf, data, corners) + TripTorn(input.folded, input.positionWS);
+                color += FromLamps(brdf, data, corners) + FromGlass(brdf, data) + TripTorn(input.folded, input.positionWS);
 
                 if (pattern == 2)
                 {
@@ -554,7 +573,7 @@ Shader "All In/Clay"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 world = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w);
                 Varyings output;
-                output.position = TransformWorldToHClip(world);
+                output.position = TransformWorldToHClip(Cliff(Screw(world)));
                 output.cut = CutByDoorway(world);
                 return output;
             }
@@ -579,12 +598,12 @@ Shader "All In/Clay"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 world = Sway(TransformObjectToWorld(input.position.xyz), input.position.y, input.second.w);
                 Varyings output;
-                output.position = TransformWorldToHClip(world);
+                output.position = TransformWorldToHClip(Cliff(Screw(world)));
                 output.cut = CutByDoorway(world);
-                output.normal = TripTurn(TransformObjectToWorldNormal(input.normal));
+                output.normal = CliffNormal(world, ScrewNormal(world, TripTurn(TransformObjectToWorldNormal(input.normal))));
                 return output;
             }
-            half4 Fragment(Varyings input) : SV_Target { return half4(NormalizeNormalPerPixel(input.normal), 0); }
+            half4 Fragment(Varyings input) : SV_Target { return half4(SafeNormalize(input.normal), 0); }
             ENDHLSL
         }
 

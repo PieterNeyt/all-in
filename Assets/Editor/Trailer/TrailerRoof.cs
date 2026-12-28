@@ -34,10 +34,7 @@ public class TrailerRoof
         if (number < 0) throw new ArgumentException($"{room.Name} is not in the dollhouse.");
         place = finale.Places[number];
         House.Mark(room, number);
-        var planes = new Vector4[(NightRing.Most + 1) * Sightlines.PerRoom];
-        Sightlines.All(planes, 0, planes.Length);
-        Shader.SetGlobalVectorArray("_DoorwaySides", planes);
-        Shader.SetGlobalFloatArray("_DoorwayLights", Enumerable.Repeat(65535f, NightRing.Most + 1).ToArray());
+        Doorway.ShowOnly(number);
         var dreams = new GameObject("Trailer trip");
         dreams.SetActive(false);
         trip = dreams.AddComponent<Tripping>();

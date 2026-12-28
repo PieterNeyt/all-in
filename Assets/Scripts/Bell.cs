@@ -31,7 +31,6 @@ public class Bell : MonoBehaviour, IUsable
 
     public void Use(Player player)
     {
-        StoryLinks.Did(Act.RangBell);
         if (Night.Now == null)
         {
             Ring();

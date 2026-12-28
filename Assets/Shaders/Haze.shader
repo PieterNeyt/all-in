@@ -26,6 +26,8 @@ Shader "All In/Haze"
             #pragma fragment Fragment
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Screw.hlsl"
+            #include "Cliff.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             float4 _Color;
@@ -56,7 +58,7 @@ Shader "All In/Haze"
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 world = TransformObjectToWorld(input.position), middle = TransformObjectToWorld(float3(0, 0, 0));
-                output.positionCS = TransformWorldToHClip(world);
+                output.positionCS = TransformWorldToHClip(Cliff(Screw(world)));
                 output.uv = input.uv * 2.0 - 1.0;
                 // Gone before it is in your eye.
                 output.strength = UNITY_ACCESS_INSTANCED_PROP(Each, _Strength) * saturate((output.positionCS.w - 0.4) * 0.6);

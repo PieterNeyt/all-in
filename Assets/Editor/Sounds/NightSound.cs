@@ -37,6 +37,7 @@ public static class NightSound
         batch.Four("Lever falls back", 0.38f, () => InRoom(LeverFallsBack(), 2f, 1.8f, 0.3f));
         batch.Four("Slab sinks", 0.36f, () => InRoom(SlabSinks(), 2f, 1.6f, 0.3f));
         batch.Short("Lid shuts", 0.64f, () => InRoom(LidShuts(), 5f, 4f, 0.45f));
+        batch.Short("Lid falls shut", 0.5f, () => InRoom(LidFallsShut(), 2.4f, 1.8f, 0.3f));
         batch.Short("Lid opens", 0.36f, () => InRoom(LidOpens(), 3f, 2.4f, 0.4f));
         batch.Four("Cold door opens", 0.4f, () => InRoom(ColdDoorOpens(), 2.8f, 1.6f, 0.25f));
         batch.Four("Cold door shuts", 0.54f, () => InRoom(ColdDoorShuts(), 2.6f, 1.8f, 0.3f));
@@ -187,7 +188,7 @@ public static class NightSound
     }
 
     // The handle, the slide, and it shuts on the second try, as always.
-    static float[] VanDoor(float pitch)
+    public static float[] VanDoor(float pitch)
     {
         float[] sound = Empty(1.5f);
         Iron(sound, 0f, 560f * pitch, 36f, 0.2f);
@@ -328,6 +329,16 @@ public static class NightSound
         Iron(sound, shut, 176f, 3.6f, 0.8f);
         Iron(sound, shut + 0.01f, 263f, 5f, 0.5f);
         for (int k = 0; k < 10; k++) Iron(sound, shut + 0.04f + k * 0.015f + R(0f, 0.01f), R(1000f, 1900f), 42f, 0.12f);
+        return sound;
+    }
+
+    // Of a wooden chest: the lid, and what shakes in it.
+    static float[] LidFallsShut()
+    {
+        float[] sound = Empty(1.2f);
+        TurnSound.Lay(sound, 0f, TurnSound.Read("Door closes 2"), 0.125f, 1f, _ => 0.85f, _ => 1f);
+        Thud(sound, 0.01f, 82f, 14f, 0.6f);
+        for (int k = 0; k < 5; k++) Thud(sound, 0.07f + k * 0.05f, R(180f, 320f), 34f, 0.12f * Mathf.Pow(0.7f, k));
         return sound;
     }
 

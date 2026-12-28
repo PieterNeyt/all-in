@@ -16,19 +16,18 @@ public static class DrugRoom
     static readonly WallFace North = new WallFace(V(0f, 0f, HalfZ), Vector3.right, Vector3.back), South = new WallFace(V(0f, 0f, -HalfZ), Vector3.right, Vector3.forward),
         West = new WallFace(V(-HalfX, 0f, 0f), Vector3.forward, Vector3.right), East = new WallFace(V(HalfX, 0f, 0f), Vector3.forward, Vector3.left), Ground = new WallFace(Vector3.zero, Vector3.right, Vector3.forward, Vector3.up);
 
-    static readonly Vector3 TableAt = V(0.3f, 0f, 0.25f), TubAt = V(3.3f, 0f, 2.75f), StillAt = V(0.55f, 0f, 3.75f), LampAt = V(0.7f, 2.85f, -1.45f), BlockAt = V(-3.4f, 0f, 0.15f);
-    static readonly (Vector3 at, float reach)[] Glasses = { (V(3.95f, 0f, 0.55f), 0.42f), (V(1.1f, 0f, -2.55f), 0.5f) };
+    static readonly Vector3 TableAt = V(0.3f, 0f, 0.25f), TubAt = V(3.3f, 0f, 2.75f), StillAt = V(0.55f, 0f, 3.75f), LampAt = V(0.7f, 2.85f, -1.45f);
+    static readonly (Vector3 at, float reach)[] Glasses = { (V(1.1f, 0f, -2.55f), 0.5f) };
 
     static Vector3 InTub(Vector3 at) => TubAt + Quaternion.Euler(0f, TubTurn, 0f) * at;
     static Vector3 OnTable(Vector3 at) => TableAt + V(-at.x, at.y, -at.z);
 
-    // What can be eaten, in the order of Trips.Shrooms: two grow from him, two at his hand and on the rim, one lies on the cutting board, one stands before the bath, and the giant has the empty half of the room.
+    // What can be eaten, in the order of Trips.Shrooms: two grow from him, two at his hand and on the rim, one lies on the cutting board, one stands before the bath.
     public static readonly (TripKind kind, Vector3 at, float turn)[] Shrooms =
     {
         (TripKind.Green, InTub(DrugTub.Picks[1].at), TubTurn + DrugTub.Picks[1].turn), (TripKind.Green, InTub(DrugTub.Picks[2].at), TubTurn + DrugTub.Picks[2].turn),
         (TripKind.Blue, InTub(DrugTub.Picks[0].at), TubTurn + DrugTub.Picks[0].turn), (TripKind.Blue, InTub(DrugTub.Picks[3].at), TubTurn + DrugTub.Picks[3].turn),
         (TripKind.Red, OnTable(DrugThings.Fresh), 30f), (TripKind.Red, V(2.2f, 0f, 1.8f), 200f),
-        (TripKind.Rainbow, BlockAt + DrugShrooms.OnBlock, 65f),
     };
 
     public static string ShroomSpot(int number) => "Shroom " + (number + 1);
@@ -48,8 +47,6 @@ public static class DrugRoom
             new RoomPlan.Lamp("Coals", "#ff8240", StillAt + V(0f, 0.45f, -1.35f), 3.6f, 1.7f),
             new RoomPlan.Lamp("Growth", "#a9c266", InTub(V(0.2f, 1.15f, 0.25f)), 2.8f, 0.9f),
             new RoomPlan.Lamp("Last candle", "#d8953f", V(-4.55f, 1.15f, 3.75f), 4.5f, 3f),
-            // As if it comes from the giant.
-            new RoomPlan.Lamp("Giant", "#b48ad0", BlockAt + V(0f, 1.2f, 0f), 2.8f, 1f),
         },
         Spots = Shrooms.Select((s, i) => new RoomPlan.Spot(ShroomSpot(i), s.at, s.turn)).ToArray(),
         Louds = Glasses.Select(g => new RoomPlan.Loud(g.at + V(0f, 0.5f, 0f), V(g.reach * 1.8f, 1f, g.reach * 1.8f), 6f)).ToArray(),
@@ -62,37 +59,28 @@ public static class DrugRoom
         const float west = -HalfX, east = HalfX, north = HalfZ, south = -HalfZ;
         yield return DrugThings.Table(6, 7, 24, 8, TableAt, 180f);
         yield return DrugThings.Hood(TableAt, 180f);
-        yield return Hideouts.Box(23, V(-4.98f, 0.724f, north - 0.08f), 180f);
-        yield return DrugThings.Sacks(V(-1.6f, 0f, -0.62f), 200f);
-        yield return Hideouts.Bin(18, V(-1.53f, 0f, 0.25f), 270f);
         yield return DrugThings.Still(21, 3, StillAt, 180f);
         yield return DrugThings.Tub(30, 2, TubAt, TubTurn);
         yield return Hideouts.Mat(26, InTub(V(0.05f, 0f, 1.1f)), TubTurn + 180f);
         yield return DrugThings.Shelf(true, 11, 29, V(east, 0f, 0.75f), 270f);
         yield return DrugThings.Shelf(false, 12, 0, V(east, 0f, 2.4f), 270f);
-        yield return DrugThings.Crates(17, V(east, 0f, 4.02f), 270f);
-        yield return DrugThings.Bucket(V(5.27f, 0f, 3.41f));
-        yield return Hideouts.Coat(25, V(1.95f, 0f, north), 180f);
+        yield return Hideouts.Coat(25, V(west, 0f, 0.75f), 90f);
+        yield return Hideouts.WoodenBench(20, V(east, 0f, 3.85f), 270f);
         yield return Hideouts.Chest(9, V(-1.85f, 0f, north), 180f);
+        yield return Hideouts.Curtain(V(2.25f, 0f, north), 180f);
         // Where they sleep it off.
         yield return Hideouts.LowCabinet(10, V(-4.98f, 0f, north), 180f);
         yield return DrugThings.Cot(27, 22, V(-5.05f, 0f, 3.2f), 180f);
         yield return Hideouts.Shelf(28, V(west, 1.4f, 1.9f), 90f);
         yield return DrugThings.Mattress(V(-4.35f, 0f, 4.02f), 90f);
-        yield return DrugThings.Bare(4, V(-3.25f, 0f, 3.2f), 180f);
-        yield return DrugThings.Bucket(V(-5.25f, 0f, 0.88f));
-        yield return DrugShrooms.Block(BlockAt, 20f);
         yield return Hideouts.Cupboard(V(west, 0f, -3.1f), 90f);
         yield return Hideouts.Plinth(1, V(-5.06f, 0f, -4.06f), 0f);
         // The south wall: what he wears, what he presses, what hangs to dry.
         yield return DrugThings.Hooks(V(-0.4f, 0f, south), 0f);
-        yield return Hideouts.WoodenBench(20, V(-0.6f, 0f, south), 0f);
-        yield return Hideouts.Curtain(V(1.02f, 0f, south), 0f);
         yield return DrugThings.Press(13, V(2.12f, 0f, south), 0f);
         yield return DrugThings.Rack(5, V(3.72f, 0f, -3.45f), 0f);
         yield return DrugThings.Gas(19, V(4.75f, 0f, south), 0f);
         yield return DrugThings.Chair(14, V(2.75f, 0f, -1.55f), 250f);
-        yield return Hideouts.SideTable(15, 16, V(3.62f, 0f, -0.55f), 200f);
         yield return DrugThings.Lamp(LampAt);
     }
 
@@ -338,7 +326,7 @@ public static class DrugRoom
     static IEnumerable<Sculpt> Garlands()
     {
         int seed = 900;
-        foreach ((Vector3 a, Vector3 b, float sag) in new[] { (V(-1.0f, 3.2f, -4.45f), V(-0.55f, 3.1f, 4.45f), 0.42f), (V(3.35f, 3.05f, -4.45f), V(5.45f, 3f, 0.4f), 0.4f), (V(-5.45f, 3.05f, 0.9f), V(-2.1f, 3.15f, 4.45f), 0.45f), (V(-5.45f, 3.05f, -2.55f), V(-0.85f, 2.5f, -0.36f), 0.2f), (V(1.45f, 2.5f, -0.36f), V(5.45f, 3.1f, -0.1f), 0.2f) })
+        foreach ((Vector3 a, Vector3 b, float sag) in new[] { (V(-1.0f, 3.2f, -4.45f), V(-0.55f, 3.1f, 4.45f), 0.42f), (V(-5.45f, 3.05f, 0.9f), V(-2.1f, 3.15f, 4.45f), 0.45f), (V(1.45f, 2.5f, -0.36f), V(5.45f, 3.1f, -0.1f), 0.2f) })
         {
             var s = new Sculpt();
             Vector3 At(float t) => Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4f * t * (1f - t));
@@ -395,7 +383,7 @@ public static class DrugRoom
                 foreach (float side in Sides) Flat(s, Shard.Times(0.6f + 0.6f * Own(V(seed, 4f, 0f), 288)), n * side, p, q, r);
             }
         }
-        Vessel(s, Murks[1], 0f, Glasses[1].at + V(0.1f, 0.05f, 0.05f), V(1f, 0.1f, 0.5f), 11, H(0.052f, 0f), H(0.05f, 0.03f), H(0.022f, 0.06f), H(0.019f, 0.15f), H(0.026f, 0.157f));
+        Vessel(s, Murks[1], 0f, Glasses[0].at + V(0.1f, 0.05f, 0.05f), V(1f, 0.1f, 0.5f), 11, H(0.052f, 0f), H(0.05f, 0.03f), H(0.022f, 0.06f), H(0.019f, 0.15f), H(0.026f, 0.157f));
         return s;
     }
 

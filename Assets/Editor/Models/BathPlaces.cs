@@ -17,7 +17,7 @@ public static class BathPlaces
     // Fell off the rim, to climb out on: middle and size.
     public static readonly (Vector3 middle, Vector3 size)[] Blocks = { (V(1.68f, -1.25f, -2.15f), V(0.56f, 0.5f, 0.56f)), (V(2.26f, -1f, -2.15f), V(0.56f, 1f, 0.56f)) };
     // Water that never dries: the middle, and half as large as it is.
-    public static readonly (Vector3 at, Vector3 half)[] Puddles = { (V(0.35f, 0f, 3.15f), V(0.85f, 0f, 0.42f)), (V(-0.9f, 0f, -4.1f), V(0.8f, 0f, 0.55f)), (V(1.3f, -1.478f, -0.7f), V(1.25f, 0f, 0.8f)), (V(5.75f, 0f, 0.3f), V(0.75f, 0f, 0.95f)) };
+    public static readonly (Vector3 at, Vector3 half)[] Puddles = { (V(0.35f, 0f, 3.15f), V(0.85f, 0f, 0.42f)), (V(1.3f, -1.478f, -0.7f), V(1.25f, 0f, 0.8f)), (V(5.75f, 0f, 0.3f), V(0.75f, 0f, 0.95f)) };
 
     // Cubicles to hide in, and where the two toilets that are left stand: beside the middle, or nothing fits behind them.
     public static readonly int[] Shut = { 1, 3, 5 }, Toilets = { 2, 4 };
@@ -52,7 +52,6 @@ public static class BathPlaces
             Open(11, medium, V(1.7f, -0.995f, 1.2f), 180f),
             new RoomPlan.Loot(12, StashKind.Below, small, V(Pit.center.x, -BathHouse.BathDeep - PitDeep + 0.004f, Pit.center.y)).Below("Loose tile", V(-150f, 0f, 0f), default, 2f),
             Open(13, medium, V(2.85f, bottom, 1.45f), 225f),
-            new RoomPlan.Loot(14, StashKind.Below, medium, V(-1.85f, bottom, 1.24f), 180f).Below("Heap", V(-105f, 0f, 0f)),
             Open(15, medium, V(0.6f, 0.006f, -3.15f)),
             Open(16, medium, V(-5.3f, 0.006f, 1.55f), 40f),
             Open(18, medium, V(-4.6f, 0.723f, -5.17f)),
@@ -62,7 +61,6 @@ public static class BathPlaces
             Open(25, large, V(-4.55f, 0.006f, 5.18f), 180f),
             Open(26, large, V(6.25f, 0.006f, 5.06f), 180f),
             Open(27, large, V(-7.17f, 0.006f, 0.62f), 90f),
-            new RoomPlan.Loot(28, StashKind.Inside, small, V(-6.72f, 0.024f, 3.24f), 20f),
             new RoomPlan.Loot(29, StashKind.Behind, small, East(0.1f, 0.012f, 0.14f), 315f),
         };
     }
@@ -76,21 +74,21 @@ public static class BathPlaces
     public static RoomPlan.Piece[] Pieces() => new[]
     {
         Hideouts.Cupboard(West(-0.42f), 45f), Hideouts.ShowCase(17, West(0.5f), 45f), Hideouts.LowCabinet(19, V(-4.6f, 0f, -5.43f), 0f),
-        Hideouts.WoodenBench(20, V(5.15f, 0f, 5.43f), 180f), Hideouts.StoneBench(V(7.43f, 0f, 4.35f), 270f), Hideouts.Chest(24, V(7.43f, 0f, -2.2f), 268f), Hideouts.Mat(30, V(2.75f, 0.004f, -4.8f), 0f, "BathHouse mat"),
+        Hideouts.StoneBench(V(7.43f, 0f, 4.35f), 270f), Hideouts.Chest(24, V(7.43f, 0f, -2.2f), 268f),
         Of("BathHouse fallen cistern", V(Middle(0), 0f, 5.42f), 180f),
         Of("BathHouse chair", V(1.7f, -1.482f, 1.47f), 180f, new RoomPlan.Box("Chair", V(1.7f, -1.245f, 1.22f), V(0.46f, 0.48f, 0.46f))),
         Of("BathHouse loose tile", V(Pit.center.x, -BathHouse.BathDeep + 0.003f, Pit.yMin), 0f),
-        Of("BathHouse wet cloth", V(-1.85f, -1.48f, 1.55f), 180f), Of("BathHouse dirty towels", V(0.28f, 0f, -4.92f), 0f),
+        Of("BathHouse dirty towels", V(0.28f, 0f, -4.92f), 0f),
         Of("BathHouse hamper", V(-3.75f, 0f, -5.42f), 0f, new RoomPlan.Box("Hamper", V(-3.75f, 0.28f, -5.41f), V(0.66f, 0.56f, 0.03f)), new RoomPlan.Box("Hamper", V(-3.75f, 0.28f, -4.79f), V(0.66f, 0.56f, 0.03f)),
             new RoomPlan.Box("Hamper", V(-4.066f, 0.28f, -5.1f), V(0.03f, 0.56f, 0.6f)), new RoomPlan.Box("Hamper", V(-3.434f, 0.28f, -5.1f), V(0.03f, 0.56f, 0.6f))),
-        Of("BathHouse mirror box", V(2.1f, 1.25f, -5.5f), 0f), Of("BathHouse bucket", V(-6.72f, 0f, 3.24f), 20f), Of("BathHouse low pipes", East(0f, 0f, 0f), 315f),
+        Of("BathHouse mirror box", V(2.1f, 1.25f, -5.5f), 0f), Of("BathHouse low pipes", East(0f, 0f, 0f), 315f),
     };
 
     static RoomPlan.Piece Of(string model, Vector3 at, float turn, params RoomPlan.Box[] solid) => new RoomPlan.Piece { Things = new[] { new RoomPlan.Spot(model, at, turn) }, Solid = solid };
 
     // ---- Models. Origin on the floor in the middle of the back, the front looks along +z.
 
-    public static GameObject[] Things() => new[] { FallenCistern(), Chair(), LooseTile(), Heap("BathHouse wet cloth", Soaked, 3f), Heap("BathHouse dirty towels", Linen, 8f), Hamper(), MirrorBox(), Bucket(), LowPipes(), Hideouts.MatModel("BathHouse mat", Soaked), Shrouded.HangingModel() };
+    public static GameObject[] Things() => new[] { FallenCistern(), Chair(), LooseTile(), DirtyTowels(), Hamper(), MirrorBox(), LowPipes(), Shrouded.HangingModel() };
 
     static WallFace Front(float z) => new WallFace(V(0f, 0f, z), Vector3.right, Vector3.forward);
     static WallFace Top(float y) => new WallFace(V(0f, y, 0f), Vector3.right, Vector3.forward, Vector3.up);
@@ -163,11 +161,11 @@ public static class BathPlaces
     }
 
     // Cloth that fell over something and kept its shape: hollow, as large as M. It folds back over its far edge.
-    static GameObject Heap(string name, Paint cloth, float seed)
+    static GameObject DirtyTowels()
     {
-        const float half = 0.42f, deep = 0.62f, high = 0.52f;
+        const float half = 0.42f, deep = 0.62f, high = 0.52f, seed = 8f;
         const int rows = 11, around = 37;
-        var model = new Model(name);
+        var model = new Model("BathHouse dirty towels");
         var s = new Sculpt();
         Vector3 At(float r, float c, float inwards)
         {
@@ -179,13 +177,9 @@ public static class BathPlaces
             float square = 1f / Mathf.Pow(Mathf.Pow(Mathf.Abs(sin), 4f) + Mathf.Pow(Mathf.Abs(cos), 4f), 0.25f);
             return V(cos * square * (half * far + fold - inwards), Mathf.Max(0.004f, up - inwards), deep / 2f + sin * square * (deep / 2f * far + fold - inwards));
         }
-        HallFurniture.Soft(s, cloth, rows, around, (r, c) => At(r, 1f - c, 0f), (r, c) => (0.6f + 0.3f * Mathf.Sin((1f - c) * 14f * Mathf.PI + seed) * r) * (1.15f - 0.6f * Field(V(r * 3f, c * 7f, seed), 0.7f, 141)));
-        HallFurniture.Soft(s, cloth.Times(0.4f), rows, around, (r, c) => At(r, c, 0.01f), (r, c) => 0.8f);
+        HallFurniture.Soft(s, Linen, rows, around, (r, c) => At(r, 1f - c, 0f), (r, c) => (0.6f + 0.3f * Mathf.Sin((1f - c) * 14f * Mathf.PI + seed) * r) * (1.15f - 0.6f * Field(V(r * 3f, c * 7f, seed), 0.7f, 141)));
+        HallFurniture.Soft(s, Linen.Times(0.4f), rows, around, (r, c) => At(r, c, 0.01f), (r, c) => 0.8f);
         model.Part("Heap", null, Vector3.zero, s);
-        if (name != "BathHouse wet cloth") return model.Save();
-        var hand = new Sculpt();
-        Shrouded.Reaching(hand, V(0.12f, 0.022f, 0.66f), -12f);
-        model.Part("Hand", null, Vector3.zero, hand);
         return model.Save();
     }
 
@@ -244,18 +238,6 @@ public static class BathPlaces
         Filth.Hand(door, glass, 0.18f, 0.27f, 0.0004f, -12f, 0.14f);
         door.Lathe(Iron, V(wide - 0.015f, 0.2f, 0.018f), Vector3.forward, 7, H(0.009f, 0f), H(0.011f, 0.014f), H(0f, 0.02f));
         model.Part("Mirror door", null, V(-h, 0f, deep), door);
-        return model.Save();
-    }
-
-    static GameObject Bucket()
-    {
-        var model = new Model("BathHouse bucket");
-        const float low = 0.13f, wide = 0.17f, high = 0.29f;
-        var s = new Sculpt();
-        s.Lathe(Tin, Vector3.zero, Vector3.up, 16, H(0f, 0.004f), H(low, 0.004f), H(low + 0.004f, 0.012f), H(wide, high), H(wide + 0.008f, high + 0.004f), H(wide - 0.004f, high + 0.006f), H(low - 0.004f, 0.022f), H(0f, 0.02f));
-        s.Tube(Iron, Enumerable.Range(0, 13).Select(i => i * Mathf.PI / 12f).Select(a => V(Mathf.Cos(a) * (wide + 0.006f), high - 0.02f - Mathf.Sin(a) * 0.05f, Mathf.Sin(a) * (wide + 0.012f))).ToArray(), _ => 0.005f, 4);
-        Filth.Stain(s, Dark, Top(0.0075f), 0.06f, 0.1f, 0f, 0.24f, 0.2f);
-        model.Part("Bucket", null, Vector3.zero, s);
         return model.Save();
     }
 

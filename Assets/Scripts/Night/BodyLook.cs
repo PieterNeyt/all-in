@@ -10,6 +10,9 @@ public class BodyLook : MonoBehaviour
     static readonly Quaternion Clasp = Quaternion.LookRotation(Vector3.up, Vector3.right);
 
     public GameObject Lying, Carried;
+    // Lying, after Gerald took the head on the last day. Of whom it is.
+    public GameObject Headless;
+    public int Who;
     // The open wounds. Films of blood turn to wine by themselves.
     public GameObject[] Torn;
     // Of Carried: half as wide, how far it hangs down, and the front of the legs where a hand holds them.
@@ -23,10 +26,21 @@ public class BodyLook : MonoBehaviour
     {
         Lying.SetActive(isLying);
         Carried.SetActive(!isLying);
+        Behead();
+    }
+
+    bool IsHeadless => Settings.Gore.IsOn && Lying.activeSelf && LordHunt.Now != null && LordHunt.Now.State.Heads.Contains(Who);
+
+    void Behead()
+    {
+        if (Headless.activeSelf == IsHeadless) return;
+        Headless.SetActive(IsHeadless);
+        Lying.GetComponent<MeshRenderer>().enabled = !Headless.activeSelf;
     }
 
     void Update()
     {
+        Behead();
         foreach (GameObject wound in Torn) if (wound.activeSelf != Settings.Gore.IsOn) wound.SetActive(Settings.Gore.IsOn);
     }
 

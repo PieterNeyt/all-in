@@ -34,15 +34,18 @@ public static class TryStart
             Shoot("0_menu");
             typeof(Menu).GetMethod("Begin", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, null);
             Intro intro = null;
-            await Until("the film", () => (intro = UnityEngine.Object.FindAnyObjectByType<Intro>()) != null && intro.Film.isPlaying && intro.Film.frame > 10, 40f);
+            await Until("the film", () => (intro = UnityEngine.Object.FindAnyObjectByType<Intro>()) != null && intro.Film.At > 0.3f, 40f);
+            int frames = Time.frameCount;
             await Awaitable.WaitForSecondsAsync(5f);
             Shoot("1_film");
+            Tell($"mean {5f / Mathf.Max(1, Time.frameCount - frames):0.000} s a picture, {UnityEditor.UnityStats.triangles / 1000}k triangles");
             await Awaitable.NextFrameAsync();
-            Tell($"film at {intro.Film.time:0.0} of {intro.Film.length:0.0} s");
+            Tell($"film at {intro.Film.At:0.0} s");
             if (how == "skip") intro.Skip();
             else
             {
-                await Until("the end of the film", () => intro == null || intro.Film.time > 66f, 80f);
+                for (int i = 0; intro != null && intro.Film.At < 64f; i++) { Tell($"{intro.Film.At:0.0} s: {UnityEditor.UnityStats.triangles / 1000}k triangles"); await Awaitable.WaitForSecondsAsync(6f); }
+                await Until("the end of the film", () => intro == null || intro.Film.At > 66f, 80f);
                 Shoot("2_last");
             }
             await Until("the castle", () => SceneManager.GetActiveScene().name == NightSave.Scene, 90f);

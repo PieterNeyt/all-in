@@ -43,7 +43,7 @@ public static class DragWay
     }
 
     // One room, from a doorway or a place to a doorway or the hook. A port below 0 is none.
-    static void Through(List<RoomSpot> way, int room, Vector3 from, int inPort, Vector3 to, int outPort)
+    public static void Through(List<RoomSpot> way, int room, Vector3 from, int inPort, Vector3 to, int outPort)
     {
         NpcGround ground = House.Now.Ground(room);
         var corners = new List<Vector3> { from };
@@ -77,7 +77,7 @@ public static class DragWay
     static bool IsNear(Vector3 place, Vector3 door) => new Vector2(place.x - door.x, place.z - door.z).magnitude < Straight;
 
     // Somebody can be caught in a cupboard, against a wall or on top of something.
-    static Vector3 Nearest(NpcGround ground, Vector3 at)
+    public static Vector3 Nearest(NpcGround ground, Vector3 at)
     {
         for (float far = 0f; far < 3f; far += 0.25f)
             for (int i = 0; i < (far == 0f ? 1 : 12); i++)

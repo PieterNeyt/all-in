@@ -4,21 +4,20 @@ using UnityEngine;
 using static LootModels;
 using Real = ShopReal;
 
-// What the brewing needs: the Soul wick that Gerald sells, the bowl with the Brew, and the kettle of the witch room with the three things of the wick for on its rim.
-// The kettle stands on its origin with its front to +z; Kettle.cs moves the ladle and the things, and makes what is in it.
+// What the brewing needs: the Soul wick that Gerald sells, the bowl with the Brew, and the kettle of the witch room.
+// The kettle stands on its origin with its front to +z; Kettle.cs moves the ladle and the flames, and makes what is in it.
 public static class KettleModels
 {
-    public const string PotName = "Witch kettle", LadleName = "Ladle";
-    // In the order in which they go in, as in Ritual.
-    public static readonly string[] Things = { "Wick of hair", "Vial", "Root" };
+    public const string PotName = "Witch kettle", LadleName = "Ladle", FlameName = "Ghost flame", SootName = "Fresh soot";
     // Metres. Low enough for the smallest eyes, at 1.25.
-    public const float RimHigh = 0.775f, RimMiddle = 0.41f;
+    public const float RimHigh = 0.775f;
+    const float RimMiddle = 0.41f;
 
     static readonly Paint
         Iron = Paint.Of("#1b191a", 0.32f, 0.5f).With(Pattern.Metal, "#26140d", 5f), Worn = Paint.Of("#2c292a", 0.42f, 0.55f).With(Pattern.Metal, "#1a1110", 7f), Wax = Paint.Of("#8f8168", 0.4f), Dried = Paint.Of("#2a0a08", 0.3f), Soot = Paint.Of("#070606", 0.05f), Ash = Paint.Of("#4b4744", 0.03f),
         Charred = Paint.Of("#14100e", 0.08f).Worn(Pattern.Wood, 0.4f, 9f), Coal = Paint.Of("#ff4a12", 0.1f, 0f, 1.5f), Dim = Paint.Of("#8a1c08", 0.1f, 0f, 0.8f), Wood = Paint.Of("#3a2a1b", 0.22f).Worn(Pattern.Wood, 0.4f, 8f), Leather = Paint.Of("#2c1d14", 0.2f).Worn(Pattern.Leather, 0.5f, 9f),
         Tallow = Paint.Of("#b3a480", 0.45f), Hair = Paint.Of("#2b1a10", 0.4f), Cork = Paint.Of("#8a6a45", 0.08f), Smoke = Paint.Of("#5f7f78", 0.9f, 0f, 0.35f), Seal = Paint.Of("#4c0f0c", 0.5f), Flesh = Paint.Of("#6d5033", 0.14f).Worn(Pattern.Wood, 0.5f, 16f), Cord = Paint.Of("#7d6a48", 0.05f),
-        Brewed = Paint.Of("#a9d8b0", 0.85f, 0f, 1.3f);
+        Brewed = Paint.Of("#a9d8b0", 0.85f, 0f, 1.3f), Ghost = Paint.Of("#4fd8b4", 0.2f, 0f, 1.5f);
 
     static readonly Color Black = Paint.Of("#060505").Color, Rust = Paint.Of("#3f2012").Color, Grey = Paint.Of("#59544f").Color, Dirt = Paint.Of("#1d140c").Color, Pale = Paint.Of("#cfe6d8").Color, Deep = Paint.Of("#10201f").Color;
 
@@ -29,7 +28,7 @@ public static class KettleModels
 
     static Vector3 Around(float degrees, float far, float high) => V(Mathf.Sin(degrees * Mathf.Deg2Rad) * far, high, Mathf.Cos(degrees * Mathf.Deg2Rad) * far);
 
-    // ---- The three things, each along z with its middle in the origin
+    // ---- What is tied together in the Soul wick, each along z with its middle in the origin
 
     // Tallow, with a wick of plaited hair that is longer than anybody would leave it.
     static void Candle(Sculpt s)
@@ -264,15 +263,31 @@ public static class KettleModels
 
         AddLadle(model);
 
-        for (int i = 0; i < Things.Length; i++)
+        // The fire of the Soul wick: around under the belly, and in the middle where only its light is seen.
+        for (int i = 0; i < Flames; i++) WitchParts.Quiet(model.Part(FlameName, null, Around(i * 137.5f + 20f, 0.13f + 0.19f * Mathf.Sqrt(i / (Flames - 1f)), 0.055f), Flame()));
+
+        // What a bang leaves: over the rim, and in tongues over the floor.
+        var soot = new Sculpt();
+        for (int i = 0; i < 15; i++)
         {
-            var one = new Sculpt();
-            Makes[i](one);
-            // On the rim at the front, along it.
-            float turn = -48f + i * 48f;
-            model.Part(Things[i], null, Around(turn, RimMiddle, RimHigh + 0.0105f), one, Quaternion.Euler(0f, turn + 90f, 0f));
+            float turn = i * 24f + 7f * Mathf.Sin(i * 3f), far = 0.86f + 0.24f * Mathf.Sin(i * 2.3f);
+            Vector3 way = Around(turn, 1f, 0f), aside = V(way.z, 0f, -way.x), high = Vector3.up * (0.0085f + 0.0002f * i);
+            Stonework.Flat(soot, Soot, Vector3.up, high + way * 0.5f - aside * 0.07f, high + way * 0.72f - aside * 0.055f, high + way * far, high + way * 0.72f + aside * 0.055f, high + way * 0.5f + aside * 0.07f);
+            Ran(soot, Soot, turn, 0.52f + 0.1f * Mathf.Sin(i * 5f), 0.012f);
         }
+        WitchParts.Quiet(model.Part(SootName, null, Vector3.zero, soot));
         return model.Save();
+    }
+
+    const int Flames = 9;
+
+    // Thin, with a waist, and it goes out in a thread.
+    static Sculpt Flame()
+    {
+        var s = new Sculpt();
+        Real.Turn(s, Ghost, Vector3.zero, Vector3.up, 12, new[] { P(0f, -0.004f), P(0.019f, 0.012f), P(0.026f, 0.04f), P(0.021f, 0.085f), P(0.012f, 0.13f), P(0.005f, 0.175f), P(0f, 0.215f) }, 0.004f, 0.012f, (y, a) => 0.004f * Mathf.Sin(a * 2f + y * 30f));
+        s.Shade(0, (p, n, c) => c * Mathf.Lerp(1.15f, 0.3f, Real.Step(0.02f, 0.2f, p.y)));
+        return s;
     }
 
     // Turns around the middle of the kettle. It rests on the bottom and against the rim, clear of whoever stands there.

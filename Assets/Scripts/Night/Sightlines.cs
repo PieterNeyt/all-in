@@ -43,6 +43,20 @@ public static class Sightlines
         planes[first + 3] = Side(eye, left + high, end + high, middle);
     }
 
+    // The same through any hole with four corners: left and right, low and high.
+    public static void Through(Vector3 eye, Vector3 left, Vector3 right, Vector3 leftHigh, Vector3 rightHigh, Vector3 inwards, Vector4[] planes, int first)
+    {
+        const float near = 0.25f;
+        Vector3 middle = (left + rightHigh) / 2f;
+        float far = Vector3.Dot(middle - eye, inwards);
+        planes[first + Sides] = Past(left, inwards);
+        if (far < near) return;
+        planes[first] = Side(eye, left - eye, leftHigh - eye, middle - eye);
+        planes[first + 1] = Side(eye, right - eye, rightHigh - eye, middle - eye);
+        planes[first + 2] = Side(eye, left - eye, right - eye, middle - eye);
+        planes[first + 3] = Side(eye, leftHigh - eye, rightHigh - eye, middle - eye);
+    }
+
     // Only what lies further than this wall.
     public static Vector4 Past(Vector3 wall, Vector3 outwards) => new Vector4(outwards.x, outwards.y, outwards.z, -Vector3.Dot(outwards, wall));
 

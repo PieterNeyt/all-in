@@ -34,7 +34,7 @@ public static class TripShow
             made.Add(trip.gameObject);
             var act = trip.gameObject.AddComponent<T>();
             trip.Parts = Array.Empty<Tripping.Part>();
-            trip.Begin(seed);
+            trip.Begin(seed, TripKind.Green);
             you = new GameObject("You").AddComponent<Player>();
             made.Add(you.gameObject);
             you.transform.SetPositionAndRotation(eye + Vector3.down * Tall, Quaternion.Euler(0f, turn, 0f));

@@ -45,7 +45,7 @@ public static class MixerSetup
     {
         string group = Mixer.Group(System.IO.Path.GetFileNameWithoutExtension(path));
         var importer = (AudioImporter)AssetImporter.GetAtPath(path);
-        if (importer.loadInBackground || !LateCatch.Sounds.Contains(group) && !DinnerNight.Sounds.Contains(group) && !TripSounds.Names.Contains(group) && !RitualScene.Names.Contains(group) && !ChaseMusic.Sounds.Contains(group)) return;
+        if (importer.loadInBackground || !TripSounds.Names.Contains(group) && !RitualScene.Names.Contains(group) && !SoulCage.Sounds.Contains(group) && !ChaseMusic.Sounds.Contains(group) && !WoodsSoundScore.All.Contains(group) && group != LastDayTune.Hit && !LastDayTune.Names.Concat(TripTune.Names).Any(names => names.Contains(group))) return;
         importer.loadInBackground = true;
         importer.SaveAndReimport();
     }

@@ -20,7 +20,7 @@ public static partial class LootModels
     {
         LootTrinkets.Cutlery(), LootOldies.Dentures(), LootOldies.Receiver(), LootTrinkets.PocketWatch(), LootTrinkets.RoomKeys(), LootStuffed.Doll(), LootBoxes.Teapot(), LootStuffed.Crow(), LootBoxes.MusicBox(), LootBoxes.Suitcase(), LootMetals.Candlestick(), LootMetals.Helmet(), LootMetals.Basin(), LootRare.EyeJar(), LootRare.GoldFrame(), LootBodies.Skeleton(), LootGold.GoldChair(), LootGold.GoldClock(), LootBodies.Bust(),
         LootStrange.WarmEgg(), LootStrange.Mask(), LootGrave.Heart(), LootGrave.SmallCoffin(),
-    };
+    }.Concat(LootGore.All()).Concat(LootCurious.All()).Concat(LootDead.All()).Concat(LootStately.All()).Concat(LootLast.All()).Concat(LootGrown.All()).ToArray();
 
     public static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
     public static Vector2 P(float x, float y) => new Vector2(x, y);

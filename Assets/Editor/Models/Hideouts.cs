@@ -28,6 +28,19 @@ public static class Hideouts
         };
     }
 
+    // One model on a wall, turned over around where it hangs. Not for one with a lid or to hide in.
+    public static RoomPlan.Piece Over(RoomPlan.Piece piece)
+    {
+        RoomPlan.Spot hangs = piece.Things.Single();
+        Quaternion way = Quaternion.AngleAxis(180f, Quaternion.Euler(0f, hangs.Turn, 0f) * Vector3.forward);
+        return new RoomPlan.Piece
+        {
+            Things = new[] { new RoomPlan.Spot(hangs.Name, hangs.At, hangs.Turn, true) },
+            Solid = piece.Solid.Select(b => new RoomPlan.Box(b.Name, hangs.At + way * (b.Middle - hangs.At), b.Size, b.Turn)).ToArray(),
+            Loots = piece.Loots.Select(l => l.Moved(hangs.At + way * (l.At - hangs.At), l.Turn)).ToArray(),
+        };
+    }
+
     // One solid from corner to corner.
     static RoomPlan.Box Solid(string name, float x0, float x1, float y0, float y1, float z0, float z1) => new RoomPlan.Box(name, V((x0 + x1) / 2f, (y0 + y1) / 2f, (z0 + z1) / 2f), V(x1 - x0, y1 - y0, z1 - z0));
 
@@ -37,13 +50,16 @@ public static class Hideouts
         Solid(name, -half, half, 0f, low, 0f, deep), Solid(name, -half, half, low, high, 0f, 0.04f), Solid(name, -half, -half + 0.04f, low, high, 0.04f, deep), Solid(name, half - 0.04f, half, low, high, 0.04f, deep),
     }.Concat(hasTop ? new[] { Solid(name, -half, half, high - 0.04f, high, 0f, deep) } : new RoomPlan.Box[0]).Concat(hasFront ? new[] { Solid(name, -half, half, low, high, deep - 0.04f, deep) } : new RoomPlan.Box[0]).ToArray();
 
+    // Half of the loose boards in the back of a cupboard.
+    const float BackHalf = 0.41f;
     const float CupboardHalf = 0.49f, CupboardDeep = 0.8f, CupboardHigh = 2.2f;
 
     // For everybody. 0.98 wide, 0.8 deep and 2.2 high; the leaf needs 0.9 before it.
     public static RoomPlan.Piece Cupboard(Vector3 at, float turn) => Piece("Hideout cupboard", at, turn, Hollow("Cupboard", CupboardHalf, 0.06f, CupboardHigh, CupboardDeep - 0.04f, true, true), null, new[] { new RoomPlan.Hide(HideKind.Cupboard, V(0f, 0.06f, 0.38f), 0f, "Leaf") });
 
-    // For everybody: a curtain before a wall or a niche. 1.2 wide, 0.8 deep, 2.4 high.
-    public static RoomPlan.Piece Curtain(Vector3 at, float turn) => Piece("Hideout curtain", at, turn, new[] { Solid("Curtain", -0.6f, -0.56f, 0f, 2.3f, 0f, 0.76f), Solid("Curtain", 0.56f, 0.6f, 0f, 2.3f, 0f, 0.76f), Solid("Curtain", -0.6f, 0.6f, 0f, 2.3f, 0.72f, 0.76f) }, null,
+    // For everybody: a curtain before a wall or a niche. 1.2 wide, 0.8 deep, 2.4 high. Model: CurtainModel of the room, or "Hideout curtain".
+    public static RoomPlan.Piece Curtain(Vector3 at, float turn) => Curtain(at, turn, "Hideout curtain");
+    public static RoomPlan.Piece Curtain(Vector3 at, float turn, string model) => Piece(model, at, turn, new[] { Solid("Curtain", -0.6f, -0.56f, 0f, 2.3f, 0f, 0.76f), Solid("Curtain", 0.56f, 0.6f, 0f, 2.3f, 0f, 0.76f), Solid("Curtain", -0.6f, 0.6f, 0f, 2.3f, 0.72f, 0.76f) }, null,
         new[] { new RoomPlan.Hide(HideKind.Cupboard, V(0f, 0f, 0.38f), 0f, "Leaf") });
 
     // For the Driver: 1.4 wide and 0.5 deep, 0.42 free below it.
@@ -175,7 +191,7 @@ public static class Hideouts
 
     // ---- The models
 
-    public static GameObject[] All() => new[] { CupboardModel(), CurtainModel(), StoneBenchModel(), ChestModel(), BoxModel(), ConsoleModel(), LowCabinetModel(), ShowCaseModel(), WoodenBenchModel(), SideTableModel(), ColumnModel(), ShelfModel(), BinModel(), FallenChairModel(), LeaningPaintingModel(), RolledCarpetModel(), PlinthModel(), PewModel(), CoatModel(), HatchModel(), LedgeModel(), MatModel("Hideout mat", Hemp) };
+    public static GameObject[] All() => new[] { CupboardModel(), CurtainModel("Hideout curtain", Cloth), StoneBenchModel(), ChestModel(), BoxModel(), ConsoleModel(), LowCabinetModel(), ShowCaseModel(), WoodenBenchModel(), SideTableModel(), ColumnModel(), ShelfModel(), BinModel(), FallenChairModel(), LeaningPaintingModel(), RolledCarpetModel(), PlinthModel(), PewModel(), CoatModel(), HatchModel(), LedgeModel(), MatModel("Hideout mat", Hemp) };
 
     static WallFace Front(float z) => new WallFace(V(0f, 0f, z), Vector3.right, Vector3.forward);
     static WallFace Back(float z) => new WallFace(V(0f, 0f, z), Vector3.right, Vector3.back);
@@ -213,7 +229,8 @@ public static class Hideouts
         const float h = CupboardHalf, inner = 0.45f, front = 0.76f;
         var s = new Sculpt();
         Board(s, Wood, -h, h, 0f, 0.06f, 0f, CupboardDeep);
-        Boards(s, Wood, -h, h, 0.06f, 2.1f, 0f, 0.02f, 5);
+        foreach (float side in Sides) Board(s, Wood, side < 0f ? -h : BackHalf, side < 0f ? -BackHalf : h, 0.06f, 2.1f, 0f, 0.02f);
+        Board(s, Wood, -BackHalf, BackHalf, 2.06f, 2.1f, 0f, 0.02f);
         foreach (float side in Sides)
         {
             Board(s, Wood, side < 0f ? -h : inner, side < 0f ? -inner : h, 0.06f, 2.1f, 0.02f, front);
@@ -223,11 +240,13 @@ public static class Hideouts
         Board(s, Wood, -h - 0.03f, h + 0.03f, 2.1f, 2.15f, 0f, CupboardDeep + 0.03f);
         Stonework.Stone(s, Wood, Front(CupboardDeep - 0.03f), -0.02f, 0.03f, 0.008f, H(-h, 2.15f), H(h, 2.15f), H(0.16f, 2.3f), H(0.09f, 2.26f), H(0.02f, 2.31f), H(-0.05f, 2.27f), H(-0.2f, 2.27f));
         // What the last ones left: two hooks, a cord, and their nails in the back.
-        foreach (float x in new[] { -0.2f, 0.18f }) s.Tube(Iron, 0.005f, 4, V(x, 1.92f, 0.02f), V(x, 1.9f, 0.07f), V(x, 1.94f, 0.085f));
-        s.Tube(Hemp, 0.007f, 4, V(-0.2f, 1.91f, 0.075f), V(-0.215f, 1.6f, 0.06f), V(-0.19f, 1.34f, 0.07f));
+        var loose = new Sculpt();
+        Boards(loose, Wood, 0.003f, 2f * BackHalf - 0.003f, 0.065f, 2.055f, 0f, 0.02f, 4);
+        foreach (float x in new[] { 0.21f, 0.59f }) loose.Tube(Iron, 0.005f, 4, V(x, 1.92f, 0.02f), V(x, 1.9f, 0.07f), V(x, 1.94f, 0.085f));
+        loose.Tube(Hemp, 0.007f, 4, V(0.21f, 1.91f, 0.075f), V(0.195f, 1.6f, 0.06f), V(0.22f, 1.34f, 0.07f));
         WallFace back = Front(0.02f);
-        for (int i = 0; i < 4; i++) Filth.Nails(s, back, -0.26f + i * 0.17f, 1.55f - 0.2f * (i % 2), 0.0025f, 0.4f, i % 2 == 0 ? 0.2f : -0.2f);
-        Filth.Hand(s, back, 0.27f, 1.2f, 0.0025f, 14f, 0.16f, true);
+        for (int i = 0; i < 4; i++) Filth.Nails(loose, back, 0.15f + i * 0.17f, 1.55f - 0.2f * (i % 2), 0.0025f, 0.4f, i % 2 == 0 ? 0.2f : -0.2f);
+        Filth.Hand(loose, back, 0.66f, 1.2f, 0.0025f, 14f, 0.16f, true);
         foreach (float side in Sides)
         {
             var flank = new WallFace(V(side * h, 0f, 0f), Vector3.forward, V(side, 0f, 0f));
@@ -236,6 +255,8 @@ public static class Hideouts
         }
         Filth.Cobweb(s, V(h - 0.02f, 2.08f, CupboardDeep + 0.1f), V(h + 0.03f, 2.14f, CupboardDeep + 0.03f), V(h, 1.7f, CupboardDeep), V(0.2f, 2.1f, CupboardDeep + 0.02f), V(h, 1.95f, 0.3f));
         model.Part("Cupboard", null, Vector3.zero, s);
+        // Turns away from whoever leans against it, where a secret passage lies behind (DuctSetup).
+        model.Part("Back", null, V(-BackHalf, 0f, 0f), loose);
 
         // Hangs askew. Between the two middle boards one can look out.
         var leaf = new Sculpt();
@@ -258,9 +279,9 @@ public static class Hideouts
         return model.Save();
     }
 
-    static GameObject CurtainModel()
+    public static GameObject CurtainModel(string name, Paint cloth)
     {
-        var model = new Model("Hideout curtain");
+        var model = new Model(name);
         const float high = 2.32f, half = 0.6f, deep = 0.76f;
         var s = new Sculpt();
         s.Tube(Iron, 0.016f, 6, V(-half, high + 0.03f, 0f), V(-half, high + 0.03f, deep), V(half, high + 0.03f, deep), V(half, high + 0.03f, 0f));
@@ -275,8 +296,8 @@ public static class Hideouts
                 return from + along * c + aside * fold + Vector3.up * (Mathf.Lerp(high + 0.015f, hem, r) - 0.02f * Mathf.Abs(Mathf.Sin(c * folds * Mathf.PI)) * (1f - r));
             }
             int columns = folds * 5 + 1;
-            HallFurniture.Soft(into, Cloth, 7, columns, At, (r, c) => (0.8f + 0.3f * Mathf.Sin(c * folds * 2f * Mathf.PI + seed)) * Mathf.Lerp(1f, 0.45f, r * r));
-            HallFurniture.Soft(into, Cloth.Times(0.6f), 7, columns, (r, c) => At(r, 1f - c), (r, c) => Mathf.Lerp(1f, 0.45f, r));
+            HallFurniture.Soft(into, cloth, 7, columns, At, (r, c) => (0.8f + 0.3f * Mathf.Sin(c * folds * 2f * Mathf.PI + seed)) * Mathf.Lerp(1f, 0.45f, r * r));
+            HallFurniture.Soft(into, cloth.Times(0.6f), 7, columns, (r, c) => At(r, 1f - c), (r, c) => Mathf.Lerp(1f, 0.45f, r));
         }
         Drape(s, V(-half, 0f, 0f), V(-half, 0f, deep), 4, 1f);
         Drape(s, V(half, 0f, deep), V(half, 0f, 0f), 4, 2f);

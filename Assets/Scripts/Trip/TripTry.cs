@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// The scene Trip: the whole trip without a night. G, B, R and T eat a green, blue, red or rainbow one, Enter the next colour with the finale, 1 to 9 an act, F the finale, L the landing, 0 stop.
+// The scene Trip: the whole trip without a night. G, B and R eat a green, blue or red one, Enter the next colour with the finale, 1 to 9 an act, F the finale, L the landing, 0 stop.
 public class TripTry : MonoBehaviour
 {
     static readonly TripWhat[] ByKey = { TripWhat.Fingers, TripWhat.Melt, TripWhat.Throat, TripWhat.Balloons, TripWhat.Paper, TripWhat.AllFaces, TripWhat.Fold, TripWhat.Tiny, TripWhat.Zipper };
@@ -12,9 +12,6 @@ public class TripTry : MonoBehaviour
     public Player Player;
     public Room Room;
     public TripWanderer[] Friends;
-
-    // As in Doorway.hlsl.
-    const int NumbersOfRooms = 15;
 
     List<TripTurn> turns = new List<TripTurn>();
     Text words;
@@ -27,10 +24,7 @@ public class TripTry : MonoBehaviour
     {
         // Flesh only grows on what belongs to a room; House says so in the night, and which doorway shows it.
         House.Mark(Room, 0);
-        var planes = new Vector4[NumbersOfRooms * Sightlines.PerRoom];
-        Sightlines.All(planes, 0, planes.Length);
-        Shader.SetGlobalVectorArray("_DoorwaySides", planes);
-        Shader.SetGlobalFloatArray("_DoorwayLights", System.Array.ConvertAll(new int[NumbersOfRooms], _ => 255f));
+        Doorway.ShowOnly(0);
         Player.HasControl = true;
         Cursor.lockState = CursorLockMode.Locked;
         foreach (TripWanderer friend in Friends)
@@ -53,15 +47,14 @@ public class TripTry : MonoBehaviour
             if (keys.gKey.wasPressedThisFrame) Begin(TripRules.ActsOf(TripKind.Green, false), 0f);
             if (keys.bKey.wasPressedThisFrame) Begin(TripRules.ActsOf(TripKind.Blue, false), 0f);
             if (keys.rKey.wasPressedThisFrame) Begin(TripRules.ActsOf(TripKind.Red, false), 0f);
-            if (keys.tKey.wasPressedThisFrame) Begin(TripRules.ActsOf(TripKind.Rainbow, false), 0f);
-            if (keys.enterKey.wasPressedThisFrame) Begin(TripRules.ActsOf((TripKind)(first++ % (int)TripKind.Rainbow), true), 0f);
+            if (keys.enterKey.wasPressedThisFrame) Begin(TripRules.ActsOf((TripKind)(first++ % TripRules.Kinds), true), 0f);
             if (keys.digit0Key.wasPressedThisFrame) Plan.Stop();
         }
         Hold(Plan.Trip.IsOn && Plan.Trip.HasFinale && Plan.Trip.Seconds >= Plan.Trip.Ending);
         int now = Plan.Trip.IsOn ? (int)Plan.Trip.Seconds : -1;
         if (now == said) return;
         said = now;
-        words.text = now < 0 ? "G green  B blue  R red  T rainbow   ENTER with the finale   1 fingers  2 melt  3 throat  4 balloons  5 paper  6 all faces  7 fold  8 tiny  9 zipper   F finale  L landing" : $"{now}  {NameAt(now)}";
+        words.text = now < 0 ? "G green  B blue  R red   ENTER with the finale   1 fingers  2 melt  3 throat  4 balloons  5 paper  6 all faces  7 fold  8 tiny  9 zipper   F finale  L landing" : $"{now}  {NameAt(now)}";
     }
 
     // Straight to an act, in a trip that has it.

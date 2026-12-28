@@ -30,6 +30,7 @@ public static class ThingSound
         batch.Short("Blink", 0.09f, () => InRoom(Blink(), 0.3f, 0.3f, 0.05f));
         batch.Air("Breath", 0.0085f, () => Breath(BreathLoop, 4, 0f));
         batch.Air("Breath scared", 0.0105f, () => Breath(ScaredLoop, 7, 1f));
+        batch.Air("Breath rushed", 0.03f, () => Breath(ScaredLoop, 7, 1f));
         batch.Four("Heartbeat", 0.45f, () => InRoom(Heartbeat(), 0.8f, 0.4f, 0.08f));
         batch.Four("Host close", 0.17f, () => InRoom(HostClose(), 2.6f, 0.9f, 0.12f, R(0f, 1f) < 0.5f ? -0.6f : 0.6f));
 

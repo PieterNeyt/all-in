@@ -43,11 +43,25 @@ public static class StepSound
         Floor("Creep tiles", 0.71f, 0.42f, 0.9f, 0.1f, (s, i) => { Lay(s, 0f, "Scuff", i, 0.9f, 5000f, 0.8f); Lay(s, 0.06f, "Boot soft", i, 1.15f, 1800f, 0.4f, 0.16f); });
         Floor("Creep water", 0.56f, 0.7f, 0.9f, 0.12f, (s, i) => Lay(s, 0f, "Splash 7", 0, 0.6f + 0.06f * i, 1600f, 1f, 0.5f), 4);
         Floor("Creep blood", 0.51f, 0.5f, 0.5f, 0.05f, (s, i) => Lay(s, 0f, "Shoe mud", 0, 0.55f + 0.05f * i, 1500f, 1f, 0.45f), 4);
+
+        // Hell, see WoodsPlaceSetup.Grounds. A crust that breaks and crumbles after, meat that holds the sole, burned bone and rock that ring hollow.
+        foreach ((string tread, string shoe, float size, float speed) in new[] { ("Step", "Boot soft", 1f, 1f), ("Run", "Boot running", 1.15f, 0.88f), ("Creep", "Scuff", 0.6f, 0.75f) })
+        {
+            Floor(tread + " ash", 1.05f * size, 0.5f, 0.3f, 0.01f, (s, i) => { Lay(s, 0f, shoe, i, 0.85f * speed, 1300f, 0.9f); Crumbs(s, i, "Paper crushed", 0.6f * speed, 1.5f); });
+            Floor(tread + " flesh", 0.8f * size, 0.6f, 0.4f, 0.03f, (s, i) =>
+            {
+                Lay(s, 0f, shoe, i, 0.75f * speed, 700f, 0.7f);
+                Lay(s, 0.01f, new[] { "Slime 2", "Slime 3", "Slime 9" }[i % 3], 0, speed * R(0.75f, 1.05f), 3500f, 0.9f, 0.3f);
+                // It lets go of the sole.
+                Lay(s, R(0.17f, 0.24f), i % 2 == 0 ? "Mud 2" : "Shoe mud", 0, speed * R(1.1f, 1.4f), 2600f, 1.1f, 0.22f);
+            });
+            Floor(tread + " bone", 0.95f * size, 0.5f, 0.6f, 0.06f, (s, i) => { Lay(s, 0f, shoe == "Scuff" ? shoe : "Boot stone", i, 1.15f * speed, 5000f, 0.8f); Lay(s, 0f, "Boot wood", i, 0.7f * speed, 500f, 0.35f); Crumbs(s, i, "Wet break 7", 1.5f * speed, 0.6f); });
+        }
         return batch.Report;
     }
 
     // Number 0 is a recording that stands alone. Slower is a heavier shoe. Dull: what the floor leaves of the high tones.
-    static void Lay(float[] sound, float at, string shoe, int number, float speed, float dull, float size, float length = 0.34f)
+    public static void Lay(float[] sound, float at, string shoe, int number, float speed, float dull, float size, float length = 0.34f)
     {
         float[] piece = Empty(length);
         float pace = speed * R(0.97f, 1.03f);
@@ -59,6 +73,12 @@ public static class StepSound
             above.Pass(piece[i], dull, 0.7f);
             sound[first + i] += above.Low;
         }
+    }
+
+    // Two or three pieces that break off, other ones at every step.
+    static void Crumbs(float[] sound, int step, string from, float speed, float size)
+    {
+        for (int k = 0; k < 2 + step % 2; k++) TurnSound.Snap(sound, 0.02f + 0.07f * k + R(0f, 0.04f), from, (step + 3 * k) % 9, 0.1f, speed * R(0.85f, 1.25f), size * (1f - 0.25f * k));
     }
 
     // Every fourth step the clothes are heard too.

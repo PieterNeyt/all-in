@@ -84,7 +84,7 @@ public abstract class LockAct
             Rest(delta);
             After(walker, Ease(much));
         }
-        else if (tool != null && Hung.Fall != null) Pose(walker, tool, Ease(much), delta);
+        else if (tool != null && Hung.IsThere) Pose(walker, tool, Ease(much), delta);
         else much = 0f;
         if (Body == Crew.Now.Me && !Settings.CalmCamera.IsOn) who.Eye.position += Facing * Sway * Ease(much);
     }
@@ -123,7 +123,7 @@ public abstract class LockAct
     protected static float Bump(float t, float middle, float wide) => Mathf.Exp(-(t - middle) * (t - middle) / (wide * wide));
 
     // Through all keys (time, value, time, value) without a stop in any of them, so it goes a little too far and comes back.
-    protected static float Track(float[] keys, float t)
+    public static float Track(float[] keys, float t)
     {
         int last = keys.Length / 2 - 1, i = 0;
         if (t <= keys[0]) return keys[1];

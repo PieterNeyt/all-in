@@ -114,7 +114,8 @@ public class RitualScene : MonoBehaviour
         trip.Gone();
         body.Gone();
         lights.Gone();
-        Destroy(stage.gameObject);
+        // The castle goes away too.
+        if (stage != null) Destroy(stage.gameObject);
         (Body, By) = (-1, -1);
     }
 

@@ -45,7 +45,7 @@ public static class TripPoser
             Physics.SyncTransforms();
             TripAct act = make();
             trip.Parts = Array.Empty<Tripping.Part>();
-            trip.Begin(seed);
+            trip.Begin(seed, TripKind.Green);
             act.Begin(trip);
             var shots = new List<Texture2D>();
             float at = 0f;

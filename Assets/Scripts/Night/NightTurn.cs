@@ -2,17 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
-// Time is up: on every screen at the same moment the film of DemonTurn. As long as Night says so nobody can move, also whoever skipped it or came in halfway.
+// Time is up: on every screen at the same moment the film of DemonTurn. As long as Night says so nobody can move, also whoever came in halfway. Everybody together can skip it.
 // Made by Hunter. After DemonLook, because it moves him and the view last.
 [DefaultExecutionOrder(46)]
 public class NightTurn : MonoBehaviour
 {
     // Under everything, where no room ever stands.
     static readonly Vector3 Place = new Vector3(0f, -300f, 0f);
-    // Seconds that the key has to stay down, and how much of the beginning somebody may have missed.
-    const float Holds = 0.6f, Late = 1f;
+    // How much of the beginning somebody may have missed.
+    const float Late = 1f;
+    // The first moment of the film is black.
+    const float Begins = 0.2f;
     // Whatever the host says or does not say: after this everybody plays on.
     const float Longest = 12f;
     // Over the words of the night, under the black of Passage.
@@ -26,8 +27,7 @@ public class NightTurn : MonoBehaviour
     DemonTurn film;
     GameObject page;
     Canvas[] others;
-    Image black, bar;
-    float seconds, held, since;
+    float seconds, since;
     int nextSound;
     bool isOn, wasTurning, hadControl;
     Camera view;
@@ -48,11 +48,16 @@ public class NightTurn : MonoBehaviour
         since = Night.Now.IsTurning ? since + (Time.timeScale > 0f ? Time.unscaledDeltaTime : 0f) : 0f;
         bool isTurning = Night.Now.IsTurning && since < Longest, isNew = isTurning && !wasTurning, isOver = !isTurning && wasTurning;
         wasTurning = isTurning;
-        if (isNew) hadControl = false;
+        if (isNew)
+        {
+            hadControl = false;
+            if (Crew.Now.IsIn) SkipVote.Now.Begin(SkipVote.Midnight);
+        }
+        if (isOver) SkipVote.Now.End();
         // Whatever gives the control back halfway, such as a menu that shuts, gets it after the film.
         if (isTurning && Mine.HasControl) (hadControl, Mine.HasControl) = (true, false);
         if (isOver && hadControl) Mine.HasControl = true;
-        if (isOver && Night.Now.IsTurning && Session.Decides) Night.Now.EndTurning();
+        if (Night.Now.IsTurning && Session.Decides && (isOver || isTurning && SkipVote.Now.IsSkipped)) Night.Now.EndTurning();
         // A film that breaks may cost the film and never the night.
         try
         {
@@ -82,7 +87,7 @@ public class NightTurn : MonoBehaviour
     {
         // Whoever comes in later only waits, and so does whoever is still in the scare.
         if (!Crew.Now.IsIn || Look.IsScaring || Night.Now.State.Turning < DemonTurn.Ends - Late) return;
-        (seconds, held, nextSound) = (0f, 0f, 0);
+        (seconds, nextSound) = (Begins, 0);
         view = Crew.Now.View;
         (zoom, clear, back) = (view.fieldOfView, view.clearFlags, view.backgroundColor);
         others = FindObjectsByType<Canvas>().Where(c => c.enabled && c.renderMode == RenderMode.ScreenSpaceOverlay && c.sortingOrder < Order).ToArray();
@@ -103,33 +108,21 @@ public class NightTurn : MonoBehaviour
     void MakePage()
     {
         page = Paper.Screen("Turn", Order).gameObject;
-        black = Paper.Block("Black", page.transform, Vector2.zero, new Vector2(4000f, 2000f), Color.clear);
         foreach (float side in new[] { -1f, 1f }) Paper.Block("Edge", page.transform, new Vector2(0f, side * 340f), new Vector2(4000f, 90f), Color.black);
-        Paper.Write(page.transform, "HOLD SPACE TO SKIP", 18, new Vector2(0f, -334f), new Vector2(400f, 30f), TextAnchor.MiddleCenter, new Color(0.9f, 0.86f, 0.78f, 0.55f));
-        bar = Paper.Block("Bar", page.transform, new Vector2(0f, -352f), Vector2.zero, new Color(0.9f, 0.86f, 0.78f, 0.8f));
     }
 
     void Play()
     {
         seconds += Time.deltaTime;
-        held = Press.IsSkipHeld ? held + Time.deltaTime : 0f;
-        if (held >= Holds)
-        {
-            Stop();
-            // Alone there is nobody to wait for.
-            if (Session.Decides && Crew.Now.Playing.Count == 1) Night.Now.EndTurning();
-            return;
-        }
-        if (seconds >= DemonTurn.Ends)
-        {
-            Stop();
-            return;
-        }
         film.Show(seconds);
+        // Not into the black: out of his mouth at once back into the castle.
+        if (film.IsBlack)
+        {
+            Stop();
+            return;
+        }
         view.transform.SetPositionAndRotation(film.Eye, film.Turn);
         view.fieldOfView = film.View;
-        black.color = film.IsBlack ? Color.black : Color.clear;
-        bar.rectTransform.sizeDelta = new Vector2(170f * held / Holds, 3f);
         Hear();
     }
 
@@ -142,8 +135,6 @@ public class NightTurn : MonoBehaviour
             source.minDistance = Carries;
             sounds.Add((source, source.clip));
         }
-        // The growl of "Fewer" goes on in the black.
-        if (film.IsBlack && Settings.JumpScares.IsOn) Quiet();
     }
 
     void Quiet()
@@ -159,7 +150,8 @@ public class NightTurn : MonoBehaviour
         isOn = false;
         House.Now.Air.Density = mist;
         House.Now.Air.Set();
-        Quiet();
+        // The growl of "Fewer" goes on a little longer.
+        if (Settings.JumpScares.IsOn || film is not { IsBlack: true }) Quiet();
         Destroy(page);
         ShowOthers();
         view.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);

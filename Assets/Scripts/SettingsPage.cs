@@ -9,12 +9,12 @@ using UnityEngine.UI;
 public class SettingsPage : Sheet
 {
     public const float Wide = 700f, High = 640f;
-    const float TabsAt = 212f, First = 160f, RowHigh = 42f;
+    const float TabsAt = 212f, First = 160f, RowHigh = 42f, Room = 390f;
     static readonly string[] Tabs = { "PLAYING", "WALKING", "HANDS", "SOUND", "PICTURE" };
     // By name, so that whoever adds a setting to Settings.All need not know this page: a name that is not here comes under PLAYING.
     static readonly Dictionary<string, int> tabOf = new Dictionary<string, int>
     {
-        ["Volume"] = 3, ["Headphones"] = 3, ["Voice chat"] = 3, ["Friends' voices"] = 3, ["Characters talking"] = 3, ["Microphone"] = 3, ["The host hears you"] = 3, ["Subtitles"] = 3, ["Subtitle size"] = 3,
+        ["Volume"] = 3, ["Headphones"] = 3, ["Voice chat"] = 3, ["Friends' voices"] = 3, ["Ghost voices"] = 3, ["Characters talking"] = 3, ["Steps, heart and breath"] = 3, ["Microphone"] = 3, ["The host hears you"] = 3, ["Subtitles"] = 3, ["Subtitle size"] = 3,
         ["Brightness"] = 4, ["Field of view"] = 4, ["Quality"] = 4, ["Full screen"] = 4, ["Gore"] = 4,
     };
     static int tab;
@@ -52,24 +52,26 @@ public class SettingsPage : Sheet
         }
         sheet = Paper.Block("Tab", card, Vector2.zero, new Vector2(Wide, High), Color.clear).rectTransform;
         Paper.Block("Under", sheet, new Vector2((tab - 2) * 128f, TabsAt - 18f), new Vector2(96f, 2f), Paper.Red);
-        if (tab == 1) KeysTab.Write(sheet, Do.Forward, Do.Focus, First);
-        else if (tab == 2) KeysTab.Write(sheet, Do.Use, Do.Slot4, First);
+        if (tab == 1) KeysTab.Write(sheet, Do.Forward, Do.Jump, First);
+        else if (tab == 2) KeysTab.Write(sheet, Do.Focus, Do.Emote, First);
         else WriteRows();
     }
 
     void WriteRows()
     {
         Setting[] rows = Settings.All.Concat(Settings.Voices).Concat(Comforts.All).Where(s => (tabOf.TryGetValue(s.Name, out int on) ? on : 0) == tab).ToArray();
+        // The test of the microphone is a row too.
+        float high = Mathf.Min(RowHigh, Room / (rows.Length + (tab == 3 ? 1 : 0)));
         for (int i = 0; i < rows.Length; i++)
         {
-            SettingRow row = Paper.Line<SettingRow>(sheet, new Vector2(0f, First - i * RowHigh), new Vector2(Wide - 80f, RowHigh - 4f));
+            SettingRow row = Paper.Line<SettingRow>(sheet, new Vector2(0f, First - i * high), new Vector2(Wide - 80f, high - 4f));
             row.Fill(rows[i]);
             if (i == 0) row.Select();
         }
-        if (tab == 3) TalkMeter.Add(sheet, First - rows.Length * RowHigh);
+        if (tab == 3) TalkMeter.Add(sheet, First - rows.Length * high);
         if (tab != 4) return;
-        Paper.Button(sheet, "BRIGHTNESS WITH A PICTURE", new Vector2(0f, First - rows.Length * RowHigh - 6f), new Vector2(420f, 40f), () => Cover(BrightnessPage.Open));
-        SizeLine.Add(sheet, First - rows.Length * RowHigh - 46f);
+        Paper.Button(sheet, "BRIGHTNESS WITH A PICTURE", new Vector2(0f, First - rows.Length * high - 6f), new Vector2(420f, 40f), () => Cover(BrightnessPage.Open));
+        SizeLine.Add(sheet, First - rows.Length * high - 46f);
     }
 }
 
@@ -89,7 +91,7 @@ public class SettingRow : PaperLine, IDragHandler, ISubmitHandler
     protected void Fill(Setting what, string name, float wide, float barWide)
     {
         (setting, this.barWide) = (what, barWide);
-        float right = wide / 2f, room = wide - barWide - 90f;
+        float right = wide / 2f, room = wide - barWide - 110f;
         Text called = Paper.Write(transform, name, 22, new Vector2(5f - right + room / 2f, 0f), new Vector2(room, 30f), TextAnchor.MiddleLeft, Paper.Ink);
         // A long name on a narrow page is written smaller.
         (called.resizeTextForBestFit, called.resizeTextMinSize, called.resizeTextMaxSize) = (true, 12, 22);

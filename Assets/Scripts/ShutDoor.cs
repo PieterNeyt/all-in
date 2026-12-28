@@ -16,6 +16,5 @@ public class ShutDoor : MonoBehaviour, IUsable
         tried = Time.time;
         Sound.pitch = Random.Range(0.9f, 1.1f);
         Sound.Play();
-        StoryLinks.Did(Act.TriedDoor);
     }
 }

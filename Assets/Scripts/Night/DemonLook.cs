@@ -7,7 +7,7 @@ using UnityEngine;
 public class DemonLook : MonoBehaviour
 {
     // Unpacked at the start, because nothing may stutter when he screams.
-    public static readonly string[] Sounds = { "Demon screams", "Demon breath", "Demon step", "Demon horns", "Demon growls", "Host step", "Body dragged", "Heartbeat", "Breathing close", "Whispers behind", "Host hums" };
+    public static readonly string[] Sounds = { "Demon screams", "Demon breath", "Demon step", "Demon step wood", "Demon step stone", "Demon step carpet", "Demon step tiles", "Demon step water", "Demon step blood", "Demon horns", "Demon growls", "Host step", "Body dragged", "Heartbeat", "Breathing close", "Whispers behind", "Host hums" };
     const float Gapes = 0.7f, Breaks = 0.66f, BreathFar = 6f, Changes = 0.6f, HatFalls = 1.1f;
     // The lamp: close to his face in the scare, then faint and wide over the floor. In seconds: how slowly your eyes open again.
     const float ScareRange = 2.2f;
@@ -63,6 +63,8 @@ public class DemonLook : MonoBehaviour
     // Whoever plays here is the one he drags. Set by the hunter, every frame.
     // The room he is in. Set by the hunter, every frame.
     [NonSerialized] public Transform Room;
+    // How far his smile has grown too wide, from 0 to 1. Set by NightStare.
+    [NonSerialized] public float Grins;
     float Blood => Settings.Gore.IsOn ? Mathf.Lerp(BloodBegins, BloodEnds, danger) + BloodOfOne * caught : 0f;
     // Where he has the ankle of whoever he drags.
 
@@ -206,7 +208,7 @@ public class DemonLook : MonoBehaviour
         float blood = Blood, right = DemonHalf.Right(danger), left = DemonHalf.Left(danger);
         foreach (DemonPart part in Parts)
         {
-            part.Blood = blood;
+            (part.Blood, part.Grins) = (blood, Grins);
             part.Show(right, left, mouth);
         }
         for (int i = 0; i < Joints.Length; i++) Joints[i].Show(right, left, shares[i]);
@@ -263,17 +265,19 @@ public class DemonLook : MonoBehaviour
     {
         // Close by you hear him, also when he stands still.
         float near = Mathf.Clamp01((BreathFar - Vector3.Distance(Crew.Now.View.transform.position, Walker.Head.position)) / 2f);
-        if (near > 0f && mood != HunterMood.Away) Mixer.Here.Keep("Demon breath", Walker.Head, near * Mathf.Lerp(0.35f, 0.7f, danger), Mathf.Lerp(1.12f, 0.88f, danger) * (mood == HunterMood.Hunts ? 1.25f : 1f));
+        if (near > 0f && mood != HunterMood.Away) Mixer.Here.Keep("Demon breath", Walker.Head, near * Mathf.Lerp(0.35f, 0.7f, danger) * Settings.BodyLoudness, Mathf.Lerp(1.12f, 0.88f, danger) * (mood == HunterMood.Hunts ? 1.25f : 1f));
     }
+
+    public static string StepOn(Floor floor) => "Demon step " + floor.ToString().ToLowerInvariant();
 
     // First a man on one heel, later something that weighs as much as a horse.
     void Land(Vector3 at)
     {
         Stepped?.Invoke();
-        if (danger < 0.75f) Mixer.Here.Play("Host step", at, Mathf.Lerp(1f, 0.4f, danger)).minDistance = Carries;
+        if (danger < 0.75f) Mixer.Here.Play("Host step", at, Mathf.Lerp(1f, 0.4f, danger) * Settings.BodyLoudness).minDistance = Carries;
         if (danger >= DemonPart.Stages[1] && Settings.Gore.IsOn && UnityEngine.Random.value < Drips) Drops.Leave(at, Room);
         if (danger <= 0.2f) return;
-        AudioSource step = Mixer.Here.Play("Demon step", at, Mathf.Lerp(0.3f, 0.7f, (danger - 0.2f) / 0.8f));
+        AudioSource step = Mixer.Here.Play(StepOn(Mixer.Here.FloorAt(at)), at, Mathf.Lerp(0.45f, 1f, (danger - 0.2f) / 0.8f) * Settings.BodyLoudness);
         (step.pitch, step.minDistance) = (Mathf.Lerp(1.2f, 0.85f, danger) * UnityEngine.Random.Range(0.93f, 1.07f), Carries);
     }
 

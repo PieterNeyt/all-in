@@ -79,7 +79,7 @@ public class Lodge : Post<LodgeState, LodgeAsk>, IKept
         HunterState him = Hunter.Now.State;
         bool isNight = night.Phase is NightPhase.Out or NightPhase.Demon, isHere = isNight && him.Mood != HunterMood.Away;
         var now = new LodgeSight { Number = night.Number, Caught = night.Caught, IsNight = isNight, IsWhole = Night.Now.Looks >= 1f };
-        foreach (Locks.Kind kind in Locks.All) if (Night.Now.IsOpened(kind.Room)) now.Opened |= 1 << kind.Room;
+        for (int i = 0; i < Locks.All.Length; i++) if (Night.Now.IsOpened(Locks.All[i].Room)) now.Opened |= 1 << i;
         bool isSomebodyIn = false;
         foreach (int body in Crew.Now.Playing)
         {

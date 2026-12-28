@@ -21,6 +21,7 @@ public static class HookSetup
     static readonly float[] Clears = { 1.1f, 0.85f, 0.6f, 0.37f };
     // A cross needs a bare piece of wall: half as wide, so high, and with no deeper hollows. The minion clings above it. The floor of whoever comes off it is this far from the wall, and so far out nothing is in his way.
     const float CrossHalf = 0.5f, CrossHigh = 2.15f, Even = 0.14f, MinionHigh = 3.3f, FromWall = 0.5f, CrossFree = 0.75f;
+    static readonly Rect BelowTable = Rect.MinMaxRect(UpsideRoom.Table.xMin - 0.6f, UpsideRoom.Table.yMin - 1.4f, UpsideRoom.Table.xMax + 1.2f, UpsideRoom.Table.yMax + 0.4f);
     // Parts of a shell that turn or swing.
     static readonly string[] Moving = { "Wheel", "Great wheel", "Pendulum", "Weight" };
 
@@ -51,7 +52,7 @@ public static class HookSetup
         var report = new List<string>();
         for (int i = 0; i < house.Rooms.Length; i++)
         {
-            if (house.Rooms[i] == null || i == NightRing.Hall || i == NightRing.Bedroom || i == NightRing.Ritual) continue;
+            if (house.Rooms[i] == null || i == NightRing.Hall || i == NightRing.Bedroom || i == NightRing.Ritual || i == NightRing.Glutton || NightRooms.All[i].Has(RoomIs.Slim) || NightRooms.All[i].Has(RoomIs.Strange) && !house.Rooms[i].IsUpside) continue;
             Hook[] here = new Finder(house.Rooms[i], i).Places().Select(p => p.IsCross ? Nail(house.Rooms[i].transform, i, p) : Hang(house.Rooms[i].transform, i, p)).ToArray();
             hooks.AddRange(here);
             report.Add($"{house.Rooms[i].Name}: {string.Join(", ", here.Select(h => $"{h.transform.localPosition} {(h.IsCross ? "cross" : $"ring {h.High:F2} chain {h.Top.position.y - h.Ring.position.y:F1}")}"))}");
@@ -269,6 +270,8 @@ public static class HookSetup
                 if (Far(spot.localPosition, at) < FromSpots) return true;
                 if (spot.TryGetComponent(out HidePlace _) && FromLine(at, spot.localPosition, spot.localPosition + spot.localRotation * Vector3.forward * 0.9f) < FromSpots) return true;
             }
+            // Below the table are the tasks.
+            if (room.IsUpside) return BelowTable.Contains(new Vector2(at.x, at.z));
             if (number == NightRing.Clock) return Mathf.Abs(at.z) < Pendulum;
             return number == NightRing.Crypt && (Far(at, Vector3.zero) < FromBells || Crypt.Sleepers.Any(s => FromLine(at, s.From, s.To) < FromCords));
         }

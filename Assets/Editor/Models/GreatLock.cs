@@ -12,12 +12,12 @@ public static class GreatLock
     public const float Half = 2.2f, High = 3.985f;
 
     static readonly Paint Iron = Paint.Of("#1b1919", 0.25f, 0.4f).With(Pattern.Metal, "#2c1810", 4f), Rust = Paint.Of("#3f2416", 0.1f, 0.2f).With(Pattern.Metal, "#1b110b", 5f), Dull = Paint.Of("#3d3c3a", 0.25f, 0.5f).With(Pattern.Metal, "#2a1810", 4f), Brass = Paint.Of("#4b3c1f", 0.3f, 0.5f).With(Pattern.Metal, "#231c10", 4f),
-        Wood = Paint.Of("#3c2d1e", 0.06f).With(Pattern.Wood, "#19120b", 2f), Pale = Paint.Of("#51402b", 0.06f).With(Pattern.Wood, "#241a11", 2f), Rope = Paint.Of("#4c3f2a", 0.05f), Wax = Paint.Of("#430d0d", 0.3f), Card = Paint.Of("#6d5f43", 0.05f).With(Pattern.Paper, "#4b3f28", 3f), Dark = Paint.Of("#060505", 0.05f),
+        Wood = Paint.Of("#3c2d1e", 0.06f).With(Pattern.Wood, "#19120b", 2f), Pale = Paint.Of("#51402b", 0.06f).With(Pattern.Wood, "#241a11", 2f), Rope = Paint.Of("#4c3f2a", 0.05f), Wax = Paint.Of("#430d0d", 0.3f), Card = Paint.Of("#6d5f43", 0.05f).With(Pattern.Paper, "#4b3f28", 3f), Dark = Paint.Of("#060505", 0.05f), Morning = Paint.Of("#ffd9a8", 0f, 0f, 1.3f),
         Sign = Paint.Of("#3a0f0c", 0.1f), Glowing = Paint.Of("#ff4a1c", 0f, 0f, 2.6f), Hot = Paint.Of("#ffd9a0", 0f, 0f, 4f), Heart = Paint.Of("#e8f4ff", 0f, 0f, 6f), Blue = Paint.Of("#2f6dff", 0f, 0f, 2.5f), Stone = Paint.Of("#2e2b28", 0.08f).With(Pattern.Stone, "#171513", 1.5f);
 
     static Vector3[] Bend(int pieces, Func<float, Vector3> at) => Ironwork.Curve(pieces, at);
 
-    public static GameObject[] All() => new[] { Ties(), Porch(), Bundle(), Seal(), Weld(), Planks(), Spark(), Flame() };
+    public static GameObject[] All() => new[] { Ties(), Porch(), Seal(), Weld(), Planks(), Spark(), Flame() };
 
     // ---- The front door
 
@@ -176,20 +176,12 @@ public static class GreatLock
         var model = new Model("Great door porch");
         var s = new Sculpt();
         s.Box(Stone, V(0f, -0.06f, -1.9f), V(2.9f, 0.06f, 1.9f), 0.02f, null, 1);
-        // Black on all sides, seen from inside.
-        void Wall(Vector3 middle, Vector3 half) => s.Box(Dark, middle, half, 0f, null, 1);
+        // The mist of the morning on all sides, seen from inside.
+        void Wall(Vector3 middle, Vector3 half) => s.Box(Morning, middle, half, 0f, null, 1);
         Wall(V(0f, 2.4f, -3.85f), V(2.95f, 2.6f, 0.05f));
         foreach (float side in Sides) Wall(V(side * 2.95f, 2.4f, -1.95f), V(0.05f, 2.6f, 1.95f));
         Wall(V(0f, 5f, -1.95f), V(2.95f, 0.05f, 1.95f));
         model.Part("Porch", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    // The dynamite between the chains, with its fuse.
-    static GameObject Bundle()
-    {
-        var model = new Model("Great door bundle");
-        model.Part("Bundle", null, Vector3.zero, ShopReal.Dynamite(), Quaternion.Euler(0f, 90f, 0f));
         return model.Save();
     }
 

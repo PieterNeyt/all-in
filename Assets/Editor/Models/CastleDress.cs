@@ -61,7 +61,7 @@ public static partial class Castle
             float front = -13f - (7.2f - i * 0.42f), top = 0.25f * (i + 1);
             foreach ((Paint paint, float half, float thick) in new[] { (Gold, 1.75f, 0.02f), (Cloth, 1.6f, 0.035f) })
             {
-                s.Box(paint, V(0f, top, front + 0.2f), V(half, thick, thick > 0.03f ? 0.235f : 0.2f), 0.01f, null, 1);
+                s.Box(paint, V(0f, top, front + 0.2f), V(half, thick, 0.2f + thick), 0.01f, null, 1);
                 s.Box(paint, V(0f, top - 0.125f, front), V(half, 0.125f, thick), 0.01f, null, 1);
             }
             // None where the doors swing.

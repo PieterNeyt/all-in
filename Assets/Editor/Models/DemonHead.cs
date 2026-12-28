@@ -124,9 +124,9 @@ public static class DemonHead
     }
 
     // Everything of his face that is dry.
-    public static Sculpt Face(int stage, bool isOpen)
+    public static Sculpt Face(int stage, bool isOpen, float grins = 0f)
     {
-        var s = new DemonSkull(stage, isOpen);
+        var s = new DemonSkull(stage, isOpen, grins);
         var sculpt = new Sculpt();
         // Rows lie close together at the lips and further apart towards the crown.
         float High(float r, float turn, bool isUpper)

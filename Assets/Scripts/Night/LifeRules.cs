@@ -26,8 +26,9 @@ public static class LifeRules
 
     public static Living Of(LifeKind kind) => kinds[(int)kind];
 
+    // The heart out of the tree only beats: with a bite it would stay behind in the woods.
     public static LifeKind Of(Good what) =>
-        !Goods.IsLoot(what) ? LifeKind.None :
+        !Goods.IsLoot(what) || what == Good.WoodHeart ? LifeKind.None :
         Goods.Of(what).Size == Size.Large ? LifeKind.Groans :
         Goods.IsRare(what) ? LifeKind.Bites :
         Goods.Of(what).Size == Size.Medium ? LifeKind.Whispers : LifeKind.Trembles;

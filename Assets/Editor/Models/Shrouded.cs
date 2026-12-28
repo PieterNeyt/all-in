@@ -13,7 +13,7 @@ public static class Shrouded
     static readonly Color Brown = new Color(0.016f, 0.004f, 0.003f);
 
     // A closed skin around a line of ovals. Each: middle, half as wide, and how far to the front and to the back.
-    static void Cover(Sculpt s, Paint paint, (Vector3 at, float wide, float front, float back)[] rings, int around, float seed, float fold)
+    public static void Cover(Sculpt s, Paint paint, (Vector3 at, float wide, float front, float back)[] rings, int around, float seed, float fold)
     {
         int last = rings.Length - 1;
         HallFurniture.Soft(s, paint, rings.Length, around, (r, c) =>
@@ -57,7 +57,7 @@ public static class Shrouded
     }
 
     // Hangs down from the wrist, palm to +z.
-    static void Hand(Sculpt s, Vector3 wrist, Quaternion turn)
+    public static void Hand(Sculpt s, Vector3 wrist, Quaternion turn)
     {
         Vector3 At(float x, float y, float z) => wrist + turn * V(x, y, z);
         s.Prism(Dead, At(0f, -0.1f, 0.004f), H(0.042f, 0.013f), At(0f, 0.01f, 0f), H(0.026f, 0.017f), turn);

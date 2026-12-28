@@ -25,6 +25,13 @@ Deciding sentence of https://creativecommons.org/publicdomain/zero/1.0/ : "You c
 | Door creaks (door_creak_close) | https://opengameart.org/content/various-sound-effects | laleksic | "License(s): CC0", read on 25-12-2026 |
 | Metal falls 1 2 (bfh1_metal_falling_01, 02), Thing falls 1 (bfh1_hit_06) | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | rubberduck | "License(s): CC0", read on 25-12-2026 |
 | Metal falls 3 4 (metal_falling_01, metal_sheet_03), Thing falls 2 3 4 (wood_slam_02, wood_misc_03, misc_07), Thing taken (keys_03) | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | "License(s): CC0", read on 25-12-2026 |
+| Undead moan 1 to 4 | https://opengameart.org/content/undead-moans | AntumDeluge | "License(s): CC0", read on 28-12-2026 |
+| Ghost moan 1 to 5 | https://opengameart.org/content/ghost-monster-voice-moaning-growling | qubodup | "License(s): CC0", read on 28-12-2026 |
+| Deep monster roar | https://opengameart.org/content/cc0-deep-monster-roar | trazzz123 | "License(s): CC0", read on 28-12-2026 |
+| Troll | https://opengameart.org/content/big-scary-troll-sounds | Darsycho | "License(s): CC0", read on 28-12-2026 |
+| Earthquake | https://opengameart.org/content/earthquake-and-open-sesame | mieki256 | "License(s): CC0", read on 28-12-2026 |
+| Horror scream | https://opengameart.org/content/horror-scream1 | Vinrax | "License(s): CC0", read on 28-12-2026 |
+| Creature hurt 1 to 5, Creature scream 1 2 | https://opengameart.org/content/80-cc0-creature-sfx | rubberduck | "License(s): CC0", read on 28-12-2026 |
 
 Changed by us: mono, 48 kHz, below 30 Hz taken away ("Cloth rubbed" below 450 Hz, "Camera" and "Door creaks" below 60 Hz); in the game only cut, slowed down, pressed and mixed with our own sounds. "Woman screams" is a scream without words, slowed down to about half.
 

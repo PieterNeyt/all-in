@@ -16,7 +16,6 @@ public static class GrowthSetup
         (Good.Brain, 3, new Vector3(-2.56f, 1.08f, -2.56f), 135f),
         (Good.Leg, 5, new Vector3(1.3f, -1.5f, -0.55f), 60f),
         (Good.GeraldHeart, NightRing.Dining, new Vector3(0f, 1f, 0.52f), 0f),
-        (Good.Behind, NightRing.Dining, new Vector3(0f, 1f, 8.95f), 180f),
     };
 
     static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
@@ -36,15 +35,16 @@ public static class GrowthSetup
         Transform holder = new GameObject("Worn " + what).transform;
         holder.SetParent(parent, false);
         Transform made = Put(Goods.Of(what).Name, holder, Vector3.zero, Quaternion.identity);
-        MeshRenderer[] parts = made.GetComponentsInChildren<MeshRenderer>(true);
+        Object.DestroyImmediate(made.GetComponent<BehindLook>());
+        Renderer[] parts = made.GetComponentsInChildren<Renderer>(true);
         if (only.Length > 0)
         {
-            MeshRenderer[] worn = only.SelectMany(name => Part(made, name).GetComponentsInChildren<MeshRenderer>(true)).ToArray();
-            foreach (MeshRenderer part in parts.Except(worn)) part.enabled = false;
+            Renderer[] worn = only.SelectMany(name => Part(made, name).GetComponentsInChildren<Renderer>(true)).ToArray();
+            foreach (Renderer part in parts.Except(worn)) part.enabled = false;
             parts = worn;
         }
         Bounds all = parts[0].bounds;
-        foreach (MeshRenderer part in parts) all.Encapsulate(part.bounds);
+        foreach (Renderer part in parts) all.Encapsulate(part.bounds);
         Vector3 middle = holder.InverseTransformPoint(all.center);
         // The holder may stand turned in the world: its longest side is what counts.
         float scale = size / Mathf.Max(all.size.x, all.size.y, all.size.z);
@@ -60,45 +60,43 @@ public static class GrowthSetup
     {
         var growth = he.gameObject.AddComponent<GeraldGrowth>();
         (growth.Moves, moves.Growth) = (moves, growth);
-        Transform body = Part(he, "Body"), head = Part(he, "Head");
-        growth.Shirt = Part(he, "Shirt");
-        Transform meat = Put("Gerald growth", he, Vector3.zero, Quaternion.identity);
-        growth.Lumps = new (string name, Transform on, Vector3 at)[]
-        {
-            ("Shoulder L", Part(he, "Upper arm L"), V(0f, -0.01f, 0.005f)), ("Shoulder R", Part(he, "Upper arm R"), V(0f, -0.01f, 0.005f)),
-            ("Upper L", Part(he, "Upper arm L"), V(0f, -0.16f, 0.01f)), ("Upper R", Part(he, "Upper arm R"), V(0f, -0.16f, 0.01f)),
-            ("Lower L", Part(he, "Lower arm L"), V(0f, -0.095f, 0.004f)), ("Lower R", Part(he, "Lower arm R"), V(0f, -0.095f, 0.004f)),
-            ("Neck L", body, V(-0.085f, 0.5f, -0.02f)), ("Neck R", body, V(0.085f, 0.5f, -0.02f)),
-        }.Select(l =>
-        {
-            Transform lump = Part(meat, l.name);
-            lump.SetParent(l.on, false);
-            lump.SetLocalPositionAndRotation(l.at, Quaternion.identity);
-            lump.localScale = Vector3.one * 0.01f;
-            return lump;
-        }).ToArray();
-        Object.DestroyImmediate(meat.gameObject);
-
-        growth.Worn = new[]
-        {
-            // Under his hat, with the glass and all.
-            Wear(Good.Brain, head, V(0f, 0.4f, -0.01f), Quaternion.identity, 0.31f, "Brain", "Glass"),
-            // He hung it where he could reach: beside his head, with the boot against the bars.
-            Wear(Good.Leg, he, V(0.265f, 1.6f, -0.3f), Quaternion.Euler(0f, 0f, 0f), 0.72f),
-            Wear(Good.GeraldHeart, body, V(0.075f, 0.42f, 0.115f), Quaternion.Euler(-8f, 10f, 12f), 0.15f, "Heart"),
-            // Over his shoulder. It belongs lower.
-            Wear(Good.Behind, body, V(-0.15f, 0.66f, -0.1f), Quaternion.Euler(-8f, 14f, -12f), 0.3f, "Buttocks"),
-        };
-        // The box rides on his other shoulder.
-        GameObject box = Wear(Good.Behind, body, V(0.14f, 0.585f, 0.02f), Quaternion.Euler(0f, -8f, 9f), 0.12f, "Jewels");
-        box.SetActive(true);
-        box.transform.SetParent(growth.Worn[3].transform, true);
-        growth.HatLow = moves.Body.HatRest;
-        growth.HatHigh = growth.HatLow + V(0f, 0.21f, 0f);
-
-        (growth.BarStraight, growth.BarBent) = (Part(stall, "Bar straight").gameObject, Part(stall, "Bar bent").gameObject);
-        growth.BarBent.SetActive(false);
+        growth.Dress = Enumerable.Range(0, GeraldShape.Stages).Select(k => new GeraldGrowth.Clothes { Chest = Part(he, "Dress " + k), Head = Part(he, "Head dress " + k), Beat = Part(he, "Beat " + k), Cloth = GeraldBuild.Shape(Part(he, "Cloth " + k)), Veins = GeraldBuild.Shape(Part(he, "Veins " + k)), HeadVeins = Part(he, "Head veins " + k) }).ToArray();
+        growth.Arms = new[] { "Upper arm L", "Lower arm L", "Upper arm R", "Lower arm R" }.Select(name => GeraldBuild.Shape(Part(he, name))).ToArray();
+        growth.Beard = GeraldBuild.Shape(Part(he, "Beard"));
+        (growth.BarL, growth.BarR) = (GeraldBuild.Shape(Part(stall, "Bar L")), GeraldBuild.Shape(Part(stall, "Bar R")));
+        growth.Flower = Part(he, "Hat flower").gameObject;
+        Transform looks = Part(he, "Eye looks");
+        growth.EyeLooks = Enumerable.Range(0, 3).Select(i => Part(looks, "Look " + i).GetComponent<MeshFilter>().sharedMesh).ToArray();
+        Object.DestroyImmediate(looks.gameObject);
+        growth.Crutch = Put("Gerald crutch", he, Vector3.zero, Quaternion.Euler(0f, 0f, -4f));
+        growth.Chair = Put("Gerald chair", he, Vector3.zero, Quaternion.identity);
         growth.Shadow = Shadow(root);
+        // Until somebody knows better he has nothing.
+        foreach (GeraldGrowth.Clothes clothes in growth.Dress)
+        {
+            foreach (Transform one in new[] { clothes.Beat, clothes.Veins.Filter.transform, clothes.HeadVeins }) one.gameObject.SetActive(false);
+            foreach (Transform one in new[] { clothes.Chest, clothes.Head }) one.gameObject.SetActive(clothes == growth.Dress[0]);
+        }
+        foreach (GameObject one in new[] { growth.Flower, growth.Crutch.gameObject, growth.Chair.gameObject }) one.SetActive(false);
+        AddGift(root, he, stall, moves);
+    }
+
+    static void AddGift(Transform root, Transform he, Transform stall, GeraldMoves moves)
+    {
+        var gift = root.gameObject.AddComponent<GeraldGift>();
+        (gift.Moves, gift.Stall, moves.Gift) = (moves, stall, gift);
+        gift.Parts = new[]
+        {
+            Wear(Good.Brain, he, Vector3.zero, Quaternion.identity, 0.26f, "Brain", "Glass"),
+            Wear(Good.Leg, he, Vector3.zero, Quaternion.identity, 0.62f),
+            Wear(Good.GeraldHeart, he, Vector3.zero, Quaternion.identity, 0.17f, "Heart"),
+            Wear(Good.Behind, he, Vector3.zero, Quaternion.identity, 0.36f, "Buttocks"),
+        };
+        // Mortar and rust out of the top of the window.
+        var crumbs = gift.Crumbs = new GameObject("Crumbs").AddComponent<Sparks>();
+        crumbs.transform.SetParent(root, false);
+        crumbs.transform.localPosition = V(0f, 2.55f, 0.02f);
+        (crumbs.One, crumbs.Ground, crumbs.Count, crumbs.Speed, crumbs.Lasts) = (Put("Gerald crumb", crumbs.transform, Vector3.zero, Quaternion.identity), root, 40, 0.55f, 1.1f);
     }
 
     // Behind him, against the night: far too large for him, and with one hand up. Of soft dark patches.

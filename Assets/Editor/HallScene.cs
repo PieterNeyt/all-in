@@ -9,13 +9,12 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.Video;
 using Object = UnityEngine.Object;
 
 // The hall behind the front door. The opening shows the same hall through the open doors.
 public static partial class HallScene
 {
-    const string ScenePath = "Assets/Scenes/Hall.unity", StartPath = "Assets/Scenes/Start.unity", Look = "Assets/Settings/Hall.asset", Mirror = "Assets/Settings/Hall mirror.exr", BouncePath = "Assets/Settings/Hall bounce.asset", FilmPath = "Assets/Film/Opening.mp4";
+    const string ScenePath = "Assets/Scenes/Hall.unity", StartPath = "Assets/Scenes/Start.unity", Look = "Assets/Settings/Hall.asset", Mirror = "Assets/Settings/Hall mirror.exr", BouncePath = "Assets/Settings/Hall bounce.asset";
     static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Sounds/{name}.wav");
 
     static AudioSource Sound(string name, Transform parent, Vector3 place, string clip, float volume, bool isEverywhere = false)
@@ -52,14 +51,7 @@ public static partial class HallScene
         (hallRoom.Name, hallRoom.Ports, hallRoom.Things, hallRoom.Lamps) = ("Hall", Hall.Plan.Ports.Select(p => new Room.Port { Name = p.Name, At = Port(root, p) }).ToArray(), root, root.GetComponentsInChildren<Light>());
         hallRoom.Bounds = new Bounds(V(0f, 7f, 13.5f), V(27f, 14.4f, 28f));
 
-        Player player = Me();
-        Camera view = player.Eye.GetComponent<Camera>();
         Transform guests = new GameObject("Friends").transform;
-        var company = new[]
-        {
-            NpcSetup.Add(Friend(guests, "3 The tiny tourist", V(-1f, 0f, 5.6f), -14f), Speaker.Tourist, 2),
-            NpcSetup.Add(Friend(guests, "4 The gym bro", V(2.2f, 0f, 4.7f), -38f), Speaker.Bro, 3),
-        };
         GameObject figure = Still(Friend(guests, "The Host", V(-6.9f, Upstairs, 23.3f), 163f), Speaker.Host);
         figure.name = "Figure";
 
@@ -81,7 +73,6 @@ public static partial class HallScene
         (midnight.Turn, midnight.HourHand, midnight.MinuteHand, midnight.Pupils, midnight.Jaw) = (In("Turn"), In("Hour hand"), In("Minute hand"), In("Pupils"), In("Jaw"));
         midnight.Lamps = lamps.Where(l => l.name != "Great clock light" && l.name != "Dining light" && l.name != "Stair light" && !l.name.StartsWith("Moon")).ToArray();
         midnight.FaceLight = lamps.First(l => l.name == "Great clock light");
-        midnight.Viewers.Add(view);
         midnight.Voice = Sound("Great clock voice", clock, V(0f, 0f, 2f), null, 1f);
         midnight.Voice.spatialBlend = 0.6f;
         (midnight.Strike, midnight.Gears, midnight.Laugh) = (Clip("Clock strike"), Clip("Clock gears"), Clip("Clock laugh"));
@@ -106,7 +97,6 @@ public static partial class HallScene
         ring.Sound = Sound("Ring", bell, Vector3.zero, "Bell", 0.8f);
 
         var unease = root.gameObject.AddComponent<Unease>();
-        unease.Viewers.Add(view);
         unease.Eyes = All(root, n => n == "Eyes");
         unease.Figure = figure;
         unease.Turners = All(root, n => n == "Armchair");
@@ -116,12 +106,7 @@ public static partial class HallScene
         unease.Voice = Sound("Creak", root, Vector3.zero, null, 1f);
         unease.Creaks = Enumerable.Range(1, 3).Select(i => Clip($"Real/Old floor creaks {i}")).ToArray();
 
-        (Canvas canvas, Image black) = Words(player, out Text keys);
-        Partner partner = PlaySetup.AddPartner(player, V(-1.2f, 0f, 1.6f), 12f);
-        var arrive = canvas.gameObject.AddComponent<Arrive>();
-        (arrive.Player, arrive.Black, arrive.Keys) = (player, black, keys);
         new GameObject("Pause").AddComponent<Pause>();
-        arrive.Door = Sound("Slam", root, V(0f, 1.6f, 0.2f), "Hall door", 1f);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         await Bounce(scene, root);
@@ -130,25 +115,7 @@ public static partial class HallScene
         AssetDatabase.ImportAsset(Mirror);
         probe.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(Mirror);
 
-        // The rooms carry their own light, so they come after that of the hall.
-        StorySetup.Way way = StorySetup.AddWay(hallRoom, partner.View.transform);
-        Gait host = StorySetup.AddHost();
-        foreach (OwnBody body in partner.Chain.Bodies) StorySetup.AddVoice(body.Gait, body.Player.Who);
-        Story story = StorySetup.AddStory(way, partner, host, canvas.transform, new[] { tick });
-        arrive.Story = story;
-        BookSetup.Add();
-        MixerSetup.Add();
-        CarrySetup.Add();
-        // Above everything else: the dark of the beginning.
-        black.transform.SetAsLastSibling();
-        NetStage net = NetSetup.AddStage(partner, way.Doors, company.Select(f => (f.View.Gait, (Behaviour)f)).ToArray(), story);
-        net.Cast = NpcSetup.AddCast(company, partner, host.transform, way.Rooms, way.Doors, midnight.Voice, 11);
-        BitsSetup.Add();
-        ScareSetup.Add(way, net, company, unease);
         CheapShadows.Scene(scene);
-        var shadows = way.Castle.gameObject.AddComponent<LampShadows>();
-        (shadows.Rooms, shadows.Viewer) = (way.Rooms, partner.View.transform);
-        AlbumSetup.Add();
         EditorSceneManager.SaveScene(scene, ScenePath);
         return $"{root.GetComponentsInChildren<Renderer>().Length} parts, {root.GetComponentsInChildren<Light>().Length} lights, {root.GetComponentsInChildren<Collider>().Length} colliders, {unease.Eyes.Length} portraits";
     }
@@ -330,30 +297,11 @@ public static partial class HallScene
         return (canvas, black);
     }
 
-    // The film first, then the hall.
+    // The drive first, then the hall.
     public static string Start()
     {
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        Eye(null);
-        Canvas canvas = Paper("Screen");
-        var film = canvas.gameObject.AddComponent<VideoPlayer>();
-        film.clip = AssetDatabase.LoadAssetAtPath<VideoClip>(FilmPath);
-        if (film.clip == null) throw new InvalidOperationException("No film at " + FilmPath);
-        film.playOnAwake = false;
-        var screen = new GameObject("Film").AddComponent<RawImage>();
-        screen.transform.SetParent(canvas.transform, false);
-        var fit = screen.gameObject.AddComponent<AspectRatioFitter>();
-        (fit.aspectMode, fit.aspectRatio) = (AspectRatioFitter.AspectMode.FitInParent, film.clip.width / (float)film.clip.height);
-        Text hint = Arrival.Letters("Skip", canvas.transform, 20, new Vector2(500f, -320f), new Vector2(240f, 30f));
-        hint.text = "Hold SPACE to skip";
-        var bar = new GameObject("Skip bar").AddComponent<Image>();
-        Arrival.Lay(bar.rectTransform, canvas.transform, new Vector2(500f, -340f), new Vector2(170f, 3f));
-        bar.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-        (bar.type, bar.fillMethod, bar.fillAmount) = (Image.Type.Filled, Image.FillMethod.Horizontal, 0f);
-        var intro = canvas.gameObject.AddComponent<Intro>();
-        (intro.Film, intro.Screen, intro.SkipHint, intro.SkipBar) = (film, screen, hint, bar);
-        EditorSceneManager.SaveScene(scene, StartPath);
+        string report = Arrival.BuildGame();
         EditorBuildSettings.scenes = new[] { "Assets/Scenes/Menu.unity", StartPath, ScenePath }.Select(p => new EditorBuildSettingsScene(p, true)).Concat(EditorBuildSettings.scenes.Where(s => s.path == "Assets/Scenes/Night.unity")).ToArray();
-        return "ready";
+        return report;
     }
 }

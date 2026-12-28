@@ -17,7 +17,7 @@ public static partial class NightTour
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     const float Longest = 520f, Patience = 100f, Answers = 110f, Late = 4f;
 
-    static string role, folder;
+    static string role, folder, told = "";
     static NightHands hands;
     static int swaps, me, other, money;
 
@@ -42,7 +42,8 @@ public static partial class NightTour
         (role, folder) = (words[at + 1], words[at + 2]);
         Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         Settings.Volume.Value = 0;
-        hands = new NightHands(Path.Combine(folder, $"nightexe_{role}_"), longest, Say);
+        Slot.Lighten(IsHost);
+        hands = new NightHands(Path.Combine(folder, $"nightexe_{role}_"), longest * Slot.Longer, Say);
         bool isDone = false;
         try
         {
@@ -70,6 +71,7 @@ public static partial class NightTour
     static void Say(string words)
     {
         bool isStep = words.StartsWith("OK ") || words.StartsWith("WRONG");
+        if (isStep) told = words;
         Debug.Log("NIGHT " + words + (isStep ? $"  [{Time.realtimeSinceStartup:0} s, {1f / Time.smoothDeltaTime:0} fps]" : ""));
         if (words.StartsWith("WRONG") || words.StartsWith("STOPPED")) Debug.Log("NIGHT STATE " + Where());
     }
@@ -77,8 +79,8 @@ public static partial class NightTour
     // For whoever only reads the log.
     static string Ropes()
     {
-        var knots = FindAnyObjectByType<Knots>();
-        var freer = FindAnyObjectByType<Freer>();
+        var knots = UnityEngine.Object.FindAnyObjectByType<Knots>();
+        var freer = UnityEngine.Object.FindAnyObjectByType<Freer>();
         return $", helpers {string.Join(" ", knots.State.Helper)}, worn {string.Join(" ", knots.State.Worn)}, freeing {freer.Friend} there {freer.IsThere}, dragged {string.Join(" ", Crew.Now.Playing.Where(Hunter.Now.Drags))}, hooks {string.Join(" ", Crew.Now.Playing.Where(NightTied.IsHung).Select(b => $"{b} at {NightTied.Now.SpotOf(b).Room} {NightTied.Now.SpotOf(b).At:0.0}"))}";
     }
 
@@ -563,8 +565,8 @@ public static partial class NightTour
         }
         await Heard("the end of the night", () => Now.Phase == NightPhase.Home);
         await hands.Until("both to play", () => NightHands.IsPlaying && Crew.Now.Playing.Count == 2, 10f);
-        await hands.Wait(1f);
-        hands.Must(NightHands.Mine.HasControl && IsHome, $"in {NightHands.Name(NightHands.Here)}, control {NightHands.Mine.HasControl}");
+        await hands.Until("him to be out of bed", () => NightHands.Mine.HasControl, 20f);
+        hands.Must(IsHome, $"in {NightHands.Name(NightHands.Here)}");
         hands.Must(Crew.Now.Bodies[other].gameObject.activeInHierarchy, "the body of the other one is not shown");
         return said + "both play";
     }
@@ -630,7 +632,7 @@ public static partial class NightTour
         await hands.Until("both to hang", () => Night.Now.IsTied(Host) && Night.Now.IsTied(Guest), 8f);
         await hands.Wait(3f);
         hands.Shoot("both caught");
-        hands.Must(IsRunning && NightTied.IsHung(Me), $"{Now.Phase}, tied {Now.Tied}: the night has to go on");
+        hands.Must(IsRunning && NightTied.IsHung(me), $"{Now.Phase}, tied {Now.Tied}: the night has to go on");
         float took = await hands.PullLoose();
         await hands.Until("both to be loose", () => Now.Tied == 0, 20f);
         await hands.Until("him to stand on his feet", () => NightHands.Mine.HasControl && !NightHands.Mine.IsTied, 6f);
@@ -692,7 +694,7 @@ public static partial class NightTour
             $"phase {Now.Phase} night {Now.Number} key {Now.HasKey}",
             $"money {Now.Money}",
             FormattableString.Invariant($"clock {Now.Left:0.0} late {Now.Late:0.0}"),
-            $"rooms {string.Join(" ", Now.Order)} opened {Now.Opened}",
+            $"rooms {string.Join(" ", Now.Order)} opened {string.Join(", ", NightRooms.NamesOf(Now.Opened))}",
             $"tied {Now.Tied} hooks {string.Join(" ", Now.Hook)} dead {Now.Dead} lives {string.Join(" ", Now.Lives)}",
             // A letter in front: this is no number to be nearly the same.
             $"doors x{House.Now.Line.State.Open:x}",

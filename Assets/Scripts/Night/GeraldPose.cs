@@ -13,6 +13,8 @@ public struct GeraldHand
     // 0 is a fist, 1 flat. Pinch: only thumb and first finger together.
     public float Open, Pinch;
     public GeraldThing Holds;
+    // It holds on to a bar: -1 the left one, 1 the right one.
+    public int Bar;
     // How much faster than he would by himself.
     public float Haste;
 }

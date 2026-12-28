@@ -52,7 +52,7 @@ public static class SeeWrists
 
     static LootThing Thing(Good what, List<GameObject> made)
     {
-        LootThing thing = LootThing.Make(Bags.Now.Models[(int)what], -1, what);
+        LootThing thing = LootThing.Make(Bags.Now.ModelOf(what, 0), -1, what);
         made.Add(thing.gameObject);
         return thing;
     }
@@ -122,17 +122,17 @@ public static class SeeWrists
             foreach (float rocks in new[] { -1f, 0f, 1f })
             {
                 Stand(body, Place, yaw, crouch, 1f);
-                Grips.Before(body, thing.transform, what, thing.Bounds, Place, eye.y - Place.y, physique.Radius, Quaternion.identity, rocks, 0f);
-                Grips.Clasp(body, thing.transform, what);
+                Grips.Before(body, thing, what, thing.Bounds, Place, eye.y - Place.y, physique.Radius, Quaternion.identity, rocks, 0f);
+                Grips.Clasp(body, thing, what);
                 Note("own " + what, body, how);
-                Grips.Before(body, thing.transform, what, thing.Bounds, Place, eye.y - Place.y - 0.15f, physique.Radius, Quaternion.identity, rocks, Mathf.Lerp(0.16f, 0.3f, crouch));
-                Grips.Clasp(body, thing.transform, what);
+                Grips.Before(body, thing, what, thing.Bounds, Place, eye.y - Place.y - 0.15f, physique.Radius, Quaternion.identity, rocks, Mathf.Lerp(0.16f, 0.3f, crouch));
+                Grips.Clasp(body, thing, what);
                 Note("seen " + what, body, how);
             }
             if (yaw != 0f) return;
             Stand(body, Place, 0f, crouch, 1f);
-            Grips.Before(body, thing.transform, what, thing.Bounds, Place, eye.y - Place.y, physique.Radius, Quaternion.identity, 0f, 0f);
-            Grips.Clasp(body, thing.transform, what);
+            Grips.Before(body, thing, what, thing.Bounds, Place, eye.y - Place.y, physique.Radius, Quaternion.identity, 0f, 0f);
+            Grips.Clasp(body, thing, what);
             for (int i = 0; i < 2; i++) Take(body, $"{what}_{crouch}", i);
             foreach (float up in new[] { 0f, -35f, -65f }) Shoot(eye, Quaternion.Euler(-up, 0f, 0f), $"{body.Who}_{what}_{crouch}_eyes_{up}");
             return;

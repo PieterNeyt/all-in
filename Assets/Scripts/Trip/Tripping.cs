@@ -20,6 +20,7 @@ public class Tripping : MonoBehaviour
 
     [NonSerialized] public TripLook Look;
     [NonSerialized] public List<TripFriend> Friends = new List<TripFriend>();
+    public TripKind Kind { get; private set; }
     // The same seed gives the same trip.
     public uint Seed { get; private set; }
     public float Seconds { get; private set; }
@@ -36,10 +37,10 @@ public class Tripping : MonoBehaviour
     void Awake() => Now = this;
     void OnDestroy() { if (IsOn) Stop(); if (Now == this) Now = null; }
 
-    public void Begin(uint seed)
+    public void Begin(uint seed, TripKind kind)
     {
         if (IsOn) throw new InvalidOperationException("There is a trip already.");
-        (Seed, Seconds, IsOn, isPlaying, prepared) = (seed, 0f, true, new bool[Parts.Length], 0);
+        (Seed, Kind, Seconds, IsOn, isPlaying, prepared) = (seed, kind, 0f, true, new bool[Parts.Length], 0);
     }
 
     // Straight to a moment, for whoever tests.

@@ -10,6 +10,8 @@ public static class HunterSetup
         hunter.Look = house.Him;
         var minions = hunter.gameObject.AddComponent<Minions>();
         (minions.Minion, minions.Portal) = (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Minion.prefab"), AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Minion portal.prefab"));
+        hunter.gameObject.AddComponent<LordHunt>();
+        hunter.gameObject.AddComponent<LordFallen>();
         hunter.gameObject.AddComponent<Tension>();
         hunter.gameObject.AddComponent<HunterHeard>();
         hunter.gameObject.AddComponent<Dread>();

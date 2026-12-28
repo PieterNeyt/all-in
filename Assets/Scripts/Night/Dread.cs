@@ -18,6 +18,8 @@ public class Dread : MonoBehaviour
     // How far a portrait leans, and beside the picture from here on.
     const float Leans = 9f, Beside = 62f;
     const float LampOut = 4f;
+    // In seconds: whoever comes into a room sees the room first.
+    const float Settles = 3f;
 
     public static Dread Now { get; private set; }
 
@@ -32,14 +34,14 @@ public class Dread : MonoBehaviour
     DreadRules rules;
     DreadShape shape;
     Portrait[] portraits;
-    float going, untilLook, walked, hidden, deedAt = float.NegativeInfinity, doorAt = float.NegativeInfinity, dark, leaningFor;
+    float going, untilLook, walked, hidden, deedAt = float.NegativeInfinity, doorAt = float.NegativeInfinity, dark, leaningFor, inRoom;
     Vector3 way;
-    int loot, doorRoom, doorPort;
+    int loot, doorRoom, doorPort, room;
     bool isLeaning, isAnyLeaning, isTrying, isOut;
     Light lamp;
 
     // Another scare asks this first, and says so when it came.
-    public bool MayStartle => isOut && rules.IsRested && !rules.IsHushed;
+    public bool MayStartle => isOut && inRoom >= Settles && rules.IsRested && !rules.IsHushed;
     // He is near: everything holds its breath.
     public bool IsHushed => rules.IsHushed;
     public void Startled() => rules.Startled();
@@ -102,6 +104,8 @@ public class Dread : MonoBehaviour
     {
         if (!Crew.Now.IsIn) return;
         float delta = Time.deltaTime;
+        inRoom = House.Now.Here == room ? inRoom + delta : 0f;
+        room = House.Now.Here;
         Watch(delta);
         untilLook -= delta;
         if (untilLook <= 0f)
@@ -160,7 +164,7 @@ public class Dread : MonoBehaviour
             shape.Go();
             isLeaning = false;
         }
-        if (rules.Ready is Fright what && Comes(what)) rules.Happened(what);
+        if (inRoom >= Settles && rules.Ready is Fright what && Comes(what)) rules.Happened(what);
     }
 
     DreadSense Sense()
@@ -178,7 +182,7 @@ public class Dread : MonoBehaviour
             IsHidden = isHidden,
             IsAlone = IsAlone(),
             HasDeed = HasDeed(),
-            Late = Night.Now.Danger,
+            Late = LastDay.Now.IsUnderway ? 1f : Night.Now.Danger,
         };
     }
 

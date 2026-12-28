@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What the host turns into at midnight: a bellhop of the hotel, much too tall, on bare feet.
+// The night porter: a bellhop of the hotel, much too tall, on bare feet. See NightPorter.
 public static class Visitor
 {
     const float Body = 0.04f, Fine = 0.018f, Tiny = 0.013f;
@@ -14,20 +14,25 @@ public static class Visitor
     public static GameObject Build()
     {
         var model = new Model("The Visitor");
-        Transform hips = model.Part("Hips", null, V(0f, Thigh + Shin + Ankle - 0.02f, 0f), Hips());
-        Transform chest = model.Part("Chest", hips, V(0f, 0.1f, 0f), Chest(), Quaternion.Euler(20f, 0f, 0f));
-        Transform neck = model.Part("Neck", chest, V(0f, Torso - 0.02f, 0.01f), Neck(), Quaternion.Euler(28f, 0f, 0f));
+        Transform Part(string name, Transform parent, Vector3 at, Sculpt sculpt, Quaternion? turn = null)
+        {
+            Sculpt.Lighten(name.StartsWith("Hand") ? 15f : 60f, sculpt);
+            return model.Part(name, parent, at, sculpt, turn);
+        }
+        Transform hips = Part("Hips", null, V(0f, Thigh + Shin + Ankle - 0.02f, 0f), Hips());
+        Transform chest = Part("Chest", hips, V(0f, 0.1f, 0f), Chest(), Quaternion.Euler(20f, 0f, 0f));
+        Transform neck = Part("Neck", chest, V(0f, Torso - 0.02f, 0.01f), Neck(), Quaternion.Euler(28f, 0f, 0f));
         Transform head = model.Joint("Head", neck, V(0f, 0.21f, 0.01f), Quaternion.Euler(-40f, 0f, 9f));
         Head(model, head);
         foreach (float side in new[] { -1f, 1f })
         {
             string which = side < 0f ? " L" : " R";
-            Transform upper = model.Part("Upper arm" + which, chest, V(side * 0.215f, Torso - 0.085f, 0f), UpperArm(), Quaternion.Euler(-30f, 0f, side * 13f));
-            Transform lower = model.Part("Lower arm" + which, upper, V(0f, -Upper, 0f), LowerArm(), Quaternion.Euler(-24f, 0f, side * -9f));
-            model.Part("Hand" + which, lower, V(0f, -Lower, 0f), Hand(side), Quaternion.Euler(12f, side * -50f, 0f));
-            Transform leg = model.Part("Upper leg" + which, hips, V(side * 0.1f, -0.02f, 0f), UpperLeg(), Quaternion.Euler(-9f, side * 8f, side * 3f));
-            Transform calf = model.Part("Lower leg" + which, leg, V(0f, -Thigh, 0f), LowerLeg(), Quaternion.Euler(17f, 0f, side * -3f));
-            model.Part("Foot" + which, calf, V(0f, -Shin, 0f), Foot(side), Quaternion.Euler(-8f, 0f, 0f));
+            Transform upper = Part("Upper arm" + which, chest, V(side * 0.215f, Torso - 0.085f, 0f), UpperArm(), Quaternion.Euler(-30f, 0f, side * 13f));
+            Transform lower = Part("Lower arm" + which, upper, V(0f, -Upper, 0f), LowerArm(), Quaternion.Euler(-24f, 0f, side * -9f));
+            Part("Hand" + which, lower, V(0f, -Lower, 0f), Hand(side), Quaternion.Euler(12f, side * -50f, 0f));
+            Transform leg = Part("Upper leg" + which, hips, V(side * 0.1f, -0.02f, 0f), UpperLeg(), Quaternion.Euler(-9f, side * 8f, side * 3f));
+            Transform calf = Part("Lower leg" + which, leg, V(0f, -Thigh, 0f), LowerLeg(), Quaternion.Euler(17f, 0f, side * -3f));
+            Part("Foot" + which, calf, V(0f, -Shin, 0f), Foot(side), Quaternion.Euler(-8f, 0f, 0f));
         }
         return model.Save();
     }
@@ -127,12 +132,13 @@ public static class Visitor
         Grin.On(skin, Face, 0.135f, 0.035f, 0.085f, 0.095f, 17, "#d8cda0", 3);
         Hat(skin);
         Strap(skin);
+        Sculpt.Lighten(12f, skin);
         model.Part("Face", joint, Vector3.zero, skin);
 
         foreach (float side in new[] { -1f, 1f })
         {
             var eye = new Sculpt();
-            new Volume().Ball(Vector3.zero, Vector3.one * 0.029f).Skin(eye, Hollow, Tiny);
+            new Volume().Ball(Vector3.zero, Vector3.one * 0.029f).Skin(eye, Hollow, Tiny * 1.6f);
             new Volume().Ball(V(0f, 0f, 0.0265f), V(0.0062f, 0.0062f, 0.004f)).Skin(eye, Glow, 0.004f);
             model.Part(side < 0f ? "Eye L" : "Eye R", joint, V(side * 0.044f, 0.21f, 0.082f), eye);
         }

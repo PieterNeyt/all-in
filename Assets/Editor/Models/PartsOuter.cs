@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 // Two things Gerald lost, as they would really look after some weeks: the leg in its boot, and what he sat on.
-public static class PartsOuter
+public static partial class PartsOuter
 {
     static readonly float[] Sides = { -1f, 1f };
     static readonly Paint Dead = Paint.Of("#7c7d64", 0.42f).Worn(Pattern.Skin, 0.8f, 13f), Wet = Paint.Of("#4a0f0d", 0.95f), Fatty = Paint.Of("#a8935c", 0.75f), Bone = Paint.Of("#a39468", 0.4f), Twine = Paint.Of("#1b1410", 0.15f), Hair = Paint.Of("#2a2119", 0.3f),
@@ -426,22 +426,6 @@ public static class PartsOuter
 
     static readonly Vector3[] Split = Enumerable.Range(0, 9).Select(i => V(0.004f * Mathf.Sin(i * 1.7f), 0.345f - i * 0.017f, 0.06f)).ToArray();
 
-    public static GameObject Behind()
-    {
-        dice = new System.Random(44);
-        var model = new Model("Gerald behind");
-        Sculpt s = Cushion();
-        s.Move(0, Vector3.zero, Quaternion.identity, Small);
-        Sculpt.Lighten(1.1f, s);
-        Whole(model, "Cushion", null, Vector3.zero, s);
-        Whole(model, "Buttocks", null, V(SeatX, Top - 0.022f, 0f) * Small, Buttocks());
-        Sculpt box = Chest();
-        box.Move(0, Vector3.zero, Quaternion.identity, Small);
-        Sculpt.Lighten(1.7f, box);
-        Whole(model, "Jewels", null, V(0.29f, Top - 0.013f, 0.01f) * Small, box, Quaternion.Euler(0f, -12f, 0f));
-        return model.Save();
-    }
-
     static Sculpt Buttocks()
     {
         var shape = new Volume();
@@ -498,13 +482,13 @@ public static class PartsOuter
             Vector3 on = Down(shape, V(x, y, 0f)), n = shape.Normal(on);
             skin.Lathe(Paint.Of(hex, 0.4f), on - n * 0.0008f, n, 10, H(size * 1.3f, 0f), H(size, size * 0.25f), H(size * 0.5f, size * 0.45f), H(0f, size * 0.5f));
         }
-        skin.Move(0, Vector3.zero, Quaternion.identity, Small);
+        skin.Move(0, Vector3.zero, Quaternion.identity, Broad);
         Sculpt.Lighten(2.1f, skin);
         int hair = skin.Count;
         Hairs(skin, shape, 380, () => (V(R(-0.135f, 0.135f), R(0.05f, 0.32f), 0.5f), Vector3.back), V(0f, -1f, 0f), 0.014f, 0.0004f, Vector3.zero);
         // More of it low on the back, as with every old man.
         Hairs(skin, shape, 170, () => (V(R(-0.05f, 0.05f), R(0.2f, 0.33f), 0.5f), Vector3.back), V(0f, -0.8f, 0f), 0.017f, 0.0004f, Vector3.zero);
-        skin.Move(hair, Vector3.zero, Quaternion.identity, Small);
+        skin.Move(hair, Vector3.zero, Quaternion.identity, Broad);
         return skin;
     }
 

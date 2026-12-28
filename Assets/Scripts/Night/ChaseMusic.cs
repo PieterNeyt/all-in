@@ -10,7 +10,7 @@ public class ChaseMusic : MonoBehaviour
     static readonly string[] pieces = { "Chase heart", "Chase clock", "Chase organ", "Chase drums", "Chase demon" };
     const int Whole = 4;
     // Seconds: before he has really lost somebody, the fading, coming back, and how long it is still the same chase.
-    const float Patience = 1f, Goes = 2.5f, Comes = 0.4f, SameChase = 9f;
+    const float Patience = 5f, Goes = 2.5f, Comes = 0.4f, SameChase = 9f;
     // Far away it is duller and softer. Closer goes per second.
     const float FarTone = 1100f, OpenTone = 22000f, FarLoud = 0.5f, Closer = 0.4f;
     // So much louder than this it is alone, without the four layers.
@@ -23,6 +23,9 @@ public class ChaseMusic : MonoBehaviour
     int now = -1, last = -1;
     float loud, near, lost, endLoud;
     bool hasEnded;
+
+    // You hear a heart in it.
+    public bool HasHeart => now == 0 && loud > 0f;
 
     static string End(string piece) => piece + " end";
 
@@ -53,6 +56,9 @@ public class ChaseMusic : MonoBehaviour
         if (!ends[last].isPlaying) endLoud = 0f;
         Mixer.Here.Chase = Mathf.Clamp01(loud / Alone);
     }
+
+    // It is over, or whoever plays here watches somebody else now: it sinks without waiting.
+    public void End() => lost = Mathf.Max(lost, Patience);
 
     // He has somebody: nothing may sound into the silence of the scare.
     public void Cut()

@@ -56,7 +56,7 @@ public static class Corridors
     }
 
     // Something flat around square holes.
-    static void Cover(Sculpt s, Paint paint, WallFace f, float u0, float u1, float v0, float v1, float d, params Rect[] holes)
+    public static void Cover(Sculpt s, Paint paint, WallFace f, float u0, float u1, float v0, float v1, float d, params Rect[] holes)
     {
         float[] levels = holes.SelectMany(h => new[] { h.yMin, h.yMax }).Where(v => v > v0 && v < v1).Concat(new[] { v0, v1 }).OrderBy(v => v).ToArray();
         for (int i = 0; i < levels.Length - 1; i++)
@@ -227,7 +227,7 @@ public static class Corridors
         Solid = ArchedSolid().ToArray(),
         Lamps = ArchedBays.Where(b => b.kind == 'l').Select((b, i) => new RoomPlan.Lamp("Wall light " + (i + 1), "#e8772c", V(b.side * 1.45f, 2.35f, b.z), 4.2f, 4.2f))
             .Concat(ArchedBays.Where(b => b.kind == 'n').Select((b, i) => new RoomPlan.Lamp("Candle light " + (i + 1), "#f08a3a", V(b.side * 1.7f, 1.5f, b.z), 2.8f, 1.5f)))
-            .Concat(new[] { new RoomPlan.Lamp("Moon", "#6c9fa6", V(0.6f, 3.6f, 7f), 7.5f, 14f, true) }).ToArray(),
+            .Concat(new[] { new RoomPlan.Lamp("Moon", "#6c9fa6", V(0.6f, 3.6f, 7f), 8f, 22f, true) }).ToArray(),
         Spots = new[]
         {
             new RoomPlan.Spot("Lift the carpet", V(0.75f, 0f, -8f), 45f),
@@ -270,9 +270,9 @@ public static class Corridors
         Hides = new[] { new RoomPlan.Hide(HideKind.Gap, V(-2.15f, 0f, -8.3f), 90f) },
         // The wet end of the runner.
         Louds = new[] { new RoomPlan.Loud(V(0f, 0.3f, 7.1f), V(2.6f, 1f, 3.6f), 4f) },
-    }.With(Hideouts.Cupboard(V(-1.89f, 0f, -6.975f), 90f), Hideouts.Cupboard(V(-1.89f, 0f, 5.525f), 90f), Hideouts.StoneBench(V(1.89f, 0f, 0.96f), -90f), Hideouts.WoodenBench(9, V(-1.86f, 0f, -4.075f), 90f), Hideouts.Chest(10, V(-1.88f, 0f, -2.625f), 86f),
-        Hideouts.Console(5, 6, V(1.88f, 0f, -5.525f), -90f), Hideouts.Shelf(13, V(-2f, 1.4f, 4.075f), 90f), Hideouts.LowCabinet(18, V(1.88f, 0f, 4.075f), -90f), Hideouts.FallenChair(20, V(1.9f, 0f, 6.975f), -90f),
-        Hideouts.Mat(22, V(0f, 0.022f, 6.8f), 0f, "Corridor wet mat"), Hideouts.Bin(26, V(-1.88f, 0f, 8.3f), 90f), Hideouts.SideTable(27, 0, V(1.88f, 0f, -1.27f), -90f), Hideouts.Mat(29, V(-0.1f, 0.012f, -8.9f), 0f));
+    }.With(Hideouts.Cupboard(V(-1.89f, 0f, -6.975f), 90f), Hideouts.Cupboard(V(-1.89f, 0f, 5.525f), 90f), Hideouts.StoneBench(V(1.89f, 0f, 0.96f), -90f), Hideouts.Chest(10, V(-1.88f, 0f, -2.625f), 86f),
+        Hideouts.Console(5, 6, V(1.88f, 0f, -5.525f), -90f), Hideouts.LowCabinet(18, V(1.88f, 0f, 4.075f), -90f),
+        Hideouts.Mat(22, V(0f, 0.022f, 6.8f), 0f, "Corridor wet mat"));
 
     public static GameObject BuildArched()
     {
@@ -584,7 +584,7 @@ public static class Corridors
             .Concat(new[]
             {
                 new RoomPlan.Lamp("Entrance light", "#ffc48a", V(0.6f, 3.4f, -6.6f), 7f, 8f, true),
-                new RoomPlan.Lamp("Wall light", "#ff9c4a", V(WideHalf - 0.55f, 2.35f, 7.1f), 5.5f, 7f),
+                new RoomPlan.Lamp("Wall light", "#ff9c4a", V(WideHalf - 0.55f, 2.35f, 7.1f), 6.5f, 14f),
             }).ToArray(),
         Spots = new[]
         {
@@ -627,26 +627,17 @@ public static class Corridors
         yield return Open(5, Size.Medium, V(-1.75f, 0.003f, -2.4f), 60f);
         yield return On(left, -1.4f, (at, turn) => Hideouts.Console(6, 7, at, turn));
         yield return On(right, -1.4f, Hideouts.Curtain);
-        yield return On(left, 0.5f, (at, turn) => Hideouts.Bin(8, at, turn));
         yield return On(right, 0.5f, (at, turn) => Hideouts.LowCabinet(9, at, turn));
-        yield return On(right, 0.5f, (at, turn) => Hideouts.Box(10, at + V(-0.24f, 0.72f, 0f), turn));
         yield return On(left, 2.3f, (at, turn) => Hideouts.ShowCase(11, at, turn));
-        yield return Hideouts.Mat(12, V(0.95f, 0f, 2.25f), -98f);
         yield return On(left, 3.8f, (at, turn) => Hideouts.Chest(13, at, turn));
-        yield return On(right, 3.8f, (at, turn) => Hideouts.SideTable(14, 15, at, turn));
         yield return Open(16, Size.Medium, V(-0.75f, 0.003f, 5f), 20f);
-        yield return On(right, 5f, (at, turn) => Hideouts.Ledge(17, at + V(0f, 0.55f, 0f), turn));
 
         yield return Hideouts.Cupboard(V(-1.86f, 0f, ShrinkTo), 0f);
         yield return Hideouts.ShowCase(18, V(1.9f, 0f, ShrinkTo), 0f);
         yield return Hideouts.Console(19, 20, V(WideHalf, 0f, 7.1f), -90f);
         yield return Hideouts.Shelf(21, V(WideHalf, 1.6f, 7.1f), -90f);
         yield return Hideouts.Column(22, V(2.2f, 0f, 8.12f), -90f);
-        yield return Hideouts.SideTable(23, 24, V(-WideHalf, 0f, 7.25f), 90f);
-        yield return Hideouts.Shelf(25, V(-WideHalf, 1.6f, 7.25f), 90f);
         yield return Hideouts.Plinth(26, V(-2.17f, 0f, 8.1f), 90f);
-        yield return Hideouts.Hatch(27, V(-0.3f, 0f, 7.2f), 0f);
-        yield return Hideouts.Mat(28, V(0f, 0f, 8f), 180f);
         yield return Open(29, Size.Large, V(1.2f, 0.003f, 7.7f), 215f);
         yield return Open(30, Size.Small, V(0.55f, 0.003f, 6.4f), 100f);
     }
@@ -875,7 +866,7 @@ public static class Corridors
 
     // ---- VII. The bent corridor. In at -z, out at +x, and one sharp corner in between. The origin lies in the inside of the bend.
 
-    const float BentOut = 6.25f, BentIn = 2.25f, BentHigh = 5f, BentCut = 1.2f, BentHall = -2.4f, BentDado = 1.15f, BentCloth = 4.35f;
+    const float BentOut = 6.25f, BentIn = 2.25f, BentHigh = 5f, BentCut = 1.2f, BentHall = -2.4f, BentDado = 1.15f, BentCloth = 4.35f, ClockAt = 3.88f, CandlesAt = 1.95f;
 
     static readonly Paint Sand = Weathered("#8b7f72", "#62584e"), SandPale = Weathered("#a5998a", "#776c5f"), SandFlag = Weathered("#6c6258", "#4b433c", 0.3f), Ochre = Paint.Of("#8a6a34", 0.1f).With(Pattern.Paper, "#6d4f25", 3.2f), SandPlaster = Paint.Of("#75695c", 0.12f).With(Pattern.Plaster, "#4d4338", 1f), Dust = Paint.Of("#8d8478", 0.05f);
 
@@ -906,14 +897,16 @@ public static class Corridors
             {
                 new RoomPlan.Box("Floor 1", V(-4.25f, -0.1f, 0f), V(5f, 0.2f, 13.5f)), new RoomPlan.Box("Floor 2", V(2.5f, -0.1f, 4.25f), V(8.5f, 0.2f, 5f)),
                 new RoomPlan.Box("Side table", V(5.6f, 0.38f, 2.65f), V(0.6f, 0.76f, 0.5f)),
+                new RoomPlan.Box("Clock", OuterA.At(ClockAt + 0.06f, 0.8f, 0.16f), V(0.32f, 1.6f, 0.62f)), new RoomPlan.Box("Clock top", OuterA.At(ClockAt + 0.36f, 2.1f, 0.17f), V(0.34f, 1f, 0.66f)),
+                new RoomPlan.Box("Candles", OuterB.At(CandlesAt + 0.12f, 0.75f, 0.34f), V(0.66f, 1.5f, 0.3f)),
             }
             .Concat(SolidWall("Start", V(-BentOut, 0f, -BentOut), V(-BentIn, 0f, -BentOut), BentHigh, 2f)).Concat(SolidWall("Inner 1", V(-BentIn, 0f, -BentOut), V(-BentIn, 0f, BentIn), BentHigh))
             .Concat(SolidWall("Inner 2", V(-BentIn, 0f, BentIn), V(BentOut, 0f, BentIn), BentHigh)).Concat(SolidWall("End", V(BentOut, 0f, BentIn), V(BentOut, 0f, BentOut), BentHigh, 2f))
             .Concat(SolidWall("Outer 2", V(BentOut, 0f, BentOut), V(-BentOut + BentCut, 0f, BentOut), BentHigh)).Concat(SolidWall("Corner", V(-BentOut + BentCut, 0f, BentOut), V(-BentOut, 0f, BentOut - BentCut), BentHigh))
             .Concat(SolidWall("Outer 1", V(-BentOut, 0f, BentOut - BentCut), V(-BentOut, 0f, -BentOut), BentHigh, BentOut - BentCut - BentHall)).ToArray(),
-        Lamps = BentPlaces.Where(p => p.kind == 'l').Select((p, i) => new RoomPlan.Lamp("Wall light " + (i + 1), "#ff9c4a", p.f.At(p.u, 2.35f, 0.55f), 6f, 8f))
+        Lamps = BentPlaces.Where(p => p.kind == 'l').Select((p, i) => new RoomPlan.Lamp("Wall light " + (i + 1), "#ff9c4a", p.f.At(p.u, 2.35f, 0.55f), 6f, 3.8f))
             .Concat(BentPlaces.Where(p => p.kind == 'n').Select((p, i) => new RoomPlan.Lamp("Candle light " + (i + 1), "#ffa552", p.f.At(p.u, 1.75f, 0.3f), 3.4f, 2.4f)))
-            .Concat(new[] { new RoomPlan.Lamp("Corner light", "#ffd9a0", Cut.At(0f, 3.5f, 1.3f), 5.5f, 10f, true) }).ToArray(),
+            .Concat(new[] { new RoomPlan.Lamp("Corner light", "#ffd9a0", Cut.At(0f, 3.5f, 1.3f), 6.5f, 11.5f, true) }).ToArray(),
         Spots = new[]
         {
             new RoomPlan.Spot("Listener", Cut.At(0f, 0f, 1f), Cut.Turn + 180f),
@@ -935,7 +928,8 @@ public static class Corridors
                 new RoomPlan.Spot("Cobweb corner", V(-BentOut + 0.05f, 4.6f, -BentOut + 0.05f)),
                 new RoomPlan.Spot("Cobweb corner", V(BentOut - 0.05f, 4.6f, BentOut - 0.05f), 180f),
             }).ToArray(),
-    };
+    }.With(Hideouts.Cupboard(OuterA.At(-4.65f, 0f), OuterA.Turn), Hideouts.WoodenBench(1, OuterA.At(1.4f, 0f), OuterA.Turn), Hideouts.Ledge(2, InnerA.At(-5.3f, 0.95f), InnerA.Turn), Hideouts.Shelf(3, OuterA.At(2.9f, 1.3f), OuterA.Turn),
+        Hideouts.SideTable(4, 0, OuterB.At(-0.9f, 0f), OuterB.Turn), Hideouts.LeaningPainting(5, InnerB.At(-0.8f, 0f), InnerB.Turn), Hideouts.Chest(6, OuterB.At(4.9f, 0f), OuterB.Turn), Hideouts.RolledCarpet(7, InnerB.At(4.4f, 0f), InnerB.Turn));
 
     public static GameObject BuildBent()
     {
@@ -980,6 +974,15 @@ public static class Corridors
         }
         Beam(ceiling, V(-BentIn, 0f, BentIn), Cut.At(0f, 0f));
         model.Part("Ceiling", null, Vector3.zero, ceiling);
+        void Group(string name, WallFace f, float at, System.Action<Sculpt> what)
+        {
+            var part = new Sculpt();
+            what(part);
+            model.Part(name, null, f.At(at, 0f), part, Quaternion.Euler(0f, f.Turn, 0f));
+        }
+        Group("Clock", OuterA, ClockAt, BentPieces.Clock);
+        Group("Paintings", OuterA, 1.4f, BentPieces.Paintings);
+        Group("Candles", OuterB, CandlesAt, BentPieces.Candles);
         return model.Save();
     }
 
@@ -1089,7 +1092,7 @@ public static class Corridors
         return model.Save();
     }
 
-    public static GameObject[] BentThings() => new[] { CrackDoor(), Candles(), Carpet("Bent corridor runner", 6.7f, 0.85f, 0f), Listener() };
+    public static GameObject[] BentThings() => new[] { Carpet("Bent corridor runner", 6.7f, 0.85f, 0f), Listener() };
 
     // ---- XI. The entrance corridor of the dining hall. Red and gold, and four name tags without dust. Long along z.
 
@@ -1099,7 +1102,7 @@ public static class Corridors
     static readonly Paint Warm = Weathered("#8a7b74", "#5f534e"), WarmPale = Weathered("#b0a08f", "#7f7163"), WarmFlag = Weathered("#54454a", "#392e33", 0.45f), WarmLight = Weathered("#8d8078", "#695d57", 0.45f), Night = Paint.Of("#2b2436", 0.15f).With(Pattern.Masonry, "#1a1622", 0.9f),
         Crimson = Paint.Of("#641923", 0.1f).With(Pattern.Cloth, "#320a11", 1f), CrimsonLight = Paint.Of("#7d2830", 0.16f).With(Pattern.Cloth, "#45121a", 1f), Velvet = Paint.Of("#74141f", 0.12f).With(Pattern.Cloth, "#350810", 1f), GoldCloth = Paint.Of("#9a7734", 0.3f, 0.3f).With(Pattern.Cloth, "#54401c", 1.5f), Bright = Paint.Of("#d0a546", 0.75f, 0.9f);
 
-    static readonly (float side, float z)[] Banners = { (1f, -3.275f), (1f, 0f), (-1f, 0f), (-1f, 3.275f) }, Stands = { (1f, -4.6f), (1f, -1.95f), (-1f, 1.95f), (-1f, 4.6f) };
+    static readonly (float side, float z)[] Banners = { (1f, 0f), (-1f, 3.275f) }, Stands = { (1f, -4.6f), (1f, -1.95f), (-1f, 1.95f), (-1f, 4.6f) };
 
     public static readonly RoomPlan EntrancePlan = new RoomPlan
     {
@@ -1108,10 +1111,10 @@ public static class Corridors
         Ports = Ports(EntranceHalf, EntranceEnd, EntranceHall),
         Solid = SolidTube(EntranceHalf, EntranceEnd, 6f, EntranceHall).Concat(EntranceRibs.SelectMany(z => Sides.Select(side => new RoomPlan.Box("Pillar", V(side * 2.38f, 2f, z), V(0.4f, 4f, 0.46f)))))
             .Concat(Stands.Select(p => new RoomPlan.Box("Candle stand", V(p.side * 2.12f, 0.8f, p.z), V(0.34f, 1.6f, 0.34f)))).ToArray(),
-        Lamps = Stands.Select((p, i) => new RoomPlan.Lamp("Candle light " + (i + 1), "#ffa552", V(p.side * 1.95f, 2f, p.z), 6f, 7f))
+        Lamps = Stands.Select((p, i) => new RoomPlan.Lamp("Candle light " + (i + 1), "#ffa552", V(p.side * 1.95f, 2f, p.z), 6f, 3.6f))
             .Concat(new[]
             {
-                new RoomPlan.Lamp("Lantern light", "#ffbe78", V(0f, 3.75f, 0f), 9f, 15f, true),
+                new RoomPlan.Lamp("Lantern light", "#ffbe78", V(0f, 3.75f, 0f), 9.5f, 14f, true),
                 new RoomPlan.Lamp("Name tag light", "#ffd09a", V(1.5f, 2.75f, HooksAt), 3.6f, 6f),
             }).ToArray(),
         Spots = new[]
@@ -1130,7 +1133,8 @@ public static class Corridors
                 new RoomPlan.Spot("Cobweb corner", V(-EntranceHalf + 0.05f, 4f, 4.85f), 90f),
                 new RoomPlan.Spot("Cobweb strands", V(0.6f, 5.1f, -3.2f), 40f),
             }).ToArray(),
-    };
+    }.With(Hideouts.Cupboard(SideWall(1f, EntranceHalf).At(-3.3f, 0f), SideWall(1f, EntranceHalf).Turn), Hideouts.StoneBench(SideWall(-1f, EntranceHalf).At(0f, 0f), SideWall(-1f, EntranceHalf).Turn), Hideouts.Shelf(1, SideWall(1f, EntranceHalf).At(-2.45f, 1.35f), SideWall(1f, EntranceHalf).Turn),
+        Hideouts.SideTable(2, 3, SideWall(-1f, EntranceHalf).At(3.3f, 0f), SideWall(-1f, EntranceHalf).Turn), Hideouts.Mat(6, SideWall(1f, EntranceHalf).At(4f, 0f), SideWall(1f, EntranceHalf).Turn), Hideouts.SideTable(4, 5, SideWall(1f, EntranceHalf).At(2.4f, 0f), SideWall(1f, EntranceHalf).Turn)).With(EntranceDesk.Pieces(EntranceHalf));
 
     public static GameObject BuildEntrance()
     {
@@ -1470,7 +1474,7 @@ public static class Corridors
         s.Tube(paint.Times(1.15f), Enumerable.Range(0, 15).Select(i => Mathf.Lerp(-0.6f, Mathf.PI + 0.6f, i / 14f)).Select(a => top + V(Mathf.Cos(a) * 0.075f, -0.035f - 0.05f * Mathf.Sin(a), 0.03f + 0.045f * Mathf.Sin(a))).ToArray(), t => 0.022f, 9);
     }
 
-    public static GameObject[] EntranceThings() => new[] { Banner(), CandleStand(), Lantern(), CoatHooks(), Carpet("Entrance corridor runner", 8.8f, 1.15f, 0f) };
+    public static GameObject[] EntranceThings() => new[] { Banner(), CandleStand(), Lantern(), CoatHooks(), Carpet("Entrance corridor runner", 8.8f, 1.15f, 0f) }.Concat(EntranceDesk.All()).ToArray();
 
     // Of all four at once.
     public static GameObject[] Things() => ArchedThings().Concat(ShrinkingThings()).Concat(BentThings()).Concat(EntranceThings()).GroupBy(t => t.name).Select(g => g.First()).ToArray();

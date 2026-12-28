@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 
 // Editor: the four bodies of the night and the one camera. Without Partner, Chain and NetStage.
@@ -31,6 +32,7 @@ public static class CrewSetup
             crew.Bodies[i] = body;
         }
         crew.View.name = "View";
+        crew.Glow = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/NightGlow.shader");
         crew.View.transform.SetParent(player.Eye, false);
         crew.View.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         return crew;

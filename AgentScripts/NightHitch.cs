@@ -14,7 +14,7 @@ using UnityEngine;
 // Everything: Temp/Shots/night_hitch.txt. Without the hunter. In the editor shaders are compiled too, so there walk 1 is slower than in the built game.
 public static class NightHitch
 {
-    const string Log = "Temp/Shots/night_hitch.txt", Kept = "Night kept";
+    const string Log = "Temp/Shots/night_hitch.txt", Kept = "Night kept by name";
     const int Longest = 20;
     // Milliseconds from which a frame is seen as a hitch.
     const float Long = 33f;

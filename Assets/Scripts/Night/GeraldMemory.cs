@@ -9,6 +9,8 @@ public class GeraldMemory
     // Nights in a row without anything to sell, how often somebody asked for something without the coins, and a bit for every Good that he sold you.
     public int Empty, Poor;
     public int Bought;
+    // What of the first night he has explained already, a bit for each of GeraldNotices.Lessons.
+    public int Taught;
     // He was in town, and he said how many nights you are here already.
     public bool WasAway, HasCounted;
 }

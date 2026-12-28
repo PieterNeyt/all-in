@@ -22,7 +22,8 @@ public static class NightLook
     const float Slow = 16.7f;
     const int MostShadows = 3;
 
-    static readonly int[] Rooms = { NightRing.Hall, NightRing.Bedroom, 2, 3, NightRing.Shrinking, 5, 6, NightRing.Clock, 9, NightRing.Crypt, NightRing.Drug, NightRing.Dining, NightRing.Ritual };
+    // Everything but the mirrored bedroom: that one is only there on the last day.
+    static readonly int[] Rooms = Enumerable.Range(0, NightRing.Most).Where(r => r != NightRing.Mirror).ToArray();
 
     // In percent of white, as the screen shows it. Where they come from: Drafts/Round11/look/README.md.
     class Limits

@@ -133,7 +133,7 @@ public static class RitualRoom
             if (wall == 0f)
             {
                 Recess(s, f, new Arch(0f, arch.Half + 0.02f, 0f, arch.Spring, arch.Top + 0.02f), Joint, Joint, 0.02f, false);
-                ArchStones(s, f, arch, Hard, 0.26f, -0.06f, 0.05f, 13);
+                ArchStones(s, f, arch, Hard, 0.24f, -0.06f, 0.05f, 17);
             }
             Lunette(s, f);
             Vector3 away = Quaternion.Euler(0f, wall + 30f, 0f) * Vector3.forward;
@@ -219,7 +219,7 @@ public static class RitualRoom
     }
 
     // A place on a wall where stones are: beside the way in, on the first one.
-    static float Beside(float wall, float from = 0f) => wall == 0f ? (R(0f, 1f) < 0.5f ? -1f : 1f) * R(1.15f, 2.6f) : R(-2.7f, 2.7f + from);
+    static float Beside(float wall, float from = 0f) => wall == 0f ? (R(0f, 1f) < 0.5f ? -1f : 1f) * R(1.6f, 2.6f) : R(-2.7f, 2.7f + from);
 
     static Sculpt Signs()
     {
@@ -244,7 +244,7 @@ public static class RitualRoom
             for (int i = 0; i < 6; i++) Filth.Hand(s, Face(wall), Beside(wall), R(0.35f, 1.8f), Off + 0.002f, R(-40f, 40f), i % 3 == 0 ? R(0.15f, 0.45f) : 0f, i % 4 != 3);
         // Three where no hand can come.
         for (int i = 0; i < 3; i++) Filth.Hand(s, Face(180f), -0.5f + 0.42f * i, 3.6f + 0.17f * i, 0.004f, 160f + 20f * i, 0f, true);
-        foreach (float side in Sides) Filth.Nails(s, Face(0f), side * 1.2f, 1.35f, Off, R(0.4f, 0.65f), side * -0.2f);
+        foreach (float side in Sides) Filth.Nails(s, Face(0f), side * 1.66f, 1.35f, Off, R(0.4f, 0.65f), side * -0.2f);
         return s;
     }
 

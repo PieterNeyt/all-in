@@ -18,6 +18,7 @@ public class GeraldMoves : MonoBehaviour
 
     public GeraldBody Body;
     public GeraldGrowth Growth;
+    public GeraldGift Gift;
     // Those he lays on the plank when he counts.
     public GameObject[] Counted;
 
@@ -92,7 +93,7 @@ public class GeraldMoves : MonoBehaviour
 
     void Answer(GeraldAct act)
     {
-        if (!IsDucked && !IsHushed) (answer, since) = (act, 0f);
+        if (!Gift.IsOn && !IsDucked && !IsHushed) (answer, since) = (act, 0f);
     }
 
     void Carry(GameObject thing)
@@ -102,7 +103,7 @@ public class GeraldMoves : MonoBehaviour
         var holder = new GameObject("Held up").transform;
         holder.SetParent(hand.Hand, false);
         // Upright on a flat hand.
-        holder.SetLocalPositionAndRotation(hand.OffsetOf(GeraldTouch.Palm) + new Vector3(0f, -0.012f, 0.002f), Quaternion.LookRotation(Vector3.down, Vector3.forward));
+        holder.SetLocalPositionAndRotation(hand.OffsetOf(GeraldTouch.Palm) / hand.Size + new Vector3(0f, -0.012f, 0.002f), Quaternion.LookRotation(Vector3.down, Vector3.forward));
         GameObject copy = Instantiate(thing, Vector3.zero, Quaternion.identity);
         foreach (Collider solid in copy.GetComponentsInChildren<Collider>()) Destroy(solid);
         Renderer[] parts = copy.GetComponentsInChildren<Renderer>();
@@ -131,7 +132,7 @@ public class GeraldMoves : MonoBehaviour
         Count(delta);
         if (eye != null) this.eye = transform.InverseTransformPoint(eye.Value);
         Choose(clock);
-        Growth.Bend(ref pose, clock, IsNear, IsHushed || IsDucked || said < saying);
+        Growth.Bend(ref pose, clock, IsNear && !Gift.IsOn, IsHushed || IsDucked || Gift.IsOn || said < saying);
         Voice voice = Voice.Of(Speaker.Gerald);
         if (voice != null) voice.Brows = Body.Brows;
         Body.Show(pose, delta);
@@ -152,7 +153,7 @@ public class GeraldMoves : MonoBehaviour
         listened = IsTalkedTo ? listened + delta : 0f;
         if (wasTalkedTo && !IsTalkedTo) nodded = 0f;
         wasTalkedTo = IsTalkedTo;
-        if (IsInDanger && !IsDucked) Scared();
+        if (IsInDanger && !IsDucked && !Gift.IsOn) Scared();
         if (IsDucked) Hide(delta);
     }
 
@@ -178,6 +179,12 @@ public class GeraldMoves : MonoBehaviour
         pose = GeraldActs.Rest(t, seed, now);
         GeraldArm right = Body.Right;
         right.IsOpenly = right.IsGiving = false;
+        if (Gift.IsOn)
+        {
+            (doing, answer, duck) = (GeraldAct.Gift, GeraldAct.Rest, -1f);
+            Gift.Pose(ref pose, eye);
+            return;
+        }
         if (IsDucked)
         {
             doing = GeraldAct.Duck;

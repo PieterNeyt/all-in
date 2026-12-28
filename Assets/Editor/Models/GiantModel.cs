@@ -149,7 +149,7 @@ public static class GiantModel
         return $"; pads {(thumb - first).magnitude * 1000f:0.0} mm apart, facing {Vector3.Dot(thumbWay, firstWay):0.00}, thumb {string.Join(" ", now.Select(d => d.ToString("0")))}, grip in mm {hand.Grip.position * 1000f}";
     }
 
-    static Transform Joint(string name, Transform parent, Vector3 place)
+    public static Transform Joint(string name, Transform parent, Vector3 place)
     {
         Transform joint = new GameObject(name).transform;
         joint.SetParent(parent, false);
@@ -172,7 +172,7 @@ public static class GiantModel
         return joint;
     }
 
-    static SkinnedMeshRenderer Bending(List<Mesh> meshes, Transform parent, Mesh mesh, Transform[] bones)
+    public static SkinnedMeshRenderer Bending(List<Mesh> meshes, Transform parent, Mesh mesh, Transform[] bones)
     {
         meshes.Add(mesh);
         var skin = Joint(mesh.name, parent, Vector3.zero).gameObject.AddComponent<SkinnedMeshRenderer>();
@@ -187,7 +187,7 @@ public static class GiantModel
         return skin;
     }
 
-    static string Save(GameObject root, List<Mesh> meshes, int most)
+    public static string Save(GameObject root, List<Mesh> meshes, int most)
     {
         string file = $"{Model.Folder}/{root.name} meshes.asset", path = $"{Model.Folder}/{root.name}.prefab";
         AssetDatabase.DeleteAsset(file);

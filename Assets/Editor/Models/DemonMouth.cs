@@ -40,9 +40,9 @@ public static class DemonMouth
 
     static float Gum(DemonSkull s, float u, bool isUpper) => Mathf.Min(s.M(0f, isUpper ? 0.03f : 0.024f) * (1f - 0.55f * u * u), Room(s, u) * 0.2f);
 
-    public static Sculpt Build(int stage, bool isOpen)
+    public static Sculpt Build(int stage, bool isOpen, float grins = 0f)
     {
-        var s = new DemonSkull(stage, isOpen);
+        var s = new DemonSkull(stage, isOpen, grins);
         var sculpt = new Sculpt();
         sculpt.Hide(DemonHead.Dry, 7, 33, (r, c) =>
         {

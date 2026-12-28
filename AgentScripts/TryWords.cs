@@ -29,7 +29,7 @@ public static class TryWords
                 await hands.Until("the clock to run", () => NightHands.State.Phase == NightPhase.Out, 14f);
                 await hands.Wait(1.5f);
                 hands.Shoot("night number");
-                House.Now.Bring(NightHands.Inside(NightHands.State.Order[0] >> 10));
+                House.Now.Bring(NightHands.Inside(NightRing.RoomOf(NightRing.Own(NightHands.State.Order[0]))));
                 await hands.Wait(6f);
                 foreach (BagThing thing in Bags.Now.State.Things.Where(t => t.At.Room == NightHands.Here && t.What != Good.PocketWatch && !NightHands.IsShutIn(t)).Take(1).ToArray())
                 {

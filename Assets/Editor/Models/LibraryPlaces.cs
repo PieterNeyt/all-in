@@ -37,7 +37,6 @@ public static class LibraryPlaces
             new RoomPlan.Loot(1, StashKind.Below, medium, V(1f, 0.153f, 0f), 90f),
             Open(2, small, Shelf(0), From(3)),
             BehindBooks(3, 1), BehindBooks(18, 2), BehindBooks(19, 3), BehindBooks(28, 4),
-            Open(4, medium, Round(4.65f, -40f, 0.003f), 50f),
             Open(6, medium, On(1, 7.7f, -1.3f, Up + 0.003f), From(1)),
             Open(7, medium, On(4, 7.7f, 0.9f, Up + 0.003f), From(4)),
             new RoomPlan.Loot(10, StashKind.Behind, medium, On(5, 9.45f, 0.86f, 0.003f), From(5) + 90f),
@@ -52,7 +51,7 @@ public static class LibraryPlaces
             Open(21, large, On(7, 7.66f, 0.75f, 0.003f), From(7)),
             Open(26, medium, On(2, 7.7f, 0.4f, Up + 0.003f), From(2)),
             Open(27, medium, On(6, 7.7f, 0f, Up + 0.003f), From(6)),
-            Open(30, medium, On(4, 7.7f, 2.5f, 0.003f), From(4)),
+            Open(30, medium, On(1, 7.7f, 2.45f, Up + 0.003f), From(1)),
         };
     }
 
@@ -66,7 +65,7 @@ public static class LibraryPlaces
     public static RoomPlan.Piece[] Pieces() => new[]
     {
         Hideouts.Cupboard(On(1, 7.98f, 0.6f, 0f), From(1)), Hideouts.Cupboard(Round(8.46f, 202.5f, Up), 22.5f), Hideouts.Chest(29, On(3, 7.96f, 0.6f, Up), From(3) + 5f),
-        Hideouts.LowCabinet(5, Round(5.62f, 4.6f, 0f), 94.6f), Hideouts.LowCabinet(22, On(1, 7.98f, 2.2f, 0f), From(1)), Hideouts.LowCabinet(23, On(7, 7.98f, -2.2f, 0f), From(7)), Hideouts.LowCabinet(24, On(0, 7.98f, -0.3f, 0f), From(0)),
+        Hideouts.LowCabinet(5, Round(5.62f, 4.6f, 0f), 94.6f), Hideouts.LowCabinet(22, On(1, 7.98f, 2.2f, 0f), From(1)),
         Hideouts.Console(9, 8, On(5, 11.13f, 0.66f, 0f), From(5)), Hideouts.Mat(25, V(1.95f, 0f, 0.35f), 60f, "Library rug"),
     };
 
@@ -93,7 +92,7 @@ public static class LibraryPlaces
         var floor = new WallFace(Vector3.zero, Vector3.right, Vector3.forward, Vector3.up);
         Scars.Drag(s, Dragged, 20, _ => 0.02f);
         Filth.Stain(s, Paint.Of("#2c0908", 0.12f), floor, -0.36f, -0.98f, 0.153f, 0.2f, 0.16f);
-        Scars.Pages(s, V(0f, 0f, -0.6f), 1.7f, 4.6f, 22);
+        Scars.Pages(s, V(0f, 0f, -0.6f), 1.7f, 3.2f, 8);
         for (int i = 1; i < 4; i++)
         {
             Vector3 at = Dragged(i * 0.25f);

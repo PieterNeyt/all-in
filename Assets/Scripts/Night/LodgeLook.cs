@@ -64,7 +64,7 @@ public class LodgeLook : MonoBehaviour
     void ShowHall(LodgeState now)
     {
         hallShown = now.Version;
-        for (int i = 0; i < Trophies.Length; i++) Trophies[i].SetActive((now.Opened >> Locks.All[i].Room & 1) != 0);
+        for (int i = 0; i < Trophies.Length; i++) Trophies[i].SetActive((now.Opened >> i & 1) != 0);
         Bits(Tools, now.Bought);
         Only(Posters, LodgeRules.PosterOf(now));
         Only(Candles, LodgeRules.CandlesOf(now));

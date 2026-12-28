@@ -67,6 +67,14 @@ public static class Film
         RenderTexture.active = null;
     }
 
+    // The drive of the game with only some in the van. In Edit Mode; the scene is not saved. Film.Drive("drive_2", "1 2", "6 12 20 30")
+    public static string Drive(string name, string crew, string moments)
+    {
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Start.unity");
+        Find().Take(System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(crew.Split(' '), int.Parse)));
+        return Sheet(name, moments);
+    }
+
     // A sheet of moments, two in a row.
     public static string Sheet(string name, string moments)
     {
@@ -104,7 +112,7 @@ public static class Film
         Opening opening = Find();
         opening.enabled = false;
         opening.World.Stop();
-        opening.Voices.Stop();
+        foreach (AudioSource voice in opening.Voices) voice.Stop();
         opening.Eye.enabled = false;
         (RenderTexture large, RenderTexture small) = Targets();
         var image = new Texture2D(Width, Height, TextureFormat.RGBA32, false);

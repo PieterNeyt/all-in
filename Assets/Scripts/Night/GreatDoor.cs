@@ -28,13 +28,11 @@ public struct GreatDoorAsk
 // Owner: gerald. The front door of the hall, tied up beyond reason. Origin on the floor in the middle of it, z into the hall.
 public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
 {
-    const float Fuse = 5f, Reach = 3.2f, Knocks = 9f, Flying = 3.5f, Outside = -1.3f, Lingers = 3f, Wide = 104f;
-    // Seconds after the bang that he screams, and seconds before the end that those inside are told.
-    const float Screams = 1.1f, Warns = 15f;
-    // Seconds after the bang that he is at the door, wherever he was: right behind whoever runs at once. And up to how many metres his scream is whole: the hall.
-    const float Chases = 2.5f, Carries = 30f;
-    static readonly Color Moon = new Color(0.62f, 0.76f, 1f);
-    static readonly Vector3 MoonAt = new Vector3(0f, 2.6f, -1.6f);
+    const float Reach = 3.6f, Flying = 3.5f, Outside = -1.3f, Lingers = 3f, Wide = 104f, PorchHalf = 3f, PorchLong = 4f;
+    // Seconds before the end that those inside are told.
+    const float Warns = 15f;
+    static readonly Color Moon = new Color(0.62f, 0.76f, 1f), Morning = new Color(1f, 0.78f, 0.5f);
+    static readonly Vector3 MorningAt = new Vector3(0f, 2.6f, -1.6f);
     // Before the bang, inside and above it: from how far it begins and where it is whole, in metres.
     static readonly Vector3 GlowAt = new Vector3(0f, 3.2f, 1.4f);
     const float GlowFrom = 8f, GlowWhole = 4f, GlowRange = 7f, GlowBright = 6f;
@@ -44,40 +42,52 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
     // The picture of the end is there, or on its way.
     public static bool IsEnd => Now != null && Now.State.IsOver;
 
-    // By the scene builder: everything that ties it, the two leaves, what stops whoever walks, the bundle, and the light of the bang.
-    public Transform Ties, LeafL, LeafR, Bundle;
+    // By the scene builder: everything that ties it, the two leaves, what stops whoever walks, where the bomb stands, and the light of the bang.
+    public Transform Ties, LeafL, LeafR, Bomb;
     public Collider Solid;
+    // The ground outside and the walls around it, only while the door is open.
+    public GameObject PorchSolid;
     public Sparks Sparks, FuseSparks;
     public Light Flash;
 
     (Color color, float range, Vector3 at) flash;
     Transform[] pieces;
-    Vector3[] speeds, spins;
+    Vector3[] speeds, spins, thin;
     EndPage end;
-    float flown = Flying, sinceBang = 100f, left = Lingers;
-    bool wasOpen, wasBurning, isLeaving;
+    WalkOut walkOut;
+    BangScene bang;
+    float flown = Flying, left = Lingers;
+    bool wasOpen, isLeaving;
 
     protected override string Line => "front";
 
-    public string Prompt => State.IsOpen || State.Left >= 0f ? "" : Bags.Now.Held(Crew.Now.Me) == Good.Dynamite ? "Light the fuse" : Prompts.No(Bags.Now.Has(Crew.Now.Me, Good.Dynamite) ? "Take the dynamite in your hand" : "It does not move. Not by hand");
-    public void Use(Player player) => Ask(new GreatDoorAsk());
+    public string Prompt => State.IsOpen || State.Left >= 0f ? "" : Woods.IsOn ? Prompts.No("Not without the others") : BombRun.IsAt(Crew.Now.Me) && !BombRun.Now.IsStolen ? BombRun.Now.HangsHow : Prompts.No("It does not move. Not by hand");
+    public bool IsHeld => BombRun.IsAt(Crew.Now.Me);
+    public void Use(Player player) => BombRun.Now.Place();
 
     void Awake()
     {
         Now = this;
+        bang = gameObject.AddComponent<BangScene>();
         flash = (Flash.color, Flash.range, Flash.transform.localPosition);
         pieces = new Transform[Ties.childCount];
         for (int i = 0; i < pieces.Length; i++) pieces[i] = Ties.GetChild(i);
-        (speeds, spins) = (new Vector3[pieces.Length], new Vector3[pieces.Length]);
+        (speeds, spins, thin) = (new Vector3[pieces.Length], new Vector3[pieces.Length], Array.ConvertAll(pieces, Thin));
+    }
+
+    // The way a plank or a chain is thinnest, in its own directions: on the floor that one points up.
+    static Vector3 Thin(Transform piece)
+    {
+        Vector3 size = piece.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.size;
+        return size.x < size.y && size.x < size.z ? Vector3.right : size.y < size.z ? Vector3.up : Vector3.forward;
     }
 
     public string KeptName => "front door";
-    public string Keep() => JsonUtility.ToJson(new GreatDoorState { IsOpen = State.IsOpen || State.Left >= 0f, Caught = State.Caught, Coins = State.Coins });
+    public string Keep() => JsonUtility.ToJson(new GreatDoorState { Caught = State.Caught, Coins = State.Coins });
 
     public void GiveBack(string words)
     {
         State = JsonUtility.FromJson<GreatDoorState>(words);
-        if (State.IsOpen) StandOpen();
         Changed();
     }
 
@@ -121,134 +131,134 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
         return State.IsOpen && at.Room == NightRing.Hall && !Night.Now.IsTied(body) && transform.InverseTransformPoint(House.Now.World(at)).z < Outside;
     }
 
+    // On the ground outside, between its walls.
+    public bool HasOnPorch(Vector3 place)
+    {
+        Vector3 at = transform.InverseTransformPoint(place);
+        return State.IsOpen && Mathf.Abs(at.x) < PorchHalf && at.z < 0.3f && at.z > -PorchLong && at.y is > -1f and < 4f;
+    }
+
+    // The same ground, in the hall.
+    public Bounds Porch => new Bounds(transform.localPosition + new Vector3(0f, 2f, -PorchLong / 2f), new Vector3(2f * PorchHalf, 4f, PorchLong));
+
     // A place on the floor, just inside.
     public RoomSpot Inside => new RoomSpot(NightRing.Hall, House.Now.Rooms[NightRing.Hall].transform.InverseTransformPoint(transform.TransformPoint(0f, 0f, 0.7f)));
-    public void CallHim(float danger) => Hunter.Now.Call(Inside, danger);
 
-    protected override void Judge(GreatDoorAsk ask, int body)
+    // With the bomb in his arms, close enough to set it down.
+    public bool CanLight(RoomSpot who) => !Woods.IsOn && !State.IsOpen && State.Left < 0f && who.Room == NightRing.Hall && Vector3.Distance(who.At, House.Now.Rooms[NightRing.Hall].transform.InverseTransformPoint(transform.position)) <= Reach;
+
+    public void Light(float seconds)
     {
-        RoomSpot at = Crew.Now.At(body);
-        if (Night.Now.IsTurning || State.IsOpen || State.Left >= 0f || at.Room != NightRing.Hall || Bags.Now.Held(body) != Good.Dynamite) return;
-        if (Vector3.Distance(at.At, House.Now.Rooms[NightRing.Hall].transform.InverseTransformPoint(transform.position)) > Reach) return;
-        Bags.Now.Spend(body);
-        State.Left = Fuse;
-        Hunter.Now.CallWithin(Inside, Night.Now.Danger, Fuse + Chases);
+        State.Left = seconds;
         Changed();
     }
+
+    protected override void Judge(GreatDoorAsk ask, int body) { }
 
     protected override void Update()
     {
         base.Update();
+        if (LastDay.Now.IsWayBack) WalkOut.Prepare();
         bool isHere = House.Now.IsPlaced(NightRing.Hall);
-        Hurry(Time.deltaTime);
-        // Before the sparks: they hang on it.
-        if (Bundle.gameObject.activeSelf != State.Left >= 0f) Bundle.gameObject.SetActive(State.Left >= 0f);
         if (State.Left >= 0f)
         {
             State.Left = Mathf.Max(0f, State.Left - Time.deltaTime);
             if (isHere)
             {
-                Mixer.Here.Keep("Fuse burns", Bundle, 0.8f);
+                Mixer.Here.Keep("Fuse burns", Bomb, 0.8f);
                 FuseSparks.Fly(Time.deltaTime);
             }
             if (Decides && State.Left == 0f)
             {
                 (State.Left, State.IsOpen) = (-1f, true);
-                // Time is up now, whatever the clock said.
-                CallHim(1f);
+                BombRun.Now.Bang();
                 Changed();
             }
         }
-        if (State.Left >= 0f && !wasBurning) Cry();
-        wasBurning = State.Left >= 0f;
         if (State.IsOpen && !wasOpen) Bang(isHere);
         wasOpen = State.IsOpen;
+        // It stands where the rooms behind the doors beside it are.
+        bool isOutside = State.IsOpen && House.Now.Here == NightRing.Hall;
+        if (PorchSolid.activeSelf != isOutside) PorchSolid.SetActive(isOutside);
         Fly(Time.deltaTime);
-        Scream(Time.deltaTime);
         if (!State.IsOver) Wait(Time.deltaTime);
         else Leave(Time.deltaTime);
-    }
-
-    // The clock runs out with the fuse, and with the door open every night is over at once. The lamps and he himself follow the clock.
-    void Hurry(float delta)
-    {
-        if (State.Left >= 0f) Night.Now.Rush(Night.Now.State.Left * Mathf.Clamp01(delta / Mathf.Max(State.Left, 0.001f)));
-        else if (State.IsOpen) Night.Now.Rush(Night.Length * delta);
     }
 
     void Bang(bool isHere)
     {
         Solid.enabled = false;
-        (flown, sinceBang) = (0f, 0f);
+        flown = 0f;
         (Flash.color, Flash.range, Flash.transform.localPosition) = flash;
         for (int i = 0; i < pieces.Length; i++)
         {
-            Vector3 way = pieces[i].position - Bundle.position + transform.forward * UnityEngine.Random.Range(0.6f, 2.4f);
+            Vector3 way = pieces[i].position - Bomb.position + transform.forward * UnityEngine.Random.Range(0.6f, 2.4f);
             speeds[i] = way.normalized * UnityEngine.Random.Range(3f, 11f) + Vector3.up * UnityEngine.Random.Range(0f, 3f);
             spins[i] = UnityEngine.Random.insideUnitSphere * 540f;
         }
         Mixer.Here.Play("Great bang", isHere ? transform.position + Vector3.up * 1.5f : Crew.Now.Mine.Eye.position, isHere ? 1f : 0.35f).minDistance = 8f;
         if (!isHere) return;
         Sparks.Burst();
-        Player me = Crew.Now.Mine;
-        Vector3 away = me.transform.position - transform.position;
-        away.y = 0f;
-        if (away.magnitude > Knocks) return;
-        me.Stagger(1f);
-        me.Nudge(away.normalized * Mathf.Lerp(5f, 1f, away.magnitude / Knocks));
+        bang.Begin(transform);
     }
 
     void Fly(float delta)
     {
-        // First the bang, then the moon through the hole: with all lamps out that is the way.
-        bool isMoon = State.IsOpen && flown >= 0.5f;
+        // First the bang, then the morning through the hole.
+        bool isMorning = State.IsOpen && flown >= 0.5f;
         float glow = State.IsOpen || House.Now.Here != NightRing.Hall ? 0f : Mathf.InverseLerp(GlowFrom, GlowWhole, Vector3.Distance(Crew.Now.Mine.transform.position, transform.position));
-        Flash.enabled = flown < 0.5f || isMoon || glow > 0f;
+        Flash.enabled = flown < 0.5f || isMorning || glow > 0f;
         if (glow > 0f) (Flash.color, Flash.range, Flash.intensity, Flash.transform.localPosition) = (Moon, GlowRange, GlowBright * glow, GlowAt);
-        if (isMoon) (Flash.color, Flash.range, Flash.intensity, Flash.transform.localPosition) = (Moon, 13f, 14f * Mathf.Clamp01(flown - 0.5f), MoonAt);
+        if (isMorning) (Flash.color, Flash.range, Flash.intensity, Flash.transform.localPosition) = (Morning, 16f, 30f * Mathf.Clamp01(flown - 0.5f), MorningAt);
         if (flown >= Flying) return;
         flown += delta;
-        if (!isMoon) Flash.intensity = 60f * Mathf.Pow(Mathf.Clamp01(1f - flown / 0.5f), 2f);
+        if (!isMorning) Flash.intensity = (Settings.FewFlashes.IsOn ? 20f : 60f) * Mathf.Pow(Mathf.Clamp01(1f - flown / 0.5f), 2f);
         for (int i = 0; i < pieces.Length; i++)
         {
             speeds[i] += Vector3.down * 9.81f * delta;
             pieces[i].position += speeds[i] * delta;
             pieces[i].Rotate(spins[i] * delta, Space.World);
-            if (pieces[i].position.y < transform.position.y + 0.06f && speeds[i].y < 0f) (speeds[i], spins[i]) = (new Vector3(speeds[i].x * 0.4f, -speeds[i].y * 0.2f, speeds[i].z * 0.4f), spins[i] * 0.3f);
+            Bounds now = pieces[i].GetComponentInChildren<Renderer>().bounds;
+            float below = transform.position.y - now.min.y;
+            if (below < 0f) continue;
+            pieces[i].position += Vector3.up * below;
+            (speeds[i], spins[i]) = (new Vector3(speeds[i].x * 0.8f, 0f, speeds[i].z * 0.8f), Vector3.zero);
+            // Still in the smoke, off the place where the hat comes down.
+            Vector3 hat = transform.TransformPoint(LordLeap.HatLies), off = Vector3.ProjectOnPlane(now.center - hat, Vector3.up);
+            now.Expand(0.5f);
+            if (now.Contains(hat)) pieces[i].position += off.normalized * (3.5f * delta);
+            // What stands on its end falls over.
+            Vector3 way = pieces[i].TransformDirection(thin[i]);
+            Quaternion over = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(way, way.y < 0f ? Vector3.down : Vector3.up), 1f - Mathf.Exp(-9f * delta));
+            over.ToAngleAxis(out float angle, out Vector3 axis);
+            pieces[i].RotateAround(now.center, axis, angle);
         }
         // Blown out of the lock, away from the hall.
         float wide = Wide * (1f - Mathf.Exp(-flown * 7f));
         (LeafL.localRotation, LeafR.localRotation) = (Quaternion.Euler(0f, wide, 0f), Quaternion.Euler(0f, -wide, 0f));
-        if (flown >= Flying) Ties.gameObject.SetActive(false);
-    }
-
-    // As soon as it burns, and again once the bang is over.
-    void Scream(float delta)
-    {
-        float before = sinceBang;
-        sinceBang += delta;
-        if (before < Screams && sinceBang >= Screams) Cry();
-    }
-
-    // Out of the door he comes in by.
-    static void Cry()
-    {
-        if (Hunter.Now.HasMe || !House.Now.Hear(Hunter.Now.State.At, out Vector3 from, out _, out _)) return;
-        Mixer.Here.Play("Demon screams", from + Vector3.up * 2f, Settings.JumpScares.IsOn ? 1f : 0.4f).minDistance = Carries;
     }
 
     // Somebody is out, and the others are not. He can go back in for them.
     void Wait(float delta)
     {
         if (!State.IsOpen) return;
-        int playing = 0, outside = 0;
+        int playing = 0, outside = 0, dead = 0;
         foreach (int body in Crew.Now.Playing)
         {
-            if (Night.Now.IsDead(body)) continue;
+            if (Night.Now.IsDead(body))
+            {
+                dead |= 1 << body;
+                continue;
+            }
             playing |= 1 << body;
             if (IsOut(body)) outside |= 1 << body;
         }
-        if (Decides && LastOut.Step(State, delta, playing, outside)) Changed();
+        if (Decides && LastOut.Step(State, delta, playing, outside))
+        {
+            // Nobody waits for the dead, but the sheet names them.
+            if (State.IsOver) State.There |= dead;
+            Changed();
+        }
         else if (!Decides && State.Ends >= 0f) State.Ends -= delta;
         if (State.Ends >= 0f && !State.IsOver) Advise(playing & ~outside, NightRules.Has(outside, Crew.Now.Me));
     }
@@ -260,7 +270,7 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
         int who = 0;
         while (!NightRules.Has(inside, who)) who++;
         string late = Night.Now.IsTied(who) ? $"{NetPlayer.NameOf(who)} still hangs somewhere." : $"{NetPlayer.NameOf(who)} is still inside.";
-        if (isOut) Crew.Now.Mine.Tell($"{late} {(State.Ends < Warns ? "Go back now, or leave without them." : "He does not come out here.")}");
+        if (isOut) Crew.Now.Mine.Tell($"{late} {(State.Ends < Warns ? "Go back now, or leave without them." : "You are safe out here.")}");
         else if (State.Ends < Warns) Crew.Now.Mine.Tell("They are leaving without you.");
     }
 
@@ -268,12 +278,13 @@ public class GreatDoor : Post<GreatDoorState, GreatDoorAsk>, IUsable, IKept
 
     void Leave(float delta)
     {
-        if (end == null)
+        if (walkOut == null)
         {
             // Nothing is left to go on with.
             if (Decides) NightSave.Drop();
-            end = EndPage.Open(State);
+            walkOut = WalkOut.Open(State.Out);
         }
+        if (end == null && walkOut.IsLast) end = EndPage.Open(State);
         Mixer.Here.Hold(1f);
         if (State.IsGone && !Decides) Home();
         if (!isLeaving || !Decides || !State.IsGone) return;

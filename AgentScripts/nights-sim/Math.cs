@@ -21,6 +21,7 @@ namespace UnityEngine
         public static float Dot(Vector3 a, Vector3 b) => a.x * b.x + a.y * b.y + a.z * b.z;
         public static float Distance(Vector3 a, Vector3 b) => (a - b).magnitude;
         public static Vector3 Lerp(Vector3 a, Vector3 b, float t) => a + (b - a) * Mathf.Clamp01(t);
+        public static Vector3 ClampMagnitude(Vector3 a, float most) => a.magnitude > most ? a.normalized * most : a;
         public static float Angle(Vector3 a, Vector3 b) { float m = MathF.Sqrt(a.sqrMagnitude * b.sqrMagnitude); return m < 1e-15f ? 0f : MathF.Acos(Mathf.Clamp(Dot(a, b) / m, -1f, 1f)) * Mathf.Rad2Deg; }
         public override string ToString() => $"({x:0.0},{y:0.0},{z:0.0})";
     }
@@ -34,7 +35,7 @@ namespace UnityEngine
     public static class Mathf
     {
         public const float Deg2Rad = MathF.PI / 180f, Rad2Deg = 180f / MathF.PI, Infinity = float.PositiveInfinity, PI = MathF.PI;
-        public static float Sin(float a) => MathF.Sin(a); public static float Cos(float a) => MathF.Cos(a); public static float Atan2(float a, float b) => MathF.Atan2(a, b); public static float Sqrt(float a) => MathF.Sqrt(a);
+        public static float Sin(float a) => MathF.Sin(a); public static float Cos(float a) => MathF.Cos(a); public static float Atan2(float a, float b) => MathF.Atan2(a, b); public static float Sqrt(float a) => MathF.Sqrt(a); public static float Exp(float a) => MathF.Exp(a);
         public static float Abs(float a) => MathF.Abs(a); public static int Abs(int a) => Math.Abs(a);
         public static float Min(float a, float b) => a < b ? a : b; public static float Max(float a, float b) => a > b ? a : b; public static int Min(int a, int b) => Math.Min(a, b); public static int Max(int a, int b) => Math.Max(a, b);
         public static float Clamp(float a, float b, float c) => a < b ? b : a > c ? c : a; public static int Clamp(int a, int b, int c) => a < b ? b : a > c ? c : a; public static float Clamp01(float a) => Clamp(a, 0f, 1f);

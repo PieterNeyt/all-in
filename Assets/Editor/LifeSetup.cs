@@ -52,8 +52,14 @@ public static class LifeSetup
         var report = new List<string>();
         for (int i = 0; i < house.Rooms.Length; i++)
         {
-            if (house.Rooms[i] == null) continue;
+            // Everything small in there has been eaten, or knows better.
+            if (house.Rooms[i] == null || i == NightRing.Glutton || NightRooms.All[i].Has(RoomIs.Strange)) continue;
             life.Rooms[i] = AddTo(house.Rooms[i]);
+            if (life.Rooms[i] == null)
+            {
+                report.Add($"{house.Rooms[i].Name}: no walls for rats");
+                continue;
+            }
             report.Add($"{house.Rooms[i].Name}: line {life.Rooms[i].Line.Length / 3 * Step:0} m, {life.Rooms[i].Holes.Length} holes, {life.Rooms[i].Crossings.Length} crossings, {life.Rooms[i].Flames.Length} flames, {life.Rooms[i].Drops.Length} drops, {life.Rooms[i].Rats} rats");
         }
         // The bedroom is a safe place, but not a clean one.
@@ -73,7 +79,11 @@ public static class LifeSetup
         var places = room.gameObject.AddComponent<LifePlaces>();
         places.Line = line.SelectMany(p => new[] { p.x, p.y, p.z }).Select(v => checked((short)Mathf.RoundToInt(v * 1000f))).ToArray();
         places.Holes = HolesOf(line, rays, ports, chance);
-        if (places.Holes.Length < 2) throw new InvalidOperationException($"{room.Name}: {places.Holes.Length} places for a rat hole along {line.Length * Step:0} m.");
+        if (places.Holes.Length < 2)
+        {
+            UnityEngine.Object.DestroyImmediate(places);
+            return null;
+        }
         places.Crossings = CrossingsOf(line, floor, chance);
         places.Flames = FlamesOf(room, rays);
         places.Drops = DropsOf(line, rays, places.Flames, ports, chance);

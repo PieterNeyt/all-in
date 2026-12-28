@@ -15,12 +15,11 @@ public static class GeraldSetup
     // Everything he needs in Assets/Models. After this the scene, which points at it.
     public static string Models()
     {
-        GameObject[] made = ShopReal.Tools().Concat(KettleModels.All()).Concat(GeraldShop.All(PriceOf)).Concat(GreatLock.All()).Concat(GeraldParts.All()).ToArray();
+        GameObject[] made = ShopReal.Tools().Concat(ShopOdds.All()).Append(CompassModel.Make()).Append(BodyChartModel.Make()).Concat(KettleModels.All()).Concat(Ingredients.All()).Concat(GeraldShop.All()).Concat(GreatLock.All()).Concat(ToothModel.All()).Concat(GeraldParts.All()).ToArray();
         return string.Join("\n", made.Select(m => Model.Report(m, 40000)));
     }
 
     static Good GoodOf(string name) => Enumerable.Range(1, Goods.Count - 1).Select(i => (Good)i).First(g => Goods.Of(g).Name == name);
-    static int PriceOf(string name) => Goods.Of(GoodOf(name)).Coins;
 
     static GameObject Load(string name)
     {
@@ -76,20 +75,20 @@ public static class GeraldSetup
         AddShop(house.Rooms[NightRing.Bedroom], UnityEngine.Object.FindAnyObjectByType<Bags>().Models);
         var tools = new GameObject("Tools").AddComponent<Tools>();
         tools.transform.SetParent(crew.transform, false);
-        tools.Green = Green();
-        tools.Strung = Put("Rope strung", tools.transform);
-        tools.Strung.gameObject.SetActive(false);
+        tools.Thermal = Thermal();
+        ItemsSetup.Add(crew);
         new GameObject("Skills").AddComponent<Skills>().transform.SetParent(crew.transform, false);
         house.gameObject.AddComponent<Locks>();
         var acts = new GameObject("Lock acts").AddComponent<LockActs>();
         acts.transform.SetParent(crew.transform, false);
         (acts.Sparks, acts.Flame) = (AddSparks(acts.transform, acts.transform, Vector3.zero, 44, 2.6f, 0.9f), Put("Lock flame", acts.transform));
         foreach (House.RoomDoor one in house.Doors) AddLock(one.Door.transform, one.Room, one.Port);
+        AddMouths(crew);
         AddGreatDoor(house.Rooms[NightRing.Hall].transform);
         GrowthSetup.AddPlaces(house);
     }
 
-    static VolumeProfile Green()
+    static VolumeProfile Thermal()
     {
         const string path = "Assets/Settings/Goggles.asset";
         AssetDatabase.DeleteAsset(path);
@@ -102,14 +101,13 @@ public static class GeraldSetup
             return effect;
         }
         var color = Effect<ColorAdjustments>();
-        color.saturation.Override(-100f);
-        color.colorFilter.Override(new Color(0.28f, 1f, 0.34f));
-        color.postExposure.Override(1.6f);
+        // HeatSight makes it blue; this only opens the eyes in the dark.
+        color.postExposure.Override(1.8f);
         var ring = Effect<Vignette>();
         ring.intensity.Override(0.52f);
         ring.smoothness.Override(0.35f);
         var grain = Effect<FilmGrain>();
-        grain.intensity.Override(0.8f);
+        grain.intensity.Override(0.5f);
         grain.response.Override(0.3f);
         EditorUtility.SetDirty(profile);
         AssetDatabase.SaveAssets();
@@ -165,10 +163,10 @@ public static class GeraldSetup
     }
 
     // On every door of every room and of the hall, seen from that room. The place of the door has its z out of the room, as Room.Port has.
-    // The planks only fit the red doors of the hall, and nothing else ever leads to the dining hall.
+    // Any room can lie behind any of them, so all locks hang on all doors.
     static void AddLock(Transform door, int room, int port)
     {
-        if (room == NightRing.Bedroom || room == NightRing.Dining || room == NightRing.Ritual || room == NightRing.Hall && (port == NightRing.Left || port == NightRing.Under)) return;
+        if (room == NightRing.Bedroom || room == NightRing.Ritual || room == NightRing.Hall && (port == NightRing.Left || port == NightRing.Under)) return;
         var hung = new GameObject("Room lock").AddComponent<RoomLock>();
         hung.transform.SetParent(door, false);
         // Just before the leaves.
@@ -176,48 +174,59 @@ public static class GeraldSetup
         (hung.Room, hung.Port) = (room, port);
         hung.Glow = Lamp("Glow", hung.transform, new Vector3(0f, 1.5f, 0.5f), 5f, 0f, Color.white);
         hung.Glow.enabled = false;
-        if (room == NightRing.Hall && port == NightRing.Right)
-        {
-            Transform planks = Put("Lock planks", hung.transform);
-            hung.Hangs[2] = planks.gameObject;
-            Solid(planks.gameObject, new Vector3(0f, 1.6f, 0.1f), new Vector3(2.7f, 3.2f, 0.14f));
-            return;
-        }
-        Transform seal = Put("Lock seal", hung.transform), weld = Put("Lock weld", hung.transform);
-        (hung.Hangs[0], hung.Hangs[1], hung.Signs) = (seal.gameObject, weld.gameObject, Part(seal, "Signs lit"));
+        Transform seal = Put("Lock seal", hung.transform), weld = Put("Lock weld", hung.transform), planks = Put("Lock planks", hung.transform);
+        (hung.Hangs[0], hung.Hangs[1], hung.Hangs[2], hung.Signs) = (seal.gameObject, weld.gameObject, planks.gameObject, Part(seal, "Signs lit"));
+        Solid(planks.gameObject, new Vector3(0f, 1.6f, 0.1f), new Vector3(2.7f, 3.2f, 0.14f));
+        hung.Hangs[Locks.Mouth] = new GameObject("Mouth to feed");
+        hung.Hangs[Locks.Mouth].transform.SetParent(hung.transform, false);
+        Solid(hung.Hangs[Locks.Mouth], new Vector3(0f, 1.45f, 0.12f), new Vector3(2.9f, 2.9f, 0.36f));
         foreach (Transform one in new[] { seal, weld }) Solid(one.gameObject, new Vector3(0f, 1.45f, 0.03f), new Vector3(1.9f, 2.9f, 0.06f));
     }
 
-    // On the front door of the great hall. Hall: the room itself, with its model below it.
-    static Vector3 Flat(Vector3 at) => new Vector3(at.x, 0f, at.z);
+    // One for every door that its room can have.
+    static void AddMouths(Crew crew)
+    {
+        var all = new GameObject("Tooth mouths").AddComponent<ToothMouths>();
+        all.transform.SetParent(crew.transform, false);
+        all.Mouths = Enumerable.Range(0, NightRing.Ports(Locks.MouthRoom)).Select(_ => Put(ToothModel.Name, all.transform).GetComponent<ToothMouth>()).ToArray();
+    }
 
+    // On the front door of the great hall. Hall: the room itself, with its model below it.
     static void AddGreatDoor(Transform hall)
     {
         // The old game says there that it does not move, and has a wall in it.
         Transform old = hall.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Front door");
         if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
-        BoxCollider wall = hall.GetComponentsInChildren<BoxCollider>(true).First(b => b.name == "Wall" && Flat(b.transform.localPosition).magnitude < 0.1f);
+        BoxCollider wall = hall.GetComponentsInChildren<BoxCollider>(true).First(b => b.name == "Wall" && Mathf.Abs(b.transform.localPosition.z) < 0.1f && Mathf.Abs(b.transform.localPosition.x) < b.size.z / 2f);
+        // As far as the ways out beside it.
+        const float DoorHalf = 2.2f;
+        float middle = wall.transform.localPosition.x;
         foreach (float side in new[] { -1f, 1f })
         {
             BoxCollider beside = UnityEngine.Object.Instantiate(wall, wall.transform.parent);
             beside.name = "Wall";
-            beside.transform.localPosition += Vector3.right * (side * 7.6f);
-            beside.size = new Vector3(wall.size.x, wall.size.y, 10.8f);
+            float end = wall.size.z / 2f + side * middle;
+            beside.transform.localPosition += Vector3.right * (side * (end + DoorHalf) / 2f - middle);
+            beside.size = new Vector3(wall.size.x, wall.size.y, end - DoorHalf);
         }
         UnityEngine.Object.DestroyImmediate(wall.gameObject);
         var front = new GameObject("Great door").AddComponent<GreatDoor>();
         front.transform.SetParent(hall, false);
         Transform porch = Put("Great door porch", front.transform);
-        Solid(porch.gameObject, new Vector3(0f, -0.06f, -1.9f), new Vector3(5.8f, 0.12f, 3.8f));
-        Solid(porch.gameObject, new Vector3(0f, 2f, -3.8f), new Vector3(5.8f, 4f, 0.2f));
-        foreach (float side in new[] { -1f, 1f }) Solid(porch.gameObject, new Vector3(side * 2.9f, 2f, -1.95f), new Vector3(0.2f, 4f, 3.7f));
+        front.PorchSolid = new GameObject("Porch solid");
+        front.PorchSolid.transform.SetParent(porch, false);
+        Solid(front.PorchSolid, new Vector3(0f, -0.06f, -1.9f), new Vector3(5.8f, 0.12f, 3.8f));
+        Solid(front.PorchSolid, new Vector3(0f, 2f, -3.8f), new Vector3(5.8f, 4f, 0.2f));
+        // Up to the leaves that stand open there: nobody gets his eyes in one.
+        foreach (float side in new[] { -1f, 1f }) Solid(front.PorchSolid, new Vector3(side * 2.5f, 2f, -1.95f), new Vector3(0.9f, 4f, 3.7f));
+        front.PorchSolid.SetActive(false);
         front.Ties = Put("Great door ties", front.transform);
         (front.LeafL, front.LeafR) = (Part(hall, "Door L"), Part(hall, "Door R"));
-        front.Bundle = Put("Great door bundle", front.transform);
-        front.Bundle.localPosition = new Vector3(0.1f, 1.15f, 0.44f);
-        front.Bundle.gameObject.SetActive(false);
+        front.Bomb = new GameObject("Bomb at the door").transform;
+        front.Bomb.SetParent(front.transform, false);
+        front.Bomb.localPosition = BombRun.AtDoor + Vector3.up * 0.9f;
         front.Solid = Solid(front.gameObject, new Vector3(0f, 2f, 0.2f), new Vector3(4.4f, 4f, 0.44f));
-        front.FuseSparks = AddSparks(front.Bundle, front.transform, new Vector3(0.24f, 0.08f, 0.03f), 10, 0.9f, 0.3f);
+        front.FuseSparks = AddSparks(front.Bomb, front.transform, Vector3.zero, 10, 0.9f, 0.3f);
         front.Sparks = AddSparks(front.transform, front.transform, new Vector3(0f, 1.3f, 0.5f), 60, 11f, 1.1f);
         front.Flash = Lamp("Flash", front.transform, new Vector3(0f, 1.6f, 0.9f), 26f, 0f, new Color(1f, 0.74f, 0.42f));
         front.Flash.enabled = false;

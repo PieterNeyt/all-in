@@ -32,7 +32,7 @@ public static class ChaseSound
     // ---- Players ----
 
     // A row of cellos with short bows: rough at the start, dull behind it, in a wooden body.
-    static float[] Bows(float note, float length, float bright)
+    public static float[] Bows(float note, float length, float bright)
     {
         float[] sound = Empty(length);
         float[] turns = new float[7], off = new float[7];
@@ -59,7 +59,7 @@ public static class ChaseSound
     }
 
     // A skin as wide as a man is tall. The tones of a round skin do not agree.
-    static float[] Skin(float tone, float length, float hard)
+    public static float[] Skin(float tone, float length, float hard)
     {
         float[] sound = Empty(length);
         float turn = 0f, fall = 3.4f / length;
@@ -100,7 +100,7 @@ public static class ChaseSound
     }
 
     // A tooth of a wheel that catches: dry wood and brass.
-    static float[] Cog(float pitch, float hard)
+    public static float[] Cog(float pitch, float hard)
     {
         float[] sound = Empty(0.22f);
         Burst(sound, 0f, 2600f * pitch, 4f, 320f, 0.9f * hard);
@@ -110,7 +110,7 @@ public static class ChaseSound
     }
 
     // Pipes with too much wind: each a little false, all through the same shaking bellows.
-    static float[] Pipes(float note, float length, float reed)
+    public static float[] Pipes(float note, float length, float reed)
     {
         float[] sound = Empty(length);
         float[] pipes = { 0.5f, 1f, 1.5f, 2f, 3f, 4f, 5.04f }, sizes = { 0.8f, 1f, 0.3f, 0.7f, 0.4f, 0.4f, 0.2f }, turns = new float[7], off = new float[7];
@@ -133,7 +133,7 @@ public static class ChaseSound
     }
 
     // Low brass that is blown until it tears.
-    static float[] Brass(float note, float length, float drop)
+    public static float[] Brass(float note, float length, float drop)
     {
         float[] sound = Empty(length), turns = new float[5];
         for (int k = 0; k < turns.Length; k++) turns[k] = R(0f, 1f);
@@ -154,7 +154,7 @@ public static class ChaseSound
     }
 
     // Bows pressed far too hard on the thinnest strings, each finding its own wrong tone.
-    static float[] Screech(float note, float length, float attack, float slide)
+    public static float[] Screech(float note, float length, float attack, float slide)
     {
         const int Players = 6;
         float[] sound = Empty(length), turns = new float[Players], off = new float[Players], shake = new float[Players], goal = new float[Players];
@@ -180,7 +180,7 @@ public static class ChaseSound
     }
 
     // Down to where you no longer hear it but feel it.
-    static float[] Sub(float from, float to, float length)
+    public static float[] Sub(float from, float to, float length)
     {
         float[] sound = Empty(length);
         float turn = 0f;
@@ -193,7 +193,7 @@ public static class ChaseSound
         return sound;
     }
 
-    static float[] Thump()
+    public static float[] Thump()
     {
         float[] sound = Empty(0.7f);
         Music.Heart(sound, 0f, 1f);
@@ -203,7 +203,7 @@ public static class ChaseSound
     }
 
     // Air and strings that climb and break off where the next blow falls.
-    static void Rise(Track music, float until, float length, float note, float size)
+    public static void Rise(Track music, float until, float length, float note, float size)
     {
         float[] air = Empty(length);
         Hiss(air, 0f, length, t => (Mathf.Lerp(260f, 5200f, t * t), 1.6f, t * t * (0.75f + 0.25f * Mathf.Sin(t * t * length * 40f)) * Mathf.Clamp01((1f - t) * 60f)));
@@ -212,7 +212,7 @@ public static class ChaseSound
     }
 
     // All at once: he runs.
-    static void Strike(Track music, float at, float root, float size)
+    public static void Strike(Track music, float at, float root, float size)
     {
         float[] iron = Empty(2.6f);
         Iron(iron, 0f, 118f, 2.6f, 0.7f);
@@ -228,7 +228,7 @@ public static class ChaseSound
     // ---- The desk ----
 
     // Every beat pushes the rest down for a moment: that is what makes it run.
-    static void Pump(Track bed, float beat, float depth)
+    public static void Pump(Track bed, float beat, float depth)
     {
         for (int i = 0; i < bed.Length; i++)
         {
@@ -239,7 +239,7 @@ public static class ChaseSound
     }
 
     // Pressed together, and nothing below what a speaker can do. Twice around, so that the filter has no seam either.
-    static Track Press(Track music, float drive)
+    public static Track Press(Track music, float drive)
     {
         double all = 0;
         for (int i = 0; i < music.Length; i++) all += music.Left[i] * music.Left[i] + music.Right[i] * music.Right[i];

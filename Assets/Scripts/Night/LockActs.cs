@@ -13,9 +13,10 @@ public class LockActs : MonoBehaviour
     readonly Walker[] walkers = new Walker[Crew.Most];
     WeldAct weld;
     PryAct pry;
+    ToothAct tooth;
     Mesh splinter;
 
-    void Awake() => (Now, weld, pry) = (this, new WeldAct(Sparks, Flame), new PryAct(Splinters()));
+    void Awake() => (Now, weld, pry, tooth) = (this, new WeldAct(Sparks, Flame), new PryAct(Splinters()), new ToothAct());
 
     void Start()
     {
@@ -32,7 +33,7 @@ public class LockActs : MonoBehaviour
     public Walker WalkerOf(int body) => walkers[body];
 
     // Which is as in Locks.All.
-    public LockAct Of(int which) => which == 1 ? weld : pry;
+    public LockAct Of(int which) => which == 1 ? weld : which == 2 ? pry : tooth;
 
     public void Break(RoomLock hung, int which)
     {
@@ -40,12 +41,16 @@ public class LockActs : MonoBehaviour
         if (which == 2) pry.Splinter(hung.transform, 24);
     }
 
+    // Out of the wood of that door.
+    public void Splinter(Transform door, int count) => pry.Splinter(door, count);
+
     void LateUpdate()
     {
         float delta = Time.deltaTime;
         if (delta <= 0f) return;
         weld.Show(delta);
         pry.Show(delta);
+        tooth.Show(delta);
     }
 
     // Bits of the plank: Sparks that do not glow.

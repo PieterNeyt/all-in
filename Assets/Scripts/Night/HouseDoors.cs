@@ -1,11 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 [Serializable]
 public class DoorsState
 {
-    // A bit for every door that is open, see HouseDoors.Bit. A door between two rooms has one on both sides.
-    public ulong Open;
+    // The number (NightRing.DoorId) of every door that is open. A door between two rooms has one on both sides.
+    public int[] Open = Array.Empty<int>();
 }
 
 [Serializable]
@@ -22,43 +24,53 @@ public class HouseDoors : Post<DoorsState, DoorAsk>
 {
     // Half the hole and half as deep as whoever stands in it. A door upstairs falls shut when nobody was near for a while: whoever looks around never has the whole castle open.
     const float Wide = 1.3f, Deep = 0.95f, Near = 2.5f, High = 2f, Slips = 1.5f;
-    static float Rest = 6f;
+    static float Rest = 6f, Settles = 0.8f;
 
     protected override string Line => "house";
 
-    readonly float[] alone = new float[64];
-    ulong shutting;
+    readonly float[] alone = new float[NightRing.Doors], moved = new float[NightRing.Doors];
+    readonly HashSet<int> shutting = new HashSet<int>();
     uint seed;
 
-    public static ulong Bit(int room, int port) => 1ul << NightRing.DoorId(room, port);
-    public bool IsOpen(int room, int port) => (State.Open & Bit(room, port)) != 0;
+    public bool IsOpen(int room, int port) => Array.IndexOf(State.Open, NightRing.DoorId(room, port)) >= 0;
 
     void Start() => Tune.Slider("Night/Door left alone shuts after (s)", () => Rest, v => Rest = v, 1f, 60f);
 
     // From any computer.
     public void Want(int room, int port, bool isOpen) => Ask(new DoorAsk { Room = room, Port = port, IsOpen = isOpen });
 
-    // For players a lock is a lock; he himself goes through it.
+    // For players a lock is a lock; he himself goes through it. A wedge stops both, and he pounds on it.
     protected override void Judge(DoorAsk ask, int body)
     {
-        if (!House.Now.IsLocked(ask.Room, ask.Port)) Open(ask.Room, ask.Port, ask.IsOpen);
+        if (Visitors.Takes(ask.Room, ask.Port)) return;
+        // Two who reach for it at once want the same: what comes right after it moved does not count.
+        if (Time.time < moved[NightRing.DoorId(ask.Room, ask.Port)] + Settles) return;
+        if (!House.Now.IsLocked(ask.Room, ask.Port) && !(ask.IsOpen && DoorThings.Now.IsWedged(ask.Room, ask.Port))) Open(ask.Room, ask.Port, ask.IsOpen);
     }
 
     public void Open(int room, int port, bool isOpen)
     {
         int behind = House.Now.Behind(room, port, out int own);
-        if (behind == NightRing.Stone) return;
-        ulong both = Bit(room, port) | Bit(behind, own);
-        if (isOpen) shutting &= ~both;
-        else if (IsOpen(room, port) && Closest(room, port, behind, own, true) < 1f)
+        if (behind == NightRing.Stone || isOpen && DoorThings.Now.Stops(room, port)) return;
+        int[] both = { NightRing.DoorId(room, port), NightRing.DoorId(behind, own) };
+        if (isOpen) shutting.ExceptWith(both);
+        if (IsOpen(room, port) == isOpen) return;
+        if (!isOpen && Closest(room, port, behind, own, true) < 1f)
         {
-            shutting |= both;
+            shutting.UnionWith(both);
             return;
         }
-        ulong next = isOpen ? State.Open | both : State.Open & ~both;
-        if (next == State.Open) return;
-        (State.Open, alone[NightRing.DoorId(room, port)], alone[NightRing.DoorId(behind, own)]) = (next, 0f, 0f);
-        shutting &= next;
+        // A corridor back to the hall is one room behind two of its doors: only one of those is open at a time.
+        int twin = isOpen ? NightRing.Twin(Night.Now.State.Order, room, port) : NightRing.Stone;
+        if (twin != NightRing.Stone && IsOpen(room, twin))
+        {
+            Open(room, twin, false);
+            if (IsOpen(room, twin)) return;
+        }
+        State.Open = (isOpen ? State.Open.Concat(both) : State.Open.Except(both)).ToArray();
+        alone[both[0]] = alone[both[1]] = 0f;
+        moved[both[0]] = moved[both[1]] = Time.time;
+        shutting.ExceptWith(both);
         Changed();
     }
 
@@ -69,20 +81,20 @@ public class HouseDoors : Post<DoorsState, DoorAsk>
         // A new order: everybody is in the bedroom, and what is behind the other doors is something else now.
         if (Night.Now.State.Seed != seed)
         {
-            (seed, shutting) = (Night.Now.State.Seed, 0);
-            if (State.Open != 0) Changed();
-            State.Open = 0;
+            seed = Night.Now.State.Seed;
+            shutting.Clear();
+            if (State.Open.Length > 0) Changed();
+            State.Open = Array.Empty<int>();
         }
         // During the stare he is still between the planks.
-        if (State.Open == 0 || Night.Now.State.Phase == NightPhase.Stare) return;
-        for (int room = 0; room < NightRing.Most; room++)
-            for (int port = 0; port < NightRing.Ports(room); port++) if (IsOpen(room, port)) Watch(room, port);
+        if (State.Open.Length == 0 || Night.Now.State.Phase == NightPhase.Stare) return;
+        foreach (int door in State.Open) if (IsOpen(NightRing.RoomOf(door), NightRing.PortOf(door))) Watch(NightRing.RoomOf(door), NightRing.PortOf(door));
     }
 
     void Watch(int room, int port)
     {
         int behind = House.Now.Behind(room, port, out int own), which = NightRing.DoorId(room, port);
-        if ((shutting & Bit(room, port)) != 0)
+        if (shutting.Contains(which))
         {
             Open(room, port, false);
             return;
@@ -93,6 +105,7 @@ public class HouseDoors : Post<DoorsState, DoorAsk>
             if ((alone[which] += Time.deltaTime) > Slips) Open(room, port, false);
             return;
         }
+        if (LastDay.Now.IsWayBack) return;
         // The night ends when the door of the bedroom is shut, so that is for the players to do.
         if (room == NightRing.Bedroom || behind == NightRing.Bedroom) return;
         alone[which] = Closest(room, port, behind, own, false) < Near ? 0f : alone[which] + Time.deltaTime;
@@ -104,7 +117,14 @@ public class HouseDoors : Post<DoorsState, DoorAsk>
     {
         float least = float.PositiveInfinity;
         foreach (int body in Crew.Now.Playing) Look(Crew.Now.At(body));
-        if (Hunter.Now.State.Mood != HunterMood.Away) Look(Hunter.Now.State.At);
+        if (Hunter.Now.IsAbout) Look(Hunter.Now.Where);
+        if (Maid.Now.State.Mood != MaidMood.Away)
+        {
+            Look(Maid.Now.State.At);
+            Look(Maid.Now.State.Cart);
+        }
+        // A door falls shut before her, but not through her.
+        if (isIn && Bride.Now.State.Mood != BrideMood.Away) Look(Bride.Now.State.At);
         return least;
 
         void Look(RoomSpot spot)

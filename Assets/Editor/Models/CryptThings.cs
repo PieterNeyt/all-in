@@ -6,8 +6,8 @@ using static Stonework;
 // What stands in the crypt, with its solids, places for loot and places to hide. Origin on the floor in the middle of the back, the front looks along +z.
 public static class CryptThings
 {
-    public const string Bells = "Crypt bells", NightLight = "Crypt night light", BedModel = "Crypt bed", TrayBed = "Crypt bed tray", MadeBed = "Crypt bed made", ShutModel = "Crypt shut bed", TableModel = "Crypt night table", TeethTable = "Crypt night table teeth",
-        StandingModel = "Crypt standing coffin", EmptyModel = "Crypt empty coffin", DoubleModel = "Crypt double room", DeskModel = "Crypt desk", SlabModel = "Crypt slab", LuggageModel = "Crypt luggage";
+    public const string Bells = "Crypt bells", NightLight = "Crypt night light", BedModel = "Crypt bed", TrayBed = "Crypt bed tray", MadeBed = "Crypt bed made", ShutModel = "Crypt shut bed", TeethTable = "Crypt night table teeth",
+        StandingModel = "Crypt standing coffin", EmptyModel = "Crypt empty coffin", DoubleModel = "Crypt double room", DeskModel = "Crypt desk", SlabModel = "Crypt slab";
     public static string SleeperName(int which) => $"Crypt sleeper {which}";
 
     static readonly Paint Wood = Paint.Of("#33241b", 0.1f).With(Pattern.Wood, "#130c09", 1f), Pale = Paint.Of("#46352a", 0.08f).With(Pattern.Wood, "#1d130e", 1f), Dark = Paint.Of("#070505", 0.02f), Lining = Paint.Of("#4b2526", 0.03f).With(Pattern.Cloth, "#241011", 0.8f), Iron = Paint.Of("#1c191a", 0.22f, 0.5f), Brass = Paint.Of("#6e5628", 0.3f, 0.4f),
@@ -48,7 +48,7 @@ public static class CryptThings
     static RoomPlan.Loot Beneath(int number) => new RoomPlan.Loot(number, StashKind.Below, Size.Medium, V(0f, 0.005f, 1f), 90f);
 
     // Somebody sleeps in it. M below it, M on the tray over his legs.
-    public static RoomPlan.Piece Bed(int below, int tray, Vector3 at, float turn) => Piece(tray > 0 ? TrayBed : BedModel, at, turn, Trestles().Append(Solid("Bed", -0.35f, 0.35f, Under, Rim + 0.03f, 0f, Long)).Append(Solid("Sleeper", -0.2f, 0.2f, Rim, 0.97f, 0.05f, 1.25f)),
+    public static RoomPlan.Piece Bed(int below, int tray, Vector3 at, float turn) => Piece(tray > 0 ? TrayBed : BedModel, at, turn, Trestles().Append(Solid("Bed", -0.35f, 0.35f, Under, Rim + 0.03f, 0f, Long)).Append(Solid("Sleeper", -0.2f, 0.2f, Rim, 0.97f, 0.05f, 1.12f)),
         new[] { Beneath(below), new RoomPlan.Loot(tray, StashKind.Open, Size.Medium, V(0f, 0.853f, 1.6f)) });
 
     // Nobody yet. G in it.
@@ -58,7 +58,7 @@ public static class CryptThings
     public static RoomPlan.Piece ShutBed(int below, int inside, Vector3 at, float turn) => Piece(ShutModel, at, turn, HollowBed(), new[] { Beneath(below), new RoomPlan.Loot(inside, StashKind.Inside, Size.Medium, V(0f, Under + 0.045f, 0.6f)).Below("Lid", V(8f, 0f, 0f), V(0f, 0.02f, 0.85f), 6f) });
 
     // K in the drawer, or K on top. 0.47 wide, 0.4 deep, 0.62 high.
-    public static RoomPlan.Piece NightTable(int drawer, int top, Vector3 at, float turn) => Piece(top > 0 ? TableModel : TeethTable, at, turn, new[] { Solid("Night table", -0.22f, 0.22f, 0f, 0.62f, 0f, 0.36f) },
+    public static RoomPlan.Piece NightTable(int drawer, int top, Vector3 at, float turn) => Piece(TeethTable, at, turn, new[] { Solid("Night table", -0.22f, 0.22f, 0f, 0.62f, 0f, 0.36f) },
         new[] { new RoomPlan.Loot(drawer, StashKind.Inside, Size.Small, V(0f, 0.445f, 0.25f)).InDrawer("Drawer", 0.26f, 2f), new RoomPlan.Loot(top, StashKind.Open, Size.Small, V(0.02f, 0.623f, 0.2f)) });
 
     // G inside. 0.9 wide, 0.65 deep, 2.16 high; the lid needs 0.75 before it.
@@ -88,12 +88,9 @@ public static class CryptThings
     // G behind a gravestone that waits for a name. 1 wide; the stone stands 0.8 from the wall.
     public static RoomPlan.Piece Slab(int behind, Vector3 at, float turn) => Piece(SlabModel, at, turn, new[] { Solid("Gravestone", -0.45f, 0.45f, 0f, 1.35f, 0.8f, 0.92f), Solid("Gravestone", -0.52f, 0.52f, 0f, 0.14f, 0.74f, 0.98f) }, new[] { new RoomPlan.Loot(behind, StashKind.Behind, Size.Large, V(0f, 0.012f, 0.4f)) });
 
-    // The origin is the middle of a column: G between the column and what the guests had with them.
-    public static RoomPlan.Piece Luggage(int behind, Vector3 at, float turn) => Piece(LuggageModel, at, turn, new[] { Solid("Luggage", -0.42f, 0.42f, 0f, 0.86f, 1.1f, 1.46f) }, new[] { new RoomPlan.Loot(behind, StashKind.Behind, Size.Large, V(0f, 0.012f, 0.77f)) });
-
     // ---- The models
 
-    public static GameObject[] All() => new[] { BedOf(BedModel, false, true), BedOf(TrayBed, true, true), BedOf(MadeBed, false, false), ShutBedModel(), Asleep(1), Asleep(2), Asleep(3), Table(TableModel, false), Table(TeethTable, true), StandingCoffin(StandingModel, false), StandingCoffin(EmptyModel, true), DoubleCoffin(), DeskTomb(), SlabStone(), Suitcases(), BellRing(), Bracket() };
+    public static GameObject[] All() => new[] { BedOf(BedModel, false, true), BedOf(TrayBed, true, true), BedOf(MadeBed, false, false), ShutBedModel(), Asleep(1), Asleep(2), Asleep(3), Table(), StandingCoffin(StandingModel, false), StandingCoffin(EmptyModel, true), DoubleCoffin(), DeskTomb(), SlabStone(), BellRing(), Bracket() };
 
     static void Board(Sculpt s, Paint paint, float x0, float x1, float y0, float y1, float z0, float z1) =>
         s.Prism(paint.Times(Mathf.Lerp(0.75f, 1.2f, Own(V(x0, y0, z0 + x1), 1))), V((x0 + x1) / 2f, y0, (z0 + z1) / 2f), H((x1 - x0) / 2f, (z1 - z0) / 2f), V((x0 + x1) / 2f, y1, (z0 + z1) / 2f), H((x1 - x0) / 2f, (z1 - z0) / 2f));
@@ -112,7 +109,7 @@ public static class CryptThings
     static Vector2 Heart(Vector2[] shape) => shape.Aggregate(H(0f, 0f), (sum, p) => sum + p * (1f / shape.Length));
 
     // The sides and the back of a coffin, open at the front: outside, inside and the edge.
-    static void Shell(Sculpt s, WallFace f, Vector2[] shape, float deep, Paint outside, Paint inside)
+    public static void Shell(Sculpt s, WallFace f, Vector2[] shape, float deep, Paint outside, Paint inside)
     {
         int count = shape.Length;
         Vector2 heart = Heart(shape);
@@ -132,7 +129,7 @@ public static class CryptThings
     }
 
     // One flat piece of a lid, seen from both sides and along its edge.
-    static void Plate(Sculpt s, Paint outside, Paint inside, WallFace f, float d0, float d1, params Vector2[] shape)
+    public static void Plate(Sculpt s, Paint outside, Paint inside, WallFace f, float d0, float d1, params Vector2[] shape)
     {
         Vector2 heart = Heart(shape);
         for (int i = 0; i < shape.Length; i++)
@@ -179,6 +176,9 @@ public static class CryptThings
                 float x = side * (0.37f - 0.055f * (z - 0.55f));
                 Lean.Cord(s, Iron, 0.009f, 5, V(x, 0.64f, z - 0.08f), V(x + side * 0.035f, 0.61f, z - 0.05f), V(x + side * 0.035f, 0.61f, z + 0.05f), V(x, 0.64f, z + 0.08f));
             }
+        if (isSlept)
+            // The cord goes through an iron hoop, so that it stays where it is when he gets up.
+            Lean.Cord(s, Iron, 0.011f, 6, V(-0.33f, Rim - 0.03f, 1.15f), V(-0.31f, 0.93f, 1.15f), V(-0.2f, 1.0f, 1.15f), V(-0.12f, 1.01f, 1.15f), V(0.12f, 1.01f, 1.15f), V(0.2f, 1.0f, 1.15f), V(0.31f, 0.93f, 1.15f), V(0.33f, Rim - 0.03f, 1.15f));
         // The number of the room at the foot.
         var foot = new WallFace(V(0f, 0f, Long), Vector3.right, Vector3.forward);
         Block(s, Brass, foot, -0.06f, 0.06f, 0.62f, 0.7f, 0.002f, 0.01f, 0.004f);
@@ -286,18 +286,81 @@ public static class CryptThings
         }
     }
 
+    // On which side of the sleeper the lid hangs; he gets out on the other one. Away from the cords, and from the night tables that open.
+    public static float LidSide(int which) => which == 3 ? -1f : 1f;
+
+    // Half a lid like a roof, as deep as a shoulder. Its own origin is the hinge; it is made shut and CoffinLid turns it.
+    const float LidLong = 0.98f, LidHigh = 0.27f;
+    static Sculpt HalfLid(float side)
+    {
+        var s = new Sculpt();
+        Vector3 hinge = V(side * 0.375f, 0f, 0f);
+        float[] cuts = { -0.015f, 0.55f, LidLong };
+        float Half(float z) => z < 0.55f ? Mathf.Lerp(0.245f, 0.38f, z / 0.55f) : Mathf.Lerp(0.38f, 0.297f, (z - 0.55f) / 1.45f);
+        // Up along one side, over the top and down the other one.
+        Vector3 At(int k, float z, float thin)
+        {
+            Vector2 p = new[] { H(-1f, 0f), H(-1f, 0.1f), H(-0.55f, LidHigh), H(0.55f, LidHigh), H(1f, 0.1f), H(1f, 0f) }[k];
+            return V(p.x * (Half(z) - thin), Mathf.Max(0f, p.y - (k is 0 or 5 ? 0f : thin)), z) - hinge;
+        }
+        for (int i = 0; i < cuts.Length - 1; i++)
+            for (int k = 0; k < 5; k++)
+            {
+                Vector3 a = At(k, cuts[i], 0f), b = At(k + 1, cuts[i], 0f), c = At(k + 1, cuts[i + 1], 0f), d = At(k, cuts[i + 1], 0f), outward = k == 0 ? Vector3.left : k == 1 ? V(-1f, 1f, 0f) : k == 2 ? Vector3.up : k == 3 ? V(1f, 1f, 0f) : Vector3.right;
+                Flat(s, Pale.Times(0.82f + 0.09f * ((k * 2 + i) % 4)), outward, a, b, c, d);
+                Flat(s, Lining.Times(0.75f + 0.1f * ((k + i) % 3)), -outward, At(k, cuts[i], Thick), At(k + 1, cuts[i], Thick), At(k + 1, cuts[i + 1], Thick), At(k, cuts[i + 1], Thick));
+            }
+        foreach ((float z, Vector3 way) in new[] { (cuts[0], Vector3.back), (LidLong, Vector3.forward) })
+            for (int k = 0; k < 5; k++) Flat(s, Pale.Times(1.15f), way, At(k, z, 0f), At(k + 1, z, 0f), At(k + 1, z, Thick), At(k, z, Thick));
+        // The end at his head is closed.
+        Flat(s, Lining, Vector3.forward, Enumerable.Range(0, 6).Select(k => At(k, 0.005f, Thick)).ToArray());
+        Flat(s, Pale.Times(0.8f), Vector3.back, Enumerable.Range(0, 6).Select(k => At(k, cuts[0], 0f)).ToArray());
+        // A ledge around the foot of it, and buttons in the lining.
+        foreach (float x in Sides) Lean.Cord(s, Wood, 0.012f, 5, V(x * Half(0f), 0.012f, 0f) - hinge, V(x * Half(0.55f), 0.012f, 0.55f) - hinge, V(x * Half(LidLong), 0.012f, LidLong) - hinge);
+        foreach (float z in new[] { 0.16f, 0.36f, 0.62f, 0.82f })
+            foreach (float x in Sides) Lean.Head(s, Lining.Times(1.7f), V(x * 0.1f, LidHigh - Thick, z) - hinge, Vector3.down, 0.014f, 0.007f, 7);
+        // Somebody tried it from the inside before.
+        var top = new WallFace(V(0f, LidHigh - Thick - 0.001f, 0f) - hinge, Vector3.right, Vector3.forward, Vector3.down);
+        Filth.Nails(s, top, 0.02f, 0.5f, 0f, 0.26f);
+        Filth.Nails(s, top, -0.07f, 0.72f, 0f, 0.2f, 0.1f);
+        var outside = new WallFace(V(0f, LidHigh, 0f) - hinge, Vector3.right, Vector3.forward, Vector3.up);
+        Block(s, Brass, outside, -0.08f, 0.08f, 0.3f, 0.4f, 0f, 0.008f, 0.004f);
+        foreach (float z in new[] { 0.3f, 0.75f }) Lean.Cord(s, Iron, 0.01f, 6, V(side * Half(z), 0.004f, z - 0.05f) - hinge, V(side * Half(z), 0.004f, z + 0.05f) - hinge);
+        return s;
+    }
+
     // Lies in a bed: the head on a pillow, a blanket of the house, and one hand out with the cord. Blanket and Head move, see CryptSleepers.
+    // Arm, Blanket and Head are only there while he sleeps, and Cast only when he does not, see VampireLook.
     static GameObject Asleep(int which)
     {
         var model = new Model(SleeperName(which));
+        var bed = new Sculpt();
+        Egg(bed, Sheet.Times(0.85f), V(0f, 0.74f, 0.23f), V(0.21f, 0.08f, 0.15f), null, 6, 12);
+        // The straw below him, with the hollow that he made in it.
+        HallFurniture.Soft(bed, Sheet.Times(0.7f), 15, 9, (r, c) =>
+        {
+            float z = Mathf.Lerp(1.95f, 0.05f, r), half = (z < 0.55f ? Mathf.Lerp(0.24f, 0.37f, z / 0.55f) : Mathf.Lerp(0.37f, 0.29f, (z - 0.55f) / 1.45f)) - 0.028f, x = Mathf.Lerp(-half, half, c);
+            return V(x, 0.755f - 0.045f * Mathf.Exp(-x * x / 0.02f) * Mathf.Clamp01((z - 0.3f) * 4f) + 0.007f * Mathf.Sin(z * 19f + x * 23f), z);
+        }, (r, c) => Mathf.Lerp(1f, 0.5f, Mathf.Exp(-Mathf.Pow((c - 0.5f) * 3.4f, 2f)) * Mathf.Clamp01(1.6f - r * 1.4f)));
+        Lean.Cord(bed, Cord, 0.008f, 4, V(-0.12f, 0.99f, 1.15f), V(-0.115f, 0.955f, 1.12f), V(-0.06f, 0.94f, 1.13f), V(-0.09f, 0.9f, 1.22f));
+        model.Part("Body", null, Vector3.zero, bed);
+
         var s = new Sculpt();
-        Egg(s, Sheet.Times(0.85f), V(0f, 0.74f, 0.23f), V(0.21f, 0.08f, 0.15f), null, 6, 12);
         // One hand on the blanket, around the cord.
         Lean.Cord(s, Sheet.Times(0.7f), new[] { V(-0.2f, 0.9f, 0.72f), V(-0.19f, 0.965f, 0.9f), V(-0.14f, 0.975f, 1.02f) }, t => Mathf.Lerp(0.05f, 0.034f, t), 8);
         Lean.Cord(s, Skin, 0.017f, 6, V(-0.145f, 0.975f, 1f), V(-0.125f, 0.98f, 1.06f));
         HandAt(s, V(-0.125f, 0.98f, 1.05f), V(0.05f, 0.05f, 1f), Vector3.down, 0.55f);
-        Lean.Cord(s, Cord, 0.008f, 4, V(-0.12f, 0.99f, 1.12f), V(-0.115f, 0.955f, 1.1f), V(-0.06f, 0.94f, 1.13f), V(-0.09f, 0.9f, 1.22f));
-        model.Part("Body", null, Vector3.zero, s);
+        model.Part("Arm", null, Vector3.zero, s);
+        model.Part("Lid", null, V(LidSide(which) * 0.375f, Rim + 0.006f, 0f), HalfLid(LidSide(which)));
+
+        // Pushed down to his knees. It shrinks towards the foot when he throws it off.
+        var cast = new Sculpt();
+        HallFurniture.Soft(cast, Blankets[which - 1].Times(0.95f), 16, 15, (r, c) =>
+        {
+            float z = Mathf.Lerp(-0.02f, -0.93f, r), x = Mathf.Lerp(-1f, 1f, c), half = Mathf.Lerp(0.25f, 0.31f, r), heap = Mathf.Exp(-(r - 0.88f) * (r - 0.88f) / 0.006f), legs = Mathf.Exp(-(Mathf.Abs(x) - 0.33f) * (Mathf.Abs(x) - 0.33f) / 0.05f);
+            return V(x * half, 0.012f + (0.03f + 0.07f * legs * (1f - 0.5f * heap) + heap * (0.075f + 0.02f * Mathf.Sin(x * 9f + which))) * Mathf.Pow(Mathf.Max(0f, 1f - x * x), 0.5f) + 0.011f * Mathf.Sin(z * 24f + x * 7f) * (1f - Mathf.Abs(x)), z);
+        }, (r, c) => Mathf.Lerp(0.5f, 1.05f, Mathf.Sin(c * Mathf.PI)) * (r > 0.72f && r < 0.8f ? 0.55f : 1f));
+        model.Part("Cast", null, V(0f, 0.76f, 1.95f), cast);
 
         var blanket = new Sculpt();
         // From the foot to the chest, so that the good side is up.
@@ -320,9 +383,9 @@ public static class CryptThings
 
     // ---- What stands between them
 
-    static GameObject Table(string name, bool hasTeeth)
+    static GameObject Table()
     {
-        var model = new Model(name);
+        var model = new Model(TeethTable);
         var s = new Sculpt();
         foreach (float side in Sides)
         {
@@ -335,19 +398,16 @@ public static class CryptThings
         Board(s, Wood, -0.19f, 0.19f, 0.1f, 0.12f, 0.02f, 0.34f);
         // Slippers that wait.
         foreach (float side in Sides) Egg(s, Lining.Times(0.8f), V(side * 0.06f, 0.15f, 0.22f), V(0.042f, 0.032f, 0.115f), Quaternion.Euler(0f, side * 7f, 0f), 4, 7);
-        if (hasTeeth)
+        // A glass with what he takes out at night, and a bit of candle.
+        Vector3 glass = V(0.1f, 0.62f, 0.16f);
+        s.Lathe(Glass, glass, Vector3.up, 9, H(0.03f, 0f), H(0.037f, 0.085f), H(0.034f, 0.085f), H(0.031f, 0.055f), H(0f, 0.055f));
+        for (int i = 0; i < 6; i++)
         {
-            // A glass with what he takes out at night, and a bit of candle.
-            Vector3 glass = V(0.1f, 0.62f, 0.16f);
-            s.Lathe(Glass, glass, Vector3.up, 9, H(0.03f, 0f), H(0.037f, 0.085f), H(0.034f, 0.085f), H(0.031f, 0.055f), H(0f, 0.055f));
-            for (int i = 0; i < 6; i++)
-            {
-                float a = Mathf.Lerp(-1.2f, 1.2f, i / 5f);
-                Vector3 at = glass + V(Mathf.Sin(a) * 0.022f, 0.052f, Mathf.Cos(a) * 0.02f - 0.01f);
-                s.Prism(Tooth, at, H(0.0045f, 0.004f), at + Vector3.up * 0.018f, H(0.004f, 0.003f));
-            }
-            HallFurniture.Candle(s, V(-0.12f, 0.62f, 0.12f), 0.05f, 0.026f, 3);
+            float a = Mathf.Lerp(-1.2f, 1.2f, i / 5f);
+            Vector3 at = glass + V(Mathf.Sin(a) * 0.022f, 0.052f, Mathf.Cos(a) * 0.02f - 0.01f);
+            s.Prism(Tooth, at, H(0.0045f, 0.004f), at + Vector3.up * 0.018f, H(0.004f, 0.003f));
         }
+        HallFurniture.Candle(s, V(-0.12f, 0.62f, 0.12f), 0.05f, 0.026f, 3);
         model.Part("Table", null, Vector3.zero, s);
         var drawer = new Sculpt();
         Board(drawer, Pale, -0.175f, 0.175f, 0f, 0.145f, 0f, 0.02f);
@@ -376,28 +436,6 @@ public static class CryptThings
         Lean.Cord(s, Dark, Enumerable.Range(0, 7).Select(i => { float a = Mathf.Lerp(-1.1f, 1.1f, i / 6f); return f.At(Mathf.Sin(a) * 0.13f, 1.05f - Mathf.Cos(a) * 0.1f, 0.055f); }).ToArray(), _ => 0.007f, 4);
         Filth.Stain(s, Moss, f, -0.2f, 0.2f, 0.057f, 0.25f, 0.12f);
         model.Part("Stone", null, Vector3.zero, s);
-        return model.Save();
-    }
-
-    static GameObject Suitcases()
-    {
-        var model = new Model(LuggageModel);
-        var s = new Sculpt();
-        void Case(Vector3 foot, float wide, float high, float deep, float turn, Paint paint)
-        {
-            Quaternion way = Quaternion.Euler(0f, turn, 0f);
-            s.Box(paint, foot + Vector3.up * high / 2f, V(wide / 2f, high / 2f, deep / 2f), 0.018f, way, 1);
-            foreach (float side in Sides) s.Prism(Iron, foot + way * V(side * wide * 0.3f, -0.002f, 0f), H(0.016f, deep / 2f + 0.004f), foot + way * V(side * wide * 0.3f, high + 0.004f, 0f), H(0.016f, deep / 2f + 0.004f), way);
-            Lean.Cord(s, Leather.Times(0.6f), 0.01f, 5, foot + way * V(-0.06f, high * 0.55f, deep / 2f), foot + way * V(-0.05f, high * 0.5f, deep / 2f + 0.03f), foot + way * V(0.05f, high * 0.5f, deep / 2f + 0.03f), foot + way * V(0.06f, high * 0.55f, deep / 2f));
-        }
-        Case(V(0f, 0f, 1.28f), 0.82f, 0.3f, 0.36f, 2f, Leather);
-        Case(V(0.03f, 0.3f, 1.28f), 0.7f, 0.24f, 0.33f, -5f, Paint.Of("#2a2f2e", 0.12f).With(Pattern.Leather, "#141817", 4f));
-        Case(V(-0.05f, 0.54f, 1.27f), 0.56f, 0.2f, 0.3f, 8f, Paint.Of("#45281f", 0.12f).With(Pattern.Leather, "#20110d", 4f));
-        // A hat on top, and a label.
-        s.Lathe(Dark.Times(2f), V(0f, 0.745f, 1.27f), Vector3.up, 12, H(0.15f, 0f), H(0.155f, 0.008f), H(0.1f, 0.014f), H(0.092f, 0.09f), H(0.07f, 0.105f), H(0f, 0.095f));
-        Flat(s, Paper, V(0f, 0f, 1f), V(0.2f, 0.1f, 1.475f), V(0.29f, 0.11f, 1.473f), V(0.285f, 0.17f, 1.473f), V(0.195f, 0.16f, 1.475f));
-        model.Part("Luggage", null, Vector3.zero, s);
-        Filth.Over(model, (at, way, color) => Filth.Dull(color, 0.8f, 0.5f + 0.7f * Field(at, 0.25f, 164)));
         return model.Save();
     }
 

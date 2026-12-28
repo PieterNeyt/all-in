@@ -6,6 +6,8 @@ public class LootThing : MonoBehaviour, IUsable
     const float LeastSolid = 0.1f, Step = 0.22f, Trunk = 0.55f;
 
     public int Id { get; private set; }
+    // BagThing.Extra: which kind of luggage it is.
+    public int Kind { get; private set; }
     // Seen from itself.
     public Bounds Bounds { get; private set; }
     // Null for everything that is not the body of somebody.
@@ -24,11 +26,12 @@ public class LootThing : MonoBehaviour, IUsable
     public void Grow(int extra) => egg.Show(extra);
     public void Use(Player player) => Bags.Now.Take(this);
 
-    public static LootThing Make(GameObject model, int id, Good what)
+    public static LootThing Make(GameObject model, int id, Good what, int extra = 0)
     {
         GameObject made = Instantiate(model, Vector3.zero, Quaternion.identity);
+        if (made.TryGetComponent(out BombPartLook kinds)) kinds.Show(id);
         var thing = made.AddComponent<LootThing>();
-        (thing.Id, thing.take, thing.parts) = (id, "Take the " + Goods.Of(what).Name.ToLowerInvariant() + (Goods.Of(what).Size == Size.Large ? " in both arms" : ""), made.GetComponentsInChildren<Renderer>());
+        (thing.Id, thing.Kind, thing.take, thing.parts) = (id, extra, "Take the " + Goods.Of(what).Name.ToLowerInvariant() + (Goods.Of(what).Size == Size.Large ? " in both arms" : ""), made.GetComponentsInChildren<Renderer>());
         Bounds all = thing.parts[0].bounds;
         foreach (Renderer part in thing.parts) all.Encapsulate(part.bounds);
         if (made.TryGetComponent(out BodyLook body))

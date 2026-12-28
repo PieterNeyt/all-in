@@ -10,8 +10,9 @@ public class Lobby : MonoBehaviour
 {
     enum Page { Gate, Waiting, Late, Inside }
 
-    static readonly Vector2 Size = new Vector2(680f, 620f), Line = new Vector2(420f, 44f), Narrow = new Vector2(370f, 44f);
-    const float Edge = 16f, Wide = 372f;
+    static readonly Vector2 Size = new Vector2(680f, 620f), Line = new Vector2(420f, 44f), Main = new Vector2(236f, 74f);
+    const float CopiedFor = 1.6f;
+    static readonly Color Going = new Color32(128, 28, 38, 255), Set = new Color32(44, 84, 50, 255), Rim = new Color32(214, 176, 128, 255);
 
     Action closed, start;
     LobbyStage stage;
@@ -22,7 +23,9 @@ public class Lobby : MonoBehaviour
     int shown;
     NetWorld world;
     // Over the lobby, which stays connected.
-    SettingsPage settings;
+    Sheet cover;
+    NameInk address;
+    float copied;
 
     // Start opens the doors on every computer and ends with Session.Go, which only does something for the host.
     public static Lobby Open(LobbyStage stage, Action closed, Action start)
@@ -33,19 +36,19 @@ public class Lobby : MonoBehaviour
         return lobby;
     }
 
-    // One step back: the settings first.
+    // One step back: the sheet on top first.
     public void Back()
     {
-        if (settings != null) settings.Back();
+        if (cover != null) cover.Back();
         else Close();
     }
 
-    void ShowSettings()
+    void Cover(Func<Action, Sheet> open)
     {
         gameObject.SetActive(false);
-        settings = SettingsPage.Open(() =>
+        cover = open(() =>
         {
-            settings = null;
+            cover = null;
             gameObject.SetActive(true);
             Write(Now());
         });
@@ -76,6 +79,7 @@ public class Lobby : MonoBehaviour
             world = NetWorld.Now;
             world.Started += Begin;
         }
+        if (copied > 0f && (copied -= Time.unscaledDeltaTime) <= 0f && address != null) ShowAddress();
         int now = Look();
         Page next = Now();
         if (now == shown && next == page) return;
@@ -86,7 +90,7 @@ public class Lobby : MonoBehaviour
     void Begin()
     {
         PlayerPrefs.Save();
-        if (settings != null) Destroy(settings.gameObject);
+        if (cover != null) Destroy(cover.gameObject);
         Destroy(gameObject);
         start();
     }
@@ -111,14 +115,13 @@ public class Lobby : MonoBehaviour
         var look = new HashCode();
         look.Add(Session.Now.Problem);
         look.Add(Session.Now.Invitation);
-        look.Add(Talk.Now == null ? "" : Talk.Now.Problem);
         foreach (NetPlayer player in NetPlayer.Everybody)
         {
             look.Add(player.OwnerClientId);
             look.Add(player.Who);
             look.Add(player.Wish);
             look.Add(player.Called);
-            look.Add(player.Colour);
+            look.Add(player.IsReady);
         }
         return look.ToHashCode();
     }
@@ -144,9 +147,14 @@ public class Lobby : MonoBehaviour
 
     void WriteGate()
     {
-        Button("MAKE A LOBBY", 160f, () => Session.Open().Host(false));
-        if (Session.HasCloud) Button("MAKE A LOBBY WITH A CODE", 112f, () => Session.Open().Host(true));
-        else Say("You get an address to give to your friends.\nNot in the same house? Then everybody first turns on Tailscale.", 17, 110f, Paper.Faded);
+        // The night of the host is the one that counts, so he chooses it before the others come.
+        if (NightSave.Has)
+        {
+            Button("CONTINUE YOUR NIGHT", 190f, () => Host(true));
+            Button("NEW NIGHT", 146f, () => Host(false));
+        }
+        else Button("MAKE A LOBBY", 166f, () => Host(false));
+        Say(Session.HasCloud ? "You get a code to give to your friends." : "You get an address to give to your friends.\nNot in the same house? Then everybody first turns on Tailscale.", 17, 100f, Paper.Faded);
         Say(Session.HasCloud ? "Or join a friend, with a code or an address:" : "Or join a friend, with the address they see:", 20, 48f, Paper.Ink);
         InputField where = Field(sheet, new Vector2(0f, 6f), 21, typed, words => typed = words);
         where.onSubmit.AddListener(_ => Join());
@@ -156,6 +164,12 @@ public class Lobby : MonoBehaviour
         lines.Add(Field(sheet, new Vector2(76f, -108f), NetPlayer.LongestName, NetPlayer.MyName, words => NetPlayer.MyName = words));
         Button("BACK", -258f, Close);
         if (Session.Now != null) Paper.Write(sheet, Session.Now.Problem, 17, new Vector2(0f, -186f), new Vector2(Size.x - 60f, 96f), TextAnchor.MiddleCenter, Paper.Red);
+    }
+
+    static void Host(bool isGoingOn)
+    {
+        NightSave.Choose(isGoingOn);
+        Session.Open().Host(Session.HasCloud);
     }
 
     void Join() => Session.Open().Join(typed);
@@ -174,110 +188,93 @@ public class Lobby : MonoBehaviour
     {
         NetPlayer mine = NetPlayer.Mine;
         int count = NetPlayer.Everybody.Count;
-        LobbyNames.Add(transform, stage);
-        WriteMine(mine, count);
-        if (mine.IsServer && count < Crew.Most) WriteAddress(Session.Now, count);
-        if (count > 1) WriteVoices(count);
+        WriteMain(mine);
+        WriteAddress(mine);
+        LobbyButton[] arrows = { At(mine, Middle, Vector2.zero, new Vector2(56f, 70f), () => mine.TurnRpc(-1)), At(mine, Middle, Vector2.zero, new Vector2(56f, 70f), () => mine.TurnRpc(1)) };
+        for (int i = 0; i < 2; i++) Sign.Add(arrows[i].transform, i == 0 ? SignKind.Left : SignKind.Right, Vector2.zero, 32f, Bare.Light);
+        var invites = new LobbyButton[Crew.Most - count];
+        for (int i = 0; i < invites.Length; i++)
+        {
+            invites[i] = At(mine, Middle, Vector2.zero, new Vector2(120f, 110f), () => Cover(InvitePage.Open));
+            Sign.Add(invites[i].transform, SignKind.Plus, new Vector2(0f, 18f), 44f, Bare.Light);
+            Bare.Write(invites[i].transform, "Invite", 19, new Vector2(0f, -36f), new Vector2(110f, 28f), TextAnchor.MiddleCenter, Bare.White);
+        }
+        LobbyNames.Add(transform, stage, arrows, invites);
+        // Not left below: the candles on the steps are as light as the words.
+        Bare.Write(At(mine, new Vector2(0f, 1f), new Vector2(76f, -39f), new Vector2(120f, 44f), Close).transform, "LEAVE", 23, Vector2.zero, new Vector2(110f, 34f), TextAnchor.MiddleCenter, Bare.White);
+        Sign.Add(At(mine, Vector2.one, new Vector2(-41f, -39f), new Vector2(54f, 54f), () => Cover(LobbyPage.Open)).transform, SignKind.Gear, Vector2.zero, 38f, Bare.Light);
+        Bare.Write(transform, Asked(mine), 21, new Vector2(0f, -268f), new Vector2(560f, 34f), TextAnchor.MiddleCenter, Bare.Gold);
         LinkLines();
     }
 
-    // Who you are, and the way in.
-    void WriteMine(NetPlayer mine, int count)
+    static readonly Vector2 Middle = Vector2.one / 2f;
+
+    // It stays at its corner whatever the shape of the screen.
+    LobbyButton At(NetPlayer mine, Vector2 corner, Vector2 place, Vector2 size, Action use)
     {
-        bool isHost = mine.IsServer, hasTwo = isHost && NightSave.Has;
-        float high = hasTwo ? 270f : 224f;
-        // Left of the middle, or it would lie on the voices on a screen that is less wide.
-        sheet = Strip(new Vector2(0.5f, 0f), new Vector2(-20f, Edge + high / 2f), new Vector2(400f, high));
-        float top = high / 2f - 36f;
-        var turner = Paper.Line<LobbyTurner>(sheet, new Vector2(0f, top), Narrow);
-        turner.Fill(Plan.Names[(int)mine.Who], mine.TurnRpc);
-        Say(SkillRules.About(mine.Who), 15, top - 34f, Paper.Ink);
-        Say(Asked(mine, count), 16, top - 62f, mine.Wish >= 0 || Asker(mine) != null ? Paper.Red : Paper.Faded);
-
-        var colour = Paper.Line<LobbyTurner>(sheet, new Vector2(0f, top - 102f), new Vector2(370f, 38f));
-        colour.Fill(NameColour.Names[mine.Colour], mine.TurnColour, "Colour of your name:");
-
-        // The night of the host is the one that counts.
-        float next = top - 146f;
-        if (hasTwo) next = Way(mine, "CONTINUE", next, true);
-        if (isHost) Way(mine, hasTwo ? "NEW NIGHT" : count == 1 ? "GO IN ALONE" : "START", next, false);
-        else Say($"Waiting for {NetPlayer.Everybody.Find(p => p.IsOwnedByServer).Called} to start...", 20, next, Paper.Ink);
-        // The host has the way in marked, and turns with left and right all the same.
-        if (isHost) lines.Add(turner);
-        else lines.Insert(0, turner);
-        lines.Insert(lines.IndexOf(turner) + 1, colour);
-
-        RectTransform corner = Strip(Vector2.zero, new Vector2(Edge + 88f, Edge + 47f), new Vector2(176f, 94f));
-        lines.Add(Turning(mine, Paper.Line<LobbyButton>(corner, new Vector2(0f, 20f), new Vector2(160f, 38f)), "SETTINGS", ShowSettings));
-        lines.Add(Turning(mine, Paper.Line<LobbyButton>(corner, new Vector2(0f, -20f), new Vector2(160f, 38f)), "LEAVE", Close));
-    }
-
-    float Way(NetPlayer mine, string words, float high, bool isGoingOn)
-    {
-        lines.Add(Turning(mine, Paper.Line<LobbyButton>(sheet, new Vector2(0f, high), Narrow), words, () =>
-        {
-            NightSave.Choose(isGoingOn);
-            NetWorld.Now.StartRpc();
-        }));
-        return high - 46f;
-    }
-
-    static LobbyButton Turning(NetPlayer mine, LobbyButton button, string words, Action use)
-    {
-        Paper.Write(button.transform, words, 26, Vector2.zero, button.image.rectTransform.sizeDelta, TextAnchor.MiddleCenter, Paper.Ink);
-        (button.Used, button.Turned) = (use, mine.TurnRpc);
+        LobbyButton button = Bare.Button<LobbyButton>(transform, place, size, use);
+        var room = (RectTransform)button.transform;
+        room.anchorMin = room.anchorMax = corner;
+        room.anchoredPosition = place;
+        button.Turned = mine.TurnRpc;
+        lines.Add(button);
         return button;
+    }
+
+    // The one large button: the host begins, whoever else there is, and the others say that they are ready.
+    void WriteMain(NetPlayer mine)
+    {
+        bool isSet = !mine.IsServer && mine.IsReady;
+        LobbyButton button = At(mine, new Vector2(1f, 0f), new Vector2(-142f, 59f), Main, mine.IsServer ? NetWorld.Now.StartRpc : mine.TurnReady);
+        Transform root = button.transform;
+        Paper.Block("Shadow", root, new Vector2(4f, -5f), Main, new Color(0f, 0f, 0f, 0.45f));
+        Paper.Block("Panel", root, Vector2.zero, Main, isSet ? Set : Going);
+        Paper.Block("Rim", root, Vector2.zero, Main - Vector2.one * 12f, Rim);
+        Paper.Block("Inside", root, Vector2.zero, Main - Vector2.one * 14f, isSet ? Set : Going);
+        NameInk words = Bare.Write(root, mine.IsServer ? "START" : "READY", 40, new Vector2(isSet ? -18f : 0f, 0f), new Vector2(200f, 60f), TextAnchor.MiddleCenter, Bare.White);
+        words.Words.font = Fonts.Title;
+        if (isSet) Sign.Add(root, SignKind.Tick, new Vector2(80f, 0f), 30f, Bare.Light);
     }
 
     static NetPlayer Asker(NetPlayer mine) => NetPlayer.Everybody.Find(p => p != mine && p.Wish == (int)mine.Who);
 
-    static string Asked(NetPlayer mine, int count)
+    static string Asked(NetPlayer mine)
     {
         NetPlayer asker = Asker(mine);
         if (asker != null) return $"{asker.Called} wants to swap with you. Any arrow is a yes.";
-        if (mine.Wish >= 0) return $"You ask {NetPlayer.Of((Speaker)mine.Wish).Called} to swap for {Plan.Names[mine.Wish]}.";
-        return count < Crew.Most ? "Left and right: who you are tonight." : "All four are taken. Left and right: ask somebody to swap.";
+        return mine.Wish >= 0 ? $"You ask {NetPlayer.Of((Speaker)mine.Wish).Called} to swap." : "";
     }
 
-    void WriteAddress(Session session, int count)
+    // One that works for everybody. The other one is behind Invite.
+    static string Address => !NetPlayer.Mine.IsServer ? Session.KnockedLast : Session.Now.Far != "" ? Session.Now.Far : Session.Now.Invitation;
+
+    void WriteAddress(NetPlayer mine)
     {
-        bool hasBoth = session.Near != "" && session.Far != "", isAlone = count == 1;
-        float high = 96f + (hasBoth ? 72f : 14f) + (isAlone ? 60f : 0f);
-        RectTransform card = Strip(new Vector2(0f, 1f), new Vector2(Edge + Wide / 2f, -Edge - high / 2f), new Vector2(Wide, high));
-        float at = high / 2f - 28f;
-        Head(card, isAlone ? "Nobody else is here yet. Your friends type:" : $"{count} of {Crew.Most} are here. The others type:", at);
-        if (session.Invitation == "") Small(card, "No network. Connect this computer, then LEAVE and make a lobby again.", 18, at - 46f, Paper.Red);
-        else if (!hasBoth) Small(card, session.Invitation, 34, at - 44f, Paper.Red);
-        else
+        address = null;
+        if (Address == "")
         {
-            Address(card, session.Near, "on the same Wi-Fi", at - 40f);
-            Address(card, session.Far, "from another house, with Tailscale", at - 92f);
+            NameInk none = Bare.Write(transform, "No network. Connect this computer and make a lobby again.", 21, Vector2.zero, new Vector2(640f, 32f), TextAnchor.MiddleCenter, Bare.Red);
+            Pin(none.Words.rectTransform, new Vector2(0f, -39f));
+            return;
         }
-        if (isAlone) Small(card, "Windows may ask about the network: choose Allow, or nobody can come in. It can be behind the game: Alt+Tab.", 15, -high / 2f + 36f, Paper.Ink);
-    }
-
-    static void Address(Transform card, string address, string where, float high)
-    {
-        Small(card, address, 27, high, Paper.Red);
-        Small(card, where, 15, high - 23f, Paper.Faded);
-    }
-
-    void WriteVoices(int count)
-    {
-        bool isWrong = Talk.Now.Problem != "";
-        float high = 92f + (count - 1) * (VoiceSlider.High + 4f);
-        RectTransform card = Strip(new Vector2(1f, 0f), new Vector2(-Edge - Wide / 2f, Edge + high / 2f), new Vector2(Wide, high));
-        float at = high / 2f - 28f;
-        Head(card, "How loud you hear them:", at);
-        at -= 34f;
-        foreach (NetPlayer player in NetPlayer.Everybody)
+        LobbyButton button = At(mine, new Vector2(0.5f, 1f), new Vector2(0f, -39f), new Vector2(340f, 44f), () =>
         {
-            if (player == NetPlayer.Mine) continue;
-            lines.Add(VoiceSlider.Add(card, new Vector2(0f, at), Wide - 12f, player));
-            at -= VoiceSlider.High + 4f;
-        }
-        Small(card, isWrong ? Talk.Now.Problem : Talk.Hint, 15, -high / 2f + 26f, isWrong ? Paper.Red : Paper.Faded);
+            GUIUtility.systemCopyBuffer = Address;
+            copied = CopiedFor;
+            ShowAddress();
+        });
+        address = Bare.Write(button.transform, Address, 24, new Vector2(-18f, 0f), new Vector2(280f, 36f), TextAnchor.MiddleCenter, Bare.White);
+        Sign.Add(button.transform, SignKind.Copy, new Vector2(4f + Bare.Wide(address) / 2f, 0f), 24f, Bare.Light);
+        ShowAddress();
     }
+
+    static void Pin(RectTransform words, Vector2 place)
+    {
+        words.anchorMin = words.anchorMax = new Vector2(0.5f, 1f);
+        words.anchoredPosition = place;
+    }
+
+    void ShowAddress() => address.Words.text = copied > 0f ? "Copied" : Address;
 
     // Up and down go past every line, and left and right are for who you are and how loud.
     void LinkLines()
@@ -286,24 +283,6 @@ public class Lobby : MonoBehaviour
     }
 
     // ---- Paper
-
-    // Without a title, and it stays at its corner whatever the shape of the screen.
-    RectTransform Strip(Vector2 corner, Vector2 place, Vector2 size)
-    {
-        RectTransform Layer(string name, Transform parent, Vector2 at, Vector2 large, Color color) => Paper.Block(name, parent, at, large, color).rectTransform;
-        RectTransform root = Layer("Strip", transform, place, size, Color.clear);
-        root.anchorMin = root.anchorMax = corner;
-        root.anchoredPosition = place;
-        Layer("Shadow", root, new Vector2(5f, -6f), size, new Color(0f, 0f, 0f, 0.45f));
-        Layer("Card", root, Vector2.zero, size, Paper.Sheet);
-        Layer("Line", root, Vector2.zero, size - Vector2.one * 12f, Paper.Edge);
-        Layer("Inside", root, Vector2.zero, size - Vector2.one * 14f, Paper.Sheet);
-        return root;
-    }
-
-    static void Head(Transform card, string words, float high) => Small(card, words, 19, high, Paper.Ink);
-
-    static void Small(Transform card, string words, int size, float high, Color color) => Paper.Write(card, words, size, new Vector2(0f, high), new Vector2(Wide - 30f, 60f), TextAnchor.MiddleCenter, color);
 
     void Button(string words, float high, Action use) => lines.Add(Paper.Button(sheet, words, new Vector2(0f, high), Line, use));
 
@@ -321,6 +300,7 @@ public class Lobby : MonoBehaviour
         field.onValidateInput = (_, _, letter) => font.HasCharacter(letter) ? letter : '\0';
         (field.characterLimit, field.text) = (most, words);
         field.onValueChanged.AddListener(changed);
+        FieldMark.Add(field, box);
         return field;
     }
 }

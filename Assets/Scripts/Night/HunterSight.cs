@@ -5,6 +5,7 @@ using UnityEngine;
 public class HunterSight
 {
     readonly NpcBox[] boxes;
+    public IReadOnlyList<NpcBox> Boxes => boxes;
 
     public HunterSight(IEnumerable<NpcBox> solid) => boxes = new List<NpcBox>(solid).ToArray();
 

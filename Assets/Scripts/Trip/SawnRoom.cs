@@ -8,10 +8,9 @@ using UnityEngine.Rendering;
 public class SawnRoom
 {
     // Whatever hangs from a ceiling, and what a room is built of; as DollCastle knows them.
-    static readonly string[] overhead = { "Vault", "Ceiling", "Dome", "Hull", "Frames", "Beam head", "Skylights", "Chandelier", "Dining hall chandelier", "Crypt bells", "Drug hood", "Pendulum", "Roots", "Ritual censer", "Ritual chimes" }, built = { "Shell", "Ports" };
+    static readonly string[] overhead = { "Vault", "Ceiling", "Dome", "Hull", "Frames", "Beam head", "Skylights", "Chandelier", "Dining hall chandelier", "Throne chandelier", "Crypt bells", "Drug hood", "Pendulum", "Roots", "Ritual censer", "Ritual chimes" }, built = { "Shell", "Ports" };
     static readonly int sides = Shader.PropertyToID("_DoorwaySides");
-    // A number of Doorway.hlsl that no room has: what is above the saw.
-    const uint Above = 8;
+    const uint Above = NightRing.Saw + 1;
     // What begins higher than this above the floor hangs. The last of the planes of a room is always free.
     const float Hangs = 1.2f;
     // Nothing may hang this near over whoever is lifted.
@@ -88,7 +87,7 @@ public class SawnRoom
         RenderPipelineManager.beginCameraRendering += Cut;
     }
 
-    static int Slot(uint number) => (int)number * Sightlines.PerRoom + Last;
+    static int Slot(uint number) => Doorway.SlotOf((int)number - 1) * Sightlines.PerRoom + Last;
 
     void Cut(ScriptableRenderContext context, Camera camera)
     {

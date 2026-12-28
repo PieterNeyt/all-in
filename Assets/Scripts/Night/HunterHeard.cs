@@ -53,7 +53,7 @@ public class HunterHeard : MonoBehaviour
         if (gone < Stride || sinceStep < Quickest) return;
         (gone, sinceStep) = (0f, 0f);
         Stepped?.Invoke();
-        Say(Night.Now.Danger < 0.75f ? "Host step" : "Demon step", StepHalves, StepDoor);
+        Say(Night.Now.Danger < 0.75f ? "Host step" : DemonLook.StepOn(Mixer.Here.FloorIn(Him.At)), StepHalves, StepDoor, Settings.BodyLoudness);
     }
 
     void Growls()
@@ -80,10 +80,10 @@ public class HunterHeard : MonoBehaviour
         else Mixer.Here.Play("Door handle", House.Now.World(Him.At) + Vector3.up * HandHigh);
     }
 
-    static void Say(string sound, float halves, float door)
+    static void Say(string sound, float halves, float door, float loudness = 1f)
     {
         if (!House.Now.Hear(Him.At, out Vector3 from, out float length, out int shut)) return;
-        float loud = halves / (halves + length + shut * door);
+        float loud = loudness * halves / (halves + length + shut * door);
         if (loud < Least) return;
         AudioSource heard = Mixer.Here.Play(sound, from, loud);
         (heard.pitch, heard.minDistance) = (Random.Range(0.93f, 1.07f), Carries);

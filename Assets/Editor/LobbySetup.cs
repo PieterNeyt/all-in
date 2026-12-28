@@ -96,14 +96,13 @@ public static class LobbySetup
         return gait;
     }
 
-    // Behind the doors: dark walls, and one warm light deep inside.
+    // Behind the doors: dark walls on the floor of the castle, and one warm light deep inside.
     static Light Way(Transform root)
     {
         Paint dark = Paint.Of("#140d0c", 0.05f);
         var s = new Sculpt();
         foreach (float side in new[] { -1f, 1f }) s.Box(dark, V(side * 2.35f, Floor + 2.5f, -7f), V(0.1f, 2.8f, 6.2f), 0.02f);
         s.Box(dark, V(0f, Floor + 2.5f, -0.9f), V(2.4f, 2.8f, 0.1f), 0.02f);
-        s.Box(dark, V(0f, Floor - 0.05f, -7f), V(2.4f, 0.05f, 6.2f), 0.02f);
         s.Box(dark, V(0f, Floor + 5.2f, -7f), V(2.4f, 0.1f, 6.2f), 0.02f);
         MenuScene.Part("Behind the door", root, Vector3.zero, s).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
         return MenuScene.Glow("Light within", root, V(0f, Floor + 2.6f, -6.5f), 12f, 30f);

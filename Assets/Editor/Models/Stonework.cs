@@ -23,6 +23,7 @@ public static class Stonework
         public WallFace(Func<float, float, float, Vector3> bend, Vector3 right, Vector3 up, Vector3 outward) : this(bend(0f, 0f, 0f), right, up, outward) => this.bend = bend;
 
         public Vector3 At(float u, float v, float d = 0f) => bend != null ? bend(u, v, d) : Origin + Right * u + Up * v + Out * d;
+        public WallFace Moved(float d) => new WallFace(At(0f, 0f, d), Right, Up, Out);
         public float Turn => Mathf.Atan2(Out.x, Out.z) * 180f / Mathf.PI;
         public RoomPlan.Spot Spot(string name, float u, float v, float d = 0f) => new RoomPlan.Spot(name, At(u, v, d), Turn);
     }
@@ -289,6 +290,26 @@ public static class Stonework
         Flat(s, paint, f.Out, front.Select(p => f.At(p.x, p.y, d1)).ToArray());
     }
 
+    // A flat wall around its holes, in pieces small enough for the stains that Filth.Over lays on the corners.
+    public static void Faced(Sculpt s, Paint paint, WallFace f, float u0, float u1, float v0, float v1, float piece, params Rect[] holes)
+    {
+        List<float> Cuts(float from, float to, IEnumerable<float> edges)
+        {
+            List<float> all = edges.Where(e => e > from + 0.01f && e < to - 0.01f).Append(from).Append(to).Distinct().OrderBy(e => e).ToList(), cuts = new List<float> { all[0] };
+            foreach (float next in all.Skip(1))
+            {
+                float before = cuts[cuts.Count - 1];
+                int count = Mathf.Max(1, Mathf.RoundToInt((next - before) / piece));
+                for (int i = 1; i <= count; i++) cuts.Add(Mathf.Lerp(before, next, i / (float)count));
+            }
+            return cuts;
+        }
+        List<float> us = Cuts(u0, u1, holes.SelectMany(h => new[] { h.xMin, h.xMax })), vs = Cuts(v0, v1, holes.SelectMany(h => new[] { h.yMin, h.yMax }));
+        for (int i = 0; i < us.Count - 1; i++)
+            for (int k = 0; k < vs.Count - 1; k++)
+                if (!holes.Any(h => h.Contains(H((us[i] + us[i + 1]) / 2f, (vs[k] + vs[k + 1]) / 2f)))) Flat(s, paint, f, us[i], us[i + 1], vs[k], vs[k + 1]);
+    }
+
     public static void Block(Sculpt s, Paint paint, WallFace f, float u0, float u1, float v0, float v1, float d0, float d1, float bevel = 0.02f)
     {
         Vector2[] shape = { H(u0, v0), H(u1, v0), H(u1, v1), H(u0, v1) };
@@ -352,6 +373,20 @@ public static class Stonework
             start = Mathf.Max(start, hole.xMax);
         }
         if (u1 - start > 0.3f) Drift(s, paint, f, start, u1);
+    }
+
+    // A wall of which the paint draws the stones: two triangles for every stretch between the holes. For what is out of reach.
+    public static void Drawn(Sculpt s, WallFace f, float u0, float u1, float v0, float v1, Paint paint, params Rect[] holes)
+    {
+        float left = u0;
+        foreach (Rect hole in holes.OrderBy(h => h.xMin))
+        {
+            if (hole.xMin > left) Flat(s, paint, f, left, hole.xMin, v0, v1);
+            if (hole.yMin > v0) Flat(s, paint, f, hole.xMin, hole.xMax, v0, hole.yMin);
+            if (hole.yMax < v1) Flat(s, paint, f, hole.xMin, hole.xMax, Mathf.Max(v0, hole.yMax), v1);
+            left = hole.xMax;
+        }
+        if (u1 > left) Flat(s, paint, f, left, u1, v0, v1);
     }
 
     // Closes the slit where two walls meet in an inner corner. Away points out of the room.

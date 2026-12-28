@@ -29,6 +29,9 @@ public class ShopState
     public Good With;
     // What he has back of himself: a bit for each, from Good.Brain.
     public int Parts;
+    // Which of them he got last, and when that began on the clock of GeraldSenses: see GeraldGift.
+    public Good Gift;
+    public double GivenAt = -1000.0;
 }
 
 // For the next evening: how much of his story he told, every line he said, and what he remembers of you.
@@ -54,6 +57,7 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
     public Ware[] Wares;
     public Transform Coins, Tin;
     public GeraldMoves Gerald;
+    GeraldGift Gift => Gerald.Gift;
     // By Good: what he holds up.
     public GameObject[] Models;
     public GameObject Note;
@@ -64,8 +68,8 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
 
     readonly GeraldWords talk = GeraldWords.Ours();
     readonly GeraldNotices notices = new GeraldNotices();
-    // Seconds: he looks at what he got first, and says a moment later what it did to him.
-    const float GrownAfter = 9f;
+    // Seconds: he says what the part is to him when it is in, and a while later what it did to him.
+    const float SaysAfter = GeraldGift.Grown + 0.5f, GrownAfter = 17f;
     float untilHush = 30f, untilLoud, untilGrown;
     int saidBefore, pokesBefore, dealsBefore, moneyShown = -1;
     bool isTraded;
@@ -74,9 +78,12 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
     Scribble number;
 
     public bool IsHere => !Night.Now.State.IsGeraldAway;
-    public bool IsTrading => IsHere && !House.Now.IsDoorOpen(Night.Now.Bedroom, Night.Now.DoorOut);
+    public bool IsTrading => IsHere && !LastDay.Now.IsUnderway && !LastDay.Now.State.HasChase && !House.Now.IsDoorOpen(Night.Now.Bedroom, Night.Now.DoorOut);
     public bool HasPart(Good part) => (State.Parts & BitOf(part)) != 0;
     static int BitOf(Good part) => 1 << part - Good.Brain;
+    float SinceGift => (float)(GeraldSenses.Clock - State.GivenAt);
+    // He gets a part back, and nothing else can be done here.
+    public bool IsGiving => SinceGift < GeraldGift.Lasts;
     bool IsSeen => House.Now.Here == Night.Now.Bedroom;
 
     public static int PicturesUp => (Goods.Count + PicturesAcross - 1) / PicturesAcross;
@@ -108,8 +115,8 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
     {
         ShopKept kept = JsonUtility.FromJson<ShopKept>(words);
         (talk.Told, talk.Met, talk.Said, notices.Memory) = (kept.Told, kept.Met, kept.Lines, kept.Memory);
-        State.Parts = kept.Parts;
-        talk.Parts = GeraldGrowth.Count(kept.Parts);
+        // He is what he was, without the scene of it.
+        (State.Parts, State.GivenAt, talk.Parts) = (kept.Parts, -1000.0, kept.Parts);
         Changed();
     }
 
@@ -127,14 +134,15 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
     public void GivePart(int id) => Ask(new ShopAsk { What = ShopWhat.Part, Which = id });
     public void Poke() => Ask(new ShopAsk { What = ShopWhat.Poke });
 
-    // He has only one of these, and nobody needs a second.
-    public bool IsSold(Ware ware) => Locks.RoomOf(ware.Good) > 0 && Night.Now.IsOpened(Locks.RoomOf(ware.Good));
-
-    // He does not hand this over before he is himself again.
-    public bool IsKeptBack(Good good) => good == Good.Dynamite && GeraldGrowth.Count(State.Parts) < GeraldGrowth.All;
+    // Nobody needs one of these any more.
+    public bool IsSold(Ware ware) => ware.Good == Good.LonelyHeart ? LonelyHeart.Now.Lives : ware.Good == Good.Compass ? GeraldGrowth.Count(State.Parts) == GeraldGrowth.All : Locks.RoomOf(ware.Good) > 0 && Night.Now.IsOpened(Locks.RoomOf(ware.Good));
 
     // Nobody stays dead because they are poor: for that he takes what there is.
-    public static int PriceOf(Good good) => good == Good.SoulWick && Crew.Now.Playing.Any(Night.Now.IsDead) ? Mathf.Min(Goods.Of(good).Coins, Night.Now.State.Money) : Goods.Of(good).Coins;
+    public static int PriceOf(Good good)
+    {
+        int price = Goods.PriceFor(good, Crew.Now.Playing.Count);
+        return good == Good.SoulWick && Crew.Now.Playing.Any(Night.Now.IsDead) ? Mathf.Min(price, Night.Now.State.Money) : price;
+    }
 
     // What somebody bought is still there.
     public bool IsWaiting(Ware ware)
@@ -150,6 +158,7 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
 
     protected override void Judge(ShopAsk ask, int body)
     {
+        if (IsGiving) return;
         if (ask.What == ShopWhat.Poke)
         {
             State.Pokes++;
@@ -166,16 +175,15 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
     void Give(Good good, int body)
     {
         Ware ware = Array.Find(Wares, w => w.Good == good);
-        if (IsSold(ware) || IsWaiting(ware) || IsKeptBack(good)) return;
+        if (IsSold(ware) || IsWaiting(ware)) return;
         if (!Night.Now.Pay(PriceOf(good)))
         {
-            notices.TooDear(talk, good);
+            notices.TooDear(talk);
             Dealt(ShopDeal.TooDear, good, 0);
             return;
         }
         if (!Bags.Now.Give(body, good)) Bags.Now.Lay(good, SpotOf(ware));
-        // The other one is for whoever comes to get it.
-        if (Goods.IsPair(good)) Bags.Now.Lay(good, SpotOf(ware));
+        if (good == Good.LonelyHeart) LonelyHeart.Now.Sold(body, SpotOf(ware));
         isTraded = true;
         notices.Bought(talk, good);
         Dealt(ShopDeal.Bought, good, 0);
@@ -201,10 +209,21 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
         if (thing == null || !Goods.IsPart(thing.What) || thing.Body != body) return;
         Bags.Now.Remove(thing);
         State.Parts |= BitOf(thing.What);
-        talk.Parts = GeraldGrowth.Count(State.Parts);
+        talk.Parts = State.Parts;
         (isTraded, untilGrown) = (true, GrownAfter);
-        talk.Wish("part." + thing.What);
+        (State.Gift, State.GivenAt) = (thing.What, GeraldSenses.Clock);
+        State.IsHushed = false;
+        talk.Hush();
+        talk.Wish("part." + thing.What, SaysAfter);
         Dealt(ShopDeal.Part, thing.What, 0);
+    }
+
+    // Everybody wants to go on. He is what he became.
+    public void EndGift()
+    {
+        State.GivenAt = -1000.0;
+        talk.Sooner();
+        Changed();
     }
 
     void Dealt(ShopDeal deal, Good with, int worth)
@@ -223,7 +242,7 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
         if (isTraded)
         {
             isTraded = false;
-            if (!GreatDoor.IsEnd) NightSave.Keep(Night.Now.State);
+            if (!GreatDoor.IsEnd) Night.Now.Keep();
         }
         Listen(delta);
         bool isNear = false;
@@ -231,10 +250,12 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
         bool canTalk = isNear && IsTrading && !State.IsHushed && !Passage.IsShut;
         notices.Tripped = Trips.Now.State.Had;
         notices.Look(talk, delta, canTalk, IsHere, State, Room.transform.InverseTransformPoint(Gerald.transform.position));
-        if (untilGrown > 0f && (untilGrown -= delta) <= 0f) talk.Wish("grown" + talk.Parts);
+        if (untilGrown > 0f && (untilGrown -= delta) <= 0f) talk.Wish("grown" + GeraldGrowth.Count(State.Parts));
+        if (LastDay.Now.HasToAsk) talk.Wish("last");
         // With small talk he waits until the friends are quiet.
         int line = talk.Advance(delta, canTalk, !Voice.IsFriendTalking, Night.Now.State.Phase == NightPhase.Home ? Night.Now.State.Number : 0);
         if (line < 0) return;
+        if (Lines.All[line].trigger == "gerald.last") LastDay.Now.Told();
         State.Says = line;
         State.Said++;
         Changed();
@@ -244,6 +265,7 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
     {
         HunterState hunter = Hunter.Now.State;
         bool isClose = hunter.Mood != HunterMood.Away && hunter.At.Room == NightRing.Hall && Night.Now.State.Phase != NightPhase.Home;
+        if (IsGiving) return;
         untilHush -= delta;
         untilLoud -= delta;
         // Not in the middle of a sentence, unless it is really him.
@@ -263,7 +285,7 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
         if (Decides) Decide();
         foreach (Ware ware in Wares) ware.Show(IsHere && !IsSold(ware) && !IsWaiting(ware));
         ShowMoney();
-        Gerald.Growth.Show(State.Parts, !IsSeen || !IsHere);
+        ShowGrowth();
         if (Note.activeSelf == IsHere)
         {
             Note.SetActive(!IsHere);
@@ -282,8 +304,7 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
         {
             if (State.Deal == ShopDeal.TooDear) Gerald.TooDear();
             else if (State.Deal == ShopDeal.Bought) Gerald.Bought(Models[(int)State.With]);
-            else if (State.Deal == ShopDeal.Part) Gerald.Sold(Models[(int)State.With], GeraldGrowth.Weighs);
-            else Gerald.Sold(Models[(int)State.With], State.Worth);
+            else if (State.Deal == ShopDeal.Sold) Gerald.Sold(Models[(int)State.With], State.Worth);
         }
         dealsBefore = State.Deals;
         if (State.Pokes != pokesBefore) Gerald.Poked();
@@ -311,7 +332,23 @@ public class Shop : Post<ShopState, ShopAsk>, IKept
     {
         if (before != null) return;
         (saidBefore, pokesBefore, dealsBefore) = (State.Said, State.Pokes, State.Deals);
-        Gerald.Growth.Show(State.Parts, true);
+        ShowGrowth();
+    }
+
+    // Only for trying the last day.
+    public void MakeWhole()
+    {
+        State.Parts = 15;
+        Changed();
+    }
+
+    void ShowGrowth()
+    {
+        float since = SinceGift;
+        bool isGiving = IsGiving;
+        Gift.Show(State.Gift, since);
+        int before = isGiving ? State.Parts & ~BitOf(State.Gift) : State.Parts;
+        Gerald.Growth.Show(before, State.Parts, isGiving ? GeraldGift.GrownAt(since) : 1f, !isGiving || Gift.IsIn);
     }
 
     void Speak()

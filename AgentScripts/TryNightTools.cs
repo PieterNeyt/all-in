@@ -61,18 +61,16 @@ public static class TryNightTools
         await TryBroom(hands);
         await Open(hands, Locks.All[0]);
         await ComeHome(hands);
-        // He only sells the dynamite when he is whole.
-        Shop.Now.State.Parts = 15;
-        foreach (Good good in new[] { Good.Welder, Good.Crowbar, Good.Dynamite }) await Buy(hands, good);
+        foreach (Good good in new[] { Good.Welder, Good.Crowbar, Good.GoldTooth }) await Buy(hands, good);
 
         await GoOut(hands);
         await StillOpen(hands, Locks.All[0]);
         await Open(hands, Locks.All[1]);
         await Open(hands, Locks.All[2]);
+        await Open(hands, Locks.All[Locks.Mouth]);
         await ComeHome(hands);
         if (!await GoOn(hands)) return;
 
-        await TakeDynamite(hands);
         await GoOut(hands);
         foreach (Locks.Kind kind in Locks.All) await StillOpen(hands, kind);
         await FrontDoor(hands);
@@ -396,7 +394,7 @@ public static class TryNightTools
         NightHands.LookAt(Mine.Eye.position + ahead + Vector3.up * 4f);
         for (int i = 0; i < 3; i++) await hands.Frame();
         await hands.Until($"nothing to touch, but there is \"{Mine.Line}\"", () => Mine.About == "" || Mine.About == "way", 1f);
-        await hands.Push(Do.Use);
+        await hands.Push(Do.Tool);
         NightHands.LookAt(Mine.Eye.position + ahead * 4f);
     }
 
@@ -415,22 +413,22 @@ public static class TryNightTools
         return "on, off, and still his";
     });
 
-    static Task TryGoggles(NightHands hands) => hands.Step("the goggles: green, and empty after a while", async () =>
+    static Task TryGoggles(NightHands hands) => hands.Step("the goggles: heat, and empty after a while", async () =>
     {
         await Hold(hands, Good.Goggles);
         await Use(hands);
         await hands.Wait(0.8f);
         hands.Shoot("goggles on");
-        var green = Tools.Now.GetComponentsInChildren<UnityEngine.Rendering.Volume>().First(v => v.name == "Goggles");
+        var thermal = Tools.Now.GetComponentsInChildren<UnityEngine.Rendering.Volume>().First(v => v.name == "Goggles");
         BagThing pair = Bags.Now.State.Things.First(t => t.Body == Me && t.What == Good.Goggles);
         float used = pair.Used;
-        hands.Must(Tools.Now.IsWearing(Me) && green.weight > 0.9f, $"wearing {Tools.Now.IsWearing(Me)}, green {green.weight:0.0}");
+        hands.Must(Tools.Now.IsWearing(Me) && thermal.weight > 0.9f, $"wearing {Tools.Now.IsWearing(Me)}, picture {thermal.weight:0.0}");
         hands.Must(used > 0.5f && used < 2f, $"{used:0.0} s of battery gone");
         pair.Used = Tools.Battery - 1.5f;
         await hands.Until("them to be empty", () => !Tools.Now.IsWearing(Me), 3f);
         await hands.Wait(0.5f);
         hands.Shoot("goggles empty");
-        hands.Must(green.weight < 0.1f, $"still green: {green.weight:0.0}");
+        hands.Must(thermal.weight < 0.1f, $"still blue: {thermal.weight:0.0}");
         await Use(hands);
         await hands.Wait(0.3f);
         hands.Must(Tools.Now.State.Worn == 0, "empty ones go on again, and will burn the next night");
@@ -550,7 +548,8 @@ public static class TryNightTools
             await Hold(hands, kind.Tool);
             string said = await hands.Says(hung);
             hands.Must(said == kind.Does && hung.IsHeld != kind.IsClick, $"it says \"{said}\", held {hung.IsHeld}");
-            float begun = Time.realtimeSinceStartup;
+            // The mouth chews on it first.
+            float begun = Time.realtimeSinceStartup, lasts = kind.Seconds + (kind.Tool == Good.GoldTooth ? ToothTimes.Tears : 0f);
             try
             {
                 await hands.Down(Do.Use);
@@ -558,11 +557,11 @@ public static class TryNightTools
                 await hands.Wait(kind.Seconds / 2f);
                 hands.Shoot($"work {kind.Tool}");
                 hands.Must(Locks.Now.State.Works[Which(kind)].Body == Me, "he is not at work halfway");
-                await hands.Until("it to open", () => Night.Now.IsOpened(kind.Room), kind.Seconds);
+                await hands.Until("it to open", () => Night.Now.IsOpened(kind.Room), lasts);
             }
             finally { await hands.Up(); }
             float took = Time.realtimeSinceStartup - begun;
-            hands.Must(Mathf.Abs(took - kind.Seconds) < 0.6f, $"it took {took:0.0} s and not {kind.Seconds}");
+            hands.Must(Mathf.Abs(took - lasts) < 0.6f, $"it took {took:0.0} s and not {lasts}");
             hands.Must(!Bags.Now.Has(Me, kind.Tool), "the tool is not used up");
             await hands.Wait(0.5f);
             hands.Must(IsBare(hung), "it still hangs there");
@@ -606,7 +605,8 @@ public static class TryNightTools
 
     static async Task<bool> GoOn(NightHands hands)
     {
-        int number = State.Number, money = State.Money, opened = State.Opened;
+        int number = State.Number, money = State.Money;
+        bool[] opened = State.Opened;
         await hands.Step("to the menu, and CONTINUE", async () =>
         {
             Session.Home();
@@ -619,18 +619,12 @@ public static class TryNightTools
             await hands.Until("the scene Night", () => SceneManager.GetActiveScene().name == NightSave.Scene && NightHands.IsPlaying && Mine.HasControl, 60f);
             await hands.Wait(1f);
             hands.Shoot("continue");
-            hands.Must(State.Number == number && State.Money == money && State.Opened == opened, $"night {State.Number}, {State.Money} coins, bits {State.Opened}; it was night {number}, {money} coins, bits {opened}");
-            foreach (Good good in new[] { Good.Dynamite, Good.Torch, Good.Goggles }) hands.Must(Bags.Now.State.Things.Exists(t => t.What == good), $"the {good} is gone");
+            hands.Must(State.Number == number && State.Money == money && State.Opened.SequenceEqual(opened), $"night {State.Number}, {State.Money} coins, rooms {Opened()}; it was night {number}, {money} coins");
+            foreach (Good good in new[] { Good.Torch, Good.Goggles }) hands.Must(Bags.Now.State.Things.Exists(t => t.What == good), $"the {good} is gone");
             foreach (Locks.Kind kind in Locks.All) hands.Must(!WareOf(kind.Tool).gameObject.activeSelf, $"he still sells the {kind.Tool}");
             return $"night {State.Number}, {State.Money} coins, rooms {Opened()} open";
         });
         return NightHands.IsPlaying;
-    }
-
-    static async Task TakeDynamite(NightHands hands)
-    {
-        await hands.Step("the dynamite from the floor", async () => await hands.Take((Bags.Now.State.Things.Find(t => t.What == Good.Dynamite) ?? throw new NightHands.Trouble("there is none")).Id));
-        if (!Bags.Now.Has(Me, Good.Dynamite)) Bags.Now.Give(Me, Good.Dynamite);
     }
 
     // ---- 4. The front door
@@ -640,11 +634,10 @@ public static class TryNightTools
         var door = UnityEngine.Object.FindAnyObjectByType<GreatDoor>();
         Vector3 at = House.Now.Rooms[NightRing.Hall].transform.InverseTransformPoint(door.transform.position);
         RoomSpot In(float far) => NightHands.FreeAt(NightRing.Hall, at + Vector3.forward * far);
-        await hands.Step("the front door without dynamite", async () =>
+        await hands.Step("the front door with empty arms", async () =>
         {
             House.Now.Bring(In(3f));
             await hands.Wait(0.5f);
-            await Choose(hands, (NightHands.Mines.Find(t => t.What == Good.Dynamite).Slot + 1) % BagRules.SlotsOf(Crew.Now.Me));
             string said = await hands.Says(door);
             await hands.Push(Do.Use);
             await hands.Wait(0.3f);
@@ -652,25 +645,31 @@ public static class TryNightTools
             hands.Must(Prompts.IsRefusal(said) && door.State.Left < 0f && !door.State.IsOpen, $"it says \"{said}\", fuse {door.State.Left:0.0}");
             return $"\"{Prompts.Words(said)}\"";
         });
-        await hands.Step("the fuse and the bang", async () =>
+        await hands.Step("the bomb, the fuse and the bang", async () =>
         {
-            await Hold(hands, Good.Dynamite);
+            BombRun.Now.Begin(In(3.6f));
+            await hands.Wait(0.5f);
+            BombRun.Now.Use(Mine);
+            await hands.Until("the bomb in his hands", () => BombRun.Now.Holds(Me), 1f);
+            await hands.Wait(0.8f);
             string said = await hands.Says(door);
-            hands.Must(!Prompts.IsRefusal(said), $"with it in his hand it says \"{Prompts.Words(said)}\"");
-            await hands.Push(Do.Use);
-            await hands.Until("the fuse to burn", () => door.State.Left >= 0f, 1f);
+            hands.Must(!Prompts.IsRefusal(said), $"with it in his hands it says \"{Prompts.Words(said)}\"");
+            await hands.Until("the fuse to burn", () =>
+            {
+                if (door.State.Left < 0f) door.Use(Mine);
+                return door.State.Left >= 0f;
+            }, 5f);
             float begun = Time.realtimeSinceStartup;
-            hands.Must(!Bags.Now.Has(Me, Good.Dynamite), "the dynamite is still in his hand");
             await hands.Wait(0.4f);
             hands.Shoot("fuse");
             await hands.WalkTo(In(7f), 0.4f);
             NightHands.LookAt(door.transform.position + Vector3.up * 1.6f);
-            await hands.Until("the bang", () => door.State.IsOpen, 7f);
+            await hands.Until("the bang", () => door.State.IsOpen, 22f);
             float took = Time.realtimeSinceStartup - begun;
             await hands.Wait(0.15f);
             hands.Shoot("bang");
             hands.Must(!door.Solid.enabled, "the way is still shut");
-            await hands.Wait(1.5f);
+            await hands.Wait(4.5f);
             hands.Shoot("open");
             hands.Must(Mine.HasControl, "he cannot walk after the bang");
             return $"\"{said}\", bang after {took:0.0} s";

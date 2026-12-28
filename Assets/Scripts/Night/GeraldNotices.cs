@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -9,12 +10,15 @@ public class GeraldNotices
     const float NightAfter = 6f, HelloAfter = 3f, ScreamAfter = 5f;
     // Seconds that somebody stands there, sits there, or keeps silent, and between two hops that belong together.
     const float Lurks = 26f, Squats = 5f, Silent = 150f, Together = 3.5f, Loud = 0.12f;
-    // On the clock he comes in at the last moment, and an hour has this many seconds.
-    const float Late = 15f, Hour = Night.Length / 5f;
+    // On the clock he comes in at the last moment.
+    const float Late = 15f;
     // Metres from the window.
     const float Close = 2.2f, Hit = 0.9f;
     // From how many coins an evening is a very good one, something is dear, and something is rubbish.
     const int Rich = 20, RichPerHead = 25, Dear = 20, Cheap = 2, Regulars = 5, Tries = 3;
+
+    // In the first night, one at a time and each at its moment: before they leave, with a part in the hands, and with something to sell.
+    static readonly string[] Lessons = { "firsttask", "firstpart", "firstsell" };
 
     public GeraldMemory Memory = new GeraldMemory();
     // Who has had a shroom, a bit for every body.
@@ -63,10 +67,10 @@ public class GeraldNotices
         talk.Wish(isAgain && Maybe(0.5f) ? "same" : "buy." + good);
     }
 
-    public void TooDear(GeraldWords talk, Good good)
+    public void TooDear(GeraldWords talk)
     {
         Rest();
-        talk.Wish(++Memory.Poor >= Tries && Maybe(0.6f) ? "poorer" : good == Good.Dynamite ? "poor.Dynamite" : "poor");
+        talk.Wish(++Memory.Poor >= Tries && Maybe(0.6f) ? "poorer" : "poor");
     }
 
     // Whoever trades does not just stand there.
@@ -85,9 +89,30 @@ public class GeraldNotices
         CountHours(talk, night, canTalk);
         int near = 0;
         foreach (int body in Crew.Now.Playing) if (!Night.Now.IsDead(body) && Watch(talk, body, delta, canTalk, night, window)) near |= 1 << body;
+        if (canTalk && isHere && night.Number == 1) Teach(talk, night);
         if (canTalk && isHere) Remark(talk, night, near, shop, window);
         wasHushed = shop.IsHushed;
     }
+
+    void Teach(GeraldWords talk, NightState night)
+    {
+        if (!talk.IsFree) return;
+        bool[] isNow =
+        {
+            night.Phase is NightPhase.Locked or NightPhase.Out && Chores.Now.State.Tonight.TrueForAll(d => !d.IsDone),
+            HasInRoom(t => t.What == Good.BombPart),
+            night.Phase == NightPhase.Home && HasInRoom(t => Goods.IsLoot(t.What)),
+        };
+        for (int i = 0; i < Lessons.Length; i++)
+        {
+            if (!isNow[i] || (Memory.Taught & 1 << i) != 0) continue;
+            Memory.Taught |= 1 << i;
+            talk.Wish(Lessons[i], 0.4f);
+            return;
+        }
+    }
+
+    static bool HasInRoom(Predicate<BagThing> isRight) => Bags.Now.State.Things.Exists(t => isRight(t) && (t.IsCarried ? Crew.Now.At(t.Body) : t.At).Room == Night.Now.Bedroom);
 
     void Turn(GeraldWords talk, NightState night, bool isHere)
     {
@@ -107,7 +132,7 @@ public class GeraldNotices
         int all = 0;
         foreach (int body in Crew.Now.Playing) all |= 1 << body;
         int got = caught & all, again = got & Memory.Caught;
-        bool hasLoot = Bags.Now.State.Things.Exists(t => Goods.IsLoot(t.What) && (t.IsCarried ? Crew.Now.At(t.Body) : t.At).Room == Night.Now.Bedroom);
+        bool hasLoot = HasInRoom(t => Goods.IsLoot(t.What));
         Memory.Empty = hasLoot ? 0 : Memory.Empty + 1;
         Memory.Caught = got;
         string about = again != 0 && Maybe(0.6f) ? "again" : (all & ~got) == 0 ? Crew.Now.Playing.Count == 1 ? "alone" : "all" : got != 0 ? WhoOf(got) : !hasLoot ? Memory.Empty > 1 ? "still" : "nothing" : late != 0 ? "late" : null;
@@ -126,7 +151,7 @@ public class GeraldNotices
 
     void CountHours(GeraldWords talk, NightState night, bool canTalk)
     {
-        int now = night.Phase == NightPhase.Out ? (int)((Night.Length - night.Left) / Hour) : 0;
+        int now = night.Phase == NightPhase.Out ? HourRules.Hour(night.Left) : 0;
         if (now > hour && canTalk) talk.Wish("scream", ScreamAfter);
         hour = now;
     }

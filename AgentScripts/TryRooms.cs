@@ -12,7 +12,7 @@ public static class TryRooms
             if (Time.realtimeSinceStartup > until) return "The game did not begin.";
         var told = new StringBuilder();
         Night.Now.State.HasKey = true;
-        Night.Now.State.Order = new[] { 6, 5, 9, 2, 3, 10 };
+        Night.Now.State.Order = House.Now.Deal(6, NightRooms.Every);
         Night.Now.State.Phase = NightPhase.Out;
         Night.Now.State.Left = 9999f;
         await Wait(0.3f);

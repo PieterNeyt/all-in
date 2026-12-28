@@ -364,7 +364,7 @@ public static class TryMinion
     public static Task<string> Routes(float seconds) => Play("minion_", seconds, false, async hands =>
     {
         NightState state = Night.Now.State;
-        foreach (int room in state.Order.Where(r => r >= 0)) Night.Now.Unlock(room);
+        foreach (Locks.Kind kind in Locks.All) Night.Now.Unlock(kind.Room);
         Hook[] hooks = NightTied.Now.Hooks;
         int[] rooms = Enumerable.Range(0, House.Now.Rooms.Length).Where(r => House.Now.Rooms[r] != null && (r == NightRing.Hall || House.Now.Way(NightRing.Hall, r).Count > 0)).ToArray();
         foreach (int room in rooms)

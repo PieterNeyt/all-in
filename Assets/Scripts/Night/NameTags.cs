@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 // The name above everybody else who plays, only when you could see their head. Whoever hides is not given away.
 // After House, Bags and Hunter have put everybody in place.
@@ -9,10 +8,12 @@ public class NameTags : MonoBehaviour
     const float LookEvery = 0.05f, Above = 0.46f, Below = 0.7f, HeadWide = 0.3f, Comes = 0.25f, Goes = 0.1f, Edge = 16f;
     // Metres: from here it gets smaller and softer, and here it is as small as it gets.
     const float Near = 4f, Far = 18f, SmallFar = 0.72f, BrightNear = 0.7f, BrightFar = 0.5f;
+    // The title is too small to read further away.
+    const float TitleNear = 5f, TitleFar = 9f;
 
     class Tag
     {
-        public Text Words;
+        public NameInk Name;
         public Transform Head;
         public bool IsSeen;
         public float Shown;
@@ -31,12 +32,10 @@ public class NameTags : MonoBehaviour
         {
             int body = System.Array.IndexOf(Crew.Now.Bodies, own.Player);
             if (body == Crew.Now.Me) continue;
-            Text words = Paper.Write(canvas.transform, "", 18, Vector2.zero, new Vector2(300f, 26f), TextAnchor.LowerCenter, Paper.Sheet);
-            words.gameObject.AddComponent<NameRainbow>().enabled = false;
-            words.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.8f);
-            words.rectTransform.pivot = new Vector2(0.5f, 0f);
-            words.gameObject.SetActive(false);
-            tags[body] = new Tag { Words = words, Head = own.Gait.Walker.Head };
+            NameInk name = NameInk.Write(canvas.transform, 18, Vector2.zero, new Vector2(300f, 26f), TextAnchor.LowerCenter);
+            name.Words.rectTransform.pivot = new Vector2(0.5f, 0f);
+            name.gameObject.SetActive(false);
+            tags[body] = new Tag { Name = name, Head = own.Gait.Walker.Head };
         }
     }
 
@@ -60,31 +59,28 @@ public class NameTags : MonoBehaviour
         // Under a bed or a table.
         if (Crew.Now.Bodies[body].Crouched > 0.5f && Bags.Hits(head, Vector3.up, Below, out _)) return false;
         Vector3 eye = Crew.Now.View.transform.position, way = head - eye;
-        return !Bags.Hits(eye, way.normalized, way.magnitude - HeadWide, out _);
+        return !CliffHall.Hides(head, eye) && !Bags.Hits(eye, way.normalized, way.magnitude - HeadWide, out _);
     }
 
     void Show(int body, Tag tag)
     {
         bool isSeen = tag.IsSeen && MayShow(body);
         Camera view = Crew.Now.View;
-        Vector3 seen = view.WorldToViewportPoint(tag.Head.position + Vector3.up * Above);
+        Vector3 seen = view.WorldToViewportPoint(StrangeHall.Seen(tag.Head.position + Vector3.up * (Above * tag.Head.localScale.y)));
         tag.Shown = seen.z <= 0f ? 0f : Mathf.MoveTowards(tag.Shown, isSeen ? 1f : 0f, Time.unscaledDeltaTime / (isSeen ? Comes : Goes));
         bool isOn = tag.Shown > 0f;
-        if (tag.Words.gameObject.activeSelf != isOn)
+        if (tag.Name.gameObject.activeSelf != isOn)
         {
-            tag.Words.gameObject.SetActive(isOn);
-            if (isOn)
-            {
-                NetPlayer who = NetPlayer.Of((Speaker)body);
-                tag.Words.text = who.Called;
-                NameColour.Show(tag.Words, who.Colour);
-            }
+            tag.Name.gameObject.SetActive(isOn);
+            if (isOn) tag.Name.Show(NetPlayer.NameOf(body), NetPlayer.LookOf(body));
         }
         if (!isOn) return;
         float far = Mathf.InverseLerp(Near, Far, seen.z);
-        RectTransform place = tag.Words.rectTransform;
+        RectTransform place = tag.Name.Words.rectTransform;
         place.anchoredPosition = new Vector2((seen.x - 0.5f) * HudRules.High * view.aspect, Mathf.Min((seen.y - 0.5f) * HudRules.High, HudRules.High / 2f - Edge * 2f));
         place.localScale = Vector3.one * Mathf.Lerp(1f, SmallFar, far);
-        tag.Words.canvasRenderer.SetAlpha(tag.Shown * Mathf.Lerp(BrightNear, BrightFar, far));
+        float bright = tag.Shown * Mathf.Lerp(BrightNear, BrightFar, far);
+        tag.Name.Words.canvasRenderer.SetAlpha(bright);
+        tag.Name.Title.canvasRenderer.SetAlpha(bright * Mathf.InverseLerp(TitleFar, TitleNear, seen.z));
     }
 }

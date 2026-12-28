@@ -46,6 +46,7 @@ public class Door : MonoBehaviour, IUsable
 
     public event Action<Door> Changed;
     public event Action<Door, Player> Asked;
+    public event Action<Door> AskedMore;
 
     readonly HashSet<CharacterController> passing = new HashSet<CharacterController>();
     Quaternion[] rests;
@@ -68,11 +69,14 @@ public class Door : MonoBehaviour, IUsable
     // From 0 for shut to 1 for wide open.
     public float Swung => swung;
 
-    public string Prompt => Now.IsLocked && Time.time - tried < 2.5f ? Prompts.No(Answer) : Now.IsOpen ? "Close" + Chained : Waits != "" ? Prompts.No(Waits) : Opens;
+    public string Prompt => Now.IsLocked && Time.time - tried < 2.5f ? Prompts.No(Answer) : Now.IsOpen ? "Close" + Chained + Also : Waits != "" ? Prompts.No(Waits) : Opens + Also;
     // Why nobody fits through while it is open.
     [NonSerialized] public string Chained = "";
     // What opening it does.
     [NonSerialized] public string Opens = "Open";
+    // What whoever holds something for it can do with it when the key stays down, see DoorThings.
+    public string More { get; set; } = "";
+    string Also => More == "" ? "" : $"      {Prompts.Key(Do.Use)} hold: {More}";
     // Why it does not open yet, although it is not locked.
     [NonSerialized] public string Waits = "";
 
@@ -101,6 +105,8 @@ public class Door : MonoBehaviour, IUsable
         else if (Now.IsOpen) Shut();
         else Open(player.transform.position);
     }
+
+    public void UseMore(Player player) => AskedMore?.Invoke(this);
 
     // The leaves swing away from whoever opens. A locked door only rattles.
     public bool Open(Vector3 from)

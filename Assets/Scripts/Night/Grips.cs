@@ -24,7 +24,7 @@ public static class Grips
 
     // The thumb up and the fingers around it, as one holds a mug; the palm up, as a waiter; around something that points ahead; and over the handle of a crate.
     static readonly Quaternion Mug = Quaternion.LookRotation(V(-0.12f, 1f, 0.1f), V(0.35f, 0f, -1f)), Tray = Quaternion.LookRotation(Vector3.right, V(0f, -0.1f, -1f)), Ahead = Quaternion.LookRotation(V(-0.15f, 0.45f, 1f), V(0.9f, -0.2f, -0.45f)), Over = Quaternion.LookRotation(Vector3.left, V(0f, 0.4f, -1f));
-    static readonly Quaternion Faces = Quaternion.Euler(0f, 180f, 0f);
+    static readonly Quaternion Faces = Quaternion.Euler(0f, 180f, 0f), Leans = Quaternion.Euler(-42f, 0f, 0f);
 
     static Grip In(Quaternion hand, Vector3 at, Quaternion thing, float right = 0.2f, float below = 0.2f, float far = 0.4f) => new Grip { Place = V(right, -below, far), At = at, Hand = hand, Thing = thing };
     static Grip On(Vector3 at, Quaternion thing, float right = 0.2f, float below = 0.3f, float far = 0.42f) => new Grip { Place = V(right, -below, far), At = at, Hand = Tray, Thing = thing, IsOpen = true };
@@ -48,10 +48,69 @@ public static class Grips
         [Good.Egg] = On(Vector3.zero, Faces, 0.19f, 0.27f, 0.42f),
         [Good.Mask] = In(Mug, V(0f, 0.1f, 0f), Faces, 0.21f, 0.24f, 0.44f),
         [Good.Heart] = On(Vector3.zero, Faces, 0.19f, 0.23f, 0.42f),
+        [Good.WoodHeart] = On(Vector3.zero, Faces, 0.19f, 0.23f, 0.42f),
+        // Between the fingers with the eye up, and what is flat or stands lies on the palm.
+        [Good.EyePen] = In(Mug, V(0.055f, 0.012f, 0f), Quaternion.Euler(0f, 180f, -80f)),
+        [Good.EyeBook] = On(V(0f, -0.006f, 0f), Faces, 0.2f, 0.26f),
+        [Good.Goblet] = In(Mug, V(0f, 0.045f, 0f), Faces),
+        [Good.ServedHand] = On(V(0f, -0.006f, 0f), Faces, 0.22f, 0.28f, 0.44f),
+        [Good.IronMask] = On(V(0f, -0.006f, 0f), Faces, 0.22f, 0.3f, 0.44f),
+        [Good.RingFinger] = On(V(0f, -0.006f, 0f), Faces, 0.17f, 0.2f, 0.38f),
+        [Good.Toad] = On(V(0f, -0.006f, 0f), Faces),
+        [Good.Hourglass] = On(V(0f, -0.006f, 0f), Faces),
+        [Good.HairySoap] = On(V(0f, -0.006f, 0f), Faces, 0.19f, 0.24f, 0.4f),
+        [Good.Thumbscrew] = On(V(0f, -0.006f, 0f), Faces),
+        // Its glass to whoever holds it.
+        [Good.HandMirror] = In(Mug, V(0f, 0.008f, 0.068f), Quaternion.LookRotation(V(0f, -1f, 0f), V(-0.2f, 0f, -1f)), 0.2f, 0.18f),
+        [Good.RestlessBottle] = On(V(0f, -0.006f, 0f), Faces),
+        [Good.Wine] = In(Mug, V(0f, 0.2f, 0f), Faces, 0.2f, 0.14f),
+        [Good.Rat] = On(V(0f, -0.006f, 0f), Faces, 0.19f, 0.25f),
+        [Good.GraveCrown] = On(V(0f, -0.006f, 0f), Faces, 0.2f, 0.26f),
+        [Good.FingerInkpot] = On(V(0f, -0.006f, 0f), Faces),
+        [Good.Razor] = In(Mug, V(-0.06f, 0.012f, 0f), Quaternion.Euler(0f, 0f, 78f)),
+        [Good.Axe] = In(Mug, V(0.02f, 0.02f, 0f), Quaternion.Euler(0f, 0f, 104f), 0.24f, 0.3f, 0.44f),
+        [Good.Urn] = On(V(0f, -0.006f, 0f), Faces, 0.22f, 0.3f, 0.44f),
+        [Good.Sceptre] = In(Mug, V(0.02f, 0.02f, 0f), Quaternion.Euler(0f, 0f, 104f), 0.24f, 0.28f, 0.44f),
+        [Good.Cane] = In(Mug, V(0.2f, 0.03f, 0f), Quaternion.Euler(0f, 0f, 96f), 0.22f, 0.24f),
+        [Good.Portrait] = On(V(0f, -0.006f, 0f), Faces),
+        [Good.Wig] = On(V(0f, -0.006f, 0f), Faces, 0.22f, 0.3f, 0.44f),
+        [Good.Lantern] = In(Over, V(0f, 0.226f, 0f), Faces, 0.22f, 0.15f, 0.42f),
+        [Good.Spectacles] = On(V(0f, -0.006f, 0f), Faces, 0.17f, 0.2f, 0.38f),
+        [Good.Paintbox] = On(V(0f, -0.006f, 0f), Faces),
+        [Good.Gavel] = On(V(0.04f, -0.006f, 0f), Faces),
+        [Good.Perfume] = On(V(0f, -0.006f, 0f), Faces),
+        [Good.Cogwheel] = On(V(0f, -0.006f, 0f), Faces, 0.2f, 0.24f),
+        [Good.Mortar] = On(V(0f, -0.006f, 0f), Faces),
+        [Good.Signet] = On(V(0f, -0.006f, 0f), Faces, 0.17f, 0.2f, 0.38f),
+        [Good.Medal] = On(V(0f, -0.006f, 0f), Faces, 0.17f, 0.2f, 0.38f),
+        [Good.BabyShoe] = On(V(0f, -0.006f, 0f), Faces, 0.18f, 0.22f, 0.4f),
+        [Good.GoldOrange] = On(V(0f, -0.006f, 0f), Faces, 0.2f, 0.26f),
+        [Good.Collar] = On(V(0f, -0.006f, 0f), Faces, 0.22f, 0.3f, 0.44f),
+        [Good.Violin] = On(V(0f, -0.006f, 0f), Faces, 0.22f, 0.3f, 0.44f),
         [Good.Rope] = In(Mug, V(0f, 0.03f, 0.13f), Quaternion.LookRotation(V(0f, 1f, 0f), V(0.35f, 0f, -1f)), 0.23f, 0.15f, 0.42f),
         [Good.Bell] = In(Mug, V(0f, 0.125f, 0f), Faces, 0.2f, 0.09f),
+        [Good.Wedge] = In(Mug, V(0f, 0.018f, -0.03f), Quaternion.Euler(-70f, 0f, 0f)),
+        [Good.Mouse] = On(V(0f, 0.004f, 0f), Faces, 0.18f, 0.22f, 0.4f),
+        [Good.Yarn] = On(V(0f, 0.002f, 0f), Faces, 0.18f, 0.24f, 0.4f),
+        [Good.Chalk] = In(Ahead, V(0f, 0.006f, -0.03f), Quaternion.Euler(-12f, 4f, 0f), 0.19f, 0.2f, 0.36f),
+        [Good.LonelyHeart] = In(Mug, V(0f, 0.055f, 0f), Faces, 0.2f, 0.22f),
+        [Good.Tonic] = In(Mug, V(0f, 0.045f, 0f), Faces),
         [Good.SoulWick] = In(Mug, V(0f, 0.022f, 0f), Quaternion.Euler(-80f, 0f, 0f)),
+        [Good.GoldTooth] = In(Mug, V(0f, 0.012f, 0.02f), Quaternion.Euler(-80f, 0f, 0f)),
         [Good.Brew] = On(V(0f, -0.004f, 0f), Quaternion.identity),
+        // Its face to the eyes, as one looks at a compass.
+        [Good.Compass] = new Grip { Place = V(0.1f, -0.15f, 0.34f), At = V(0f, -0.003f, -0.008f), Hand = Leans * Tray, Thing = Leans, IsOpen = true },
+        [Good.Salt] = On(V(0f, -0.004f, 0f), Faces),
+        [Good.ToadSweat] = In(Mug, V(0f, 0.135f, 0f), Faces),
+        [Good.ColdMoon] = In(Mug, V(0f, 0.085f, 0f), Faces),
+        [Good.WidowsBlush] = In(Mug, V(0f, 0.125f, 0f), Faces),
+        [Good.Nightshade] = In(Mug, V(0f, 0.07f, 0f), Faces, 0.2f, 0.26f),
+        [Good.Thistle] = In(Mug, V(0f, 0.07f, 0f), Faces, 0.2f, 0.26f),
+        [Good.Knuckles] = In(Mug, V(0f, 0.09f, 0f), Faces),
+        [Good.Tail] = In(Mug, V(0f, 0.045f, 0f), Faces, 0.2f, 0.24f),
+        [Good.GreenShroom] = In(Mug, V(0f, 0.03f, 0f), Faces),
+        [Good.BlueShroom] = In(Mug, V(0f, 0.035f, 0f), Faces),
+        [Good.RedShroom] = In(Mug, V(0f, 0.025f, 0f), Faces),
         [Good.Torch] = In(Ahead, V(0f, 0.034f, -0.05f), Quaternion.Euler(8f, 6f, 0f), 0.2f, 0.25f, 0.34f),
         [Good.Goggles] = In(Mug, V(0f, 0.02f, -0.11f), Quaternion.LookRotation(V(0f, 1f, 0f), Vector3.back)),
         [Good.Horn] = In(Ahead, V(0f, 0.05f, -0.07f), Quaternion.Euler(12f, 10f, 0f), 0.2f, 0.25f, 0.34f),
@@ -64,15 +123,30 @@ public static class Grips
 
     static readonly Dictionary<Good, Hug> hugs = new Dictionary<Good, Hug>
     {
-        [Good.Skeleton] = new Hug { Under = V(0.14f, 0.47f, -0.12f), Side = V(0.21f, 0.54f, -0.1f), Turn = 0f, Top = 0.78f, Aside = 0.14f },
+        [Good.Skeleton] = new Hug { Under = V(0.14f, 0.47f, -0.12f), Side = V(0.21f, 0.54f, -0.1f), Turn = 0f, Top = 0.78f, Aside = 0.36f },
         [Good.GoldChair] = new Hug { Under = V(0.17f, 0.4f, -0.2f), Side = V(0.25f, 0.45f, -0.2f), Turn = 0f, Top = 1f },
         [Good.GoldClock] = new Hug { Under = V(0.13f, 0.6f, -0.09f), Side = V(0.125f, 0.62f, -0.06f), Turn = 180f, Top = 1.15f, Aside = 0.14f },
-        [Good.Bust] = new Hug { Under = V(0.08f, 0f, -0.08f), Side = V(0.105f, 0.02f, -0.03f), Turn = 180f, Top = 0.32f, Aside = 0.1f },
+        [Good.Bust] = new Hug { Under = V(0.08f, 0f, -0.08f), Side = V(0.105f, 0.02f, -0.03f), Turn = 180f, Top = 0.44f, Aside = 0.28f },
         [Good.Brain] = new Hug { Under = V(0.14f, 0.545f, -0.05f), Side = V(0.172f, 0.59f, -0.05f), Turn = 180f, Top = 0.8f, Aside = 0.2f },
         [Good.Leg] = new Hug { Under = V(0.07f, 0.52f, -0.05f), Side = V(0.115f, 0.6f, -0.05f), Turn = 180f, Top = 0.89f, Aside = 0.1f },
         [Good.GeraldHeart] = new Hug { Under = V(0.12f, 0f, -0.15f), Side = V(0.28f, 0.04f, 0f), Turn = 180f, Top = 0.36f },
-        [Good.Behind] = new Hug { Under = V(0.12f, 0f, -0.13f), Side = V(0.294f, 0.06f, -0.12f), Turn = 180f, Top = 0.4f },
+        [Good.Behind] = new Hug { Under = V(0.16f, 0.02f, -0.1f), Side = V(0.225f, 0.11f, -0.08f), Turn = 180f, Top = 0.5f },
+        [Good.BombPart] = new Hug { Under = V(0.13f, 0.01f, -0.09f), Side = V(0.27f, 0.14f, -0.05f), Turn = 180f, Top = 0.34f },
     };
+
+    // By LuggageKinds.
+    static readonly Hug[] cases =
+    {
+        new Hug { Under = V(0.13f, 0.46f, -0.08f), Side = V(0.15f, 0.5f, -0.05f), Turn = 180f, Top = 1.02f, Aside = 0.16f },
+        new Hug { Under = V(0.13f, 0f, -0.1f), Side = V(0.2f, 0.06f, -0.1f), Turn = 180f, Top = 0.36f },
+        new Hug { Under = V(0.14f, 0f, -0.08f), Side = V(0.235f, 0.08f, -0.05f), Turn = 180f, Top = 0.36f },
+        new Hug { Under = V(0.11f, 0f, -0.1f), Side = V(0.185f, 0.06f, -0.1f), Turn = 180f, Top = 0.52f, Aside = 0.16f },
+        new Hug { Under = V(0.2f, 0f, -0.12f), Side = V(0.34f, 0.1f, -0.08f), Turn = 180f, Top = 0.4f },
+        new Hug { Under = V(0.15f, 0f, -0.05f), Side = V(0.255f, 0.1f, -0.03f), Turn = 180f, Top = 0.38f },
+        new Hug { Under = V(0.15f, 0.42f, -0.08f), Side = V(0.155f, 0.46f, -0.06f), Turn = 180f, Top = 0.95f, Aside = 0.16f },
+    };
+
+    static Hug HugOf(LootThing thing, Good what) => what == Good.Proof ? cases[thing.Kind] : hugs[what];
 
     public static bool IsInHand(Good what) => grips.ContainsKey(what);
 
@@ -132,34 +206,34 @@ public static class Grips
 
     // Before the body, its top below what you look at, but never lower than his arms get. What is taller than that is held to the left, so that the middle stays free.
     // Rocks goes from -1 to 1 with the steps, pressed is how far a wall pushes it back.
-    public static void Before(Walker walker, Transform thing, Good what, Bounds size, Vector3 feet, float eye, float radius, Quaternion heading, float rocks, float pressed)
+    public static void Before(Walker walker, LootThing thing, Good what, Bounds size, Vector3 feet, float eye, float radius, Quaternion heading, float rocks, float pressed)
     {
-        Hug hug = hugs[what];
-        float low = Mathf.Max(Low(what, eye), walker.Arms[0].Upper.position.y - feet.y - walker.ArmLength * Lowest - (hug.Under.y + hug.Side.y) / 2f);
+        Hug hug = HugOf(thing, what);
+        float low = Mathf.Max(Low(thing, what, eye), walker.Arms[0].Upper.position.y - feet.y - walker.ArmLength * Lowest - (hug.Under.y + hug.Side.y) / 2f);
         Quaternion turn = heading * Quaternion.Euler(-4f, 0f, rocks * 2.5f) * Quaternion.Euler(0f, hug.Turn, 0f);
         Vector3 ahead = heading * Vector3.forward, place = feet + heading * new Vector3(rocks * 0.02f - hug.Aside, 0f, Far(radius, size) - pressed) + Vector3.up * (low + Mathf.Abs(rocks) * 0.02f);
-        thing.SetPositionAndRotation(place - turn * new Vector3(size.center.x, 0f, size.center.z), turn);
+        thing.transform.SetPositionAndRotation(place - turn * new Vector3(size.center.x, 0f, size.center.z), turn);
         // Short arms take it closer, as far as the body lets them.
-        thing.position -= ahead * Mathf.Clamp(Mathf.Max(TooFar(walker, thing, hug, 0), TooFar(walker, thing, hug, 1)), 0f, Nearest);
+        thing.transform.position -= ahead * Mathf.Clamp(Mathf.Max(TooFar(walker, thing.transform, hug, 0), TooFar(walker, thing.transform, hug, 1)), 0f, Nearest);
         for (int i = 0; i < Tries; i++)
         {
-            Vector3 way = Girth.Out(walker, thing, size);
+            Vector3 way = Girth.Out(walker, thing.transform, size);
             float deep = way.magnitude;
             if (deep < 0.001f) return;
-            thing.position += ahead * (deep / Mathf.Max(0.3f, Vector3.Dot(way, ahead) / deep));
+            thing.transform.position += ahead * (deep / Mathf.Max(0.3f, Vector3.Dot(way, ahead) / deep));
         }
     }
 
     // Both hands on it, wherever it is by now.
-    public static void Clasp(Walker walker, Transform thing, Good what)
+    public static void Clasp(Walker walker, LootThing thing, Good what)
     {
-        Hug hug = hugs[what];
-        Quaternion level = Level(thing, hug);
+        Hug hug = HugOf(thing, what);
+        Quaternion level = Level(thing.transform, hug);
         for (int i = 0; i < 2; i++)
         {
-            float slant = Slant(walker, thing, hug, i) * Mathf.Deg2Rad, side = i == 0 ? -1f : 1f;
+            float slant = Slant(walker, thing.transform, hug, i) * Mathf.Deg2Rad, side = i == 0 ? -1f : 1f;
             Vector3 palm = level * V(-side * Mathf.Sin(slant), Mathf.Cos(slant), 0f), thumb = V(side * Mathf.Cos(slant), Mathf.Sin(slant), 0f);
-            walker.Has(i, Within(walker, i, On(walker, thing, hug, i) - palm * Skin, level * Vector3.back), level * Quaternion.LookRotation(thumb, V(0f, -0.1f, -1f)), false);
+            walker.Has(i, Within(walker, i, On(walker, thing.transform, hug, i) - palm * Skin, level * Vector3.back), level * Quaternion.LookRotation(thumb, V(0f, -0.1f, -1f)), false);
         }
     }
 
@@ -224,7 +298,7 @@ public static class Grips
     }
 
     // How high its underside hangs.
-    public static float Low(Good what, float eye) => Mathf.Max(0.1f, eye - Below - hugs[what].Top);
+    public static float Low(LootThing thing, Good what, float eye) => Mathf.Max(0.1f, eye - Below - HugOf(thing, what).Top);
 
     // To its middle. Closer than this one does not see his own hands.
     public static float Far(float radius, Bounds size) => Mathf.Max(radius, 0.32f) + Close + size.extents.z;

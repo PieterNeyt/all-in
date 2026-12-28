@@ -17,7 +17,7 @@ public static class TripFinaleSetup
     const float Scale = TripFinale.Scale, FarScale = TripFinale.FarScale, TableHigh = 0.75f;
 
     // By number, as Room.Name says it.
-    static readonly string[] RoomNames = { "Hall", "Bedroom", "Arched corridor", "Library", "Shrinking corridor", "BathHouse", "Chair room", null, "Clock room", "Portrait gallery", "Crypt", TripRoom, "Dining hall", "Witch room" };
+    static readonly string[] RoomNames = { "Hall", "Bedroom", "Arched corridor", "Library", "Shrinking corridor", "BathHouse", "Chair room", null, "Clock room", "Portrait gallery", "Crypt", TripRoom, "Dining hall", "Witch room", ThroneRoom.Name };
     const string TripRoom = "Drug room";
 
     // The object for the scene, everything connected.
@@ -30,8 +30,8 @@ public static class TripFinaleSetup
 
         Transform castle = Put("Doll castle", world, 1f, Vector3.zero), nursery = Put("Nursery", world, Scale, Vector3.up * (-TableHigh * Scale));
         (finale.Lid, finale.NurseryLid, finale.Empty) = (Child(castle, "Lid"), Child(nursery, "Lid"), Child(nursery, "Empty place"));
-        finale.Places = new TripFinale.Place[NightRing.Most];
-        for (int i = 0; i < NightRing.Most; i++)
+        finale.Places = new TripFinale.Place[RoomNames.Length];
+        for (int i = 0; i < RoomNames.Length; i++)
         {
             Transform room = castle.Find("Room " + i);
             if (room == null) continue;
@@ -217,10 +217,7 @@ public static class TripFinaleSetup
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Rooms/{RoomNames[room]}.prefab");
             real = Keep((GameObject)PrefabUtility.InstantiatePrefab(prefab)).GetComponent<Room>();
             House.Mark(real, room);
-            var planes = new Vector4[(NightRing.Most + 1) * Sightlines.PerRoom];
-            Sightlines.All(planes, 0, planes.Length);
-            Shader.SetGlobalVectorArray("_DoorwaySides", planes);
-            Shader.SetGlobalFloatArray("_DoorwayLights", Enumerable.Repeat(65535f, NightRing.Most + 1).ToArray());
+            Doorway.ShowOnly(room);
             Trip = Keep(new GameObject("Tripping")).AddComponent<Tripping>();
             foreach (string friend in Friends)
             {
@@ -228,7 +225,7 @@ public static class TripFinaleSetup
                 person.position = Vector3.up * 5000f;
                 People.Add(person);
             }
-            rooms = Enumerable.Range(0, NightRing.Most).Where(i => i != room && Finale.Places[i].Room != null).ToArray();
+            rooms = Enumerable.Range(0, RoomNames.Length).Where(i => i != room && Finale.Places[i].Room != null).ToArray();
         }
 
         // Everything as it is at this second, seen through a new camera. Turned: somebody who keeps pushing the mouse, degrees a second.

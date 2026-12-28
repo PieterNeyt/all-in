@@ -14,4 +14,10 @@ public static class GeraldPlace
 
     // How far the two bars in the middle are from the middle.
     public static float BarAt(float high) => 0.105f + 0.085f * Mathf.Exp(-Mathf.Pow((high - 1.7f) / 0.22f, 2f));
+    // And how much further aside and into the room when he has pushed it away.
+    public static Vector3 Bent(float high)
+    {
+        float bent = Mathf.Exp(-Mathf.Pow((high - 1.78f) / 0.36f, 2f));
+        return new Vector3(0.105f + 0.2f * bent - BarAt(high), 0f, 0.11f * bent);
+    }
 }

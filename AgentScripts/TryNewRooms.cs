@@ -64,18 +64,19 @@ public static class TryNewRooms
     static string Castles(NightHands hands)
     {
         const int Seeds = 60;
-        int free = Night.Now.Free, dealt = 0;
+        int dealt = 0;
         double longest = 0, all = 0;
         for (int set = 0; set < 8; set++)
         {
-            int opened = free | (set & 1) << 3 | (set >> 1 & 1) << 5 | (set >> 2 & 1) << NightRing.Dining;
+            bool[] opened = NightRooms.Free;
+            (opened[3], opened[5], opened[NightRing.Dining]) = ((set & 1) != 0, (set & 2) != 0, (set & 4) != 0);
             for (uint seed = 0; seed < Seeds; seed++)
             {
                 var watch = System.Diagnostics.Stopwatch.StartNew();
                 int[] order = House.Now.Deal(seed * 7919u + (uint)set, opened);
                 double took = watch.Elapsed.TotalMilliseconds;
                 (longest, all, dealt) = (Math.Max(longest, took), all + took, dealt + 1);
-                foreach (int room in New) if (NightRing.Way(order, opened, NightRing.Bedroom, room).Count == 0) hands.Must(false, $"no way to {NightHands.Name(room)}, seed {seed}, set {set}");
+                foreach (int room in New) if (NightRing.IsThere(order, room) && NightRing.IsOpened(opened, room) && NightRing.Way(order, opened, NightRing.Bedroom, room).Count == 0) hands.Must(false, $"no way to {NightHands.Name(room)}, seed {seed}, set {set}");
             }
         }
         return $"{dealt} castles, {all / dealt:0.0} ms each, {longest:0} ms at most";

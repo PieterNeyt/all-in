@@ -26,6 +26,9 @@ public static class RitualSound
         batch.Four("Kettle swallows", 0.45f, () => InRoom(Swallows(), 2f, 1.4f, 0.2f));
         batch.Air("Kettle stirs", 0.05f, Stirs, AudioClipLoadType.DecompressOnLoad);
         batch.Short("Kettle is done", 0.55f, () => InRoom(Done(), 3.2f, 1.8f, 0.25f));
+        batch.Short("Kettle likes", 0.45f, () => InRoom(Likes(), 2.4f, 1.6f, 0.3f));
+        batch.Short("Kettle bang", 0.8f, () => InRoom(Bang(), 2.8f, 1.7f, 0.25f));
+        batch.Short("Kettle lights", 0.6f, () => InRoom(Lights(), 2.6f, 1.6f, 0.25f));
         batch.Short("Brew taken", 0.4f, () => InRoom(Taken(), 1.6f, 0.8f, 0.12f));
         batch.Short("Brew thrown", 0.6f, () => InRoom(Thrown(), 2.4f, 1.6f, 0.2f));
 
@@ -118,6 +121,46 @@ public static class RitualSound
             }
         });
         return loop;
+    }
+
+    // Three tones that go up over a warm bubble: right.
+    static float[] Likes()
+    {
+        float[] sound = Empty(2f);
+        foreach ((float at, float tone) in new[] { (0f, 293.7f), (0.13f, 440f), (0.27f, 587.3f) })
+        {
+            Ring(sound, at, tone, 3.2f, 0.42f);
+            Ring(sound, at, tone * 2.76f, 7f, 0.09f);
+            Glide(sound, at, tone * 0.25f, tone * 0.42f, 0.1f, 16f, 0.6f);
+        }
+        Hiss(sound, 0.05f, 1.1f, t => (1800f + 2600f * t, 1.4f, 0.22f * Hump(t)));
+        return sound;
+    }
+
+    // A deep blow with iron around it, and then it spits and coughs soot: wrong.
+    static float[] Bang()
+    {
+        float[] sound = Empty(2.4f);
+        Burst(sound, 0f, 900f, 0.5f, 26f, 1.4f);
+        Burst(sound, 0f, 190f, 0.5f, 9f, 1.8f);
+        Thud(sound, 0f, 46f, 5f, 1.6f);
+        Glide(sound, 0f, 150f, 38f, 0.35f, 6f, 1.3f);
+        foreach (float tone in new[] { 233f, 247f, 349f }) Iron(sound, 0.02f, tone, 5f, 0.35f);
+        Hiss(sound, 0.05f, 1.6f, t => (2600f - 1700f * t, 0.9f, 0.7f * Mathf.Pow(1f - t, 1.6f)));
+        for (int k = 0; k < 12; k++) Burst(sound, 0.3f + 0.11f * k + R(0f, 0.08f), R(700f, 2600f), 2f, 60f, 0.4f * Mathf.Exp(-0.15f * k));
+        foreach (float at in new[] { 0.55f, 0.95f }) Glide(sound, at, R(150f, 180f), R(70f, 85f), 0.16f, 12f, 0.6f);
+        return sound;
+    }
+
+    // The Soul wick catches: air is drawn in below the iron, and then it stands and burns.
+    static float[] Lights()
+    {
+        float[] sound = Empty(2.4f);
+        Hiss(sound, 0f, 0.4f, t => (300f + 900f * t, 1f, 0.6f * t * t));
+        Thud(sound, 0.38f, 62f, 6f, 0.9f);
+        Hiss(sound, 0.36f, 1.9f, t => (700f - 380f * t, 0.8f, 1.1f * Mathf.Clamp01(t * 20f) * Mathf.Pow(1f - t, 1.5f)));
+        foreach (float tone in new[] { 220f, 233f }) Ring(sound, 0.4f, tone, 1.8f, 0.18f);
+        return sound;
     }
 
     // It boils over, and then it is still and hums.

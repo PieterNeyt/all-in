@@ -3,7 +3,7 @@ using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEngine;
 
-// Editor: makes the three prefabs of the network once, and ties a scene to it.
+// Editor: makes the three prefabs of the network once.
 public static class NetSetup
 {
     const string Folder = "Assets/Net", Resources = "Assets/Resources";
@@ -14,7 +14,7 @@ public static class NetSetup
         if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets", "Net");
         if (!AssetDatabase.IsValidFolder(Resources)) AssetDatabase.CreateFolder("Assets", "Resources");
         GameObject person = Save(new GameObject("Person", typeof(NetworkObject), typeof(NetPlayer), typeof(TalkNet)), Folder);
-        GameObject world = Save(new GameObject("World", typeof(NetworkObject), typeof(NetWorld), typeof(HuntNet)), Folder);
+        GameObject world = Save(new GameObject("World", typeof(NetworkObject), typeof(NetWorld)), Folder);
 
         var net = new GameObject("Net", typeof(NetworkManager), typeof(UnityTransport), typeof(Session));
         var manager = net.GetComponent<NetworkManager>();
@@ -34,19 +34,5 @@ public static class NetSetup
         // The number by which both computers know a prefab is only made from the saved file.
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
         return AssetDatabase.LoadAssetAtPath<GameObject>(path);
-    }
-
-    // After PlaySetup.AddPartner, with the doors in an order that never changes. Friends: the bodies that carry a Gait and their brain.
-    public static NetStage AddStage(Partner partner, Door[] doors, (Gait gait, Behaviour brain)[] friends, Story story)
-    {
-        var stage = new GameObject("Net stage").AddComponent<NetStage>();
-        (stage.Bodies, stage.View, stage.Partner, stage.Chain, stage.Doors, stage.Story) = (partner.Bodies, partner.View, partner, partner.Chain, doors, story);
-        stage.Friends = new NetFriend[friends.Length];
-        for (int i = 0; i < friends.Length; i++)
-        {
-            stage.Friends[i] = friends[i].brain.gameObject.AddComponent<NetFriend>();
-            (stage.Friends[i].Gait, stage.Friends[i].Brain) = (friends[i].gait, friends[i].brain);
-        }
-        return stage;
     }
 }

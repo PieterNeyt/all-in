@@ -213,6 +213,13 @@ public static partial class HallFurniture
     public static void Flame(Sculpt s, Vector3 wick) =>
         Turned(s, Castle.Light.Times(1.6f), wick, 11, 12, H(0f, -0.004f), H(0.019f, 0.012f), H(0.027f, 0.04f), H(0.018f, 0.08f), H(0.007f, 0.12f), H(0.0004f, 0.15f));
 
+    // Flicker turns and scales every flame around its own origin, so each is a part of its own on its wick.
+    public static void Burn(Model model, Sculpt flame, List<Vector3> wicks)
+    {
+        Transform first = model.Part("Candle", null, wicks[0], flame);
+        foreach (Vector3 wick in wicks.Skip(1)) model.Copy(first, wick);
+    }
+
     // One dusty thread of a cobweb, hanging through between two points.
     public static void Thread(Sculpt s, Vector3 from, Vector3 to, float sag, float thick, int pieces)
     {

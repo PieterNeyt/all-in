@@ -7,12 +7,23 @@ float4 _ThroatRoom;  // middle of the room, half its height
 float4 _ThroatSize;  // half its width, how round it is, how far the ribs stand out, how tight the wave is
 float4 _ThroatEye;   // whoever looks, metres along the axis where the wave is
 float4 _ThroatMouth; // where the flesh begins to grow, how far it has come
-float4 _ThroatTime;  // seconds, heartbeat, 1 when what the wave has passed is stone again
+float4 _ThroatTime;  // seconds, heartbeat, 1 when what the wave has passed is stone again, 1 when it is a corridor: then nothing beside it
 
 float ThroatAlong(float3 world) { return dot(world - _ThroatRoom.xyz, _ThroatAxis.xyz); }
 
 // 1 where the wave has not yet passed for the last time.
 float ThroatLeft(float along) { return 1.0 - _ThroatTime.z * smoothstep(-0.3, 0.5, along - _ThroatEye.w); }
+
+float4 _ThroatArm;   // of a corridor: the side of its second throat, from where to where along the axis, how far its door is
+
+bool IsBesideThroat(float3 world) { return _ThroatTime.w > 0.0 && abs(dot(world - _ThroatRoom.xyz, float3(-_ThroatAxis.z, 0.0, _ThroatAxis.x))) > _ThroatSize.x + 0.3; }
+
+// How far into the second throat, below 0 outside it.
+float ThroatArm(float3 world)
+{
+    float along = ThroatAlong(world);
+    return along > _ThroatArm.y && along < _ThroatArm.z ? _ThroatArm.x * dot(world - _ThroatRoom.xyz, float3(-_ThroatAxis.z, 0.0, _ThroatAxis.x)) : -1.0;
+}
 
 // From 0 between two ribs to 1 on one.
 float ThroatRib(float along, float high)
@@ -25,7 +36,7 @@ float ThroatRib(float along, float high)
 precise float3 TripSwallow(float3 world)
 {
     precise float3 bent = world;
-    [branch] if (_ThroatAxis.w > 0.0)
+    [branch] if (_ThroatAxis.w > 0.0 && !IsBesideThroat(world))
     {
         float3 axis = _ThroatAxis.xyz, side = float3(-axis.z, 0.0, axis.x), from = world - _ThroatRoom.xyz, eye = _ThroatEye.xyz - _ThroatRoom.xyz;
         float along = dot(from, axis);

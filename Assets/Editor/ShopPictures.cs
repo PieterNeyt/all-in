@@ -13,13 +13,13 @@ public static class ShopPictures
     // Up: the mist of the shader gets thicker below its floor.
     static readonly Vector3 Far = new Vector3(0f, 3000f, 0f);
 
-    // Models by Good; nothing for None.
+    // Models by Good; nothing for None, and luggage has a model for every kind and never lies in a slot or a shop.
     public static Texture2D Make(GameObject[] models)
     {
         int across = Shop.PicturesAcross, up = Shop.PicturesUp, wide = across * Cell, high = up * Cell;
         var stage = new GameObject("Shop pictures");
         stage.transform.position = Far;
-        for (int i = 1; i < models.Length; i++) Put(models[i], (Good)i, stage.transform, new Vector3(i % across - (across - 1) / 2f, i / across - (up - 1) / 2f, 0f));
+        for (int i = 1; i < models.Length; i++) if ((Good)i != Good.Proof) Put(models[i], (Good)i, stage.transform, new Vector3(i % across - (across - 1) / 2f, i / across - (up - 1) / 2f, 0f));
         AddLamp(stage.transform, new Vector3(35f, 30f, 0f), 2.6f, new Color(1f, 0.93f, 0.82f));
         AddLamp(stage.transform, new Vector3(-10f, -55f, 0f), 1.1f, new Color(0.8f, 0.88f, 1f));
         var eye = new GameObject("Eye").AddComponent<Camera>();

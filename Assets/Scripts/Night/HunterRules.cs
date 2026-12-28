@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = System.Random;
 
@@ -23,6 +24,8 @@ public class HunterState
     // The hiding place he stands before, and whether he has it open.
     public int Before = -1;
     public bool IsOpening;
+    // A bit for every body whose last way in or out of a cupboard was through its loose back.
+    public int Through;
     // His hand is on a shut door.
     public bool IsAtDoor;
     // While he drags: it is the last life, and he kills him there.
@@ -34,11 +37,15 @@ public struct HunterPrey
 {
     // Plays, lives, and nobody has him. Or he hangs on a hook, and At is the floor below it.
     public bool IsLoose, IsHung;
+    // A task of tonight in the room where he is asks for more time.
+    public bool HasWork;
     public RoomSpot At;
     // How high the eyes are above the feet, metres per second, and the voice from 0 to 1.
     public float Eye, Speed, Loudness;
     public bool IsLow, HasLight, IsLaden;
-    // On tiptoe in a trip: he sees him, and does not begin a hunt.
+    // In a secret passage, that he knows nothing about.
+    public bool IsInDuct;
+    // On a trip or just out of it: he sees and hears him, and neither begins a hunt nor takes hold of him.
     public bool IsRapt;
 }
 
@@ -73,7 +80,7 @@ public interface IHunterWorld
 // How he thinks, without anything of a scene, so that thousands of nights can be tried outside Unity. Only runs where it is decided.
 public class HunterRules
 {
-    public const float WanderSpeed = 1.6f, WanderSpeedLate = 2.6f, LookSpeed = 2.2f, LookSpeedLate = 3f, FleeSpeed = 4.6f, LastMinute = 0.8f;
+    public const float WanderSpeed = 1.6f, WanderSpeedLate = 2.6f, LookSpeed = 2.2f, LookSpeedLate = 3f, FleeSpeed = 4.6f;
     public const float SeesLit = 12f, SeesDark = 7f, Cone = 50f, ConeLate = 70f, SeesEarly = 0.6f, SensesLate = 1.5f, Feels = 1.5f;
     public const float HearsRunning = 10f, HearsWalking = 4f, HearsLaden = 5f, HearsWhisper = 2f, HearsVoice = 6f, HearsShout = 12f, ShutDoor = 5f;
     public const float LooksFor = 1.6f, LooksForMidnight = 0.9f, LooksForLate = 0.2f, SearchFor = 12f, SearchForLate = 12f, BreathesFor = 3f, BreathesForLate = 2f, OpensFor = 0.7f, Lifts = 2f, CalmAfterLetGo = 4f, StaresFor = 3f;
@@ -84,14 +91,14 @@ public class HunterRules
     // A noise this near the door of the bedroom comes from behind it.
     const float OfTheBed = 0.2f;
     // How often he opens it while somebody who is loose is at home too, and how long he keeps to that.
-    const float LooksInOnAll = 0.15f, KeepsTo = 40f;
-    const int Hall = 0, LooksAtHis = 6, Tries = 8;
+    const float LooksInOnAll = 0.15f, KeepsTo = 40f, Straight = 10f;
+    const int Hall = 0, LooksAtHis = 6, FarOf = 6, Tries = 8;
     const float FindsEarly = 0.1f, FindsLate = 0.2f;
     // Before midnight he is never faster than somebody who runs. How long he follows with his ears what just went out of sight, and how often he guesses on from there.
-    const float FastestMan = 4.65f, Follows = 0.6f;
+    const float FastestMan = 4.65f, Follows = 0.3f;
     const int Guesses = 2;
     // Seconds a clue counts, a room stays fresh in his mind and a hiding place stays checked; metres a used hiding place is worth, and how much sooner he opens it.
-    const float ClueLasts = 45f, Forgets = 90f, StaysChecked = 25f, UsedNearer = 20f, UsedOpens = 0.8f;
+    const float ClueLasts = 45f, Forgets = 90f, StaysChecked = 25f, UsedNearer = 4f, UsedOpens = 0.15f;
     const int MostUsed = 3;
     // How often he waits on their way home, pretends to go, and searches a room he only passes: at seven and before midnight.
     const float CutsEarly = 0.25f, CutsLate = 0.6f, FeignsEarly = 0.25f, FeignsLate = 0.5f, RoundsEarly = 0.2f, RoundsLate = 0.4f, CutsFrom = 7f;
@@ -102,6 +109,12 @@ public class HunterRules
     const float EyeHigh = 2f, Speaks = 0.12f, Inside = 1.1f, HandOnDoor = 0.45f, HandOnDoorLate = 0.1f, HandOnLastDoor = 1.2f, HidingCosts = 100f, DoorSwings = 0.5f, LookEvery = 0.1f, Around = 0.35f, Hesitates = 0.2f;
     // As long as he hunts nobody he stays this far from the two doors where he may not come in and from whoever hangs, and after he lost somebody at such a door he hears nothing near it for so long.
     public const float KeepsClear = 12f, LeavesDoorFor = 30f;
+    // Seconds that a strange corridor shelters somebody; outside it that comes back as fast as it went.
+    public const float Shelters = 30f;
+    // As much slower for whoever is in a strange room with a task that is not finished.
+    const float Working = 1f / 3f;
+    // At the start of the night, as long as Quiet lasts: as many doors as this between him and everybody.
+    const int DoorsOff = 3;
     const float Reach = 1.05f, AtHand = 1f, HighReach = 1.5f, HighReachLate = 2.4f, IntoHome = 1.5f, LeavesFor = 20f, LeavesForLate = 3f, TrailLasts = 15f;
 
     public readonly HunterState State;
@@ -111,6 +124,7 @@ public class HunterRules
 
     readonly IHunterWorld world;
     readonly Random chance;
+    readonly HunterTravel travel;
     readonly int home, homePort;
 
     struct Memory
@@ -127,6 +141,7 @@ public class HunterRules
     }
 
     readonly Memory[] known = new Memory[4];
+    readonly float[] sheltered = new float[4];
     readonly List<Vector3> way = new List<Vector3>();
     readonly List<HunterPlace> toSearch = new List<HunterPlace>();
     HunterPrey[] prey = new HunterPrey[4];
@@ -137,8 +152,8 @@ public class HunterRules
     readonly float[] lookedIn, clue;
     readonly Dictionary<int, float> looked = new Dictionary<int, float>();
     readonly Dictionary<int, int> used = new Dictionary<int, int>();
-    float clock, focusUntil, cutsFrom, backIn, idle, lured;
-    int focus, hunted = -1, searchRoom, roundIn = -1, backTo, hung;
+    float clock, cutsFrom, backIn, idle, lured;
+    int hunted = -1, searchRoom, roundIn = -1, backTo, hung;
     // On his way to where they have to come past, and the noise he goes to after that.
     bool cuts, hasFeigned, isCalled;
     RoomSpot after, idleAt, lure;
@@ -157,6 +172,9 @@ public class HunterRules
     public bool IsDeaf;
     // Everybody who plays tonight, tied or not.
     public int Players = 1;
+    // How long he stays away from everybody at the start: he goes to no sound, looks for nobody, and leaves when he sees somebody.
+    public float Quiet;
+    bool IsQuiet => clock < Quiet;
     // How often he could not go where he wanted.
     public int Stuck { get; private set; }
     public bool IsDemon => danger >= 1f;
@@ -166,6 +184,7 @@ public class HunterRules
     public HunterRules(IHunterWorld world, HunterState state, int home, int homePort, int seed)
     {
         (this.world, State, this.home, this.homePort, chance) = (world, state, home, homePort, new Random(seed));
+        travel = new HunterTravel(chance);
         (lookedIn, clue) = (new float[world.Rooms], new float[world.Rooms]);
         Forget();
     }
@@ -174,13 +193,18 @@ public class HunterRules
     {
         for (int i = 0; i < world.Rooms; i++) lookedIn[i] = clue[i] = float.NegativeInfinity;
         looked.Clear();
+        Array.Clear(sheltered, 0, sheltered.Length);
+        travel.Begin();
         hung = 0;
-        (clock, focusUntil, cutsFrom, backIn, idle, lured, hunted, roundIn, cuts, isCalled, heard) = (0f, 0f, 0f, 0f, 0f, 0f, -1, -1, false, false, "nothing");
+        (clock, cutsFrom, backIn, idle, lured, hunted, roundIn, cuts, isCalled, heard) = (0f, 0f, 0f, 0f, 0f, -1, -1, false, false, "nothing");
     }
 
     float Between(float a, float b) => a + (b - a) * (float)chance.NextDouble();
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
     static float Turn(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+
+    // In the first nights they get to know the castle first.
+    public static float QuietOf(int number) => number == 1 ? 120f : number == 2 ? 45f : 0f;
 
     // From 0 at seven to 1 from eleven on, a step every hour.
     static float Hour(float danger) => Mathf.Min(4, (int)(danger * 5f)) / 4f;
@@ -238,14 +262,14 @@ public class HunterRules
         return false;
     }
 
-    bool IsSomebodyIn(int room) => Array.Exists(prey, p => p.IsLoose && p.At.Room == room);
+    bool IsSomebodyIn(int room) => Array.Exists(prey, p => p.IsLoose && !p.IsInDuct && p.At.Room == room);
 
     // One in every place, and nobody he holds.
     public bool Hide(int body, int code)
     {
         if (Array.IndexOf(State.Hidden, code) >= 0 || State.Mood == HunterMood.Drags && State.Prey == body) return false;
         State.Hidden[body] = code;
-        known[body].SawHide = State.Mood == HunterMood.Hunts && known[body].Hid < 0.5f;
+        known[body].SawHide = State.Mood == HunterMood.Hunts && known[body].IsSeen;
         return true;
     }
 
@@ -275,17 +299,17 @@ public class HunterRules
         State.Dazed = seconds;
     }
 
-    // The front door burns: no rest any more. He comes on foot, and is there in this many seconds however far it is.
-    public void CallWithin(RoomSpot at, float danger, float within)
+    // He knows who did it and where that one is now, and goes there as soon as he can. Not after somebody he cannot have.
+    public void Anger(int body)
     {
-        if (State.Mood == HunterMood.Away) return;
-        (due, enters) = (within, State.At);
-        foreach ((int room, int port) in world.Way(State.At.Room, Hall)) enters = new RoomSpot(world.Behind(room, port, out int behind), Inner(world.Ground(Hall), behind));
-        run = Far(world.Ground(Hall), enters.At, at.At);
-        Call(at, danger);
+        HunterPrey who = prey[body];
+        if (State.Mood == HunterMood.Away || State.Scared > 0f || !who.IsLoose || who.IsInDuct || who.IsRapt || IsTheirs(who.At.Room)) return;
+        (calm, leaving) = (0f, 0f);
+        Hunt(body);
+        (known[body].Last, known[body].Unseen, known[body].Hid) = (who.At, 0f, 0f);
     }
 
-    // And it is open.
+    // The front door is open.
     public void Call(RoomSpot at, float danger)
     {
         if (State.Mood == HunterMood.Away) return;
@@ -342,6 +366,7 @@ public class HunterRules
     {
         (prey, this.danger) = (now, danger);
         if (State.Mood == HunterMood.Away) return;
+        for (int i = 0; i < 4; i++) sheltered[i] = Mathf.Clamp(sheltered[i] + (prey[i].IsLoose && IsStrange(prey[i].At.Room) ? prey[i].HasWork ? Working * delta : delta : -delta), 0f, Shelters);
         if (State.Dazed > 0f)
         {
             State.Dazed = Mathf.Max(0f, State.Dazed - delta);
@@ -355,6 +380,7 @@ public class HunterRules
         if (lured > 0f && (lured -= delta) <= 0f) Wander();
         untilTrail -= delta;
         untilChooses -= delta;
+        if (!IsQuiet) travel.Step(delta);
         if (leaving > 0f && (leaving -= delta) <= 0f) untilTrail = 0f;
         MakesRoom();
         if (State.Scared > 0f)
@@ -431,7 +457,7 @@ public class HunterRules
     // ---- Eyes and ears
 
     // A place in the room behind that door, as if the two rooms were one.
-    static Vector3 Through(NpcGround here, int port, NpcGround there, int behind, Vector3 place)
+    public static Vector3 Through(NpcGround here, int port, NpcGround there, int behind, Vector3 place)
     {
         Vector3 off = place - there.Ports[behind], outThere = there.PortsOut[behind], outHere = here.PortsOut[port];
         float along = off.x * outThere.x + off.z * outThere.z, aside = off.x * outThere.z - off.z * outThere.x;
@@ -463,7 +489,7 @@ public class HunterRules
     {
         HunterPrey one = prey[body];
         (far, most) = (1e9f, 0f);
-        if (State.Hidden[body] >= 0 || !Sight(one.At, one.Eye, out Vector3 place, out bool isClear) || !isClear) return false;
+        if (State.Hidden[body] >= 0 || one.IsInDuct || !Sight(one.At, one.Eye, out Vector3 place, out bool isClear) || !isClear) return false;
         Vector3 to = place - State.At.At;
         far = to.magnitude;
         most = (one.HasLight || world.IsLit(one.At.Room, one.At.At) ? SeesLit : SeesDark) * (IsDemon ? SensesLate : Mathf.Lerp(SeesEarly, 1f, danger * 2f)) * Alert;
@@ -488,11 +514,11 @@ public class HunterRules
 
     static float Loud(HunterPrey one)
     {
-        float steps = one.Speed < 0.3f || one.IsLow ? 0f : one.Speed > 3f ? HearsRunning : one.IsLaden ? HearsLaden : HearsWalking;
+        float steps = one.Speed < 0.3f ? 0f : one.IsLow ? 0f : one.Speed > 3f ? HearsRunning : one.IsLaden ? HearsLaden : HearsWalking;
         return Mathf.Max(steps, Voice(one.Loudness));
     }
 
-    // Loudness as in Hearing: 0.25 is a whisper, 0.5 an ordinary voice.
+    // Loudness: 0.25 is a whisper, 0.5 an ordinary voice.
     public static float Voice(float loudness) => loudness < Speaks ? 0f : loudness < 0.5f ? Mathf.Lerp(HearsWhisper, HearsVoice, (loudness - 0.25f) / 0.25f) : Mathf.Lerp(HearsVoice, HearsShout, (loudness - 0.5f) / 0.5f);
 
     void Sense()
@@ -516,7 +542,8 @@ public class HunterRules
             {
                 Follow(ref one, prey[i].At);
                 one.SawHide = false;
-                clue[prey[i].At.Room] = clock;
+                Notices(prey[i].At.Room);
+                travel.Met(i);
                 // Nobody is noticed at once: not far away, and even less when low.
                 float takes = Mathf.Lerp(0.2f, 1.1f, far / most) * Mathf.Lerp(1.5f, 1f, danger * 2f) * (prey[i].IsLow ? 2f : 1f) / (IsDemon ? 2f : 1f) / Alert;
                 one.Notice = Mathf.Min(1f, one.Notice + LookEvery / takes);
@@ -529,21 +556,23 @@ public class HunterRules
                 continue;
             }
             one.Notice = Mathf.Max(0f, one.Notice - LookEvery * 0.4f);
-            float loud = IsDeaf ? 0f : (State.Hidden[i] < 0 ? Loud(prey[i]) : Voice(prey[i].Loudness)) * sharper;
+            float loud = IsDeaf || prey[i].IsInDuct ? 0f : (State.Hidden[i] < 0 ? Loud(prey[i]) : Voice(prey[i].Loudness)) * sharper;
             if (loud <= 0f) continue;
             float length = Length(State.At, prey[i].At, ShutDoor);
             if (length > loud) continue;
             if (State.Hidden[i] >= 0) HearHidden(i);
             else if (State.Mood == HunterMood.Hunts && State.Prey == i)
             {
-                Follow(ref one, prey[i].At);
+                FollowSteps(ref one, prey[i].At.Room);
                 one.Unseen = 0f;
-                clue[prey[i].At.Room] = clock;
+                Notices(prey[i].At.Room);
+                travel.Met(i);
             }
             else Hear(prey[i].At, length);
         }
         if (best < 0 || State.Mood == HunterMood.Hunts && (best == State.Prey || since < looks + Keeps || !IsBetter(nearest))) return;
-        Hunt(best);
+        if (!IsQuiet) Hunt(best);
+        else if (leaving <= 0f) Leaves();
     }
 
     // Not back and forth between two who run together.
@@ -562,13 +591,30 @@ public class HunterRules
         (one.Last, one.Guessed) = (now, 0);
     }
 
+    // Steps only tell him through which door somebody went, not where in the room he is.
+    void FollowSteps(ref Memory one, int room)
+    {
+        List<(int room, int port)> doors = world.Way(one.Last.Room, room);
+        if (doors.Count == 0) return;
+        world.Behind(doors[doors.Count - 1].room, doors[doors.Count - 1].port, out int behind);
+        ComesIn(ref one, room, behind);
+        one.Guessed = 0;
+    }
+
+    void ComesIn(ref Memory one, int room, int port)
+    {
+        NpcGround there = world.Ground(room);
+        one.Last = new RoomSpot(room, there.Stands(there.Ports[port] - there.PortsOut[port] * 3f, Around, out Vector3 inside) ? inside : Inner(there, port));
+        one.Way = -there.PortsOut[port];
+    }
+
     void Hear(RoomSpot at, float length)
     {
         bool isFree = State.Mood is HunterMood.Wanders or HunterMood.Searches || State.Mood == HunterMood.Waits && !State.IsOpening || State.Mood == HunterMood.Listens && since >= 1f;
-        if (!isFree || lured > 0f || awayFromDoor > 0f && ToDoor(at) <= KeepsClear || ToHung(at) <= KeepsClear) return;
+        if (!isFree || IsQuiet || lured > 0f || awayFromDoor > 0f && ToDoor(at) <= KeepsClear || ToHung(at) <= KeepsClear) return;
         float off = Mathf.Min(2.5f, length * 0.15f);
         at.At += new Vector3(Between(-off, off), 0f, Between(-off, off));
-        clue[at.Room] = clock;
+        Notices(at.Room);
         heard = $"{length:0} m away in {at.Room}";
         if (cuts)
         {
@@ -607,7 +653,7 @@ public class HunterRules
         toSearch.Insert(0, place);
         Enter(HunterMood.Searches);
         searchRoom = HunterPlace.RoomOf(place.Code);
-        clue[searchRoom] = clock;
+        Notices(searchRoom);
     }
 
     HunterPlace PlaceOf(int code)
@@ -620,8 +666,16 @@ public class HunterRules
 
     // ---- Where he does not stay
 
-    // The bedroom and the witch room: whoever is in there is safe from him.
-    bool IsTheirs(int room) => room == home || room == NightRing.Ritual;
+    // The bedroom and the witch room: whoever is in there is safe from him. A strange corridor only until somebody stays too long.
+    bool IsTheirs(int room) => room == home || room == NightRing.Ritual || IsStrange(room) && room != State.At.Room && !IsOverstayed(room);
+
+    static bool IsStrange(int room) => room >= 0 && NightRooms.All[room].Has(RoomIs.Strange);
+
+    bool IsOverstayed(int room)
+    {
+        for (int i = 0; i < 4; i++) if (prey[i].IsLoose && prey[i].At.Room == room && sheltered[i] >= Shelters) return true;
+        return false;
+    }
 
     int PortTo(int room)
     {
@@ -784,12 +838,15 @@ public class HunterRules
             return;
         }
         untilTrail = TrailLasts;
-        if (visits > 0 && State.At.Room != Hall && Somewhere(State.At.Room, out Vector3 here) && MayStay(new RoomSpot(State.At.Room, here)))
+        // In the same room or the next one is near enough, also when he found nobody.
+        for (int i = 0; i < 4; i++) if (prey[i].IsLoose && (prey[i].At.Room == State.At.Room || world.Way(State.At.Room, prey[i].At.Room).Count == 1)) travel.Met(i);
+        if (!IsQuiet) travel.Choose(body => prey[body].IsLoose, AnyRoom);
+        if ((visits > 0 || travel.Stays(State.At.Room)) && State.At.Room != Hall && Somewhere(State.At.Room, out Vector3 here) && MayStay(new RoomSpot(State.At.Room, here)))
         {
             Go(new RoomSpot(State.At.Room, here));
             return;
         }
-        int trail = OnTrail();
+        int trail = IsQuiet ? -1 : OnTrail();
         float best = float.NegativeInfinity;
         var to = default(RoomSpot);
         for (int room = 0; room < world.Rooms; room++)
@@ -797,7 +854,7 @@ public class HunterRules
             if (room == State.At.Room || room == Hall || !IsHis(room) || !Somewhere(room, out Vector3 at)) continue;
             var spot = new RoomSpot(room, at);
             if (!MayStay(spot)) continue;
-            float worth = Mathf.Min(1f, (clock - lookedIn[room]) / Forgets) + (room == trail ? 1.3f : 0f) + Clue(room) + Between(0f, 0.5f) - Length(State.At, spot, 0f) / 80f;
+            float worth = Mathf.Min(1f, (clock - lookedIn[room]) / Forgets) + (room == trail ? travel.Whom < 0 || travel.IsLong ? Straight : 1.3f : 0f) + (IsQuiet ? Straight * Mathf.Min(DoorsOff, DoorsFrom(room)) : Clue(room)) + Between(0f, 0.5f) - Length(State.At, spot, 0f) / 80f;
             if (worth > best) (best, to) = (worth, spot);
         }
         if (float.IsNegativeInfinity(best))
@@ -821,6 +878,11 @@ public class HunterRules
         return most * 1.5f;
     }
 
+    void Notices(int room)
+    {
+        clue[room] = clock;
+    }
+
     float Fresh(int room) => clue[room] > lookedIn[room] ? Mathf.Max(0f, 1f - (clock - clue[room]) / ClueLasts) : 0f;
 
     bool IsHis(int room) => room >= 0 && !IsTheirs(room) && world.Ground(room) != null && (room == State.At.Room || world.Way(State.At.Room, room).Count > 0);
@@ -828,17 +890,10 @@ public class HunterRules
     // Of somebody he only knows the part of the castle: his room, or one that is one or two doors away. Whoever is safe has nobody at his door.
     int OnTrail()
     {
-        // For a while the same one, and then somebody else than whom he hunted last.
-        if (clock >= focusUntil || !prey[focus].IsLoose)
-        {
-            (focus, focusUntil) = (chance.Next(4), clock + Between(30f, 60f));
-            for (int i = 0; i < 4 && (!prey[focus].IsLoose || focus == hunted); i++) focus = (focus + 1) % 4;
-            if (!prey[focus].IsLoose && hunted >= 0) focus = hunted;
-        }
-        int whom = focus;
-        if (!prey[whom].IsLoose) return -1;
+        int whom = travel.Whom;
+        if (whom < 0) return travel.Room;
         int room = prey[whom].At.Room;
-        for (int doors = IsTheirs(room) ? 2 : chance.NextDouble() < Mathf.Lerp(FindsEarly, FindsLate, danger) ? 0 : chance.Next(1, 3); doors > 0; doors--)
+        for (int doors = IsTheirs(room) ? 2 : IsStrange(room) ? 0 : travel.IsLong ? 1 : chance.NextDouble() < Mathf.Lerp(FindsEarly, FindsLate, danger) ? 0 : chance.Next(1, 3); doors > 0; doors--)
         {
             int next = world.Behind(room, chance.Next(world.Ground(room).Ports.Length), out _);
             if (!IsHis(next)) return -1;
@@ -848,8 +903,19 @@ public class HunterRules
         return room == Hall ? -1 : room;
     }
 
+    // -1 when he can go nowhere.
+    int AnyRoom()
+    {
+        int[] rooms = Enumerable.Range(0, world.Rooms).Where(room => room != Hall && IsHis(room)).ToArray();
+        if (rooms.Length == 0) return -1;
+        return rooms.OrderBy(_ => chance.Next()).Take(FarOf).OrderByDescending(DoorsFrom).First();
+    }
+
+    // To the nearest of them.
+    int DoorsFrom(int room) => Enumerable.Range(0, 4).Where(body => prey[body].IsLoose).Select(body => world.Way(room, prey[body].At.Room).Count).DefaultIfEmpty(0).Min();
+
     // Nobody who is safe, who just came loose or up, or who helps somebody down. Only when the front door burns that last one too.
-    bool MayHunt(int body) => prey[body].IsLoose && !IsTheirs(prey[body].At.Room) && known[body].Start <= 0f && (isCalled || ToHung(prey[body].At) > KeepsClear);
+    bool MayHunt(int body) => prey[body].IsLoose && !prey[body].IsInDuct && !prey[body].IsRapt && !IsTheirs(prey[body].At.Room) && known[body].Start <= 0f && (isCalled || ToHung(prey[body].At) > KeepsClear);
 
     // To the nearest room, and rather not where he just was.
     void GoOut()
@@ -1005,7 +1071,7 @@ public class HunterRules
         if (hidden < 0)
         {
             // For a moment he still hears where somebody went who just turned a corner. Only when the front door burns he always does.
-            if (IsDemon && isCalled || one.Unseen < Follows) Follow(ref one, prey[whom].At);
+            if (!prey[whom].IsInDuct && (IsDemon && isCalled || one.Hid < Follows)) Follow(ref one, prey[whom].At);
             if (HasHold(whom))
             {
                 Grab(whom);
@@ -1036,9 +1102,7 @@ public class HunterRules
         if (door >= 0)
         {
             int next = world.Behind(one.Last.Room, door, out int behind);
-            NpcGround there = world.Ground(next);
-            one.Last = new RoomSpot(next, there.Stands(there.Ports[behind] - there.PortsOut[behind] * 3f, Around, out Vector3 inside) ? inside : Inner(there, behind));
-            one.Way = -there.PortsOut[behind];
+            ComesIn(ref one, next, behind);
             return true;
         }
         for (float far = 6f; far >= 2f; far--)
@@ -1052,6 +1116,7 @@ public class HunterRules
 
     bool HasHold(int whom)
     {
+        if (prey[whom].IsInDuct) return false;
         if (!Sight(prey[whom].At, prey[whom].Eye, out Vector3 place, out bool isClear) || !isClear) return false;
         Vector3 to = place - State.At.At;
         // Whoever climbs on something is not out of reach.
@@ -1063,7 +1128,8 @@ public class HunterRules
     void WaitsOutside(int whom, float delta)
     {
         int room = prey[whom].At.Room;
-        if (Length(State.At, DoorTo(room), 0f) > 20f)
+        // A strange corridor hangs anywhere: before that one he does not wait.
+        if (IsStrange(room) || Length(State.At, DoorTo(room), 0f) > 20f)
         {
             Leaves();
             return;
@@ -1080,7 +1146,7 @@ public class HunterRules
     }
 
     // When time is up his arm comes in, as long as they leave the door open.
-    bool Reaches(int body) => IsDemon && IsCloseTo(Before(home)) && prey[body].IsLoose && prey[body].At.Room == home && world.IsDoorOpen(home, homePort) && Flat(prey[body].At.At - world.Ground(home).Ports[homePort]).magnitude < IntoHome;
+    bool Reaches(int body) => IsDemon && !prey[body].IsRapt && IsCloseTo(Before(home)) && prey[body].IsLoose && prey[body].At.Room == home && world.IsDoorOpen(home, homePort) && Flat(prey[body].At.At - world.Ground(home).Ports[homePort]).magnitude < IntoHome;
 
     // So many hiding places he looks at in one go.
     int Finds => 1 + Mathf.RoundToInt(Late * 2f) + chance.Next(2);
@@ -1090,7 +1156,7 @@ public class HunterRules
     {
         if (isCalled || MayStay(State.At))
         {
-            SearchIn(State.At.Room, Finds + 1);
+            SearchIn(State.At.Room, IsDemon ? Finds + 1 : 1 + chance.Next(2));
             return;
         }
         if (ToDoor(State.At) <= KeepsClear) awayFromDoor = LeavesDoorFor;
@@ -1181,7 +1247,7 @@ public class HunterRules
         if (State.IsOpening)
         {
             if (since < OpensFor) return;
-            if (inside >= 0)
+            if (inside >= 0 && !prey[inside].IsRapt)
             {
                 Uses(State.Before, 2);
                 Grab(inside);
@@ -1197,7 +1263,7 @@ public class HunterRules
     }
 
     // How often he opens the place he stands before. Whoever always takes the same one is found.
-    float Opens(HunterPlace place) => IsDemon ? 1f : (1f + 0.5f * Late) / place.OneIn + UsedOpens * Mathf.Min(MostUsed, Used(place.Code)) + (State.Chased >= 0 ? 0.1f : 0f);
+    float Opens(HunterPlace place) => IsDemon ? 1f : (1f + 0.25f * Late) / place.OneIn + UsedOpens * Mathf.Min(MostUsed, Used(place.Code));
 
     void GoOn()
     {
@@ -1253,7 +1319,7 @@ public class HunterRules
             HunterMood.Searches => $"searches {searchRoom}, {toSearch.Count} places left",
             HunterMood.Waits => State.IsOpening ? "opens it" : "listens at a hiding place",
             HunterMood.Listens => "goes to a noise",
-            HunterMood.Wanders => leaving > 0f ? "gives them room" : $"follows the part where {focus} is",
+            HunterMood.Wanders => leaving > 0f ? "gives them room" : travel.Whom < 0 ? $"goes to {travel.Room}" : $"follows the part where {travel.Whom} is",
             _ => State.Mood.ToString(),
         };
         return $"sees{(sees == "" ? " nobody" : sees)}\nheard {heard}\n{plan}{(hasGoal ? $", to {goal.Room}" : "")}";

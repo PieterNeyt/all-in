@@ -88,7 +88,7 @@ public static class SeeTools
         Locks.Kind kind = Locks.All[which];
         (int room, int port) = DoorTo(kind.Room);
         RoomSpot door = House.Now.PortOf(room, port), stands = new RoomSpot(room, door.At - Quaternion.Euler(0f, door.Turn, 0f) * Vector3.forward * 1.1f, door.Turn);
-        int before = Night.Now.State.Opened;
+        bool[] before = Night.Now.State.Opened;
         if (body == Crew.Now.Me) House.Now.Bring(stands);
         else House.Now.Bring(new RoomSpot(room, door.At - Quaternion.Euler(0f, door.Turn, 0f) * Vector3.forward * 3f, door.Turn));
         for (float t = 0f; t < 0.6f; t += Step) await Next(body, stands, false);

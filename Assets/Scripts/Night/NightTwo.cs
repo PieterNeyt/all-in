@@ -12,8 +12,6 @@ public static partial class NightTour
     // Made by others and by name, so that this also compiles without it. What is not there makes its step wrong.
     static readonly Type minions = Type.GetType("Minions");
     static readonly MethodInfo carries = minions?.GetMethod("Has", new[] { typeof(int) });
-    static readonly PropertyInfo colour = typeof(NetPlayer).GetProperty("Colour");
-    static readonly MethodInfo turnColour = typeof(NetPlayer).GetMethod("TurnColour");
 
     static bool IsCarried(int body) => carries != null && (bool)carries.Invoke(minions.GetProperty("Now").GetValue(null), new object[] { body });
 
@@ -84,7 +82,7 @@ public static partial class NightTour
             NetPlayer.Mine.TurnRpc(1);
             await hands.Wait(0.7f);
         }
-        if (!IsHost) turnColour?.Invoke(NetPlayer.Mine, new object[] { 1 });
+        if (!IsHost) foreach (NamePart part in Enum.GetValues(typeof(NamePart))) NetPlayer.Mine.TurnLook(part, 1);
         await hands.Until("the driver and the tourist", () => NetPlayer.Of(Speaker.Driver) != null && NetPlayer.Of(Speaker.Tourist) != null, 10f);
         (me, other) = IsHost ? ((int)Speaker.Driver, (int)Speaker.Tourist) : ((int)Speaker.Tourist, (int)Speaker.Driver);
         hands.Must((int)NetPlayer.Mine.Who == me, $"is {NetPlayer.Mine.Who}");
@@ -291,18 +289,9 @@ public static partial class NightTour
             // What Gerald sells for it; that he does is for TryBreak.
             if (!Bags.Now.Give(Host, Good.SoulWick)) throw new NightHands.Trouble("no slot for the Soul wick");
             await Hold(Good.SoulWick);
-            for (int i = 1; i <= Ritual.Things; i++)
-            {
-                await hands.Click(Kettle.Now);
-                await hands.Until($"thing {i} in the kettle", () => Ritual.Now.State.Thrown == i, 2f);
-            }
-            await hands.Says(Kettle.Now);
-            try
-            {
-                await hands.Down(Do.Use);
-                await hands.Until("the brew", () => Ritual.Now.State.HasBrew, 18f);
-            }
-            finally { await hands.Up(); }
+            await hands.Click(Kettle.Now);
+            await hands.Until("the fire", () => Ritual.Now.State.IsLit && Ritual.Now.State.Settles <= 0f, 3f);
+            await hands.Cook();
             await hands.Click(Kettle.Now);
         }
         await Heard("the brew with the host", () => Bags.Now.Has(Host, Good.Brew));
@@ -418,10 +407,10 @@ public static partial class NightTour
 
     // ---- What Seen does not have
 
-    static Task<bool> SameNew(string when) => hands.Step($"abilities and name colours the same {when}", async () =>
+    static Task<bool> SameNew(string when) => hands.Step($"abilities and names the same {when}", async () =>
     {
         var lines = new List<string> { $"used {string.Join(" ", Skills.Now.State.Used)}, honks {Skills.Now.State.Honks}, flashes {string.Join(" ", Skills.Now.State.Flashes)}" };
-        if (colour != null) lines.Add($"colours {string.Join(" ", NetPlayer.Everybody.OrderBy(p => p.OwnerClientId).Select(p => colour.GetValue(p)))}");
+        lines.Add($"names {string.Join(" ", NetPlayer.Everybody.OrderBy(p => p.OwnerClientId).Select(p => $"{p.Look.Colour}/{p.Look.Style}/{p.Look.Title}"))}");
         string mine = string.Join("; ", lines), theirs = await Swap(mine);
         hands.Must(mine == theirs, $"at the {OtherRole}: {theirs}");
         return mine;

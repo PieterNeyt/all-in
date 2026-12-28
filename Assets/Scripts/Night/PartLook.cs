@@ -11,6 +11,8 @@ public class PartLook : MonoBehaviour
     public Good What;
 
     LootThing thing;
+    // Of the behind. What Gerald wears of it has none: there only the box rattles.
+    BehindLook behind;
     Transform brain, thigh, shin, heart, cover, jewels;
     Vector3 brainSize, heartSize, jewelsAt;
     Quaternion thighTurn, shinTurn, jewelsTurn;
@@ -37,6 +39,7 @@ public class PartLook : MonoBehaviour
                 heartSize = heart.localScale;
                 break;
             default:
+                if ((behind = GetComponent<BehindLook>()) != null) break;
                 jewels = Find("Jewels");
                 (jewelsAt, jewelsTurn) = (jewels.localPosition, jewels.localRotation);
                 break;
@@ -65,8 +68,9 @@ public class PartLook : MonoBehaviour
     void LateUpdate()
     {
         (int slot, float t, float side) = Now();
-        Move((float)(GeraldSenses.Clock % 4096.0), Bump(t));
         BagThing held = thing == null ? null : Bags.Now.State.Things.Find(b => b.Id == thing.Id);
+        if (behind == null) Move((float)(GeraldSenses.Clock % 4096.0), Bump(t));
+        else if (held != null && Time.deltaTime > 0f && !BehindRun.Now.IsWild(held)) behind.Tame(held.IsCarried, Bump(t), side, Time.deltaTime);
         if (held == null || !held.IsCarried) return;
         if (t < 0f || t > 1f || jerked == slot) return;
         jerked = slot;

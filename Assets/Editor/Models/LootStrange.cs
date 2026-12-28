@@ -13,9 +13,15 @@ public static class LootStrange
     // ---- What both use
 
     // Model.Part would take a small thing down to 700 triangles. This keeps the number asked for, and still gets simpler far away.
-    static Transform Part(Model model, string name, Vector3 place, Sculpt s, float worth)
+    public static Transform Part(Model model, string name, Vector3 place, Sculpt s, float worth)
     {
         Sculpt.Lighten(worth, s);
+        return Whole(model, name, place, s, worth);
+    }
+
+    // With every point it has, for what carries more colour than shape.
+    public static Transform Whole(Model model, string name, Vector3 place, Sculpt s, float worth)
+    {
         Model.ForFilm = true;
         try
         {

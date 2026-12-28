@@ -25,43 +25,45 @@ public class TripSounds : MonoBehaviour
         public float Since, Lasts, Ends;
     }
 
+    // The heart is the measure of the green music; the other two have a measure of their own.
+    const float Pulse = 1f / TripTune.GreenBeat;
     // By the name of the act: the seconds it was timed for (a longer one goes slower), heartbeats a second, and its sounds.
     static readonly (string act, float length, float heart, Cue[] cues)[] Acts =
     {
-        ("FingerAct", 8f, 1.1f, new[] { new Cue(0f, 8f, "Trip room", 0.5f, 1f, 0.94f), new Cue(1.2f, "Trip rubber", 0.3f, 0.7f, -0.4f), new Cue(2.6f, "Trip rubber", 0.35f, 0.62f, 0.4f), new Cue(5.6f, "Trip swallow", 0.35f, 0.9f) }),
-        ("MeltAct", 14f, 1.2f, new[]
+        ("FingerAct", 8f, Pulse, new[] { new Cue(0f, 8f, "Trip room", 0.5f, 1f, 0.94f), new Cue(1.2f, "Trip rubber", 0.3f, 0.7f, -0.4f), new Cue(2.6f, "Trip rubber", 0.35f, 0.62f, 0.4f), new Cue(5.6f, "Trip swallow", 0.35f, 0.9f) }),
+        ("MeltAct", 14f, Pulse, new[]
         {
             new Cue(0f, 14f, "Trip room", 0.65f, 0.94f, 0.8f), new Cue(3.3f, "Trip swallow", 0.35f, 0.75f, 0.5f), new Cue(6.5f, "Trip rubber", 0.3f, 0.5f, -0.5f), new Cue(9.2f, "Trip swallow", 0.45f, 0.65f, -0.3f), new Cue(12.3f, "Trip rubber", 0.35f, 0.45f, 0.4f)
         }),
-        ("ThroatAct", 11f, 1.15f, new[]
+        ("ThroatAct", 11f, Pulse, new[]
         {
             new Cue(0f, 11f, "Trip room", 0.5f, 0.8f, 0.72f), new Cue(1f, 9.5f, "Trip giant breathes", 0.45f, 1.25f, 1.1f), new Cue(2.9f, "Trip swallow", 0.4f, 0.8f), new Cue(5.2f, "Trip swallow", 0.8f, 0.7f), new Cue(7.7f, "Trip swallow", 1f, 0.55f), new Cue(8.6f, "Trip swallow", 0.7f, 0.8f)
         }),
-        ("BalloonAct", 11f, 1.3f, new[]
+        ("BalloonAct", 11f, 0f, new[]
         {
             new Cue(0f, 11f, "Trip room", 0.45f, 0.86f, 0.98f), new Cue(0.5f, "Trip rubber", 0.4f, 0.8f), new Cue(1.5f, "Trip rubber", 0.45f, 0.95f, -0.4f), new Cue(2.5f, "Trip rubber", 0.5f, 1.1f, 0.4f), new Cue(3.4f, "Trip rubber", 0.35f, 1.3f),
             new Cue(6.7f, "Trip rubber", 0.6f, 1.4f), new Cue(7.7f, "Trip pop", 0.8f), new Cue(8f, 10.6f, "Trip tiny voices", 0.5f, 1.1f, 1f)
         }),
-        ("PaperAct", 11f, 1.3f, new[]
+        ("PaperAct", 11f, 0f, new[]
         {
             new Cue(0f, 11f, "Trip room", 0.45f, 0.82f, 0.9f), new Cue(0.75f, "Trip folds", 0.6f), new Cue(2.9f, "Trip folds", 0.6f, 0.92f, -0.3f), new Cue(3.6f, "Trip folds", 0.6f, 1.08f, 0.3f), new Cue(4.3f, "Trip folds", 0.55f, 1.2f), new Cue(8.4f, "Trip folds", 0.35f, 0.8f), new Cue(10.3f, "Trip folds", 0.6f, 0.9f)
         }),
-        ("AllFacesAct", 11f, 1.3f, new[] { new Cue(0f, 11f, "Trip room", 0.55f, 0.84f, 0.74f), new Cue(3.1f, 8.1f, "Trip tiny voices", 0.35f, 0.55f, 0.7f), new Cue(8.3f, "Trip swallow", 0.4f, 0.7f) }),
-        ("FoldAct", 12f, 1.3f, new[] { new Cue(0f, 12f, "Trip room", 0.55f, 0.9f, 0.68f), new Cue(1.3f, "Trip huge wood", 0.45f, 0.9f), new Cue(11.3f, "Trip folds", 0.5f, 0.5f) }),
+        ("AllFacesAct", 11f, 0f, new[] { new Cue(0f, 11f, "Trip room", 0.55f, 0.84f, 0.74f), new Cue(3.1f, 8.1f, "Trip tiny voices", 0.35f, 0.55f, 0.7f), new Cue(8.3f, "Trip swallow", 0.4f, 0.7f) }),
+        ("FoldAct", 12f, 0f, new[] { new Cue(0f, 12f, "Trip room", 0.55f, 0.9f, 0.68f), new Cue(1.3f, "Trip huge wood", 0.45f, 0.9f), new Cue(11.3f, "Trip folds", 0.5f, 0.5f) }),
         // They all stop at once, and then it is still.
-        ("TinyAct", 7f, 1.7f, new[] { new Cue(0f, 4f, "Trip room", 0.45f, 0.72f, 0.66f), new Cue(0f, 3.8f, "Trip tiny feet", 0.8f, 0.95f, 1.12f), new Cue(0.2f, 3.8f, "Trip tiny voices", 0.7f, 0.95f, 1.15f) }),
+        ("TinyAct", 7f, 0f, new[] { new Cue(0f, 4f, "Trip room", 0.45f, 0.72f, 0.66f), new Cue(0f, 3.8f, "Trip tiny feet", 0.8f, 0.95f, 1.12f), new Cue(0.2f, 3.8f, "Trip tiny voices", 0.7f, 0.95f, 1.15f) }),
         // First nothing at all. What has a side there is played by TripFinale.
         ("TripFinale", TripRules.FinaleLong, 0f, new[] { new Cue(6.4f, 28f, "Trip giant breathes", 0.7f, 1f, 0.92f), new Cue(28.5f, "Trip falls", 0.8f) }),
         // The heart slows down, and there is nothing else left to hear.
         ("LandAct", TripRules.LandingLong, 0.8f, new[] { new Cue(0f, 3.6f, "Trip room", 0.35f, 0.7f, 0.95f), new Cue(1.3f, "Trip swallow", 0.45f, 0.7f) }),
         ("ZipperAct", 10.5f, 0f, new[] { new Cue(4.6f, "Trip zipper", 0.75f, 1.1f), new Cue(5.85f, "Turn stretch", 0.5f, 0.9f, -0.3f), new Cue(6.25f, "Turn ribs", 0.6f, 1f, 0.3f), new Cue(6.6f, "Turn stretch", 0.6f, 0.75f), new Cue(6.8f, "Turn spine", 0.6f, 1.05f, -0.2f) })
     };
-    // Where in a beat the heart hits: the walls of ThroatAct bulge there too.
-    const float Hits = 0.12f, HeartLoud = 0.5f;
+    const float HeartLoud = 0.5f;
     // Seconds that a loop comes and goes, and how much too late a sound is left out.
     const float Fades = 0.9f, TooLate = 0.4f;
     // What is left while a friend talks, when the demon is near, and for whoever wants it calm.
-    const float UnderFriend = 0.45f, UnderHim = 0.3f, Calm = 0.6f;
+    const float UnderFriend = 0.45f;
+    public const float UnderHim = 0.3f, Calm = 0.6f;
 
     // Every sound of a trip: those of the table, what the acts play themselves, and the finale. Unpacked while nothing happens yet.
     public static readonly string[] Names = Acts.SelectMany(a => a.cues).Select(c => c.Name).Concat(new[]
@@ -113,13 +115,15 @@ public class TripSounds : MonoBehaviour
 
     void Enter(Tripping.Part part)
     {
-        (act, next, beats) = (part.Act, 0, 0);
+        (act, next) = (part.Act, 0);
         foreach (Playing one in playing) if (one.Source.loop) one.Ends = Mathf.Min(one.Ends, one.Since);
         if (act == null) return;
         string name = act.GetType().Name;
         int which = Array.FindIndex(Acts, a => a.act == name);
         if (which < 0) throw new ArgumentException($"There are no sounds for {name}.");
         (_, timed, heart, cues) = Acts[which];
+        // One that falls exactly on the first moment counts.
+        beats = heart == 0f ? 0 : Mathf.CeilToInt((part.From - TripRules.Quiet) * heart) - 1;
     }
 
     // Slower: how many real seconds one of the table lasts.
@@ -130,8 +134,9 @@ public class TripSounds : MonoBehaviour
             Cue cue = cues[next];
             if (t - cue.At < TooLate || t < cue.Until) Begin(cue, (cue.Until - Mathf.Max(cue.At, t)) * slower);
         }
-        int due = Mathf.FloorToInt(t * heart + 1f - Hits);
-        if (due > beats && t * heart + 1f - Hits - due < 0.5f) Play("Trip heart", HeartLoud);
+        float beat = (Trip.Seconds - TripRules.Quiet) * heart;
+        int due = Mathf.FloorToInt(beat);
+        if (due > beats && beat - due < 0.5f) Play("Trip heart", HeartLoud);
         beats = due;
     }
 

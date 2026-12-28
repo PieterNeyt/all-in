@@ -56,10 +56,11 @@ public class HunterCastle : IHunterWorld
     public void Open(int room, int port) => house.Open(room, port, true);
     public List<(int room, int port)> Way(int from, int to) => house.Way(from, to);
     public bool IsClear(int room, Vector3 a, Vector3 b) => sights[room].IsClear(a, b);
+    public IReadOnlyList<NpcBox> Solids(int room) => sights[room].Boxes;
     public IReadOnlyList<HunterPlace> Places(int room) => places[room];
 
     // The candles are out in the last minute, and on a dark night always.
-    public bool IsLit(int room, Vector3 at) => Night.Now.Danger < HunterRules.LastMinute && !Night.Now.IsNow(NightEvent.Dark) && Array.Exists(lamps[room], l => (l.at - at).magnitude < l.range * WellLit);
+    public bool IsLit(int room, Vector3 at) => Night.Now.State.Left > DialRules.Last && !Night.Now.IsNow(NightEvent.Dark) && Array.Exists(lamps[room], l => (l.at - at).magnitude < l.range * WellLit);
 
     static IEnumerable<NpcBox> Solids(Room room)
     {

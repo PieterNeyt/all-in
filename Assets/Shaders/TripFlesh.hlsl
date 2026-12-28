@@ -15,7 +15,7 @@ void DrawStone(inout Look look, int pattern, float3 p, float3 step, float3 norma
 
 int ThroatPattern(int pattern, float3 world)
 {
-    [branch] if (_ThroatAxis.w <= 0.0 || pattern == 13 || pattern == TRIP_OWN || unity_RendererUserValue == 0) return pattern;
+    [branch] if (_ThroatAxis.w <= 0.0 || pattern == 13 || pattern == TRIP_OWN || unity_RendererUserValue == 0 || IsBesideThroat(world)) return pattern;
     bool isWhole = (_ThroatMouth.w - distance(world, _ThroatMouth.xyz)) * 0.55 > 2.6 && ThroatLeft(ThroatAlong(world)) >= 1.0;
     for (int i = 0; i < 5; i++) isWhole = isWhole && distance(world.xz, _ThroatBare[i].xz) > 0.75;
     return isWhole ? TRIP_WHOLE : pattern;
@@ -44,13 +44,17 @@ float3 TripFlesh(inout Look look, int pattern, float3 rest, float3 step1, float3
         look.albedo *= 0.75 + 0.4 * bump.r;
         return look.albedo * float3(0.22, 0.06, 0.05) * (0.25 + 0.2 * beat);
     }
-    [branch] if (pattern == 13 || unity_RendererUserValue == 0) return 0.0;
+    bool isBeside = IsBesideThroat(world);
+    float arm = isBeside ? ThroatArm(world) : 0.0;
+    [branch] if (pattern == 13 || unity_RendererUserValue == 0 || arm < 0.0) return 0.0;
 
     float along = ThroatAlong(world);
     float4 large = Grit(rest * 0.29, step1 * 0.29), middle = SmoothGrit(rest * 0.61 + (large.rgb - 0.5) * 0.16, step1 * 0.61), small = 0.5;
     [branch] if (close > 0.0) small = lerp(0.5, Grit(rest * 2.7, step1 * 2.7), close);
     float front = (_ThroatMouth.w - distance(world, _ThroatMouth.xyz)) * 0.55 + (large.g - 0.5) * 3.2 + (middle.r - 0.5) * 1.1;
     float grown = smoothstep(0.0, 0.35, front) * ThroatLeft(along);
+    // Stone again at its door.
+    if (isBeside) grown *= smoothstep(0.3, 1.3, _ThroatArm.w - arm);
     for (int i = 0; i < 5; i++)
     {
         float3 to = world - _ThroatBare[i].xyz;

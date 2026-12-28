@@ -58,103 +58,51 @@ Wint van alles hierboven waar het botst.
 - **Deel B:** niet committen. Testbouw pas als alles hierboven verwerkt is, daarna 0.9.0 voor vrienden. De vier kopiemappen mogen weg.
 - **Openingsfilm terug (25-12):** een nieuw spel, ook samen, begint met de film (overslaan: SPATIE vasthouden) en daarna word je wakker in het kasteel. Een bewaard spel gaat meteen naar de kamer. Dit vervangt "geen intro, rit of film" uit het MASTERPLAN. De film wordt helemaal opnieuw opgenomen.
 
-## Versie 0.9.5 [TEAM, 25-12]
-Wint van alles hierboven waar het botst. Volledige teksten van het team: `AllIn_update.md` en `AllIn_verhaalplan_1.md`.
-- **Vaardigheden:** Bro sporttas, Toerist flitsfoto, Nerd koffer, Driver autosleutel. Eén knop (Q; de koffer is vak 4) en een icoon met het aantal dat over is, en in de lobby één zin per personage. **Niets in het spel mag een vaardigheid vereisen.**
-- **Gepakt worden:** een minion uit een portaal brengt je naar de kamer, op een kruis aan de muur. Vervangt slepen en het bed. Loskomen: links en rechts om de beurt, alleen **10 s** (niet 20). Vervangt "luid trekken gaat sneller". Onderweg maakt een toeter, een bezem of een foto van de minion je los.
-- **Hurken:** dan hoort de demon je stappen niet, ook niet op een luide vloer.
-- **Sleutel:** 12 plekken, nooit twee keer na elkaar dezelfde.
-- **Middernacht:** de film van zijn verandering één keer per spel. De nachten daarna enkel de schreeuw.
-- **Trips:** elke speler krijgt eerst wat hij zelf het minst gezien heeft, ook in een volgend spel.
-- **Demon:** slimmer (onthoudt, zoekt kast na kast, snijdt soms de weg af), en hij blijft niet bij de slaapkamer hangen. Hij sleept niemand meer zelf.
-- **Loot** leeft zodra je ze vasthoudt: klein trilt, middelgroot fluistert, groot kreunt (de demon hoort het), duur springt één keer uit je handen. **Realistische props, nooit een gezicht erop**, ook niet op de ledematen. **Naamkleuren:** acht, met regenboog, te kiezen in de lobby.
-- **Verhaal:** de eerste ontmoeting met Gerald, zijn vier lichaamsdelen, zijn stadia en de hints volgens het verhaalplan. De waarheid staat nergens uitgelegd: niet in het menu, de shop, de README of de trailer. Het einde wordt nog niet gebouwd.
-- **Werkwijze:** eerst alles bouwen, op het einde alleen testen op fouten die het spel breken. Het team test de gameplay.
-- **Shop [TEAM, 25-12]:** de bom is het duurste, want die eindigt het spel: dynamiet 100, koevoet 80 (was 120), lasapparaat blijft 70. Getallen zijn een voorstel.
-- **Eetzaal [TEAM, 25-12]:** de koevoet moet de moeite zijn. 16 stukken in plaats van 12, geen goedkope horloges en sleutels, tot 4 dure stukken, minstens 5 in het zicht, en twee lichaamsdelen van Gerald.
-- **Dynamiet [VOORSTEL, 25-12]:** Gerald verkoopt ze pas als zijn vier lichaamsdelen terug zijn. Zo is elke gesloten kamer nodig. Hij zegt niet waarom of hoeveel er nog moeten.
+## Plan 0.10.0 geknipt (27-12-2026)
+`Plan/AllIn_plan_0.10.0.md` wint van alles hierboven.
+- **[TEAM]** Geknipt in NU en LATER: eerst moet wat er is goed aanvoelen. Testen per onderdeel. Vervangt "alles in 1 release".
+- **[TEAM]** De Slokkop komt nu als test: loot erin, en als hij vol is slaapt hij.
+- **[TEAM]** Minigames eerst voorstellen, pas bouwen na een ja.
+- **[TEAM]** Toch NU: hoofden aan Geralds riem, aanval van de poetsvrouw, onmogelijke verbindingen, TortureRoom, Cellar, Kitchen met taken, orangerie, narrentheater, 2 trippy gangen, logboek, takenlijst in focus.
+- **[TEAM]** 0.10.0 is stap 1 tot 7, 0.11.0 is stap 8 tot 10. De 34 minigames zijn goedgekeurd. De Slokkop krijgt een eigen, uitbuigende kamer met 1 ingang die elke nacht verspringt. Geheime gangen ook door een kast of schilderij, buiten de telling van onmogelijke verbindingen.
 
-## Update 2, versie 0.9.6 [TEAM, 25-12]
-Wint van alles hierboven waar het botst, ook van het kruis in de kamer, de 10 s en "gepakt = naar huis".
-- **Drie levens per nacht.** Elke keer gepakt kost er één. Keer 1 en 2: de minion hangt je ergens op. Keer 3: de demon doodt je ter plaatse, met een grote animatie in de stijl van Ace uit One Piece (de vuist door de borst), in meerdere varianten. Elke nacht opnieuw drie levens.
-- **Ophangen:** ondersteboven aan een haak en een ketting, in een andere kamer. Elke kamer heeft er minstens 3. Nooit in de kamer waar je gepakt werd, nooit naast de spelerskamer, nooit achter een slot. De demon wacht er niet.
-- **Loskomen:** alleen ongeveer 20 s links en rechts, of een vriend houdt 3 s de knop in. Onderweg redden met toeter, bezem of foto blijft.
-- **Hangt iedereen tegelijk** (met twee of meer): de nacht is voorbij en de helft van het geld is weg. Alleen: je trekt je los tot je levens op zijn.
-- **Middernacht:** hij wordt de grote demon en iedereen krijgt een duidelijke melding. Om 01:00 (60 s later) sterft wie niet in de spelerskamer is, ook wie nog hangt.
-- **Dood:** je lichaam valt waar je stierf en je kijkt toe. Een vriend raapt het op (middelgroot, in de inventory). In één van de open kamers ligt elke nacht een **rituele cirkel**: daar leg je het lichaam en leeft de speler weer. Het lichaam mag mee naar de volgende nachten. Vervangt "de pop naar de spelerskamer dragen".
-- **Iedereen dood, of alleen en dood:** de volgende nacht gewoon wakker, met de helft van het geld.
-- **Slepen:** de minion en wie hij sleept gaan nergens meer door trappen, muren of meubels.
-- **Voetstappen:** stiller en minder gestamp.
-- [VOORSTEL] De plaats van de cirkel verandert elke nacht. Na middernacht hangt hij je nog altijd op, maar om 01:00 is het voorbij. Is de voordeur open of brandt de lont, dan wordt het geen 01:00. Een lichaam kan je niet verkopen. Wie weer leeft heeft drie levens.
-- **Rituele kamer [TEAM, 25-12]:** de cirkel ligt in een eigen, heel enge kamer (kamer 13). Ze staat elke nacht ergens anders in het kasteel en zit op slot. Gerald verkoopt de sleutel. Vervangt "in één van de open kamers" en het eerste voorstel hierboven. [VOORSTEL] De sleutel kost 10 munten en je koopt ze één keer.
-- **Cutscène van het reviven [TEAM, 25-12]:** live in het spel. Het lichaam wordt uit elkaar gewrongen en weer in elkaar gezet, de botten schieten terug op hun plaats, met enge lichteffecten.
-- **Shrooms [TEAM, 25-12]:** niet meer 1 trip per persoon. Er zijn soorten met een eigen kleur (groen, blauw, rood) en elke soort bevat drie vaste stukken, samen alle negen. Je eerste trip eindigt met het grote einde (de reus); wie dat gezien heeft, krijgt het daarna nooit meer. Je mag ze na elkaar eten. De **regenboog-gigashroom** doet alle negen stukken na elkaar, in willekeurige volgorde. Vervangt "precies 1 keer" en "3 willekeurige stukken uit 9".
+## Na het spelen op 28-12-2026
+- **[TEAM]** Bezoekers die 's avonds aankloppen komen er zeker (B10). Lichamen gewisseld: leuk. De telefoon: goed, maar eerst verder uitwerken.
+- **[TEAM]** Gokken komt in een eigen kamer die je moet vinden, met een pitboss, niet in de grote hal. Eerst samen uitwerken. Vervangt "geen gokken".
+- **[TEAM]** Spinnen (B11) waarschijnlijk weg. De valse vriend wellicht schrappen.
+- **[TEAM, nog uit te werken]** De Bruid wordt zoals stenen engelen: ze beweegt enkel als niemand kijkt, het licht flikkert bij haar, en je moet altijd kunnen ontsnappen.
+- **[OPEN]** Taken via een figuur in de grote hal, met bewijs in ruil voor de beloning. De inventaris is te klein voor hulpmiddelen en loot samen.
+- **Vakken: ja [TEAM, 28-12].** 2 vaste vakken voor hulpmiddelen naast de 3 vakken voor loot (Nerd 4). Daarna prijzen en loot opnieuw nakijken.
+- **De telefoon is geschrapt [TEAM, 28-12].**
 
-## Plan Revive en Catch Rework [TEAM, 25-12, 22:10]
-De volledige tekst staat in `Plan/AllIn_plan_Revive_en_Catch_Rework.md` en wint van "Update 2" hierboven, met deze twee antwoorden van het team erbij:
-- **De drie levens per nacht met de finale kill blijven.** Keer 1 en 2 is ophangen, keer 3 is sterven. Wie om 01:00 buiten is, sterft ook.
-- **Geen pop maar een lichaam**, dat meteen valt en dezelfde nacht al meegenomen mag worden. Het mag ook mee naar volgende nachten.
-
-Wat daardoor verandert:
-- **Jezelf losmaken kan niet meer.** Enkel een vriend, 3 s. Hangt iedereen (of ben je alleen), dan is de nacht voorbij zonder dat het geld kost; enkel de loot in de spelerskamer telt.
-- **De helft van het geld** ben je enkel kwijt als iedereen dood is, of als je alleen speelt en sterft.
-- **De rituele kamer boven met de sleutel vervalt.** Het wordt de **heksenkamer in de kelder**, achter een lage deur onder de trap van de grote hal, open vanaf nacht 1.
-- **Reviven:** lichaam op de cirkel, ziellont-pakket van Gerald (15 munten, of wat er is), samen brouwen, over het lichaam gieten.
-- **Het ritueel:** de volledige trip uit het plan, met daarin de botten die terug op hun plaats schieten.
-- **Doden praten met elkaar**, niet met de levenden.
-- [VOORSTEL] In de heksenkamer hangen geen haken, want de demon komt er niet.
-- **Deuren tussen kamers [TEAM, 25-12]:** naadloos en licht voor de computer. Je mag niet merken dat er achter een deur, ook die naar de kelder, eigenlijk een portaal zit.
-
-## Plan Portaaldeuren [TEAM, 25-12, 22:15]
-De volledige tekst staat in `Plan/AllIn_plan_Portaaldeuren.md`. Vervangt de ring en de takken: elke nacht hangen alle deuren willekeurig aan elkaar.
-- **Een betere manier dan een portaal mag ook [TEAM].** Die is er al: het spel zet de kamer achter een deur echt tegen die deur aan. Geen teleport en geen tweede camera, dus ook geen doorkijk op lagere resolutie nodig.
-- **Eerst een test**, los van versie 0.9.6: de grote hal, twee kamers en de deuren. Pas na het ja van het team volgen de andere kamers.
-- **Linux [TEAM, 25-12]:** geschrapt voor nu. Enkel de openingsfilm werkt daar niet.
-- **Ziellont-pakket [CLAUDE, 25-12]:** altijd te koop voor 15 munten; is er iemand dood en heeft het team minder, dan neemt Gerald wat er is.
-- **Portaaldeuren, techniek [CLAUDE, 25-12]:** geen echte portalen. Kamers blijven echt tegen de deur staan, zonder teleport en zonder tweede camera. Onderzoek: `Drafts/Round17/NOTES-door-research.md`. Het eigen testje (hal en 2 kamers) kan weg als het team dat goed vindt.
-
-## Na het spelen van 0.9.6 (26-12-2026)
-Wint van alles hierboven waar het botst, ook van "Jezelf losmaken kan niet meer".
-- **[TEAM] Jezelf losmaken kan weer**, met een minispel dat niet te moeilijk is. Een vriend blijft sneller (3 s).
-- **[TEAM] Variatie:** je hangt niet altijd aan een haak, soms aan een kruis zoals vroeger. Haken en kruisen staan verspreid door het kasteel.
-- **[TEAM]** Een echte animatie voor het lassen, en een betere voor de koevoet.
-- **[TEAM]** Een reeks achtervolgingsnummers die begint te spelen als hij je achterna zit.
-- **[VOORSTEL]** Omdat je jezelf kunt losmaken, is de nacht niet meer meteen voorbij als iedereen hangt of als je alleen speelt.
-
-## Update 7, versie 0.9.8 [TEAM, 26-12]
-Wint van alles hierboven waar het botst. De tekst van de trips staat in `Plan/AllIn_update7.md`. Alles hieronder komt in één versie, 0.9.8, bovenop de portaaldeuren van 0.9.7.
-- **[TEAM] Ontsnappen** door de voordeur werkt niet: eerst herstellen.
-- **[TEAM] Stem:** wie hangt, is ruimtelijk te horen, zodat je de stem kan volgen. Wie dood is, praat ook tegen de levenden, maar als spook: zacht, op de achtergrond, met galm. Vervangt "doden praten enkel met elkaar".
-- **[TEAM] Spectaten:** je kiest wie je volgt. Bestaat al (linker- en rechterklik), moet duidelijker.
-- **[TEAM] Teller van Geralds ledematen:** hoeveel er nog moeten. [VOORSTEL] Een anatomische tekening bij Gerald, "2 of 4 parts" en wat ontbreekt op de winkelpagina en het nachtblad. Wel wat, niet waar.
-- **[TEAM] Gerald evolueert:** een deel wordt niet op hem geplakt, hij verandert echt. [VOORSTEL] Vijf gedaantes (wrak, opgelapt, handelaar, zelfzeker, heer van het kasteel) naar het aantal delen, elk deel een eigen verandering, een scène van ongeveer 8 s, en per gedaante iets nieuws of goedkopers in de winkel.
-- **[TEAM] Kompas** dat elke dag naar een ledemaat wijst: duur, en weg als je sterft. [VOORSTEL] 60 munten.
-- **[TEAM] Extra kamer voor de crown jewel**, heel mooi en grappig. [VOORSTEL] Koninklijke schatkamer met Geralds achterwerk en zijn "juwelen", veel te plechtig; optillen geeft alarm en roept de demon.
-- **[TEAM, later op 26-12] Die kamer is een echte troonkamer** (vervangt "schatkamer"): glas-in-loodramen als mozaïek met kunst erop, waar het licht mooi gekleurd doorheen schijnt, trompetten, een troon. Het ledemaat met de juwelen zit op de kroon. [VOORSTEL] De kroon ligt op een kussen op de troon; de trompetten blazen vals als je ze optilt, en dat is het alarm; de ramen tonen Geralds "heldendaden".
-- **[TEAM] Elke kamer met een ledemaat zit op slot**, met een nieuw soort slot met goede animaties. [VOORSTEL] Kluisdeur met drie draaischijven.
-- **[TEAM, later op 26-12] Poetsvrouw:** tweede entiteit naast de demon, heel eng maar veel minder agressief. Typische poetsoutfit, heel vuil en verlept, sleurt een poetskar achter zich aan; ze houdt het kasteel al 300 jaar slecht schoon. Ze dwaalt rond en poetst vuile plekken. Ze laat bordjes voor natte vloer achter. Wie over een natte plek loopt, schuift uit. Niets van haar mag de weg versperren: zijzelf niet, haar kar niet en de bordjes niet.
-- **[TEAM] Ze haalt je uit schuilplaatsen** en steekt je in haar poetskar. [VOORSTEL] Ze rijdt je een kamer verder en kiept je daar uit: het kost geen leven, je kan er zelf uit springen (links en rechts) en een vriend kan je eruit trekken. Ze doodt nooit en jaagt niet; haar gemopper hoort de demon wel. Vervalt: loot stelen en krijsen op de natte vloer.
-- **[TEAM] Tripmuziek:** enger, passend bij wat er in de trip gebeurt, en de stukken vloeien in elkaar over.
-- **[TEAM] Einden van de trip:** de reus blijft zoals hij is; de zes nieuwe duren hoogstens 15 s. [VOORSTEL] De reus bij je eerste trip, daarna per speler een van de nieuwe, nooit twee keer na elkaar hetzelfde. "Reduce camera movement" wordt uitgebreid in plaats van een tweede instelling.
-
-### Vervolg van 26-12: taken, bom en Gerald als monster
-Wint van de lijst hierboven waar het botst. Nog niet beginnen met bouwen voor het team het zegt.
-- **[TEAM] Kamers:** één seed per spel verdeelt de kamers van alle nachten, zodat dezelfde kamers niet nachten na elkaar aan elkaar hangen. [VOORSTEL] De seed wordt opgeslagen; buren komen 3 nachten niet terug naast elkaar.
-- **[TEAM] De dining hall** zit mee in de poel van kamers en heeft meer dan één deur.
-- **[TEAM] Elke kamer een eigen deur**, helemaal eigen opgemaakt. [VOORSTEL] De deur toont welke kamer erachter ligt; de opening blijft overal even groot.
-- **[TEAM] Vampierkamer** uitwerken: er gebeurt iets als je een vampier wekt. [VOORSTEL] Eerste bel: hij zit recht en snuffelt. Tweede bel of loot uit zijn kist: hij jaagt, enkel in de crypte; een beet maakt je een minuut bleek en laat een bloedspoor na.
-- **[TEAM] Namen:** meer variatie om uit te kiezen. [VOORSTEL] Meer kleuren, stijlen en titels.
-- **[TEAM] De gang naar het ritueel** wordt breder. [VOORSTEL] Van 1,5 m naar ongeveer 2,4 m.
-- **[TEAM] Reviven is een minigame:** zout, neonpotions en planten in de ketel. [VOORSTEL] Een recept in het heksenboek, elke keer anders; een fout geeft een knal en kost enkel de laatste stap.
-- **[TEAM] Geheime gangen** tussen kamers, voor iedereen. [VOORSTEL] Ongeveer drie per nacht, tussen kamers die niet naast elkaar liggen; grote loot en lijken passen er niet door.
-- **[TEAM] Taken:** iedereen krijgt eigen taken in andere kamers; voor sommige koop je iets bij Gerald. Een taak herstelt het kasteel en geeft een deel van de bom. De bom groeit zichtbaar in jullie kamer. [VOORSTEL] 30 tot 60 s per taak, voortgang blijft staan, vrienden kunnen helpen, taken van wie dood of weg is mogen de anderen doen; 6, 8, 10 of 12 delen voor 1 tot 4 spelers. De bom vervangt het dynamiet van Gerald.
-- **[TEAM] Gerald is de slechterik:** met elk ledemaat bouwen jullie zelf het monster. Hij draagt de bom niet en jullie begeleiden hem niet.
-- **[TEAM] Hij ontsnapt pas als alle taken gedaan zijn en hij al zijn ledematen heeft.** Tot dan zit hij vast en blijft de voordeur dicht. [VOORSTEL] Elke taak maakt een ketting van zijn kooi los.
-- **[VOORSTEL] Finale:** hij breekt los en jaagt met de krachten van zijn delen; elke herstelde kamer is een val die hem een deel kost; de ontsteker zit in zijn hart; de bom gaat van jullie kamer naar de voordeur. Mislukt: de laatste nacht opnieuw.
-- **[VOORSTEL] De demon** was Geralds bewaker. Gerald scheurt hem in twee; op het einde grijpt zijn bovenste helft Gerald vast.
-- **[VOORSTEL] De poetsvrouw** kiest geen kant en poetst voort; Gerald schuift uit op haar natte vloer.
-- **[TEAM] Tripmuziek** heeft geen voorrang. De zes nieuwe einden van de trip vallen uit 0.9.8.
-- **[TEAM, 26-12] `Plan/AllIn_plan_0.9.8_samen.md` wint van de hele sectie 0.9.8 hierboven** waar het verschilt: onder andere het tandenslot, kompas 90, het weglopende achterwerk, spookstem enkel voor wie je volgt. Alles van de paddenstoelen valt uit 0.9.8, ook de tripmuziek. Het gameplan van Gerald, de taken en de bom volgt nog.
-- **[TEAM, 26-12] `Plan/AllIn_plan_0_9_8_v2.md` wint van alles hierboven** voor de taken, de bom, Gerald, de finale en de cutscenes. In fases, en na elke fase stoppen om te laten testen. Vervalt: de finale met vallen, de demon die op het einde helpt, de poetsvrouw die overleeft. De regels van de laatste achtervolging zijn nog open: niet bouwen. De Poetskamer uit de takenlijst bestaat nog niet.
-- **[TEAM, 26-12, later] Niet stoppen na elke fase:** alle fases van `AllIn_plan_0_9_8_v2.md` komen samen in 0.9.8, ook de andere taken, de ziel, de spiegelkamer, de cutscenes en het nieuwe einde.
-- **[TEAM, 26-12] De laatste achtervolging:** pakt Gerald je, dan gooit hij je weg en lig je 10 s neer; een vriend trekt je recht; na de derde keer ben je dood. Raakt hij een drager, dan valt de bom, hij pakt ze en loopt er traag mee terug; samen trekken jullie ze los. Aan de deur brandt de lont 20 s en houden jullie hem weg. Is iedereen dood, dan begint de laatste dag opnieuw.
+## Minigames, ronde 2 [VOORSTEL 28-12, wacht op een ja]
+Klacht: te vaak "beweeg de muis zo". Wat al goed is blijft (soep kruiden, vlees vangen, boek dat huilt, marionet, geestenbord).
+| Nr | Taak | Wordt |
+|---|---|---|
+| 1 | Ketting | echte knoop: kijken welke lus bovenop ligt, in de juiste volgorde losmaken |
+| 11 | Portretten | puzzel: draai en verhang tot ze elkaar allemaal aankijken; dan kijken ze samen naar iets in de kamer |
+| 13 | Kist nagelen | eerst de 3 nagels zoeken in de crypte, dan pas slaan |
+| 15 | Brouwsel | 2 kranen mengen tot de kleur van het staal |
+| 17 | Borden | raadsel op de naamkaartjes: wie zit naast wie |
+| 23 | Kaarsen | zoeken waar het tocht en dat gat dichtmaken, dan pas aansteken |
+| Nieuw A, samen | De zekeringkast | de een ziet de tekens door een rooster, de ander zet de hendels om; enkel met praten |
+| Nieuw B, solo of samen | De patiënt | lichaamsdelen zoeken in keuken en martelkamer, en op de tafel goed leggen |
+| Nieuw C, solo | Het kind telt | een pop zoeken die zich verplaatst als je niet kijkt |
+Samen, voor alle taken: op elk moment instappen en loslaten zonder verlies, 1 teken dat toont wie aan de beurt is, nooit wachten op elkaars animatie.
+- **Minigames ronde 2: ja [TEAM, 28-12], maar niet te moeilijk.** Elk hooguit een halve minuut, een fout kost enkel tijd of geluid, nooit opnieuw beginnen.
+- **Nachtportier: ja [TEAM, 28-12].** Aan het bureau bij de ingang van jullie kamer. Hij geeft de taken en verdwijnt met een animatie door een portaal. Hij komt pas terug als iemand dichtbij komt EN er een taak af is waarvoor nog niets gegeven is.
+- **Gokkamer, voorstel met 3 spelletjes (28-12):** botten (hoger of lager), 3 schedels (waar zit het oog), het vleesrad. **[TEAM] Niet te misbruiken om rijk te worden:** het huis wint gemiddeld iets, maximum inzet, een plafond op de winst per nacht voor de hele groep (voorstel 30 munten), daarna zet de pitboss jullie buiten. De uitkomst komt uit het getal van de nacht: opnieuw laden geeft hetzelfde. [OPEN] Ook iets van jezelf inzetten (adem, stem, schaduw)?
+- **Portier, uitwerking:** een taak geeft een bewijs; met dat bewijs dichtbij komt hij terug uit een portaal in de vloer achter het bureau en geeft hij de beloning.
+- **De Bruid als stenen engel: ja, bouwen na portier en gokkamer [TEAM, 28-12].** Beweegt enkel als niemand kijkt, licht flikkert bij haar, geeft op als er een dichte deur tussen zit of ze je 20 s niet kan bereiken.
+- **[TEAM, 28-12] Gokkamer: je kan je echt blut spelen.** Geen maximuminzet en all-in mag, verlies heeft geen bodem; enkel de winst per nacht heeft een plafond.
+- **[TEAM, 28-12] Het Bos wordt de hel.** Surrealistisch en duivels: aan één kant een klif vol gemartelde mensen, lava, geesten, een smeltende hemel; het teruglopen enger met meer eng geluid; de figuren op weg naar de boom demonisch in plaats van saai. Realistischer met gratis texturen van buiten (CC0: polyhaven.com, ambientcg.com): dat mag nu. Voorbeeldbeeld: `Plan/beelden/bos-hel.png`.
+- **[TEAM, 28-12] Het Bos, vervolg.** Moet lijken op iets dat niet uit dit spel komt, en mag even duren. Zwevende eilanden van lava met lichaamsdelen, demonen die staren en roepen, een gigantische levende demon (zo groot als Galactus). Zodra je het hart pakt breekt alles los en moet je gekke dingen doen om terug te geraken; ongeveer 15% kans dat je niet op tijd terug bent en doodgaat.
+- **[TEAM, 28-12] Terugweg van het Bos.** Het lijk in de boom begint spastisch te schokken, rukt zich los en komt achter jullie aan, terwijl de hele wereld afbreekt: eilanden storten uit de lucht en de reusachtige demon smelt.
+- **[TEAM, 28-12] Gratis assets.** Voor het Bos/de hel mogen gratis texturen, modellen en geluiden gebruikt worden, enkel CC0, met bron en licentie in een LICENCES.md ernaast.
+- **[TEAM, 28-12] Bos.** De houten uil verbranden vond het team niet goed: eruit, iets hels in de plaats. Bestaande delen mogen vallen of anders. "Maak de zotte shit uit de diepste putten van de hel."
+- **[TEAM, 28-12]** Onderzoek naar psychologische horror (papers, doctoraten) → `Plan/ANGST.md`.
+- **[TEAM, 28-12]** Echte opgenomen horrorgeluiden en schreeuwen mogen overal, enkel CC0. Er mag 1 extra Unity open (twee in totaal).
+- **[TEAM, 28-12]** Limiet: 4 agents en 2 Unity-vensters tegelijk.
+- **[TEAM, 28-12] Kar van de kuisvrouw.** Een andere speler kan je uit de kar komen trekken om je te bevrijden ("taktisch").
+- **[TEAM, 28-12] Pitboss.** Hij praat (tekst + gebrabbel, geen AI-stem), reageert op de demon, deelt echt zoals een pitboss (schudden, kaart per kaart, uitbetalen) en is goed geanimeerd.
+- **[TEAM, 28-12]** Bezoekers, eerste versie: niemand, de waarzegster en de fotograaf. De natte gast en de gokker aan de deur zijn voorlopig geschrapt.

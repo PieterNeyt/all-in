@@ -276,7 +276,7 @@ public static class TryBreak
     {
         await Click(hands, Choice.Play);
         Intro intro = null;
-        await hands.Until("the film", () => (intro = Object.FindAnyObjectByType<Intro>()) != null && intro.Film.isPlaying && intro.Film.frame > 10, 30f);
+        await hands.Until("the film", () => (intro = Object.FindAnyObjectByType<Intro>()) != null && intro.Film.At > 0.3f, 30f);
         intro.Skip();
         await hands.Until("the castle", () => IsInCastle, 45f);
         await hands.Until("the player to get up", () => Mine.HasControl, 15f);
@@ -751,20 +751,12 @@ public static class TryBreak
     {
         if (NightHands.Here != NightRing.Ritual) House.Now.Bring(NightHands.Inside(NightRing.Ritual));
         await Hold(hands, Good.SoulWick);
-        for (int i = 1; i <= Ritual.Things; i++)
-        {
-            await hands.Click(Kettle.Now);
-            await hands.Until($"thing {i} in the kettle", () => Ritual.Now.State.Thrown == i, 1.5f);
-        }
-        hands.Must(!Bags.Now.Has(Me, Good.SoulWick), "he still has the Soul wick");
         string said = await hands.Says(Kettle.Now);
         float from = Now;
-        try
-        {
-            await hands.Down(Do.Use);
-            await hands.Until("the brew", () => Ritual.Now.State.HasBrew, 18f);
-        }
-        finally { await hands.Up(); }
+        await hands.Click(Kettle.Now);
+        await hands.Until("the fire", () => Ritual.Now.State.IsLit && Ritual.Now.State.Settles <= 0f, 3f);
+        hands.Must(!Bags.Now.Has(Me, Good.SoulWick), "he still has the Soul wick");
+        await hands.Cook();
         float took = Now - from;
         await hands.Click(Kettle.Now);
         await hands.Until("the brew in his bag", () => Bags.Now.Has(Me, Good.Brew), 1.5f);

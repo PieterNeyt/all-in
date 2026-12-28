@@ -20,6 +20,7 @@ public static class RoomProps
         CordModel();
         HerbsModel();
         SheetModel();
+        NoteModel();
     }
 
     public static GameObject Load(string name)
@@ -35,6 +36,16 @@ public static class RoomProps
         var model = new Model(Paper);
         var s = new Sculpt();
         s.Box(Page, Vector3.forward * 0.004f, new Vector3(0.5f, 0.5f, 0.003f), 0.001f, null, 1);
+        model.Part("Paper", null, Vector3.zero, s);
+        model.Save();
+    }
+
+    // Under the door of the bedroom (EventSetup). The front looks along -z.
+    static void NoteModel()
+    {
+        var model = new Model("Secret note");
+        var s = new Sculpt();
+        s.Box(Page, Vector3.zero, new Vector3(0.09f, 0.105f, 0.001f), 0.0005f, null, 1);
         model.Part("Paper", null, Vector3.zero, s);
         model.Save();
     }

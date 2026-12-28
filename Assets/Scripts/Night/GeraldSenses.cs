@@ -31,12 +31,14 @@ public class GeraldSenses : MonoBehaviour
             phase = night.Phase;
         }
         HunterState hunter = Hunter.Now.State;
-        Moves.IsInDanger = hunter.Mood != HunterMood.Away && hunter.At.Room == NightRing.Hall && night.Phase != NightPhase.Home;
+        // In his last film he is always seen, is afraid of nobody and looks at you.
+        bool isTurning = LastDay.Now.Is(EndStage.Turning);
+        Moves.IsInDanger = !isTurning && hunter.Mood != HunterMood.Away && hunter.At.Room == NightRing.Hall && night.Phase != NightPhase.Home;
         float delta = Time.deltaTime;
         Notice(delta);
         Transform view = Crew.Now.View.transform;
-        bool isSeen = House.Now.Here == Night.Now.Bedroom && !Passage.IsShut && Vector3.Angle(view.forward, transform.TransformPoint(0f, 1.5f, 0f) - view.position) < OutOfSight;
-        if (isSeen) Moves.Step(delta, Clock, whom < 0 ? null : Crew.Now.Bodies[whom].Eye.position);
+        bool isSeen = isTurning || House.Now.Here == Night.Now.Bedroom && !Passage.IsShut && Vector3.Angle(view.forward, transform.TransformPoint(0f, 1.5f, 0f) - view.position) < OutOfSight;
+        if (isSeen) Moves.Step(delta, Clock, isTurning ? view.position : whom < 0 ? null : Crew.Now.Bodies[whom].Eye.position);
         else Moves.Pass(delta);
     }
 

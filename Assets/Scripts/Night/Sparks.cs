@@ -32,17 +32,17 @@ public class Sparks : MonoBehaviour
         for (int i = 0; i < Count && some > 0; i++)
         {
             if (left[i] > 0f) continue;
-            Start(i, Lasts * Random.Range(0.4f, 1f));
+            Begin(i, Lasts * Random.Range(0.4f, 1f));
             some--;
         }
     }
 
     public void Burst()
     {
-        for (int i = 0; i < Count; i++) Start(i, Lasts * Random.Range(0.6f, 1.6f));
+        for (int i = 0; i < Count; i++) Begin(i, Lasts * Random.Range(0.6f, 1.6f));
     }
 
-    void Start(int i, float seconds)
+    void Begin(int i, float seconds)
     {
         left[i] = seconds;
         speeds[i] = (transform.forward + Random.insideUnitSphere * 0.9f) * Speed * Random.Range(0.4f, 1f);

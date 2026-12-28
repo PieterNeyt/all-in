@@ -29,14 +29,22 @@ public static class Babble
         Speaker.Guest => new Voice { Pitch = 92f, Size = 0.9f, Edge = 2f, Breath = 1.3f, Rough = 1f, Shiver = 0.01f, Slide = 0.9f, Falls = 0.8f, Loose = 0.8f, Tune = new[] { 0f, -1f } },
         // Down and up again as if there is an audience, with a rattle.
         Speaker.Gerald => new Voice { Pitch = 222f, Size = 1.1f, Edge = 5f, Breath = 0.1f, Rough = 0.8f, Twin = 0.6f, Shiver = 0.045f, Slide = 1.22f, Falls = 0.6f, Loose = 1.5f, Tune = new[] { 9f, 0f, -3f, 5f, -5f, 2f } },
+        // The evening voice: low, slow and never surprised.
+        Speaker.Radio => new Voice { Pitch = 108f, Size = 1f, Edge = 4f, Breath = 0.08f, Shiver = 0.012f, Slide = 0.97f, Falls = 0.82f, Loose = 0.2f, Tune = new[] { 3f, 1f, 2f, 0f, -1f } },
         _ => throw new ArgumentOutOfRangeException(nameof(who)),
     };
 
-    public static float[] Say(Line line, int seed)
+    // The pit boss: low, hollow and polite, on two tones, with something below it that says the same. Every sentence sinks away.
+    static readonly Voice Dealer = new Voice { Pitch = 84f, Size = 0.84f, Edge = 2.4f, Breath = 0.4f, Rough = 0.4f, Nose = 0.35f, Twin = 0.6f, Shiver = 0.005f, Slide = 0.98f, Falls = 0.66f, Loose = 0.12f, Tune = new[] { 0f, 0f, 3f, 0f, -2f } };
+
+    public static float[] SayDealer(Line line, int seed) => Say(line, seed, Dealer);
+
+    public static float[] Say(Line line, int seed) => Say(line, seed, Of(line.Who));
+
+    static float[] Say(Line line, int seed, Voice voice)
     {
         var random = new System.Random(seed);
         float R(float a, float b) => Mathf.Lerp(a, b, (float)random.NextDouble());
-        Voice voice = Of(line.Who);
         int count = (int)((line.Length + 0.3f) * Track.Rate), note = 0;
         var pitch = new float[count];
         var loud = new float[count];

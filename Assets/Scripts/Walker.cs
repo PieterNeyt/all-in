@@ -20,7 +20,7 @@ public class Walker : MonoBehaviour
         // Bends two bones so that the end lands on the target; the joint points towards the bend.
         public void Reach(Vector3 target, Vector3 bend, Vector3 forward)
         {
-            float a = Lower.localPosition.magnitude, b = End.localPosition.magnitude;
+            float a = (Lower.position - Upper.position).magnitude, b = (End.position - Lower.position).magnitude;
             Vector3 way = target - Upper.position;
             float far = Mathf.Clamp(way.magnitude, Mathf.Abs(a - b) + 0.01f, a + b - 0.002f), angle = Mathf.Acos(Mathf.Clamp((a * a + far * far - b * b) / (2f * a * far), -1f, 1f));
             way.Normalize();
@@ -53,6 +53,8 @@ public class Walker : MonoBehaviour
     // How far a foot stands from the middle.
     // From -1 to 1: how far the weight is over the right foot, a moment later. Set by Gait, for what he holds.
     [System.NonSerialized] public float Rocks;
+    // His hands are at a task: the body faces it. Set by ChoreHands.
+    [System.NonSerialized] public bool IsAtWork;
 
     public float Apart(int i) => (i == 0 ? -1f : 1f) * Mathf.Abs(Legs[i].Upper.localPosition.x) * 1.15f;
 

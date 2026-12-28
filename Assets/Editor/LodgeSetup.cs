@@ -44,7 +44,7 @@ public static class LodgeSetup
             thing.SetLocalPositionAndRotation(new Vector3(Wall, 0f, z), Quaternion.LookRotation(Vector3.right));
             return Hidden(thing);
         }
-        look.Trophies = Enumerable.Range(0, Locks.All.Length).Select(i => On($"{Bedroom.HallTrophy} {i}", TrophiesZ + i * TrophyApart)).ToArray();
+        look.Trophies = Enumerable.Range(0, Locks.All.Length).Select(i => On($"{Bedroom.HallTrophy} {i}", i == Locks.Mouth ? TrophiesZ - TrophyApart : TrophiesZ + i * TrophyApart)).ToArray();
         look.Tools = Enumerable.Range(0, Lodge.Tools.Length).Select(i => On($"{Bedroom.HallTool} {i}", ToolsZ)).ToArray();
         look.Posters = Enumerable.Range(1, LodgeRules.Posters).Select(i => On($"{Bedroom.HallPoster} {i}", PosterZ)).ToArray();
         look.Candles = Enumerable.Range(1, LodgeRules.Candles).Select(i => On($"{Bedroom.HallCandles} {i}", CandlesZ)).ToArray();

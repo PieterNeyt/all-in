@@ -2,29 +2,21 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Who you are or the colour of your name, between two arrows. Left and right turn it, and a click on that side.
+// A choice for your name, between two arrows and behind what it is about. Left and right turn it, and a click on that side.
 public class LobbyTurner : PaperLine, IPointerClickHandler
 {
-    Action<int> turned;
     // Between the arrows.
-    float middle;
+    const float Middle = 40f;
 
-    public void Fill(string words, Action<int> use)
+    Action<int> turned;
+
+    public void Fill(string words, Action<int> use, string about)
     {
         turned = use;
         Vector2 size = image.rectTransform.sizeDelta;
-        Paper.Write(transform, words, 30, Vector2.zero, size, TextAnchor.MiddleCenter, Paper.Red).font = Fonts.Title;
-        foreach (float side in new[] { -1f, 1f }) Paper.Write(transform, side < 0f ? "<" : ">", 38, new Vector2(side * (size.x / 2f - 28f), 0f), new Vector2(40f, size.y), TextAnchor.MiddleCenter, Paper.Ink);
-    }
-
-    // Smaller, with what it is about before it.
-    public void Fill(string words, Action<int> use, string about)
-    {
-        (turned, middle) = (use, 88f);
-        Vector2 size = image.rectTransform.sizeDelta;
-        Paper.Write(transform, about, 18, new Vector2(-88f, 0f), new Vector2(170f, size.y), TextAnchor.MiddleLeft, Paper.Ink);
-        Paper.Write(transform, words, 22, new Vector2(middle, 0f), new Vector2(130f, size.y), TextAnchor.MiddleCenter, Paper.Red);
-        foreach (float side in new[] { -1f, 1f }) Paper.Write(transform, side < 0f ? "<" : ">", 28, new Vector2(middle + side * 76f, 0f), new Vector2(30f, size.y), TextAnchor.MiddleCenter, Paper.Ink);
+        Paper.Write(transform, about, 18, new Vector2(-122f, 0f), new Vector2(90f, size.y), TextAnchor.MiddleLeft, Paper.Ink);
+        Paper.Write(transform, words, 21, new Vector2(Middle, 0f), new Vector2(190f, size.y), TextAnchor.MiddleCenter, Paper.Red);
+        foreach (float side in new[] { -1f, 1f }) Paper.Write(transform, side < 0f ? "<" : ">", 28, new Vector2(Middle + side * 108f, 0f), new Vector2(30f, size.y), TextAnchor.MiddleCenter, Paper.Ink);
     }
 
     public override void OnMove(AxisEventData data)
@@ -36,12 +28,12 @@ public class LobbyTurner : PaperLine, IPointerClickHandler
     {
         if (data.button != PointerEventData.InputButton.Left) return;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(image.rectTransform, data.position, data.pressEventCamera, out Vector2 at);
-        turned(at.x < middle ? -1 : 1);
+        turned(at.x < Middle ? -1 : 1);
     }
 }
 
-// A button of the lobby. Left and right change who you are, also from here.
-public class LobbyButton : PaperButton
+// Something to choose in the lobby. Left and right change who you are, also from here.
+public class LobbyButton : BareButton
 {
     public Action<int> Turned;
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Whoever plays here is dead: no body, no hands, no voice for the living, and he looks around a friend until the others bring him back.
+// Whoever plays here is dead, or safe in the mouth in the woods: no body, no hands, a voice that only the dead and the friend he watches hear (on the last day everybody), and he looks around a friend until the others bring him back.
 // His Player stands where that friend stands, so the castle, the sounds and the fear of the friend are his too. The rest of being dead is in Crew.
 // After House, that puts the rooms in place, and before the Mixer and whoever looks at the view.
 [DefaultExecutionOrder(22)]
@@ -18,7 +18,7 @@ public class Spectate : MonoBehaviour
     public bool IsOn { get; private set; }
     public int Body { get; private set; } = -1;
 
-    readonly bool[] isTold = new bool[Crew.Most];
+    readonly bool[] isTold = new bool[Crew.Most], isMet = new bool[Crew.Most];
     GameObject page;
     KeyLine who, first, second, keys;
     // The view, in degrees: his own, whatever the friend looks at.
@@ -47,6 +47,9 @@ public class Spectate : MonoBehaviour
         if (Now == this) Now = null;
     }
 
+    // On the computer of somebody who lives: this dead friend watches him, and is heard by him.
+    public static bool IsWithMe(int body) => Crew.Now.IsGone(body) && !Woods.IsSafe(body) && !Now.IsOn && NetPlayer.Of((Speaker)body) is NetPlayer dead && (LastDay.Now.IsOn || dead.GetComponent<TalkNet>().Watches == Me);
+
     // Null while nobody knows yet where it fell.
     static BagThing BodyOf(int body) => Bags.Now.State.Things.Find(t => t.What == Goods.BodyOf(body));
 
@@ -56,6 +59,7 @@ public class Spectate : MonoBehaviour
     public static string Where(int body)
     {
         BagThing thing = BodyOf(body);
+        if (LordHunt.IsOn) return "That was once too often. Gerald killed you.";
         if (thing == null) return "";
         string name = NetPlayer.NameOf(body);
         if (thing.IsCarried) return $"{(thing.Body == Me ? "You carry" : NetPlayer.NameOf(thing.Body) + " carries")} {(body == Me ? "your body" : "the body of " + name)}.";
@@ -68,15 +72,18 @@ public class Spectate : MonoBehaviour
     public static string How(int body)
     {
         BagThing thing = BodyOf(body);
+        if (LordHunt.IsOn) return "Your friends can still blow up the door. If nobody is left, the chase begins again.";
         if (thing == null) return "";
-        return !thing.IsCarried && Ritual.Now.Has(thing) ? "Now a Soul wick in the kettle, and the brew over the body." : "It has to go to the witch room below the stairs of the hall. Gerald sells a Soul wick.";
+        if (LastDay.Now.IsUnderway) return "Nobody wakes the dead today. When all of you are dead, it begins again.";
+        return !thing.IsCarried && Ritual.Now.Has(thing) ? "Now a Soul wick below the kettle, what the witch book says in it, and the brew over the body." : "It has to go to the witch room below the stairs of the hall. Gerald sells a Soul wick.";
     }
 
     void Update()
     {
-        bool isDead = Crew.Now.IsGone(Me);
-        wasKilled |= isDead || LastBlow.Now.Has(Me);
-        if (isDead) Watch();
+        bool isGone = Crew.Now.IsGone(Me);
+        wasKilled |= isGone && !Woods.IsThrough(Me) || LastBlow.Now.Has(Me);
+        if (isGone) Watch();
+        else if (IsOn && !wasKilled) ComeOut();
         else if (IsOn && Night.Now.State.Phase != NightPhase.Home) StandUp();
         // Alone he can be awake again before he has watched anybody.
         else if (wasKilled && Night.Now.State.Phase == NightPhase.Home && !LastBlow.Now.Has(Me)) WakeUp();
@@ -110,12 +117,16 @@ public class Spectate : MonoBehaviour
             int loose = Next(1, true);
             return loose >= 0 ? loose : Next(1, false);
         }
-        if (Cursor.lockState != CursorLockMode.Locked) return Body;
-        int way = Keys.Down(Do.Use) ? 1 : Keys.Down(Do.Focus) ? -1 : 0;
+        // The left shoulder button is often the one to talk with.
+        if (Cursor.lockState != CursorLockMode.Locked || IsPushed && Keys.Down(Do.Talk)) return Body;
+        int way = Press.Side != 0 ? Press.Side : Keys.Down(Do.Use) ? 1 : Keys.Down(Do.Focus) ? -1 : 0;
         return way == 0 ? Body : Next(way, false);
     }
 
-    static bool MayWatch(int body) => body != Me && Crew.Now.IsPlaying(body) && !Crew.Now.IsGone(body);
+    static bool IsPushed => Talk.Chosen == Talk.How.Push;
+
+    // Out of the mouth in the woods he sees who is still in there, and not the castle.
+    static bool MayWatch(int body) => body != Me && Crew.Now.IsPlaying(body) && !Crew.Now.IsGone(body) && (!Woods.IsThrough(Me) || Woods.Holds(body));
 
     // The next one from here, and in the end himself again; -1 when there is nobody.
     int Next(int way, bool isLoose)
@@ -166,7 +177,7 @@ public class Spectate : MonoBehaviour
         int count = Physics.SphereCastNonAlloc(eye, Round, way, hits, free, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
             if (hits[i].collider is not CharacterController && !hits[i].transform.IsChildOf(friend)) free = Mathf.Min(free, hits[i].distance);
-        while (free > 0f && House.Now.RoomAt(eye + way * free) != House.Now.Here) free -= Step;
+        while (free > 0f && (House.Now.RoomAt(eye + way * free) != House.Now.Here || Ducts.Now.IsInWall(eye, eye + way * free))) free -= Step;
         return Mathf.Max(0f, free);
     }
 
@@ -174,12 +185,25 @@ public class Spectate : MonoBehaviour
     {
         float over = Reading.IsSpeech ? OverSpeech : 0f;
         (who.Place, first.Place, second.Place, keys.Place) = (new Vector2(0f, NameAt + over), new Vector2(0f, FirstAt + over), new Vector2(0f, SecondAt + over), new Vector2(0f, KeysAt + over));
-        who.Show(Body < 0 ? "" : "You watch " + NetPlayer.NameOf(Body) + (Night.Now.IsTied(Body) ? ", tied up" : ""));
-        first.Show(Where(Me));
+        who.Show(Body < 0 ? "" : "You watch " + NetPlayer.FullNameOf(Body) + (Night.Now.IsTied(Body) ? ", tied up" : ""));
+        first.Show(Woods.IsSafe(Me) ? Woods.Now.TellSafe() : Woods.IsCaught(Me) ? "He has you." : Where(Me));
         second.Show(How(Me));
         bool hasOther = Body >= 0 && Next(1, false) != Body;
-        string other = !hasOther ? "" : Keys.IsPad ? $"{Prompts.Key(Do.Use)} {Prompts.Key(Do.Focus)} Another friend. " : "Left or right click: another friend. ";
-        keys.Show(other + "Only the dead hear you.");
+        keys.Show((hasOther ? HowToChange() : "") + WhoHears());
+    }
+
+    static string HowToChange()
+    {
+        bool isLeftToTalk = Keys.IsPad && IsPushed && Keys.Cap(Do.Talk) == Press.SideCap(-1);
+        return $"{(isLeftToTalk ? "" : Prompts.Last)}{Prompts.Next} {(Keys.IsPad ? "" : "or click: ")}another friend   ";
+    }
+
+    string WhoHears()
+    {
+        if (Talk.Chosen == Talk.How.Off) return "";
+        string talk = IsPushed ? Prompts.Key(Do.Talk) + " talk: " : "";
+        if (Woods.IsSafe(Me)) return talk + "they hear you out of his mouth.";
+        return talk + (LastDay.Now.IsOn ? "everybody hears you as a ghost, Gerald does not." : Body < 0 ? "only the dead hear you." : $"{NetPlayer.NameOf(Body)} hears you as a ghost, the demon does not.");
     }
 
     void TurnOff()
@@ -196,6 +220,15 @@ public class Spectate : MonoBehaviour
         Transform circle = Ritual.Now.Circle, room = House.Now.Rooms[NightRing.Ritual].transform;
         House.Now.Bring(new RoomSpot(NightRing.Ritual, room.InverseTransformPoint(circle.position), circle.eulerAngles.y - room.eulerAngles.y));
         Mine.HasControl = true;
+        // The film of the circle ends in his own eyes already.
+        if (!RitualScene.Now.HasView) NightEyes.Now.Blink();
+    }
+
+    // All of the others are in the mouth or too late: Woods has put the body where it goes on.
+    void ComeOut()
+    {
+        TurnOff();
+        Mine.HasControl = true;
         NightEyes.Now.Blink();
     }
 
@@ -208,6 +241,7 @@ public class Spectate : MonoBehaviour
 
     void TellOfOthers()
     {
+        Meet();
         for (int body = 0; body < Crew.Most; body++)
         {
             bool isDead = Crew.Now.IsPlaying(body) && Crew.Now.IsGone(body);
@@ -215,8 +249,21 @@ public class Spectate : MonoBehaviour
             if (isDead == isTold[body] || isDead && BodyOf(body) == null) continue;
             isTold[body] = isDead;
             if (body == Me || !Crew.Now.IsPlaying(body)) continue;
-            if (isDead) NetNotice.Show($"{NetPlayer.NameOf(body)} is dead. {Where(body)} It has to go to the witch room below the stairs.");
-            else if (Night.Now.State.Phase != NightPhase.Home) NetNotice.Show($"{NetPlayer.NameOf(body)} is alive again, in the witch room.");
+            if (isDead && LordHunt.IsOn) NetNotice.Show($"Gerald killed {NetPlayer.NameOf(body)}. Bring the bomb to the front door.");
+            else if (isDead) NetNotice.Show($"{NetPlayer.NameOf(body)} is dead. {Where(body)} It has to go to the witch room below the stairs.");
+            else if (Night.Now.State.Phase != NightPhase.Home && !LastDay.Now.IsWayBack) NetNotice.Show($"{NetPlayer.NameOf(body)} is alive again, in the witch room.");
+        }
+    }
+
+    // Once for everybody who died, and never over the word of where he lies.
+    void Meet()
+    {
+        for (int body = 0; body < Crew.Most; body++)
+        {
+            isMet[body] &= Crew.Now.IsGone(body);
+            if (isMet[body] || !isTold[body] || NetNotice.IsShown || Talk.Chosen == Talk.How.Off || !IsWithMe(body)) continue;
+            isMet[body] = true;
+            NetNotice.Show($"{NetPlayer.NameOf(body)} is with you as a ghost. {(LastDay.Now.IsOn ? "Everybody" : "Only you")} can hear it.");
         }
     }
 

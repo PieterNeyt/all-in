@@ -6,9 +6,9 @@ using UnityEngine;
 // First what can be seen: through open doors, at most two in a row. Then the rooms behind the shut doors, so that they can be heard.
 public class HousePlan
 {
-    const int Deepest = 2;
-    // Rooms that only touch do not stand in each other.
-    const float Touching = 0.05f;
+    public const int Deepest = 2;
+    // Rooms that only touch do not stand in each other, and neither do two that share the half metre of their outer walls.
+    const float Touching = 0.05f, Walls = 0.55f;
 
     public struct Place
     {
@@ -42,21 +42,27 @@ public class HousePlan
         Add(Places[0], order, isOpen, false);
     }
 
-    // The whole castle, seen from the great hall: no room stands in another one. Then no two that are placed around somebody ever do.
-    // The witch room lies below the hall and only its stair comes up in it, so it never stands in the way.
-    public bool Fits(int[] order)
+    // This room and everything behind its doors, none of it in another one; what lies behind two of them only stands at one at a time. Further on rooms may stand in each other: no eye sees both.
+    public bool FitsAround(int[] order, int room)
     {
         Places.Clear();
-        Places.Add(new Place { Room = NightRing.Hall, Port = -1, From = -1, FromPort = -1 });
-        for (int i = 0; i < Places.Count; i++)
-            for (int port = 0; port < NightRing.Ports(Places[i].Room); port++)
-            {
-                int room = NightRing.Behind(order, Places[i].Room, port, out int own);
-                if (room == NightRing.Stone || room == NightRing.Ritual || IndexOf(room) >= 0) continue;
-                Place place = Joined(Places[i], port, room, own);
-                foreach (Place other in Places) if (Overlap(place, other)) return false;
-                Places.Add(place);
-            }
+        Places.Add(new Place { Room = room, Port = -1, From = -1, FromPort = -1 });
+        for (int port = 0; port < NightRing.Ports(room); port++)
+        {
+            int behind = NightRing.Behind(order, room, port, out int own);
+            if (behind == NightRing.Stone) continue;
+            Place place = Joined(Places[0], port, behind, own);
+            foreach (Place other in Places) if (other.Room != behind && Overlap(place, other)) return false;
+            Places.Add(place);
+        }
+        return true;
+    }
+
+    // The same for everything that can stand here at all, up to two doors away: on the way back all doors of the road are open at once.
+    public bool FitsFar(int[] order, int room)
+    {
+        Make(room, order, (_, _) => true);
+        for (int i = 0; i < Places.Count; i++) for (int k = 0; k < i; k++) if (Overlap(Places[i], Places[k])) return false;
         return true;
     }
 
@@ -67,8 +73,6 @@ public class HousePlan
             int room = NightRing.Behind(order, from.Room, port, out int own);
             if (room == NightRing.Stone || isOpen(from.Room, port) != isShown || IndexOf(room) >= 0) continue;
             Place place = Joined(from, port, room, own);
-            // One world, so one room in one place: whatever is nearer stays, and behind the other door it is dark.
-            if (Places.Exists(other => Overlap(place, other))) continue;
             place.IsShown = isShown;
             Places.Add(place);
         }
@@ -96,12 +100,28 @@ public class HousePlan
         return new Bounds(place.At + Turned(own.center, place.Turn), isAcross ? new Vector3(own.size.z, own.size.y, own.size.x) : own.size);
     }
 
+    // Two doors away, in the room behind another door of the room somebody is in.
+    public bool IsInTheWay(int room)
+    {
+        int at = IndexOf(room);
+        return at >= 0 && Places[at].Deep == Deepest && Places.Exists(other => other.Deep == 1 && Overlap(Places[at], other));
+    }
+
+    // Nothing stands on this ground any more, and neither does what is behind it. Seen from the room somebody is in.
+    public void Clear(Bounds ground)
+    {
+        for (int i = Places.Count - 1; i > 0; i--)
+            if (Places[i].Room != NightRing.Ritual && SizeOf(Places[i]).Intersects(ground)) Places.RemoveAt(i);
+        for (int i = 1; i < Places.Count; i++)
+            if (IndexOf(Places[i].From) < 0) Places.RemoveAt(i--);
+    }
+
     // The box of the witch room comes up in that of the hall, the room itself does not.
     bool Overlap(Place a, Place b)
     {
         if (a.Room == NightRing.Ritual || b.Room == NightRing.Ritual) return false;
         Bounds first = SizeOf(a);
-        first.Expand(-2f * Touching);
+        first.Expand(-2f * new Vector3(Walls, Touching, Walls));
         return first.Intersects(SizeOf(b));
     }
 

@@ -5,22 +5,24 @@ public class RoomLock : MonoBehaviour, IUsable
 {
     public int Room, Port;
     // In the order of Locks.All. A lock that never comes here is not there.
-    public GameObject[] Hangs = new GameObject[3];
+    public GameObject[] Hangs = new GameObject[Locks.All.Length];
     // The signs of the seal while they glow.
     public Transform Signs;
     public Light Glow;
 
     int shown = -2, body = -1;
-    readonly LockFall[] falls = new LockFall[3];
+    readonly LockFall[] falls = new LockFall[Locks.All.Length];
 
     void Awake()
     {
-        for (int i = 1; i < Hangs.Length; i++) if (Hangs[i] != null) falls[i] = new LockFall(Hangs[i].transform);
+        for (int i = 1; i < Locks.Mouth; i++) if (Hangs[i] != null) falls[i] = new LockFall(Hangs[i].transform);
     }
 
     // Of the lock that hangs here now, when it is one that comes down in pieces.
     public LockFall Fall => shown < 0 ? null : falls[shown];
 
+    public bool IsThere => shown >= 0;
+    bool IsChewing => shown == Locks.Mouth && Locks.Now.State.Fed >= 0f;
     LockWork Work => shown < 0 ? null : Locks.Now.State.Works[shown];
     bool IsBusy => Work != null && Work.Body >= 0 && Work.Room == Room && Work.Port == Port;
 
@@ -32,7 +34,7 @@ public class RoomLock : MonoBehaviour, IUsable
         {
             if (shown < 0) return "";
             Locks.Kind kind = Locks.All[shown];
-            if (IsBusy && (kind.IsClick || Work.Body != Crew.Now.Me)) return "";
+            if (IsChewing || IsBusy && (kind.IsClick || Work.Body != Crew.Now.Me)) return "";
             return Bags.Now.Held(Crew.Now.Me) == kind.Tool ? kind.Does : Prompts.No(Why(kind));
         }
     }
@@ -53,7 +55,7 @@ public class RoomLock : MonoBehaviour, IUsable
             for (int i = 0; i < Hangs.Length; i++) if (Hangs[i] != null) Hangs[i].SetActive(i == now);
         }
         // The door behind it says the same, and gives way to whoever has the tool.
-        House.Now.DoorOf(Room, Port).Waits = now < 0 ? "" : IsBusy ? "It is giving way" : Why(Locks.All[now]);
+        House.Now.DoorOf(Room, Port).Waits = now < 0 ? "" : IsChewing ? "It is chewing" : IsBusy ? "It is giving way" : Why(Locks.All[now]);
         int by = IsBusy ? Work.Body : -1;
         if (by >= 0 && body < 0 && isPlaced) Begin(by);
         body = by;
@@ -86,6 +88,8 @@ public class RoomLock : MonoBehaviour, IUsable
 
     void GiveWay(int which)
     {
+        // ToothMouths does that.
+        if (which == Locks.Mouth) return;
         Mixer.Here.Play(which == 0 ? "Seal opens" : which == 1 ? "Iron falls" : "Planks fall", transform.position + Vector3.up, 1f);
         if (which == 0) return;
         falls[which].Begin(transform);

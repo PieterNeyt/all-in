@@ -10,6 +10,20 @@ public class NightTied : MonoBehaviour
     // For the ears of friends, the demon hears none of this. How many times as far his voice goes, how near a groan is as loud as it gets, how it dies out through other rooms, and what a shut door leaves of it.
     public const float VoiceCarries = 3f;
     const float Groans = 4f, Halves = 9f, DoorLeaves = 0.6f, Listens = 0.3f;
+    // Of his voice: what a door leaves besides how dull it gets, and how dull it can get, as in Ways. Words stay words.
+    const float DoorLeavesVoice = 0.75f, DoorDulls = 0.4f, Dullest = 0.8f;
+
+    // How a friend who hangs in another room is heard: out of the doorway in this room that leads to him.
+    public readonly struct Call
+    {
+        public readonly Vector3 From;
+        public readonly float Left;
+        readonly float length, behind;
+
+        public Call(Vector3 from, float length, int shut) => (From, this.length, Left, behind) = (from, length, Mathf.Pow(DoorLeavesVoice, shut), Mathf.Min(shut * DoorDulls, Dullest));
+
+        public Ways.Way To(Vector3 ear) => new Ways.Way { From = From, Length = (From - ear).magnitude + length, Behind = behind };
+    }
 
     public static NightTied Now { get; private set; }
 
@@ -31,9 +45,10 @@ public class NightTied : MonoBehaviour
     readonly Stance[] was = { new Stance(), new Stance(), new Stance(), new Stance() };
     readonly Walker[] walkers = new Walker[Crew.Most];
     float faces, untilListen;
+    int listenedIn = -1;
     // In seconds, how long each hangs there.
     readonly float[] hung = new float[Crew.Most];
-    // Of whoever hangs in a room that does not stand here: the doorway that leads to him, how many metres are behind it and through how many shut doors. No metres: no way.
+    // Of whoever hangs in another room: the doorway that leads to him, how many metres are behind it and through how many shut doors. No metres: no way.
     readonly (Vector3 from, float length, int shut)[] ways = new (Vector3, float, int)[Crew.Most];
 
     static Player Mine => Crew.Now.Mine;
@@ -96,8 +111,9 @@ public class NightTied : MonoBehaviour
     void Listen()
     {
         untilListen -= Time.deltaTime;
-        bool isDue = untilListen <= 0f;
-        if (isDue) untilListen = Listens;
+        // Out of another door as soon as he walks through one.
+        bool isDue = untilListen <= 0f || listenedIn != House.Now.Here;
+        if (isDue) (untilListen, listenedIn) = (Listens, House.Now.Here);
         for (int i = 0; i < Crew.Most; i++)
         {
             if (!IsHung(i))
@@ -105,7 +121,7 @@ public class NightTied : MonoBehaviour
                 (hung[i], ways[i]) = (0f, default);
                 continue;
             }
-            if (isDue || hung[i] == 0f) ways[i] = !House.Now.IsPlaced(HookOf(i).Room) && House.Now.Hear(SpotOf(i), out Vector3 from, out float length, out int shut) ? (from, length, shut) : default;
+            if (isDue || hung[i] == 0f) ways[i] = HookOf(i).Room != House.Now.Here && House.Now.Hear(SpotOf(i), out Vector3 from, out float length, out int shut) ? (from, length, shut) : default;
             float before = hung[i];
             hung[i] += Time.deltaTime;
             // At the moment that he squirms, and once in between.
@@ -114,23 +130,19 @@ public class NightTied : MonoBehaviour
         }
     }
 
-    // Where the room stands here the Mixer knows the doors, elsewhere it comes out of the doorway that leads to him.
+    // In another room it comes out of the doorway that leads to him, as his voice does.
     void Sound(int body, string name, float loud, float pitch)
     {
         Hook hook = HookOf(body);
         (Vector3 from, float length, int shut) = ways[body];
-        bool isHere = House.Now.IsPlaced(hook.Room);
+        bool isHere = hook.Room == House.Now.Here;
         if (!isHere && length == 0f) return;
         AudioSource source = Mixer.Here.Play(name, isHere ? hook.transform.position + Vector3.up : from, body == Crew.Now.Me ? loud / 2f : isHere ? loud : loud * Halves / (Halves + length) * Mathf.Pow(DoorLeaves, shut));
         (source.pitch, source.minDistance) = (pitch, Groans);
     }
 
-    // For TalkVoice: where his voice comes out when his room does not stand here, and what is left of it there.
-    public bool Calls(int body, out Vector3 from, out float share)
-    {
-        (from, share) = (ways[body].from, TalkVoice.Fade(ways[body].length / VoiceCarries) * Mathf.Pow(DoorLeaves, ways[body].shut));
-        return IsHung(body) && ways[body].length > 0f;
-    }
+    // For TalkVoice. Nothing when he hangs in this room.
+    public Call? CallOf(int body) => ways[body].length > 0f ? new Call(ways[body].from, ways[body].length, ways[body].shut) : null;
 
     // ---- Up and down
 

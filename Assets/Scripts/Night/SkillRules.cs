@@ -12,11 +12,18 @@ public static class SkillRules
     // How often a night, 0 for what is always there.
     public static int Most(int body) => HasCamera(body) ? Photos : HasCarKey(body) ? Honks : 0;
 
+    // For the picture of it at the bottom of the screen: what it does, in as few words as there are.
+    public static string Does(int body) => HasCamera(body) ? "Blind him" : HasCarKey(body) ? "Honk the car, he goes to look" : HasSack(body) ? "One heavy thing in your bag" : "Your suitcase: one slot more";
+
+    // For the beginning of a night.
+    public static string Yours(int body, string key) => HasCamera(body) ? $"Only you have a camera. {key}: the flash blinds him, {Photos} times a night." : HasCarKey(body) ? $"Only you have a car key. {key}: the car honks and he goes to look, once a night."
+        : HasSack(body) ? $"Only you have a gym bag. {key}: one heavy thing goes in, and you can run again." : "Only you have a suitcase. You carry one thing more than the others.";
+
     // For the lobby.
     public static string About(Speaker who) => who switch
     {
         Speaker.Driver => "Car key: once a night the car honks, and he goes to look.",
-        Speaker.Nerd => "Suitcase: a fourth slot for everything that is not heavy.",
+        Speaker.Nerd => "Suitcase: one slot more than the others.",
         Speaker.Tourist => "Camera: the flash blinds him. Three photos a night.",
         Speaker.Bro => "Gym bag: fast with heavy things, and one fits in the bag.",
         _ => "",

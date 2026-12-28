@@ -15,14 +15,13 @@ public class MenuWindows : MonoBehaviour
     void Awake()
     {
         foreach (Renderer cover in Covers) cover.enabled = false;
-        // Whoever drove home took him along.
-        HostCover.enabled = Endings.Last == Ending.Home;
+        HostCover.enabled = false;
         Host.enabled = false;
     }
 
     IEnumerator Start()
     {
-        if (Endings.Last != Ending.Home) StartCoroutine(Visit());
+        StartCoroutine(Visit());
         var dark = new Queue<Renderer>();
         while (true)
         {

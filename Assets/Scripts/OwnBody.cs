@@ -39,7 +39,7 @@ public class OwnBody : MonoBehaviour
         last = place;
         // What he carries goes along with the view, so the body does too.
         bool isHolding = Gait.IsHolding || Gait.CaseHigh > 0f;
-        float loose = Gait.Load > 0f ? LooseLaden : isHolding ? LooseHolding : Loose, furthest = loose < Loose ? loose + Further : Furthest;
+        float loose = Gait.Load > 0f || Gait.Walker.IsAtWork ? LooseLaden : isHolding ? LooseHolding : Loose, furthest = loose < Loose ? loose + Further : Furthest;
 
         if (going.magnitude > 0.4f)
         {

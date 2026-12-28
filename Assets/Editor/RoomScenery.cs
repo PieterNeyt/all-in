@@ -31,6 +31,16 @@ public static class RoomScenery
                 case "Portrait gallery": Gallery(room, own, viewer); break;
                 case "Arched corridor": Arched(room, own); break;
                 case "Crypt": Crypt(room, own); break;
+                case "Laundry corridor": Ground(own, Floor.Water, V(-0.3f, 0.05f, -0.8f), V(1.8f, 0.2f, 3.4f)); break;
+                case "Boot corridor": Ground(own, Floor.Carpet, V(0f, 0.05f, 0f), V(1.5f, 0.2f, 12f)); break;
+                case "Dungeon corridor": Ground(own, Floor.Water, V(0.3f, 0.05f, -1.7f), V(1.2f, 0.2f, 1.5f)); break;
+                case "Jester theatre": Theatre(own); break;
+                case "Gambling room": Ground(own, Floor.Carpet, V(0f, 0.05f, 1.2f), V(8f, 0.2f, 6.2f)); break;
+                case "Ballroom": Ground(own, Floor.Wood, V(0f, Ballroom.StageHigh + 0.05f, 6f), V(14f, 0.2f, 4f)); break;
+                case "Wedding hall":
+                    Ground(own, Floor.Carpet, V(0f, 0.05f, -1.6f), V(1.45f, 0.2f, 11f));
+                    Ground(own, Floor.Carpet, V(0f, WeddingHall.StepHigh + 0.05f, 4.75f), V(1.4f, 0.2f, 1.5f));
+                    break;
                 case "Shrinking corridor": Ground(own, Floor.Carpet, V(0f, 0.05f, -1.4f), V(1.4f, 0.2f, 13.6f)); break;
             }
         }
@@ -70,17 +80,6 @@ public static class RoomScenery
 
     }
 
-    // In the old castle.
-    public static void Clockwork(Room room)
-    {
-        Transform shell = Group(room, "Shell");
-        ClockRoom.Wheel[] wheels = ClockRoom.Wheels;
-        var clock = room.gameObject.AddComponent<Clockwork>();
-        (clock.Room, clock.Pendulum, clock.HourHand, clock.MinuteHand) = (room, Of(shell, "Pendulum"), Of(shell, "Dial hour hand"), Of(shell, "Dial minute hand"));
-        (clock.Wheels, clock.TurnPerBeat, clock.BobLow) = (wheels.Select(w => Of(shell, w.Name)).ToArray(), ClockRoom.TurnPerBeat, 11.7f);
-        (clock.Turns, clock.Phases, clock.Ratios) = (wheels.Select(w => w.Turn).ToArray(), wheels.Select(w => w.Phase).ToArray(), wheels.Select(w => w.Ratio).ToArray());
-    }
-
     // In the night.
     public static void Pendulum(Room room)
     {
@@ -89,6 +88,19 @@ public static class RoomScenery
         var clock = room.gameObject.AddComponent<NightPendulum>();
         (clock.Room, clock.Pendulum, clock.TurnPerBeat) = (room, Of(shell, "Pendulum"), ClockRoom.TurnPerBeat);
         (clock.Wheels, clock.Starts, clock.Ratios) = (wheels.Select(w => Of(shell, w.Name)).ToArray(), wheels.Select(w => Quaternion.Euler(0f, w.Turn, 0f) * Quaternion.Euler(0f, 0f, w.Phase)).ToArray(), wheels.Select(w => w.Ratio).ToArray());
+    }
+
+    static void Theatre(Transform own)
+    {
+        Ground(own, Floor.Wood, V(0f, JesterTheatre.StageHigh + 0.05f, 5.35f), V(12f, 0.2f, 6.3f));
+        Ground(own, Floor.Carpet, V(0f, 0.05f, -4f), V(1.5f, 0.2f, 8.4f));
+        // It is turned with its pipes to the door.
+        Vector3 axle = TheatreTrades.OrganAt + Around(180f) * TheatreTrades.CrankAt;
+        Transform crank = Put(TheatreTrades.Crank, own, axle, Around(180f) * Quaternion.Euler(0f, 0f, -90f));
+        Add(Box(own, "Turn the crank", axle + V(-0.1f, -0.05f, 0f), V(0.28f, 0.44f, 0.44f), Quaternion.identity), new Curios.Curio { Prompt = "Turn the crank", Sound = "Music box plays", Pitch = 0.8f, Spins = crank });
+        Note(own, "Playbill", V(1.72f, 1.72f, -8.49f), Around(180f), new Vector2(0.4f, 0.52f), Written.Hand.Neat, "TONIGHT. The public plays the public. Doors close when all seats are taken.", 0.0042f);
+        Note(own, "House rules", V(-1.68f, 1.7f, -8.49f), Around(180f), new Vector2(0.32f, 0.42f), Written.Hand.Round, "Clap when your hands are lifted. Do not look up.", 0.0038f);
+        Note(own, "Tag of the next guest", V(5.45f, 0.846f, -7.72f), Quaternion.Euler(90f, 82f, 0f), new Vector2(0.2f, 0.14f), Written.Hand.Host, "Seat 7. For whoever comes in tonight.", 0.002f);
     }
 
     static void Clock(Room room, Transform own)

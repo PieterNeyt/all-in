@@ -15,9 +15,10 @@ public static class FeelSetup
         ("Cobweb corner", 0.03f, 4f, false), ("Cobweb wide", 0.03f, 4f, false), ("Cobweb strands", 0.12f, 3.4f, false), ("Library web", 0.03f, 4f, false), ("Dining hall cobweb", 0.03f, 4f, false),
         (RitualThings.CenserName, 0.04f, 5.5f, false), (RitualThings.ChimesName, 0.09f, 3.2f, false),
         ("Torn banner", 0.16f, 1.9f, true), ("Half banner", 0.14f, 2.1f, true), ("Dining hall long banner", 0.16f, 1.8f, true), ("Dining hall worn banner", 0.14f, 2.1f, true), ("BathHouse hanging sheet", 0.12f, 1.7f, true),
+        (ThroneThings.ChandelierName, 0.06f, 8f, false), (ThroneThings.BannerName, 0.14f, 2f, true),
     };
-    static readonly string[] glass = { "Wall lamp", "Library lamp", "Library shelf lamp", "BathHouse mirror box", "BathHouse shelf", "Crypt night light", "Crypt night table teeth", "Dining hall cover", "Dining hall old place", "Vase on cabinet", "Table lamp", "Hideout show case", "Bedroom night table", "Bedroom table", "Drug table", "Drug shelf eyes", "Drug shelf roots" };
-    static readonly string[] iron = { "Chandelier", "Dining hall chandelier", "BathHouse lantern", "BathHouse low pipes", "Bare lamp", "Lantern", "Armour axe", "Armour halberd", "Armour sword", "Dining hall shield", "Key board", "Gibbet", "Drug hooks", "Drug hood", RitualThings.CenserName };
+    static readonly string[] glass = { ThroneThings.WalnutsName, ThroneThings.BaublesName, ThroneThings.BallsName, "Wall lamp", "Library lamp", "Library shelf lamp", "BathHouse mirror box", "BathHouse shelf", "Crypt night light", "Crypt night table teeth", "Dining hall cover", "Dining hall old place", "Vase on cabinet", "Table lamp", "Hideout show case", "Bedroom night table", "Bedroom table", "Drug table", "Drug shelf eyes", "Drug shelf roots" };
+    static readonly string[] iron = { ThroneThings.ChandelierName, ThroneThings.TrumpetName, "Chandelier", "Dining hall chandelier", "BathHouse lantern", "BathHouse low pipes", "Bare lamp", "Lantern", "Armour axe", "Armour halberd", "Armour sword", "Dining hall shield", "Key board", "Gibbet", "Drug hooks", "Drug hood", RitualThings.CenserName };
 
     public static string Add(House house)
     {
@@ -40,7 +41,7 @@ public static class FeelSetup
         places.Rings = things.Where(t => glass.Contains(t.name) && !HasSame(t)).Select(t => new FeelPlaces.Ringing { At = Whole(inside, t).center, IsGlass = true })
             .Concat(things.Where(t => iron.Contains(t.name) && !HasSame(t)).Select(t => new FeelPlaces.Ringing { At = Whole(inside, t).center })).ToArray();
         places.Ceiling = CeilingOf(room);
-        if (places.Lamps.Length == 0 || places.Rings.Length == 0 || places.Ceiling.Length == 0) throw new InvalidOperationException($"{room.Name}: {places.Lamps.Length} lamps, {places.Rings.Length} things that ring, {places.Ceiling.Length} places at the ceiling.");
+        if (places.Ceiling.Length == 0) throw new InvalidOperationException($"{room.Name}: no places at the ceiling.");
         return places;
     }
 

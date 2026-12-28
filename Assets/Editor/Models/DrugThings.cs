@@ -7,8 +7,8 @@ using static DrugParts;
 // What stands in the drug room, with its solids and places for loot. Origin on the floor in the middle of the back, the front looks along +z.
 public static class DrugThings
 {
-    const string TableName = "Drug table", HoodName = "Drug hood", StillName = "Drug still", ShelfA = "Drug shelf eyes", ShelfB = "Drug shelf roots", PressName = "Drug press", RackName = "Drug rack", CotName = "Drug cot", BedName = "Drug mattress", BareName = "Drug mattress bare", ChairName = "Drug chair",
-        HooksName = "Drug hooks", GasName = "Drug gas", CratesName = "Drug crates", SacksName = "Drug sacks", BucketName = "Drug bucket", LampName = "Drug lamp";
+    const string TableName = "Drug table", HoodName = "Drug hood", StillName = "Drug still", ShelfA = "Drug shelf eyes", ShelfB = "Drug shelf roots", PressName = "Drug press", RackName = "Drug rack", CotName = "Drug cot", BedName = "Drug mattress", ChairName = "Drug chair",
+        HooksName = "Drug hooks", GasName = "Drug gas", LampName = "Drug lamp";
 
     // To write on: right is to the right of whoever stands before it.
     static WallFace Read(float z) => new WallFace(V(0f, 0f, z), Vector3.left, Vector3.forward);
@@ -52,7 +52,6 @@ public static class DrugThings
 
     // On the floor, 0.85 x 1.9. The bare one takes G.
     public static RoomPlan.Piece Mattress(Vector3 at, float turn) => Piece(BedName, at, turn, new[] { Solid("Mattress", -0.42f, 0.42f, 0f, 0.15f, 0f, 1.9f) });
-    public static RoomPlan.Piece Bare(int on, Vector3 at, float turn) => Piece(BareName, at, turn, new[] { Solid("Mattress", -0.42f, 0.42f, 0f, 0.15f, 0f, 1.9f) }, Open(on, Size.Large, V(0f, 0.156f, 0.95f)));
 
     // The origin is the middle. 0.76 wide, 0.8 deep. M on the seat.
     public static RoomPlan.Piece Chair(int seat, Vector3 at, float turn) => Piece(ChairName, at, turn, new[] { Solid("Strapped chair", -0.36f, 0.36f, 0f, 0.5f, -0.32f, 0.32f), Solid("Strapped chair", -0.36f, 0.36f, 0.5f, 1.55f, -0.36f, -0.26f), Solid("Strapped chair", -0.36f, -0.26f, 0.5f, 0.76f, -0.3f, 0.32f), Solid("Strapped chair", 0.26f, 0.36f, 0.5f, 0.76f, -0.3f, 0.32f), Solid("Drip", 0.44f, 0.56f, 0f, 2f, -0.4f, -0.28f) },
@@ -64,19 +63,12 @@ public static class DrugThings
     // Two bottles against the wall, 0.75 wide. M beside them in the corner.
     public static RoomPlan.Piece Gas(int behind, Vector3 at, float turn) => Piece(GasName, at, turn, new[] { Solid("Gas", -0.38f, 0.32f, 0f, 1.55f, 0.03f, 0.4f) }, new RoomPlan.Loot(behind, StashKind.Behind, Size.Medium, V(0.55f, 0.012f, 0.24f), 90f));
 
-    // 0.8 wide, 0.55 deep; M on top at 0.62.
-    public static RoomPlan.Piece Crates(int top, Vector3 at, float turn) => Piece(CratesName, at, turn, new[] { Solid("Crates", -0.4f, 0.4f, 0f, 0.62f, 0f, 0.52f) }, Open(top, Size.Medium, V(0.08f, 0.626f, 0.27f)));
-
-    // 1.1 wide, 0.5 deep, 0.75 high.
-    public static RoomPlan.Piece Sacks(Vector3 at, float turn) => Piece(SacksName, at, turn, new[] { Solid("Sacks", -0.55f, 0.32f, 0f, 0.7f, -0.22f, 0.24f) });
-
-    public static RoomPlan.Piece Bucket(Vector3 at) => Piece(BucketName, at, 0f, new[] { Solid("Bucket", -0.15f, 0.15f, 0f, 0.3f, -0.15f, 0.15f) });
     public static RoomPlan.Piece Lamp(Vector3 at) => Piece(LampName, at, 0f, new RoomPlan.Box[0]);
 
     // K on the board across the foot of the bath, G behind it.
     public static RoomPlan.Piece Tub(int board, int behind, Vector3 at, float turn) => Piece(DrugTub.Name, at, turn, new[] { Solid("Tub", -0.88f, 0.92f, 0f, 0.64f, -0.42f, 0.42f) }, Open(board, Size.Small, V(-0.6f, 0.652f, 0.05f), 90f), new RoomPlan.Loot(behind, StashKind.Behind, Size.Large, V(-0.35f, 0.012f, -0.8f), 180f));
 
-    public static GameObject[] All() => new[] { DrugTub.Build(), DrugShrooms.One(TripKind.Green), DrugShrooms.One(TripKind.Blue), DrugShrooms.One(TripKind.Red), DrugShrooms.One(TripKind.Rainbow), DrugShrooms.BlockModel(), TableModel(), HoodModel(), StillModel(), ShelfModel(true), ShelfModel(false), PressModel(), RackModel(), CotModel(), MattressModel(true), MattressModel(false), ChairModel(), HooksModel(), GasModel(), CratesModel(), SacksModel(), BucketModel(), LampModel() };
+    public static GameObject[] All() => new[] { DrugTub.Build(), DrugShrooms.One(TripKind.Green), DrugShrooms.One(TripKind.Blue), DrugShrooms.One(TripKind.Red), TableModel(), HoodModel(), StillModel(), ShelfModel(true), ShelfModel(false), PressModel(), RackModel(), CotModel(), MattressModel(), ChairModel(), HooksModel(), GasModel(), LampModel() };
 
     static GameObject Dirty(Model model, float size, int what, float left = 0.8f)
     {
@@ -507,6 +499,25 @@ public static class DrugThings
     // Shut with cork, wax or a skin. What is in it was pressed against the glass and stayed there.
     static void Jar(Sculpt s, Vector3 foot, float r, float high, int kind, int seed)
     {
+        Filled(s, foot, r, high, kind, seed);
+        float Chance(int what) => Own(V(seed, what, 0f), 252);
+        Vector3 top = foot + V(0f, high, 0f);
+        if (Chance(3) < 0.4f)
+        {
+            s.Lathe(Cork, top, Vector3.up, 11, H(r * 0.8f, -0.004f), H(r * 0.84f, r * 0.24f), H(0f, r * 0.24f));
+            if (Chance(4) < 0.5f) s.Lathe(Wax, top, Vector3.up, 11, H(r * 0.94f, -high * 0.05f), H(r * 0.9f, r * 0.26f), H(0f, r * 0.3f));
+        }
+        else
+        {
+            // Cloth, tied.
+            HallFurniture.Soft(s, Linen.Times(0.55f + 0.4f * Chance(5)), 5, 19, (t, c) => { float a = (1f - c) * 2f * Mathf.PI, far = Mathf.Lerp(0f, 1.05f, Mathf.Min(1f, t * 1.6f)) + (t > 0.6f ? (t - 0.6f) * 0.55f * (1f + 0.6f * Mathf.Sin(a * 8f + seed)) : 0f); return top + V(Mathf.Cos(a) * r * far, r * 0.08f * (1f - t) - (t > 0.6f ? (t - 0.6f) * r * 0.9f : 0f), Mathf.Sin(a) * r * far); }, (t, c) => 1f);
+            Ironwork.Hoop(s, Rust, top - V(0f, r * 0.1f, 0f), Vector3.up, r * 1.0f, r * 0.05f, 12, 4);
+        }
+    }
+
+    // The same without its lid.
+    public static void Filled(Sculpt s, Vector3 foot, float r, float high, int kind, int seed)
+    {
         float Chance(int what) => Own(V(seed, what, 0f), 252);
         Paint murk = Murks[(int)(Chance(0) * 5.99f)].Times(1.15f);
         bool isDry = kind == 4 || kind == 5;
@@ -557,19 +568,6 @@ public static class DrugThings
                 foreach (float side in Sides) { Egg(s, Dark, On(side * 0.24f, level * 0.68f, 0.98f), V(r * 0.09f, r * 0.12f, r * 0.05f), null, 4, 7); Lean.Cord(s, Skin.Times(0.65f), new[] { On(side * 0.4f, level * 0.45f, 0.7f), On(side * 0.8f, level * 0.3f, 0.9f), On(side * 0.55f, level * 0.08f, 0.93f) }, t => r * Mathf.Lerp(0.13f, 0.03f, t), 5); }
                 Egg(s, Dark, On(0f, level * 0.5f, 0.97f), V(r * 0.08f, r * 0.14f, r * 0.05f), null, 4, 7);
                 break;
-        }
-        // Lid.
-        Vector3 top = foot + V(0f, high, 0f);
-        if (Chance(3) < 0.4f)
-        {
-            s.Lathe(Cork, top, Vector3.up, 11, H(r * 0.8f, -0.004f), H(r * 0.84f, r * 0.24f), H(0f, r * 0.24f));
-            if (Chance(4) < 0.5f) s.Lathe(Wax, top, Vector3.up, 11, H(r * 0.94f, -high * 0.05f), H(r * 0.9f, r * 0.26f), H(0f, r * 0.3f));
-        }
-        else
-        {
-            // Cloth, tied.
-            HallFurniture.Soft(s, Linen.Times(0.55f + 0.4f * Chance(5)), 5, 19, (t, c) => { float a = (1f - c) * 2f * Mathf.PI, far = Mathf.Lerp(0f, 1.05f, Mathf.Min(1f, t * 1.6f)) + (t > 0.6f ? (t - 0.6f) * 0.55f * (1f + 0.6f * Mathf.Sin(a * 8f + seed)) : 0f); return top + V(Mathf.Cos(a) * r * far, r * 0.08f * (1f - t) - (t > 0.6f ? (t - 0.6f) * r * 0.9f : 0f), Mathf.Sin(a) * r * far); }, (t, c) => 1f);
-            Ironwork.Hoop(s, Rust, top - V(0f, r * 0.1f, 0f), Vector3.up, r * 1.0f, r * 0.05f, 12, 4);
         }
     }
 
@@ -688,18 +686,6 @@ public static class DrugThings
         s.Lathe(Rust, foot, Vector3.up, 14, H(r * 0.95f, high), H(r * 0.9f, high * 0.7f));
         s.Lathe(murk, foot, Vector3.up, 14, H(r * 0.9f, high * 0.78f), H(0f, high * 0.78f));
         Lean.Cord(s, Iron, Enumerable.Range(0, 9).Select(i => { float a = i * Mathf.PI / 8f; return foot + V(Mathf.Cos(a) * r, high + Mathf.Sin(a) * 0.02f, 0.3f * r + Mathf.Sin(a) * r * 0.75f); }).ToArray(), _ => 0.005f, 4);
-    }
-
-    static GameObject BucketModel()
-    {
-        Seed(47);
-        var model = new Model(BucketName);
-        var s = new Sculpt();
-        Pail(s, Vector3.zero, 0.15f, 0.27f, Murks[5]);
-        Puddle(s, Paint.Of("#1c170e", 0.75f), V(0.05f, 0.009f, -0.03f), 0.32f, 0.8f);
-        for (int i = 0; i < 4; i++) Mushroom(s, V(0.14f, 0f, 0.05f + 0.03f * i), V(0.5f, 1f, 0.2f * i), 0.05f + 0.015f * i, 0.017f, 620 + i, 8);
-        model.Part("Bucket", null, Vector3.zero, s);
-        return Dirty(model, 0.2f, 258);
     }
 
     static GameObject RackModel()
@@ -835,22 +821,19 @@ public static class DrugThings
         return Dirty(model, 0.3f, 270, 0.9f);
     }
 
-    static GameObject MattressModel(bool hasBlanket)
+    static GameObject MattressModel()
     {
-        Seed(hasBlanket ? 50 : 51);
-        var model = new Model(hasBlanket ? BedName : BareName);
+        Seed(50);
+        var model = new Model(BedName);
         var s = new Sculpt();
-        Ticking(s, 0.42f, 1.9f, 0f, 0.155f, hasBlanket ? 2 : 3);
+        Ticking(s, 0.42f, 1.9f, 0f, 0.155f, 2);
         model.Part("Mattress", null, Vector3.zero, s);
         var on = new Sculpt();
-        if (hasBlanket)
-        {
-            // Nobody lies below it. It only kept the shape.
-            Blanket(on, Paint.Of("#4a3029", 0.03f).With(Pattern.Cloth, "#241512", 1f), V(0.06f, 0f, 0.55f), 0.5f, 1.25f, (x, z) => (Mathf.Abs(x) > 0.4f ? Mathf.Max(0.02f, 0.165f - (Mathf.Abs(x) - 0.4f) * 1.6f) : 0.165f) + 0.1f * Mathf.Exp(-Mathf.Pow((x - 0.05f * Mathf.Sin(z * 4f)) / 0.15f, 2f)) * Mathf.SmoothStep(0f, 1f, z * 4f) * Mathf.SmoothStep(0f, 1f, (1.25f - z) * 5f), 5);
-            Egg(on, Linen.Times(0.7f), V(-0.06f, 0.19f, 0.24f), V(0.22f, 0.055f, 0.14f), Quaternion.Euler(0f, 14f, 6f), 7, 13);
-        }
+        // Nobody lies below it. It only kept the shape.
+        Blanket(on, Paint.Of("#4a3029", 0.03f).With(Pattern.Cloth, "#241512", 1f), V(0.06f, 0f, 0.55f), 0.5f, 1.25f, (x, z) => (Mathf.Abs(x) > 0.4f ? Mathf.Max(0.02f, 0.165f - (Mathf.Abs(x) - 0.4f) * 1.6f) : 0.165f) + 0.1f * Mathf.Exp(-Mathf.Pow((x - 0.05f * Mathf.Sin(z * 4f)) / 0.15f, 2f)) * Mathf.SmoothStep(0f, 1f, z * 4f) * Mathf.SmoothStep(0f, 1f, (1.25f - z) * 5f), 5);
+        Egg(on, Linen.Times(0.7f), V(-0.06f, 0.19f, 0.24f), V(0.22f, 0.055f, 0.14f), Quaternion.Euler(0f, 14f, 6f), 7, 13);
         // An ashtray that was emptied nowhere, a candle that died, a bottle and a cup.
-        Vector3 tray = V(hasBlanket ? 0.6f : -0.56f, 0.002f, 0.36f);
+        Vector3 tray = V(0.6f, 0.002f, 0.36f);
         on.Lathe(Blown, tray, Vector3.up, 14, H(0.06f, 0f), H(0.072f, 0.03f), H(0.064f, 0.032f), H(0.054f, 0.014f), H(0f, 0.012f));
         Heap(on, Paint.Of("#3a3733", 0.02f), tray + V(0f, 0.012f, 0f), 0.054f, 0.02f, 4);
         for (int i = 0; i < 11; i++)
@@ -865,7 +848,7 @@ public static class DrugThings
         Lean.Cord(on, Dark, 0.0018f, 4, candle + V(0f, 0.034f, 0f), candle + V(0.003f, 0.05f, 0f), candle + V(0.01f, 0.054f, 0.002f));
         Bottle(on, Murks[1], 0.3f, tray + V(0.1f, 0f, 0.42f), 0.042f, 0.27f);
         Vessel(on, Murks[4], 0f, tray + V(-0.02f, 0.036f, 0.62f), V(0.9f, 0f, 0.5f), 12, H(0f, 0f), H(0.034f, 0f), H(0.036f, 0.13f), H(0.028f, 0.16f), H(0.012f, 0.18f), H(0.015f, 0.23f));
-        for (int i = 0; i < 6; i++) Bag(on, V(-0.2f + 0.5f * Own(V(i, 0f, 0f), 271), hasBlanket ? 0.004f : 0.16f, hasBlanket ? 2f + 0.1f * i : 0.3f + 0.2f * i), 0.045f, i * 63f, i + 30);
+        for (int i = 0; i < 6; i++) Bag(on, V(-0.2f + 0.5f * Own(V(i, 0f, 0f), 271), 0.004f, 2f + 0.1f * i), 0.045f, i * 63f, i + 30);
         model.Part("Leavings", null, Vector3.zero, on);
         return Dirty(model, 0.35f, 272, 0.95f);
     }
@@ -1068,70 +1051,6 @@ public static class DrugThings
         }
         model.Part("Taps", null, Vector3.zero, board);
         return Dirty(model, 0.2f, 275, 0.9f);
-    }
-
-    // What it is made of comes by the sack, and is called something else.
-    static GameObject SacksModel()
-    {
-        Seed(56);
-        var model = new Model(SacksName);
-        Paint jute = Paint.Of("#5b4a32", 0.02f).With(Pattern.Cloth, "#2c2315", 1.2f), white = Powder.Times(1.15f);
-        void Sack(string words, Vector3 foot, float r, float high, float turn, int seed)
-        {
-            var s = new Sculpt();
-            Quaternion way = Quaternion.Euler(0f, turn, 0f);
-            // It bulges where it stands, and its edge is rolled back.
-            Vector3 At(float t, float c)
-            {
-                float a = c * 2f * Mathf.PI, y = t < 0.8f ? t / 0.8f : 1f - (t - 0.8f) * 0.55f, wide = t < 0.8f ? r * (0.82f + 0.24f * Mathf.Sin(Mathf.Pow(Mathf.Max(0f, t / 0.8f), 0.7f) * Mathf.PI) - 0.1f * t) : r * (0.74f + 0.34f * Mathf.Sin((t - 0.8f) / 0.2f * Mathf.PI * 0.6f));
-                wide *= 1f + 0.035f * Mathf.Sin(a * 9f + seed + t * 4f) + 0.04f * Mathf.Sin(a * 2f + seed);
-                return foot + way * V(Mathf.Cos(a) * wide, high * y, Mathf.Sin(a) * wide * 0.9f);
-            }
-            HallFurniture.Soft(s, jute, 14, 33, (t, c) => At(t * 0.8f, c), (t, c) => 0.6f + 0.5f * Field(V(c * 5f, t * 3f, seed), 0.7f, 291));
-            HallFurniture.Soft(s, jute, 6, 33, (t, c) => At(0.8f + t * 0.2f, 1f - c), (t, c) => 1.1f);
-            Heap(s, white, foot + V(0f, high * 0.86f, 0f), r * 0.66f, high * 0.2f, seed);
-            Words(s, HostInk, Pen.Host, words, new WallFace(foot + way * V(0f, 0f, r * 0.99f), way * Vector3.left, way * Vector3.forward), 0f, high * 0.46f, 0.004f, 0.0105f, 1f);
-            model.Part("Sack", null, Vector3.zero, s);
-        }
-        Sack("Sugar", V(-0.32f, 0f, 0f), 0.21f, 0.66f, 6f, 1);
-        Sack("Also sugar", V(0.12f, 0f, 0.02f), 0.185f, 0.52f, -9f, 2);
-        var spilt = new Sculpt();
-        Heap(spilt, white, V(0.42f, 0.004f, 0.16f), 0.24f, 0.05f, 5);
-        Heap(spilt, white, V(-0.05f, 0.004f, 0.3f), 0.16f, 0.025f, 8);
-        // A tin scoop, left in the best one.
-        Lean.Cord(spilt, Wood, 0.013f, 6, V(-0.27f, 0.74f, 0.05f), V(-0.17f, 0.86f, 0.12f));
-        spilt.Lathe(Steel, V(-0.27f, 0.74f, 0.05f), V(-0.7f, -0.85f, -0.45f), 10, H(0.012f, 0f), H(0.045f, 0.015f), H(0.05f, 0.1f), H(0.045f, 0.1f), H(0.03f, 0.03f));
-        for (int i = 0; i < 9; i++) Bag(spilt, V(0.36f + 0.3f * Own(V(i, 0f, 0f), 292), 0.006f, -0.18f + 0.3f * Own(V(i, 1f, 0f), 292)), 0.07f, i * 51f, i + 80);
-        model.Part("Spilt", null, Vector3.zero, spilt);
-        return Dirty(model, 0.25f, 293, 0.9f);
-    }
-
-    static GameObject CratesModel()
-    {
-        Seed(55);
-        var model = new Model(CratesName);
-        var s = new Sculpt();
-        void Crate(Vector3 at, float half, float high, float deep, Quaternion way, bool isOpen)
-        {
-            int first = s.Count;
-            for (int i = 0; i < 3; i++)
-            {
-                float low = i * high / 3f + 0.004f, up = (i + 1) * high / 3f - 0.008f;
-                foreach (float z in new[] { 0f, deep - 0.016f }) Board(s, Pale, -half, half, low, up, z, z + 0.016f);
-                foreach (float x in Sides) Board(s, Pale, x * (half - 0.008f) - 0.008f, x * (half - 0.008f) + 0.008f, low, up, 0.016f, deep - 0.016f);
-            }
-            foreach (float x in Sides) Board(s, Wood, x * (half - 0.05f) - 0.03f, x * (half - 0.05f) + 0.03f, 0f, high, deep, deep + 0.014f);
-            if (!isOpen) Boards(s, Pale, -half, half, high, high + 0.016f, 0f, deep, 4);
-            else Board(s, Dark, -half + 0.01f, half - 0.01f, high * 0.55f, high * 0.6f, 0.01f, deep - 0.01f);
-            s.Move(first, at, way, 1f);
-        }
-        Crate(V(0f, 0f, 0.02f), 0.4f, 0.31f, 0.48f, Quaternion.identity, false);
-        Crate(V(0.06f, 0.328f, 0.03f), 0.33f, 0.274f, 0.45f, Quaternion.Euler(0f, -4f, 0f), false);
-        Words(s, HostInk, Pen.Host, "Breakfast", Read(0.516f), 0f, 0.155f, 0.0004f, 0.009f, 1f);
-        // Some fell out.
-        for (int i = 0; i < 12; i++) Bag(s, V(0.1f + 0.35f * Own(V(i, 0f, 0f), 276), 0.004f, 0.56f + 0.2f * Own(V(i, 1f, 0f), 276)), 0.05f, i * 77f, i + 60);
-        model.Part("Crates", null, Vector3.zero, s);
-        return Dirty(model, 0.25f, 277, 0.9f);
     }
 
     // The origin is the light itself. A tin shade on a wire, with the sickest bulb of the house.

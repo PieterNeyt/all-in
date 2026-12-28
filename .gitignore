@@ -32,3 +32,24 @@ bin/
 /Plan/HORROR.md
 /Plan/FEEDBACK-24-12.md
 /Plan/OVERDRACHT.md
+# Made by the code in Assets/Editor, more than 4 GB, see README.md
+/Assets/Models/
+/Assets/Models.meta
+/Assets/Rooms/
+/Assets/Rooms.meta
+/Assets/Sounds/*
+!/Assets/Sounds/Real/
+!/Assets/Sounds/Real.meta
+/Assets/Resources/Voices/
+/Assets/Resources/Voices.meta
+/Assets/Resources/Trip/
+/Assets/Resources/Trip.meta
+/Assets/Scenes/*
+!/Assets/Scenes/Hall.unity
+!/Assets/Scenes/Hall.unity.meta
+!/Assets/Scenes/Menu.unity
+!/Assets/Scenes/Menu.unity.meta
+# Old plans, only on the PC of Pieter
+/Plan/AllIn_*
+/Plan/VERDER.md
+/Plan/gameloop.html

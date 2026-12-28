@@ -12,14 +12,16 @@ using static Stonework;
 public static class DeadFriends
 {
     const string Loose = "Dead friend loose";
-    const int HeadMost = 5000, RestMost = 9000;
+    const int HeadMost = 5000, RestMost = 9000, TakenMost = 3600;
     // Of the chest: how high on the trunk the wound is, how large, and how far the blood got into the clothes.
     const float WoundAt = 0.68f, Wide = 0.062f, Soaks = 0.17f, PoolWide = 0.46f;
 
-    static readonly Paint Flesh = Paint.Of("#5a1311", 0.7f).With(Pattern.Meat, "#1d0506", 1f), Deep = Paint.Of("#0d0202", 0.6f), Rib = Paint.Of("#a3916f", 0.3f), Torn = Paint.Of("#1c0d0c", 0.2f).With(Pattern.Cloth, "#080303", 3f);
+    static readonly Paint Flesh = Paint.Of("#5a1311", 0.7f).With(Pattern.Meat, "#1d0506", 1f), Deep = Paint.Of("#0d0202", 0.6f), Rib = Paint.Of("#a3916f", 0.3f), Torn = Paint.Of("#1c0d0c", 0.2f).With(Pattern.Cloth, "#080303", 3f), Tongue = Paint.Of("#6b3038", 0.5f);
 
     // In the order of Speaker.
     static readonly Person[] Living = { People.Friends[1], People.Friends[0], People.Friends[2], People.Friends[3] };
+
+    public static Paint HairOf(int who) => Living[who].Hair;
 
     [MenuItem("Hotel/Models/Dead friends")]
     static void MakeAll() => Debug.Log(string.Join("\n", All().Select(m => Model.Report(m, 40000))));
@@ -39,6 +41,7 @@ public static class DeadFriends
             (look.Lying, look.Carried, look.Half, look.Low) = (lying, carried, hangs.extents.x * 0.7f, -hangs.min.y);
             look.Legs = Front(carried.GetComponent<MeshFilter>().sharedMesh, -0.3f);
             look.Torn = new[] { lying, carried }.Select(l => l.transform.Find("Torn").gameObject).ToArray();
+            (look.Who, look.Headless) = (who, root.transform.Find("Headless").gameObject);
             carried.SetActive(false);
             return DollMesh.Save(root);
         }
@@ -84,6 +87,8 @@ public static class DeadFriends
         Film("Soaked", lying.transform, Moved(Soaked(chest, at), to));
         Vector3 below = to.MultiplyPoint3x4(chest.On(at));
         Film("Pool", lying.transform, Pool(V(below.x + 0.1f, 0f, below.z), who));
+        DollMesh.Show("Headless", root, Moved(Beheaded(person), Matrix4x4.Translate(-middle))).gameObject.SetActive(false);
+        Taken(person, root);
         return lying;
     });
 
@@ -353,28 +358,85 @@ public static class DeadFriends
     }
 
     // The face keeps more than its share: his friends know him by it.
-    static Mesh Joined(Transform person, string name)
+    static Mesh Joined(Transform person, string name) => DollMesh.Joined(name, Share(person, name, true, HeadMost, 0.4f), Share(person, name, false, RestMost, 0f));
+
+    // Of the head or of all the rest, with the jaw this far open.
+    static Mesh Share(Transform person, string name, bool isHead, int most, float open)
     {
         Transform head = Named(person, "Head");
-        Mesh Share(bool isHead, int most)
+        var pile = new MeshPile();
+        foreach (MeshFilter part in person.GetComponentsInChildren<MeshFilter>().Where(f => f.transform.IsChildOf(head) == isHead))
         {
-            var pile = new MeshPile();
-            foreach (MeshFilter part in person.GetComponentsInChildren<MeshFilter>().Where(f => f.transform.IsChildOf(head) == isHead))
+            Mesh mesh = Object.Instantiate(part.sharedMesh);
+            int shape = mesh.GetBlendShapeIndex("Open");
+            if (shape >= 0)
             {
-                Mesh mesh = Object.Instantiate(part.sharedMesh);
-                int shape = mesh.GetBlendShapeIndex("Open");
-                if (shape >= 0)
-                {
-                    // Nobody holds his jaw any more.
-                    var opened = new Vector3[mesh.vertexCount];
-                    mesh.GetBlendShapeFrameVertices(shape, 0, opened, null, null);
-                    mesh.SetVertices(mesh.vertices.Zip(opened, (a, b) => a + b * 0.4f).ToArray());
-                }
-                pile.Add(mesh, isHead ? 0 : 1, part.transform.localToWorldMatrix);
-                Object.DestroyImmediate(mesh);
+                // Nobody holds his jaw any more.
+                var opened = new Vector3[mesh.vertexCount];
+                mesh.GetBlendShapeFrameVertices(shape, 0, opened, null, null);
+                mesh.SetVertices(mesh.vertices.Zip(opened, (a, b) => a + b * open).ToArray());
             }
-            return DollMesh.Slimmed(pile.Raw(name), most, 0.004f, 0.02f);
+            pile.Add(mesh, isHead ? 0 : 1, part.transform.localToWorldMatrix);
+            Object.DestroyImmediate(mesh);
         }
-        return DollMesh.Joined(name, Share(true, HeadMost), Share(false, RestMost));
+        return DollMesh.Slimmed(pile.Raw(name), most, 0.004f, 0.02f);
+    }
+
+    // ---- Without a head
+
+    static Mesh Beheaded(Transform person)
+    {
+        Transform head = Named(person, "Head");
+        return DollMesh.Joined("Headless", Share(person, "Headless", false, RestMost, 0f), Moved(Stump(NeckWide(head), 1f), head.localToWorldMatrix));
+    }
+
+    // How wide the neck is where the head ends, seen from the joint.
+    static float NeckWide(Transform head) => head.GetComponentsInChildren<MeshFilter>().First(f => f.name == "Face").sharedMesh.vertices.Where(p => Mathf.Abs(p.y) < 0.012f).Average(p => new Vector2(p.x, p.z).magnitude);
+
+    // Flesh with the bone in it and what tore along its edge. Way: 1 is up, out of the trunk; -1 hangs from the head.
+    static Mesh Stump(float wide, float way)
+    {
+        var s = new Sculpt();
+        Vector3 up = Vector3.up * way;
+        s.Lathe(Flesh, up * -0.014f, up, 14, H(wide * 1.04f, 0f), H(wide * 1.03f, 0.012f), H(wide * 0.8f, 0.021f), H(wide * 0.34f, 0.013f), H(0f, 0.012f));
+        s.Lathe(Rib, V(0f, 0f, -0.012f) - up * 0.004f, up, 8, H(0.014f, 0f), H(0.017f, 0.021f), H(0.008f, 0.025f), H(0f, 0.017f));
+        for (int i = 0; i < 9; i++)
+        {
+            float angle = i * 0.7f, far = 0.016f + 0.028f * Mathf.Abs(Mathf.Sin(i * 2.3f));
+            Vector3 out_ = V(Mathf.Sin(angle), 0f, Mathf.Cos(angle)), from = out_ * (wide * 0.94f);
+            s.Tube(i % 3 == 0 ? Torn : Flesh, new[] { from - up * 0.01f, from + up * (far * 0.6f) + out_ * 0.005f, from + (way > 0f ? out_ * 0.014f : Vector3.zero) + up * far }, t => Mathf.Lerp(0.0075f, 0.002f, t), 5);
+        }
+        return s.ToMesh("Stump");
+    }
+
+    // Without what goes on inside the trunk.
+    static Mesh Above(Mesh mesh, float least)
+    {
+        Vector3[] points = mesh.vertices;
+        int[] all = mesh.GetTriangles(0);
+        mesh.SetTriangles(Enumerable.Range(0, all.Length / 3).Where(t => Enumerable.Range(t * 3, 3).All(i => points[all[i]].y >= least)).SelectMany(t => new[] { all[t * 3], all[t * 3 + 1], all[t * 3 + 2] }).ToArray(), 0);
+        return mesh;
+    }
+
+    // For the belt of Gerald, both with what they hang on above their origin.
+    static void Taken(Transform person, Transform root)
+    {
+        Transform head = Named(person, "Head"), foot = Named(person, "Foot L");
+        // His eyes went up, and nobody closed them.
+        foreach (float side in Sides)
+        {
+            Named(person, side < 0f ? "Lid L" : "Lid R").localRotation = Quaternion.Euler(9f, 0f, side * -7f);
+            Named(person, side < 0f ? "Eye L" : "Eye R").Find("Ball").localRotation = Quaternion.Euler(-13f, side * -5f, 0f);
+        }
+        // Out of the corner of the mouth and down over the lip.
+        Bounds mouth = head.GetComponentsInChildren<MeshFilter>().First(f => f.name == "Mouth").sharedMesh.bounds;
+        float lip = mouth.max.z, y = mouth.center.y;
+        var tongue = new Sculpt();
+        foreach (float side in Sides) tongue.Tube(Tongue, new[] { V(0.012f + side * 0.006f, y - 0.006f, lip - 0.03f), V(0.014f + side * 0.0065f, y - 0.01f, lip + 0.006f), V(0.018f + side * 0.007f, y - 0.034f, lip + 0.017f), V(0.022f + side * 0.0055f, y - 0.062f, lip + 0.012f) }, t => 0.0105f * (1f - 0.45f * t * t), 7);
+        Mesh taken = DollMesh.Joined("Taken", Above(Moved(Share(person, "Taken", true, TakenMost, 0.75f), head.worldToLocalMatrix), -0.012f), Stump(NeckWide(head), -1f), tongue.ToMesh("Tongue"));
+        DollMesh.Show("Taken", root, taken).gameObject.SetActive(false);
+        // By its heel, the toe down.
+        Mesh shoe = DollMesh.Slimmed(Object.Instantiate(foot.GetComponent<MeshFilter>().sharedMesh), 700, 0.004f, 0.02f);
+        DollMesh.Show("Shoe", root, DollMesh.Joined("Shoe", Moved(shoe, Matrix4x4.Rotate(Quaternion.Euler(90f, 0f, 0f))))).gameObject.SetActive(false);
     }
 }

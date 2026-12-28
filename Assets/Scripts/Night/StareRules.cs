@@ -1,14 +1,11 @@
 using System;
 
-// The seconds in which he stands in the hall, apart from the scene.
+// The seconds of the first look, apart from the scene.
 public static class StareRules
 {
-    // Black, then he stands dead still, then he walks to the planks; what is left is for DemonWorm.
-    public const float Shut = 0.15f, Open = 0.35f, Still = 2.3f, Leaves = Open + Still, Stops = NightRules.StareLength - 4.3f;
+    // The view comes through the door, he stands dead still while his smile grows too wide, then he walks to the planks; what is left is for DemonWorm.
+    public const float Comes = 0.9f, Smiles = 1.2f, Grown = 2.5f, Leaves = 3.2f, Stops = NightRules.StareLength - 4.3f;
     const float Starting = 0.3f;
-
-    // How much of the black there is.
-    public static float Black(float since) => since < Shut ? since / Shut : Math.Clamp((Open - since) / (Open - Shut), 0f, 1f);
 
     // From 0 to 1 along his way: at full speed after the first moment, until the last one.
     public static float Along(float since)

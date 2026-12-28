@@ -14,7 +14,7 @@ public static class HudThings
     {
         { "the library book", Book }, { "the candle", Candle }, { "the other shoe", Shoe }, { "a hat", Hat }, { "the bucket", Bucket }, { "the last jam", Jam },
         { "camera", Camera }, { "car key", CarKey }, { "gym bag", Sack },
-        { "0 lives", ink => Lives(ink, 0) }, { "1 lives", ink => Lives(ink, 1) }, { "2 lives", ink => Lives(ink, 2) }, { "3 lives", ink => Lives(ink, 3) },
+        { "0 lives", ink => Lives(ink, 0) }, { "1 lives", ink => Lives(ink, 1) }, { "2 lives", ink => Lives(ink, 2) }, { "3 lives", ink => Lives(ink, 3) }, { "4 lives", ink => Lives(ink, 4) },
     };
 
     public static bool Knows(string name) => All.ContainsKey(name);
@@ -75,9 +75,11 @@ public static class HudThings
     // Three candles, one for each time that he can still take you tonight. The one that went out smokes.
     static void Lives(Ink ink, int left)
     {
-        for (int i = 0; i < NightRules.Lives; i++)
+        // One more than three comes from a card of the fortune teller.
+        int all = Mathf.Max(NightRules.Lives, left);
+        for (int i = 0; i < all; i++)
         {
-            float x = (i - 1) * 13f, top = left > i ? 5f : -1f;
+            float x = (i - (all - 1) / 2f) * (39f / all), top = left > i ? 5f : -1f;
             Pen wax = left > i ? Dark : Pale;
             Path(ink, wax, V(x - 4f, -14f), V(x - 4f, top), V(x + 4f, top), V(x + 4f, -14f), V(x - 4f, -14f));
             Path(ink, wax, V(x, top), V(x, top + 3f));

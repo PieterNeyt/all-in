@@ -18,6 +18,10 @@ public static class Library
 
     // The case that stands open, along its wall: hinge on the left, and the hole in the wall behind its free end.
     const int SecretWall = 5, LadderWall = 3, TornWall = 7;
+    // On the gallery, beside the head of the stairs, one whole bay is a door to a secret passage.
+    const int DoorWall = 1;
+    const float Open = Bay - Post, DoorBay = 1.2f, DoorTop = ShelfFoot + HighShelves * ShelfStep, DoorDeep = 0.33f, DoorWide = 1.04f, DoorHinge = -0.54f;
+    public static Pose DoorAt => new Pose(On(DoorWall, Inner, DoorBay, Upstairs), Yaw(WallTurn(DoorWall)));
     static readonly float[] TornBays = { -1.2f, 0f };
     const float SecretFrom = -1.75f, SecretWide = 2.28f, SecretDeep = 0.43f, SecretOpen = 25.5f, HoleFrom = -0.35f, HoleTo = 0.55f, HoleHigh = 2.2f, NookHalf = 1.2f, NookEnd = 11.15f, NookHigh = 2.7f;
     const float LadderRail = 3.3f, LadderOut = 0.55f, LadderReach = 2.6f, TableAt = 3f, TableHigh = 1.08f;
@@ -44,7 +48,7 @@ public static class Library
     static readonly Vector3 ReadLeft = new Vector3(-7.1f, 0f, -2.7f), ReadRight = new Vector3(7.3f, 0f, 2.6f);
 
     // What came down from the shelves and nobody picked up.
-    static readonly (Vector3 at, float turn)[] Heaps = { (On(3, 7.35f, 1.5f, 0f), 200f), (On(7, 6.9f, -0.6f, 0f), 80f), (On(5, 6.6f, 1.9f, 0f), 320f), (V(-1.9f, 0f, 2.4f), 30f), (On(2, 7.2f, -1.6f, Upstairs), 250f), (On(5, 7.2f, 0.4f, Upstairs), 130f) };
+    static readonly (Vector3 at, float turn)[] Heaps = { (On(3, 7.35f, 1.5f, 0f), 200f), (On(5, 6.6f, 1.9f, 0f), 320f), (On(5, 7.2f, 0.4f, Upstairs), 130f) };
 
     static System.Random random;
 
@@ -160,8 +164,9 @@ public static class Library
                 foreach (RoomPlan.Box box in Books(k, -end, end, 0f, Underside)) yield return box;
             }
             // The clock stands between them.
-            foreach ((float from, float to) in k == 0 ? new[] { (-end, -0.6f), (0.6f, end) } : new[] { (-end, end) })
+            foreach ((float from, float to) in k == 0 ? new[] { (-end, -0.6f), (0.6f, end) } : k == DoorWall ? new[] { (-end, DoorBay - Open / 2f), (DoorBay + Open / 2f, end) } : new[] { (-end, end) })
                 foreach (RoomPlan.Box box in Books(k, from, to, Upstairs, WallTop)) yield return box;
+            if (k == DoorWall) yield return At("Books", k, DoorBay - Open / 2f, DoorBay + Open / 2f, Upstairs + DoorTop, WallTop, front, Inner);
             yield return At("Gallery", k, -half, half, Underside, Upstairs, Edge - 0.1f, Inner + 0.1f);
             float rail = RailAt * Tan;
             foreach ((float from, float to) in k == 1 ? new[] { (-rail, GapFrom), (GapTo, rail) } : new[] { (-rail, rail) }) yield return At("Rail", k, from, to, Upstairs, Upstairs + 1.1f, RailAt - 0.05f, RailAt + 0.05f);
@@ -219,7 +224,6 @@ public static class Library
         {
             Vector3 table = V(side * TableAt, 0f, -TableAt);
             Quaternion turn = Yaw(side * 45f);
-            yield return new RoomPlan.Spot("Library chair", table + turn * V(side * 0.6f, 0f, -0.92f), side * 45f + (side > 0f ? 4f : -28f));
             yield return new RoomPlan.Spot("Library chair", table + turn * V(side * -0.55f, 0f, 0.95f), side * 45f + 176f);
         }
     }
@@ -253,6 +257,7 @@ public static class Library
             }
             foreach (float u in HighBays(k))
             {
+                if (k == DoorWall && u == DoorBay) continue;
                 yield return Books("books", Near, k, u, Upstairs, 0);
                 string high = LibraryPlaces.BayAt(k, u, Upstairs);
                 yield return high == null ? Books("far books", Far, k, u, Upstairs, Stack) : Against(high, k, u, Upstairs + ShelfFoot + Stack * ShelfStep, CaseDeep - 0.02f);
@@ -276,7 +281,6 @@ public static class Library
         yield return new RoomPlan.Spot("Library globe", V(3.2f, 0f, 1.9f), 200f);
         foreach (RoomPlan.Spot chair in Chairs()) yield return chair;
         yield return new RoomPlan.Spot("Library pile", V(-7.2f, 0f, -3.35f), 130f);
-        yield return new RoomPlan.Spot("Library pile", On(5, 7.55f, 2.3f, 0f), 70f);
         yield return new RoomPlan.Spot("Library pile", On(7, 7.5f, 0.6f, Upstairs), 10f);
         yield return new RoomPlan.Spot("Library open book", On(2, 7.45f, 2.1f, Upstairs), 150f);
         yield return Against("Grandfather clock", 0, 0f, Upstairs, 0.3f);
@@ -322,7 +326,7 @@ public static class Library
         for (int i = 1; i <= Near; i++) things.Add(Shelves($"Library books {i}", 200 + i, 0.22f, 0.385f, 0.032f, 0.082f, true));
         for (int i = 1; i <= Far; i++) things.Add(Shelves($"Library far books {i}", 300 + i, 0.22f, 0.385f, 0.036f, 0.095f, false));
         things.AddRange(LibraryPlaces.Things());
-        things.AddRange(new[] { Lectern(), Table(), Chair(), Lamp(), ShelfLamp(), Ladder(), SecretCase(), Nook(), Globe(), TornCase("Library torn case", 2 * Stack), TornCase("Library torn shelves", Stack), Scars.Reader(), LooseBook(), Pile(), FallenBooks(), OpenBook(), Web() });
+        things.AddRange(new[] { Lectern(), Table(), Chair(), Lamp(), ShelfLamp(), Ladder(), SecretCase(), BayDoor(), Nook(), Globe(), TornCase("Library torn case", 2 * Stack), TornCase("Library torn shelves", Stack), Scars.Reader(), LooseBook(), Pile(), FallenBooks(), OpenBook(), Web() });
         return things.ToArray();
     }
 
@@ -575,6 +579,13 @@ public static class Library
                     Case(s, k, -3.05f, 2, Upstairs, HighShelves);
                     Case(s, k, 0.55f, 2, Upstairs, HighShelves);
                 }
+                else if (k == DoorWall)
+                {
+                    Case(s, k, -3.05f, 3, Upstairs, HighShelves);
+                    Cornice(s, k, DoorBay - Open / 2f, DoorBay + Open / 2f, Upstairs + DoorTop);
+                    Crown(s, k, DoorBay, Upstairs + DoorTop);
+                    Case(s, k, DoorBay + Open / 2f, 1, Upstairs, HighShelves);
+                }
                 else Case(s, k, -3.05f, 5, Upstairs, HighShelves);
             }
             else if (HasPort(k)) foreach (float u in LowBays(k)) Case(s, k, u - (Bay + Post) / 2f, 1, 0f, LowShelves);
@@ -597,6 +608,50 @@ public static class Library
             Slab(s, Brass, LadderWall, u - 0.028f, u + 0.028f, LadderRail - 0.15f, LadderRail - 0.03f, CaseDeep + 0.02f, CaseDeep + 0.032f, 0.004f);
         }
         return s;
+    }
+
+    static void Cornice(Sculpt s, int k, float from, float to, float top)
+    {
+        Slab(s, GreenDark, k, from - 0.005f, to + 0.005f, top - 0.035f, top + 0.03f, 0.02f, CaseDeep + 0.02f);
+        Slab(s, Green, k, from - 0.01f, to + 0.01f, top + 0.03f, top + 0.09f, 0.02f, CaseDeep + 0.06f, 0.02f);
+        Slab(s, GreenLight, k, from - 0.02f, to + 0.02f, top + 0.09f, top + 0.15f, 0.02f, CaseDeep + 0.09f, 0.025f);
+    }
+
+    // Pointed, as above every window of the castle.
+    static void Crown(Sculpt s, int k, float u, float top)
+    {
+        float low = top + 0.15f, high = low + 0.5f;
+        Arched(s, Green, k, u, 0.5f, low, low + 0.01f, high, CaseDeep - 0.03f);
+        s.Tube(Brass, Arch(0.5f, low, low + 0.01f, high).Skip(1).Take(11).Select(p => At(k, u + p.x, p.y, CaseDeep - 0.02f)).ToArray(), _ => 0.022f, 6);
+        s.Lathe(Brass, At(k, u, high - 0.01f, CaseDeep - 0.02f), Vector3.up, 8, H(0.022f, 0f), H(0.04f, 0.03f), H(0.018f, 0.06f), H(0f, 0.16f));
+        Slab(s, GreenLight, k, u - 0.09f, u + 0.09f, low + 0.1f, low + 0.24f, CaseDeep - 0.03f, CaseDeep - 0.01f, 0.015f);
+    }
+
+    // The origin lies in the wall behind it, as of every secret entrance: z goes into the wall. The part Leaf turns around its left front edge.
+    static GameObject BayDoor()
+    {
+        random = new System.Random(59);
+        var model = new Model("Secret bookcase");
+        var s = new Sculpt();
+        void Part(Paint paint, float x0, float x1, float y0, float y1, float z0, float z1, float bevel = 0f) => Block(s, paint, Vector3.zero, Yaw(180f), -x1, -x0, y0, y1, -z1, -z0, bevel, true);
+        const float side = 0.045f, top = DoorTop - 0.045f;
+        for (int i = 0; i < 4; i++) Part(GreenDark.Times(R(0.6f, 0.9f)), i * DoorWide / 4f, (i + 1) * DoorWide / 4f - 0.005f, 0.03f, top, DoorDeep - 0.02f, DoorDeep);
+        Part(GreenDark, 0f, DoorWide, 0.02f, ShelfFoot - 0.035f, 0f, DoorDeep - 0.02f, 0.012f);
+        foreach (float x in new[] { 0f, DoorWide - side }) Part(Green, x, x + side, ShelfFoot - 0.035f, top, 0.01f, DoorDeep - 0.02f);
+        for (int i = 0; i < HighShelves; i++) Part(GreenDark, side, DoorWide - side, ShelfFoot + i * ShelfStep - 0.035f, ShelfFoot + i * ShelfStep, 0.02f, DoorDeep - 0.02f);
+        Part(Green, side, DoorWide - side, top - 0.04f, top, 0.01f, DoorDeep - 0.02f);
+        Vector3 hinge = V(DoorHinge, 0f, 0.01f - CaseDeep);
+        Transform leaf = model.Part("Leaf", null, hinge, s);
+        var books = new Sculpt();
+        for (int i = 0; i < HighShelves; i++) Row(books, DoorWide / 2f - side, ShelfFoot + i * ShelfStep, 0.22f, 0.35f, 0.034f, 0.09f, i < Stack);
+        model.Part("Books", leaf, V(DoorWide / 2f, 0f, 0.015f), books, Yaw(180f));
+        Transform sign = model.Part("Sign", null, hinge, DuctModels.Scratches(4f, 82f, 0.012f));
+        // Candle light through the gap beside it.
+        var slit = new Sculpt();
+        const float x0 = DoorWide + 0.008f, x1 = x0 + 0.011f;
+        Flat(slit, Paint.Of("#e07a2c", 0f, 0f, 0.7f), Vector3.back, V(x0, 0.1f, 0.02f), V(x1, 0.1f, 0.02f), V(x1, top - 0.3f, 0.02f), V(x0, top - 0.3f, 0.02f));
+        model.Part("Slit", sign, Vector3.zero, slit);
+        return model.Save();
     }
 
     static void Case(Sculpt s, int k, float from, int bays, float floor, int shelves)
@@ -624,20 +679,10 @@ public static class Library
                 if (i % 3 == 2 && i < 6) Slab(s, Brass, k, (u0 + u1) / 2f - 0.055f, (u0 + u1) / 2f + 0.055f, y - 0.033f, y - 0.003f, CaseDeep - 0.02f, CaseDeep - 0.008f, 0.004f);
             }
         }
-        Slab(s, GreenDark, k, from - 0.005f, to + 0.005f, top - 0.035f, top + 0.03f, 0.02f, CaseDeep + 0.02f);
-        Slab(s, Green, k, from - 0.01f, to + 0.01f, top + 0.03f, top + 0.09f, 0.02f, CaseDeep + 0.06f, 0.02f);
-        Slab(s, GreenLight, k, from - 0.02f, to + 0.02f, top + 0.09f, top + 0.15f, 0.02f, CaseDeep + 0.09f, 0.025f);
+        Cornice(s, k, from, to, top);
         if (floor == 0f) return;
 
-        // Pointed crowns, as above every window of the castle.
-        for (int b = 0; b < bays; b++)
-        {
-            float u = from + b * Bay + (Bay + Post) / 2f, low = top + 0.15f, high = low + 0.5f;
-            Arched(s, Green, k, u, 0.5f, low, low + 0.01f, high, CaseDeep - 0.03f);
-            s.Tube(Brass, Arch(0.5f, low, low + 0.01f, high).Skip(1).Take(11).Select(p => At(k, u + p.x, p.y, CaseDeep - 0.02f)).ToArray(), _ => 0.022f, 6);
-            s.Lathe(Brass, At(k, u, high - 0.01f, CaseDeep - 0.02f), Vector3.up, 8, H(0.022f, 0f), H(0.04f, 0.03f), H(0.018f, 0.06f), H(0f, 0.16f));
-            Slab(s, GreenLight, k, u - 0.09f, u + 0.09f, low + 0.1f, low + 0.24f, CaseDeep - 0.03f, CaseDeep - 0.01f, 0.015f);
-        }
+        for (int b = 0; b < bays; b++) Crown(s, k, from + b * Bay + (Bay + Post) / 2f, top);
         for (int i = 0; i <= bays; i++) Ball(s, Brass, At(k, from + i * Bay + Post / 2f, top + 0.2f, CaseDeep), 0.05f, 10);
     }
 
