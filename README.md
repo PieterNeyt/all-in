@@ -160,9 +160,17 @@ Version 0.9.11 can be played from the first night to the way out.
 
 ## The code
 
-This repository holds the source: the code, the shaders, the recordings, the tests and the plans. Nearly everything else is made from that code with the tools in `Assets/Editor`: the models, the rooms, most of the sounds, and the scene of the night. Those files are more than 4 GB together and are **not** in here. So a fresh clone is there to read and to work on the code, but it does not play right away. To play, take the [download](https://github.com/PieterNeyt/all-in/releases/latest).
+This repository holds the source: the code, the shaders, the recordings, the tests and the plans. Nearly everything else is made from that code with the tools in `Assets/Editor`: the models, the rooms, most of the sounds, and the scene of the night. Those files are more than 4 GB together, too much for git, so they are in a separate zip. Only want to play? Take the [download](https://github.com/PieterNeyt/all-in/releases/latest).
 
-The project uses Unity **6000.7.1f1** and [Git LFS](https://git-lfs.com).
+### Open the whole game in Unity
+
+1. Install [Git LFS](https://git-lfs.com) and run `git lfs install` once, before you clone.
+2. Run `git clone --branch v0.9.11 https://github.com/PieterNeyt/all-in.git`.
+3. Download **[All.In.assets.zip](https://github.com/PieterNeyt/all-in/releases/download/v0.9.11/All.In.assets.zip)** (1.8 GB) and unpack it in the folder of the clone, so that its `Assets` folder merges with the one that is there.
+4. Open the folder in Unity **6000.7.1f1**. The first time takes a while, because Unity builds its Library.
+5. Open `Assets/Scenes/Menu.unity` and press Play.
+
+The zip belongs to the code of 0.9.11. The code of 0.9.12 is not in this repository yet.
 
 | Where | What |
 |---|---|
